@@ -9,6 +9,10 @@ Qt 动态链接发行所用 LGPLv3 原文保存在 third-party-licenses/Qt-LGPL-
 
 第三方源码位于被忽略的 .deps/，构建脚本固定下载版本。应用动态链接 Qt，发布脚本保留可用的组件许可文本。本文件不为 PortBridge 自身选择发布许可证。
 
+## OpenAPI YAML 组件
+
+后端接口 JSON/YAML 解析使用静态 yaml-cpp 0.8.0（MIT），提交 `f7320141120f720aecc4c32be25586e7da9eb978`，[上游](https://github.com/jbeder/yaml-cpp/tree/0.8.0)。源归档 SHA256 为 `2fd3bf695ccc056835a70dd6d3046312cc1004e8338b8b5c91646918a27b7ef6`；CMake固定并校验源包，配置时本地源缺失才下载，不新增运行时DLL。许可证原文保存在 `src/ui/licenses/yaml-cpp-MIT.txt`，发布复制到 `third-party-licenses/yaml-cpp-MIT.txt`。库只用于事件解析；PortBridge限制文档大小、节点、深度，并拒绝别名、合并键、重复键和自定义标签。
+
 ## 工作流协议组件
 
 `scripts/setup-workflow-deps.ps1` 验证下列源归档 SHA256 后解包；CMake 只使用本地源，不在配置或构建期间联网。协议使用静态 cpr/libcurl/c-ares/OpenSSL 和 Boost.Beast 头文件，Qt 仅为 QObject 信号桥及测试服务端。Boost.Asio 与原始网络核心的 standalone Asio 分别运行。

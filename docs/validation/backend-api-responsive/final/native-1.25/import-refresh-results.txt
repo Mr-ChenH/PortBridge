@@ -1,0 +1,50 @@
+********* Start testing of BackendApiTest *********
+Config: Using QtTest library 6.8.3, Qt 6.8.3 (x86_64-little_endian-llp64 shared (dynamic) release build; by GCC 13.1.0), windows 11
+PASS   : BackendApiTest::initTestCase()
+QINFO  : BackendApiTest::nativeDialogFlowAndScreenshots() backend API import stage checker-created elapsed ms 66
+QINFO  : BackendApiTest::nativeDialogFlowAndScreenshots() backend API import stage requests-validated elapsed ms 68
+QINFO  : BackendApiTest::nativeDialogFlowAndScreenshots() backend API import stage store-imported elapsed ms 74
+QINFO  : BackendApiTest::nativeDialogFlowAndScreenshots() backend API import stage draft-loaded elapsed ms 77
+QINFO  : BackendApiTest::nativeDialogFlowAndScreenshots() backend API import stage lists-refreshed elapsed ms 79
+QINFO  : BackendApiTest::nativeDialogFlowAndScreenshots() backend API import stage checker-created elapsed ms 59
+QINFO  : BackendApiTest::nativeDialogFlowAndScreenshots() backend API import stage requests-validated elapsed ms 61
+QINFO  : BackendApiTest::nativeDialogFlowAndScreenshots() backend API import stage store-imported elapsed ms 69
+QINFO  : BackendApiTest::nativeDialogFlowAndScreenshots() backend API import stage draft-loaded elapsed ms 75
+QINFO  : BackendApiTest::nativeDialogFlowAndScreenshots() backend API import stage lists-refreshed elapsed ms 76
+PASS   : BackendApiTest::nativeDialogFlowAndScreenshots()
+QINFO  : BackendApiTest::nativeMergeFlowAndScreenshots() backend API import stage checker-created elapsed ms 73
+QINFO  : BackendApiTest::nativeMergeFlowAndScreenshots() backend API import stage requests-validated elapsed ms 75
+QINFO  : BackendApiTest::nativeMergeFlowAndScreenshots() backend API import stage store-imported elapsed ms 81
+QINFO  : BackendApiTest::nativeMergeFlowAndScreenshots() backend API import stage draft-loaded elapsed ms 85
+QINFO  : BackendApiTest::nativeMergeFlowAndScreenshots() backend API import stage lists-refreshed elapsed ms 86
+PASS   : BackendApiTest::nativeMergeFlowAndScreenshots()
+QINFO  : BackendApiTest::largeDefinitionResponsiveImport() large stage fixture ready 5554794
+QINFO  : BackendApiTest::largeDefinitionResponsiveImport() large stage fetch
+QINFO  : BackendApiTest::largeDefinitionResponsiveImport() large stage preview
+QINFO  : BackendApiTest::largeDefinitionResponsiveImport() large stage selected 2
+QINFO  : BackendApiTest::largeDefinitionResponsiveImport() large stage preparing 7
+QINFO  : BackendApiTest::largeDefinitionResponsiveImport() large stage submit
+QINFO  : BackendApiTest::largeDefinitionResponsiveImport() backend API import stage checker-created elapsed ms 60
+QINFO  : BackendApiTest::largeDefinitionResponsiveImport() backend API import stage requests-validated elapsed ms 145
+QINFO  : BackendApiTest::largeDefinitionResponsiveImport() backend API import stage store-imported elapsed ms 431
+QINFO  : BackendApiTest::largeDefinitionResponsiveImport() backend API import stage draft-loaded elapsed ms 436
+QINFO  : BackendApiTest::largeDefinitionResponsiveImport() backend API import stage lists-refreshed elapsed ms 440
+QINFO  : BackendApiTest::largeDefinitionResponsiveImport() large stage submitted true "" submit ms 472
+QINFO  : BackendApiTest::largeDefinitionResponsiveImport() large import bytes 5554794 select ms 2 settings ms 7 max GUI heartbeat gap ms 481 stage "prepare-and-submit" submit ms 472 ticks 61
+PASS   : BackendApiTest::largeDefinitionResponsiveImport()
+QINFO  : BackendApiTest::plainImportValidationRemainsAtomic() backend API import stage checker-created elapsed ms 87
+QINFO  : BackendApiTest::plainImportValidationRemainsAtomic() backend API import stage checker-created elapsed ms 90
+QINFO  : BackendApiTest::plainImportValidationRemainsAtomic() backend API import stage checker-created elapsed ms 92
+QINFO  : BackendApiTest::plainImportValidationRemainsAtomic() backend API import stage checker-created elapsed ms 96
+QINFO  : BackendApiTest::plainImportValidationRemainsAtomic() backend API import stage checker-created elapsed ms 90
+QINFO  : BackendApiTest::plainImportValidationRemainsAtomic() backend API import stage checker-created elapsed ms 100
+QINFO  : BackendApiTest::plainImportValidationRemainsAtomic() backend API import stage requests-validated elapsed ms 102
+QINFO  : BackendApiTest::plainImportValidationRemainsAtomic() backend API import stage store-imported elapsed ms 110
+QINFO  : BackendApiTest::plainImportValidationRemainsAtomic() backend API import stage draft-loaded elapsed ms 111
+QINFO  : BackendApiTest::plainImportValidationRemainsAtomic() backend API import stage lists-refreshed elapsed ms 112
+PASS   : BackendApiTest::plainImportValidationRemainsAtomic()
+PASS   : BackendApiTest::asynchronousImportCancellationAndContext()
+PASS   : BackendApiTest::documentationTabsRenderOnDemand()
+PASS   : BackendApiTest::cleanupTestCase()
+Totals: 8 passed, 0 failed, 0 skipped, 0 blacklisted, 7887ms
+********* Finished testing of BackendApiTest *********

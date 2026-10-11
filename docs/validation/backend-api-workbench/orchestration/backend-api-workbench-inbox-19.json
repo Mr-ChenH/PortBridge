@@ -1,0 +1,38 @@
+{
+  "id": "a8fc293e-b7b1-40c9-a357-64bed40c67e7",
+  "ok": true,
+  "result": {
+    "runId": "run_567504a3704a",
+    "deliveryId": "delivery_0ce121f9f6ff",
+    "messages": [
+      {
+        "id": "msg_31fe1d543bde",
+        "run_id": "run_567504a3704a",
+        "delivery_contract": "current_delivery",
+        "from_handle": "term_bfe729b1-3acb-42ae-b214-3d1ade7565e6",
+        "to_handle": "run:run_567504a3704a",
+        "subject": "Stable owner corrections reviewed; ready for central receipts",
+        "body": "Read .pi/backend-api-workbench-page-fix-report.md and .pi/backend-api-workbench-form-example-report.md plus final corrected call paths and tests. All original R1-R8 have source corrections aligned with their concrete triggers; B's final sequence association uses existing immutable snapshot fields and leaves sequence runner unchanged, and C's fragment includes the form-only slot. No additional source blocker found in this re-read; initial evidence stays immutable and reviewer is ready for approved focused runs/native visual evidence.",
+        "type": "status",
+        "priority": "normal",
+        "thread_id": null,
+        "payload": "{\"taskId\":\"task_125e29783e0c\",\"dispatchId\":\"ctx_76b39cb07fd6\"}",
+        "created_at": "2026-10-10T16:36:40Z",
+        "delivered_at": null
+      }
+    ],
+    "count": 1,
+    "replayed": false,
+    "acknowledged": "delivery_71913b9aca37",
+    "timedOut": false,
+    "cancelled": false,
+    "connectionLost": false,
+    "mutation": {
+      "requestId": "a624f614-5c12-4249-ab27-f14632054d50",
+      "replayed": false
+    }
+  },
+  "_meta": {
+    "runtimeId": "275371c7-0724-40a7-8e1c-8d1af644b01c"
+  }
+}

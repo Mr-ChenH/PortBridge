@@ -1,0 +1,76 @@
+{
+    "authorizeAError": "",
+    "authorizeAStarted": true,
+    "declaredRefreshEndpointIgnored": false,
+    "discoveryBFinished": true,
+    "discoveryBStarted": true,
+    "exchangeAFinished": true,
+    "foreignProviderRefreshTokenSent": false,
+    "hasRefreshA": true,
+    "jsonSchemaRejectsMissingField": true,
+    "maskedSensitiveSchema": {
+        "properties": {
+            "password": {
+                "default": "[已遮蔽]",
+                "type": "string",
+                "x-portbridge-redacted-constraints": [
+                    "const",
+                    "enum"
+                ]
+            }
+        },
+        "type": "object"
+    },
+    "mergeInvalidPolicyBaseUrl": "http://localhost:8000/old",
+    "mergeInvalidPolicyError": "合并策略无效：address。",
+    "mergeInvalidPolicyUrl": "http://localhost:8000/old",
+    "mergeUiAccepted": true,
+    "mergeUiActualUrl": "http://localhost:8000/old",
+    "mergeUiDisplayedKeep": true,
+    "mergeUiError": "",
+    "mergeUiFixtureSaved": true,
+    "multipartCredentialSamples": {
+        "password": "AUDIT_MULTIPART_PASSWORD"
+    },
+    "multipartEchoPasswordVisible": false,
+    "multipartMaskedPasswordAccepted": false,
+    "multipartPreviewPasswordVisible": false,
+    "multipartResolved": true,
+    "multipleOfNonMultipleAccepted": false,
+    "newTokenEndpoint": "http://127.0.0.1:51601/token",
+    "oauthDuplicateChallengeCount": 1,
+    "oauthDuplicateRedirectCount": 1,
+    "oauthDuplicateStateCount": 1,
+    "oauthFirstStateIsForeign": false,
+    "oauthLastError": "没有可刷新 token。",
+    "refreshAFinished": true,
+    "refreshAStarted": true,
+    "refreshAfterProviderSwitchStarted": false,
+    "swaggerCsvActualUrl": "http://127.0.0.1:9/query?ids=1%2C2",
+    "swaggerCsvResolutionError": "",
+    "swaggerCsvSerialization": {
+        "collectionFormat": "csv",
+        "explode": false,
+        "schema": {
+            "collectionFormat": "csv",
+            "in": "query",
+            "items": {
+                "type": "integer"
+            },
+            "name": "ids",
+            "type": "array"
+        },
+        "style": "form",
+        "type": "array"
+    },
+    "swaggerParseError": "",
+    "syncCheckCount": 3,
+    "syncContinuedShortIntervalChecks": true,
+    "syncDisplayedIntervalMinutes": 1440,
+    "syncFirstCheckFinished": true,
+    "syncFixtureSaved": true,
+    "syncIntervalEditorEnabled": false,
+    "syncProbeControllerIntervalMs": 1000,
+    "undeclaredJsonMediaBypassesSchema": false,
+    "undeclaredJsonMediaError": "JSON 媒体类型未在接口定义中声明；请选择声明的类型，或使用独立的自由调试请求。"
+}

@@ -1,0 +1,1 @@
+{"state":"passed","checks":36,"screenshots":10,"errors":[],"remoteRequests":[]}

@@ -12,7 +12,9 @@ class HttpProjectPanel final : public QWidget {
     std::function<bool(bool discardDraft)> beforeContextChange;
     std::function<void()> contextChanged;
     std::function<void()> definitionsChanged;
-    std::function<void()> exportRequested, importRequested;
+    std::function<void()> exportRequested, importRequested, categorizeRequested;
+    std::function<void()> updateRequested, sourceRequested, syncRequested;
+    QWidget *navigationWidget() const { return navigation_; }
     std::function<void(QString)> projectRemoved;
     void refresh();
     void setActive(bool active);
@@ -24,6 +26,7 @@ class HttpProjectPanel final : public QWidget {
 
   private:
     HttpProjectStore *store_;
+    QWidget *navigation_ = nullptr;
     QComboBox *projects_, *environments_, *folders_;
     QLabel *tokenStatus_;
     bool updating_ = false;

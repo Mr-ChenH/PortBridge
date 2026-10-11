@@ -1,0 +1,7 @@
+{
+  "passed": false,
+  "result": "driver timeout before any test after init completed",
+  "toolTimeoutSeconds": 55,
+  "testReport": "focused-01.txt",
+  "followUp": "Added stage diagnostics; run each stage under a persistent driver."
+}

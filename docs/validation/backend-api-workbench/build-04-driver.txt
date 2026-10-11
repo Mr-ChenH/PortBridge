@@ -1,0 +1,17 @@
+ninja: Entering directory `build/workflow-product'
+[0/2] Re-checking globbed directories...
+[1/3] Building CXX object CMakeFiles/test_backend_api.dir/tests/test_backend_api.cpp.obj
+In file included from C:/Users/threeTeeth/workSpace/github/PortBridge/tests/test_backend_api.cpp:178:
+C:/Users/threeTeeth/workSpace/github/PortBridge/tests/test_backend_api_updates.hpp: In member function 'void BackendApiTest::workbenchRejectedLeafRestoresSelection()':
+C:/Users/threeTeeth/workSpace/github/PortBridge/tests/test_backend_api_updates.hpp:38:28: warning: 'BackendApiTest::workbenchRejectedLeafRestoresSelection()::<lambda()>' has a field '{anonymous}::Server& BackendApiTest::workbenchRejectedLeafRestoresSelection()::<lambda()>::<server capture>' whose type uses the anonymous namespace [-Wsubobject-linkage]
+   38 |   auto verifyPreserved = [&] {
+      |                            ^
+C:/Users/threeTeeth/workSpace/github/PortBridge/tests/test_backend_api_updates.hpp: In member function 'void BackendApiTest::workbenchSelectedFailureCancelAndOmittedStatus()':
+C:/Users/threeTeeth/workSpace/github/PortBridge/tests/test_backend_api_updates.hpp:278:29: warning: 'BackendApiTest::workbenchSelectedFailureCancelAndOmittedStatus()::<lambda()>' has a field '{anonymous}::Server& BackendApiTest::workbenchSelectedFailureCancelAndOmittedStatus()::<lambda()>::<server capture>' whose type uses the anonymous namespace [-Wsubobject-linkage]
+  278 |     auto verifySelected = [&] {
+      |                             ^
+C:/Users/threeTeeth/workSpace/github/PortBridge/tests/test_backend_api_updates.hpp: In member function 'void BackendApiTest::workbenchNativeScreenshots()':
+C:/Users/threeTeeth/workSpace/github/PortBridge/tests/test_backend_api_updates.hpp:892:65: warning: 'BackendApiTest::workbenchNativeScreenshots()::<lambda()>' has a field '{anonymous}::Server& BackendApiTest::workbenchNativeScreenshots()::<lambda()>::<server capture>' whose type uses the anonymous namespace [-Wsubobject-linkage]
+  892 |       connect(&captureTimer, &QTimer::timeout, &captureTimer, [&] {
+      |                                                                 ^
+[2/3] Linking CXX executable test_backend_api.exe

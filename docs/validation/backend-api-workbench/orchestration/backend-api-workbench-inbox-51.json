@@ -1,0 +1,38 @@
+{
+  "id": "010275d4-f504-428c-b1dd-725fc020945f",
+  "ok": true,
+  "result": {
+    "runId": "run_567504a3704a",
+    "deliveryId": "delivery_656ce6c1325a",
+    "messages": [
+      {
+        "id": "msg_2682a8b10500",
+        "run_id": "run_567504a3704a",
+        "delivery_contract": "current_delivery",
+        "from_handle": "term_dfa862c6-71dd-475b-948a-f8dd2066b08e",
+        "to_handle": "run:run_567504a3704a",
+        "subject": "Native workbench screenshot geometry adapted",
+        "body": "Updated the owned workbench screenshot test to require usable settled native geometry, log requested and actual size, and use actual dimensions with distinct requested-context names while preserving both themes, capture states, and existing assertions. Formatting and whitespace checks passed, existing scale 1.5 image evidence was preserved, and read-only inspection found the same requested-size assertion in the separate merge capture file outside this dispatch ownership. Central build and fresh scale 1.5 runtime capture remain pending under the no-shared-build/test constraint, with the merge adaptation routed to the coordinator via escalation msg_370394dd3719 and exact details recorded in the report.",
+        "type": "worker_done",
+        "priority": "normal",
+        "thread_id": null,
+        "payload": "{\"taskId\":\"task_98b4dfa90a1f\",\"dispatchId\":\"ctx_d807c4f16553\",\"outcome\":\"succeeded\",\"filesModified\":[\"tests/test_backend_api_updates.hpp\",\".pi/backend-api-workbench-native-scale-report.md\"],\"reportPath\":\".pi/backend-api-workbench-native-scale-report.md\"}",
+        "created_at": "2026-10-10T18:39:57Z",
+        "delivered_at": null
+      }
+    ],
+    "count": 1,
+    "replayed": false,
+    "acknowledged": "delivery_faa16ccdcc5e",
+    "timedOut": false,
+    "cancelled": false,
+    "connectionLost": false,
+    "mutation": {
+      "requestId": "d60f97a4-ba1b-4470-9949-49d8b319dbbb",
+      "replayed": false
+    }
+  },
+  "_meta": {
+    "runtimeId": "275371c7-0724-40a7-8e1c-8d1af644b01c"
+  }
+}

@@ -1,0 +1,30 @@
+{
+  "id": "6ae7440c-cddd-4bfd-8342-c3785e3594a7",
+  "ok": true,
+  "result": {
+    "task": {
+      "id": "task_185a5126c955",
+      "run_id": "run_567504a3704a",
+      "parent_id": null,
+      "created_by_terminal_handle": "term_f0dbdbd3-b40f-4354-8f4b-054b076701c6",
+      "created_by_pane_key": "3c4df1f7-949f-4491-af4c-6117b5ae7a03:33d56e6d-ad0f-43bf-b3e3-f08d3cda4f9b",
+      "created_by_process_incarnation": "68036b85-4e71-4964-8440-676b5b794876::C:\\Users\\threeTeeth\\workSpace\\github\\PortBridge@@39a3165d:26cd6f00-4183-49d6-9d0b-94bb64e16b16",
+      "created_by_run_generation": 1,
+      "task_title": "Immediate follow-up after settled B review fixes: COMPLETE native visual evid...",
+      "display_name": "Immediate follow-up after settled B review fixes: COMPLETE native visual evid...",
+      "spec": "Immediate follow-up after settled B review fixes: COMPLETE native visual evidence only, same proven agent and ownedtests. Workspace current PortBridge. Ownership ONLY tests/test_backend_api_updates.hpp (workbenchNativeScreenshots), tests/test_backend_api.cpp (nativeMergeFlowAndScreenshots) and .pi/backend-api-workbench-native-capture-report.md. No product/parser/store/transport/CMake/other tests edits unless coordinator specifically routes later failure. Keep prior sourcechanges and all assertions/business counts/1200ms thresholds. No commits/resets/push/publish/sharedbuild.\nReviewer requested missing native states (messages msg_151d62798ca4,msg_82bd861cceaf and coordinator evidence requests may have arrived after previous worker_done). Add actual native screenshots: sidebar collapsed atcompact1024 pertheme with readable reachable reopenbutton; source dialog advanced group expanded while preserving footer/explicitread (no additionalbusinesscalls); merge advancedpolicy group expanded atcompact/window/screenavailablegeometry with scrollviewport and Apply/Cancel accessible. Use existing screenshot functions/nativeQtwidgetgrabs and separate panelgrabs; any overlaycomposition must stay honestlylabeled realwidgetpixels + actualMainWindow backdrop, notoneOSscreenshot. Existing outputenvpaths/filenamesinclude scale. Screenshotcapture notopt-out of functionalassertions, no simulatedHTML.\nYou retain loadedcontext; inspect justtargetfunctions andfinalreviewrequests, don'trepeatentireimplementation. Files need actual changes beforedeclaringstable; earlierreadyreport didnotinclude these states. Send stablecompile-readystatus and finalreport/worker_done once; coordinator will thenrun centralbuild. No sharedtests in parallel. If minwidth/height capture revealed issue atsourceinspection reportownerfix ratherthan hideclip. Follow live Task/Dispatch identity/checkfinal obligations.",
+      "status": "ready",
+      "deps": "[]",
+      "result": null,
+      "created_at": "2026-10-10 16:37:57",
+      "completed_at": null
+    },
+    "mutation": {
+      "requestId": "a5dafbff-7150-42e3-a162-d84b65708278",
+      "replayed": false
+    }
+  },
+  "_meta": {
+    "runtimeId": "275371c7-0724-40a7-8e1c-8d1af644b01c"
+  }
+}

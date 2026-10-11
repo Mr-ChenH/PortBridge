@@ -1,0 +1,42 @@
+{
+  "completionAccepted": false,
+  "constrainedDeliveryPackaged": true,
+  "originalPlanComplete": false,
+  "productSourcesUnchanged": true,
+  "findingsReproduced": {
+    "F01": true,
+    "F02": true,
+    "F03": true,
+    "F04": true,
+    "F05": true,
+    "F06": true,
+    "F07": true,
+    "F08": true,
+    "F09": true,
+    "F10": true,
+    "F11": true
+  },
+  "findingCount": 11,
+  "newFindingIds": [
+    "F02",
+    "F04",
+    "F05",
+    "F09",
+    "F10",
+    "F11"
+  ],
+  "priorEvidencePreserved": true,
+  "taskId": "TODO-d9fc71cc",
+  "taskStatus": "open",
+  "sha256": {
+    "advanced-current-driver.txt": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "advanced-current.txt": "40556b338b06ba5cbfeeb8830cf009e60ef6e7aa0794d5244657cacd538f4f22",
+    "evidence-driver-source.py": "47b8f9c9ff53d15d4a7dc30fcb2df59950ad3cebde61cf436a1086dd83235510",
+    "evidence-result.json": "22549583ae299568857bc44fd0e515597c328440cbb8b3fa2ae043e519e6f496",
+    "probe-build.txt": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "probe-driver-source.py": "f24f64c3fdecbd1c25190aeb2792e1fb51913504b395d67b27f9a03cc18472ed",
+    "probe-driver.txt": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "probe-result.json": "e57128b1c65900311d9511de2f4eaa8731619cafe388702c7587078ef92dd1e7",
+    "probe-source.cpp": "7a4d05fc7b8100a6b2a8fed9e16001865754f9f923be41812ae39703c34f45cc"
+  }
+}

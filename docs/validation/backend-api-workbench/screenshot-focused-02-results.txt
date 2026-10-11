@@ -1,0 +1,8 @@
+********* Start testing of BackendApiTest *********
+Config: Using QtTest library 6.8.3, Qt 6.8.3 (x86_64-little_endian-llp64 shared (dynamic) release build; by GCC 13.1.0), windows 11
+PASS   : BackendApiTest::initTestCase()
+SKIP   : BackendApiTest::workbenchNativeScreenshots() Set PORTBRIDGE_WORKBENCH_SCREENSHOT_DIR for workbench captures.
+C:/Users/threeTeeth/workSpace/github/PortBridge/tests/test_backend_api_updates.hpp(756) : failure location
+PASS   : BackendApiTest::cleanupTestCase()
+Totals: 2 passed, 0 failed, 1 skipped, 0 blacklisted, 5ms
+********* Finished testing of BackendApiTest *********

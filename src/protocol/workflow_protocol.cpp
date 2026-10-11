@@ -125,7 +125,12 @@ bool parse(const QString& id, const QJsonObject& p, bool ws, Request& r, QString
         r.method = p.value("method").toString("GET").toUpper().toStdString();
         if (r.method != "GET" && r.method != "HEAD" && r.method != "POST" && r.method != "PUT" && r.method != "PATCH" && r.method != "DELETE" && r.method != "OPTIONS") return fail("Unsupported HTTP method");
         const auto body = p.value("body");
-        if (body.isString()) {
+        if (p.contains("bodyBase64")) {
+            if (p.contains("body") || !p.value("bodyBase64").isString() || p.value("bodyBase64").toString().size() > ((PayloadLimit + 2) / 3) * 4) return fail("Invalid binary request body");
+            const auto decoded = QByteArray::fromBase64Encoding(p.value("bodyBase64").toString().toLatin1(), QByteArray::AbortOnBase64DecodingErrors);
+            if (!decoded) return fail("Invalid bodyBase64");
+            r.body = decoded.decoded;
+        } else if (body.isString()) {
             if (body.toString().size() > PayloadLimit) return fail("Request body exceeds limit");
             r.body = body.toString().toUtf8();
         } else if (body.isObject() || body.isArray()) {

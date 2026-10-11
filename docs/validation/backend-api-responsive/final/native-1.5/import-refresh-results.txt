@@ -1,0 +1,52 @@
+********* Start testing of BackendApiTest *********
+Config: Using QtTest library 6.8.3, Qt 6.8.3 (x86_64-little_endian-llp64 shared (dynamic) release build; by GCC 13.1.0), windows 11
+PASS   : BackendApiTest::initTestCase()
+QWARN  : BackendApiTest::nativeDialogFlowAndScreenshots() setGeometry: Unable to set geometry 1925x1152+8+32 (frame: 1941x1191+0+1) on QWidgetWindow/"mainWindowWindow" on "\\.\DISPLAY1". Resulting geometry: 1924x1152+8+32 (frame: 1940x1191+0+1) margins: 8, 31, 8, 8 minimum size: 1024x768 MINMAXINFO(maxSize=POINT(x=0, y=0), maxpos=POINT(x=0, y=0), maxtrack=POINT(x=0, y=0), mintrack=POINT(x=1552, y=1191)))
+QINFO  : BackendApiTest::nativeDialogFlowAndScreenshots() backend API import stage checker-created elapsed ms 70
+QINFO  : BackendApiTest::nativeDialogFlowAndScreenshots() backend API import stage requests-validated elapsed ms 72
+QINFO  : BackendApiTest::nativeDialogFlowAndScreenshots() backend API import stage store-imported elapsed ms 78
+QINFO  : BackendApiTest::nativeDialogFlowAndScreenshots() backend API import stage draft-loaded elapsed ms 81
+QINFO  : BackendApiTest::nativeDialogFlowAndScreenshots() backend API import stage lists-refreshed elapsed ms 82
+QINFO  : BackendApiTest::nativeDialogFlowAndScreenshots() backend API import stage checker-created elapsed ms 65
+QINFO  : BackendApiTest::nativeDialogFlowAndScreenshots() backend API import stage requests-validated elapsed ms 67
+QINFO  : BackendApiTest::nativeDialogFlowAndScreenshots() backend API import stage store-imported elapsed ms 75
+QINFO  : BackendApiTest::nativeDialogFlowAndScreenshots() backend API import stage draft-loaded elapsed ms 79
+QINFO  : BackendApiTest::nativeDialogFlowAndScreenshots() backend API import stage lists-refreshed elapsed ms 80
+PASS   : BackendApiTest::nativeDialogFlowAndScreenshots()
+QWARN  : BackendApiTest::nativeMergeFlowAndScreenshots() setGeometry: Unable to set geometry 1925x1152+8+32 (frame: 1941x1191+0+1) on QWidgetWindow/"mainWindowWindow" on "\\.\DISPLAY1". Resulting geometry: 1924x1152+8+32 (frame: 1940x1191+0+1) margins: 8, 31, 8, 8 minimum size: 1024x768 MINMAXINFO(maxSize=POINT(x=0, y=0), maxpos=POINT(x=0, y=0), maxtrack=POINT(x=0, y=0), mintrack=POINT(x=1552, y=1191)))
+QINFO  : BackendApiTest::nativeMergeFlowAndScreenshots() backend API import stage checker-created elapsed ms 74
+QINFO  : BackendApiTest::nativeMergeFlowAndScreenshots() backend API import stage requests-validated elapsed ms 77
+QINFO  : BackendApiTest::nativeMergeFlowAndScreenshots() backend API import stage store-imported elapsed ms 83
+QINFO  : BackendApiTest::nativeMergeFlowAndScreenshots() backend API import stage draft-loaded elapsed ms 86
+QINFO  : BackendApiTest::nativeMergeFlowAndScreenshots() backend API import stage lists-refreshed elapsed ms 87
+PASS   : BackendApiTest::nativeMergeFlowAndScreenshots()
+QINFO  : BackendApiTest::largeDefinitionResponsiveImport() large stage fixture ready 5554794
+QINFO  : BackendApiTest::largeDefinitionResponsiveImport() large stage fetch
+QINFO  : BackendApiTest::largeDefinitionResponsiveImport() large stage preview
+QINFO  : BackendApiTest::largeDefinitionResponsiveImport() large stage selected 2
+QINFO  : BackendApiTest::largeDefinitionResponsiveImport() large stage preparing 8
+QINFO  : BackendApiTest::largeDefinitionResponsiveImport() large stage submit
+QINFO  : BackendApiTest::largeDefinitionResponsiveImport() backend API import stage checker-created elapsed ms 58
+QINFO  : BackendApiTest::largeDefinitionResponsiveImport() backend API import stage requests-validated elapsed ms 141
+QINFO  : BackendApiTest::largeDefinitionResponsiveImport() backend API import stage store-imported elapsed ms 418
+QINFO  : BackendApiTest::largeDefinitionResponsiveImport() backend API import stage draft-loaded elapsed ms 423
+QINFO  : BackendApiTest::largeDefinitionResponsiveImport() backend API import stage lists-refreshed elapsed ms 427
+QINFO  : BackendApiTest::largeDefinitionResponsiveImport() large stage submitted true "" submit ms 461
+QINFO  : BackendApiTest::largeDefinitionResponsiveImport() large import bytes 5554794 select ms 2 settings ms 8 max GUI heartbeat gap ms 470 stage "prepare-and-submit" submit ms 461 ticks 59
+PASS   : BackendApiTest::largeDefinitionResponsiveImport()
+QINFO  : BackendApiTest::plainImportValidationRemainsAtomic() backend API import stage checker-created elapsed ms 88
+QINFO  : BackendApiTest::plainImportValidationRemainsAtomic() backend API import stage checker-created elapsed ms 85
+QINFO  : BackendApiTest::plainImportValidationRemainsAtomic() backend API import stage checker-created elapsed ms 92
+QINFO  : BackendApiTest::plainImportValidationRemainsAtomic() backend API import stage checker-created elapsed ms 98
+QINFO  : BackendApiTest::plainImportValidationRemainsAtomic() backend API import stage checker-created elapsed ms 93
+QINFO  : BackendApiTest::plainImportValidationRemainsAtomic() backend API import stage checker-created elapsed ms 101
+QINFO  : BackendApiTest::plainImportValidationRemainsAtomic() backend API import stage requests-validated elapsed ms 102
+QINFO  : BackendApiTest::plainImportValidationRemainsAtomic() backend API import stage store-imported elapsed ms 109
+QINFO  : BackendApiTest::plainImportValidationRemainsAtomic() backend API import stage draft-loaded elapsed ms 112
+QINFO  : BackendApiTest::plainImportValidationRemainsAtomic() backend API import stage lists-refreshed elapsed ms 113
+PASS   : BackendApiTest::plainImportValidationRemainsAtomic()
+PASS   : BackendApiTest::asynchronousImportCancellationAndContext()
+PASS   : BackendApiTest::documentationTabsRenderOnDemand()
+PASS   : BackendApiTest::cleanupTestCase()
+Totals: 8 passed, 0 failed, 0 skipped, 0 blacklisted, 8019ms
+********* Finished testing of BackendApiTest *********

@@ -1,0 +1,237 @@
+# Navigating Postman
+
+Postman has a variety of tools, views, and controls to help you manage your API projects. This guide is a high-level overview of Postman’s primary interface areas:
+
+![Postman app](https://assets.postman.com/postman-docs/v12/workspace-diagram-02-28-26-v2.png)
+
+The header enables you to create workspaces, explore the Postman API Network, search in Postman, view sync status and notifications, and access your settings, account, and [Postman plan](https://learning.postman.com/docs/billing/buying/).
+
+* ![Back Small icon](https://assets.postman.com/postman-docs/aether-icons/v12/icon-direction-back-small.svg#icon) **Go back** or ![Forward Small icon](https://assets.postman.com/postman-docs/aether-icons/v12/icon-direction-forward-small.svg#icon) **Go forward** — _(Available on the [Postman desktop app](https://learning.postman.com/docs/getting-started/installation/install-app/))_ Navigate backward and forward through pages you’ve visited within Postman.
+ 
+* ![Home icon](https://assets.postman.com/postman-docs/aether-icons/v12/icon-descriptive-home-stroke-small.svg#icon) **Home** — Open a menu to navigate Postman, including your personal [home page](https://learning.postman.com/docs/getting-started/basics/navigating-postman#home-page), Workspaces, [Application Inventory](https://learning.postman.com/docs/tests-and-scripts/test-applications/overview/), [API Catalog](https://learning.postman.com/docs/api-catalog/overview/), [Private API Network](https://learning.postman.com/docs/collaborating-in-postman/private-api-network/overview/), [Public API Network](https://learning.postman.com/docs/postman-api-network/explore/overview/), [Integrations](https://learning.postman.com/docs/integrations/available-integrations/postman-integrations), and [Reports](https://learning.postman.com/docs/reports/reports-overview/). Your home page includes your recently visited workspaces, resources for [your team](https://learning.postman.com/docs/administration/managing-your-team/manage-team-workspaces/) (if applicable), and links to explore the Public API Network.
+ 
+* **Workspaces** — Search for workspaces, view your recently visited workspaces, or [create a new workspace](https://learning.postman.com/docs/collaborating-in-postman/using-workspaces/create-workspaces/).
+ 
+* ![Search icon](https://assets.postman.com/postman-docs/aether-icons/action-search-stroke.svg#icon) **Search Postman** — Search all workspaces, collections, requests, APIs, flows, and teams in Postman. For more details on searching in Postman, see [Search Postman](https://learning.postman.com/docs/getting-started/basics/navigating-postman#search-postman).
+ 
+* **People in the Workspace** — Collaborators who are currently or have recently been in the workspace.
+ 
+* **Invite** — If you have an [Admin role](https://learning.postman.com/docs/administration/roles-and-permissions/#workspace-roles) on a workspace, you can invite other users to collaborate.
+ 
+* ![Notification icon](https://assets.postman.com/postman-docs/aether-icons/descriptive-notification-stroke.svg#icon) **Notifications** — View recent activity from your team, get notifications about Postman updates, and see pull requests, comment activity, and other important information.
+ 
+* ![Setting icon](https://assets.postman.com/postman-docs/aether-icons/descriptive-setting-stroke.svg#icon) **Settings** — Access [Postman settings](https://learning.postman.com/docs/getting-started/installation/settings/settings-overview/) and other Postman resources.
+ 
+* **Your avatar** — Access your [personal](https://learning.postman.com/docs/getting-started/installation/account/settings/) and [team settings](https://learning.postman.com/docs/administration/managing-your-team/team-settings/), such as active sessions for your account, your resource usage, billing, and other account management tools.
+ 
+
+### Home page
+
+The home page helps you get started, discover relevant content, and stay on top of important updates.
+
+* **Agent Mode** (if enabled) — Type or select a prompt from the recommendations. Clicking **Let’s Go** takes you to the latest visited workspace where you have edit access. Agent Mode opens and the prompt runs.
+ 
+* **Pick up where you left off** — View your most recently visited elements and starred workspaces.
+ 
+* **Needs your attention** — View the pending actions depending on your role:
+ 
+ * Team join requests — Open requests to join your team (or organization, if enabled).
+ * Requests for access — Open request for access to your collections and workspaces.
+ * Request to edit — Open requests to edit your collections and workspaces.
+ * PRs waiting for your review — Open pull requests that are waiting for your review.
+ * PRs opened by you — Your pull requests that are under review.
+* **Add Widgets** (Admin users only) — Add widgets to your home page to orient your team members and display important information.
+ 
+ * **ReadMe** — Help your teammates get started the right way. Add notes, links, and guidance to important workspaces or resources. This README appears on every team member’s homepage.
+ * **Announcements** — Share organization-wide updates, breaking changes, mandatory migrations, or reminders with your teammates on their homepage.
+
+### Search Postman
+
+To search in Postman, do the following:
+
+1. Click **Search Postman** in the header, then enter your search terms. You can also use the keyboard shortcut **⌘+K** or **Ctrl+K**. Search results contain an additional line of information such as the creator or last updated information to help you scan and identify relevant results.
+ 
+2. You can search for APIs in your [Private API Network](https://learning.postman.com/docs/collaborating-in-postman/private-api-network/overview/) using the **Private API Network** filter. A checkmark next to the results indicates they’re trusted internal APIs that are approved for use.
+ 
+3. You can filter the scope of your search by [workspace type](https://learning.postman.com/docs/collaborating-in-postman/using-workspaces/overview#workspace-types). Click the **Visibility** dropdown list under the search bar and select **Internal**, **Partner**, or **Public** to set the scope for your search.
+ 
+4. You can search for an element type within the selected workspace type. Click the **Type** dropdown list and select an element. The options available in the list depend on the selected workspace type.
+ 
+5. You can also use the **In**, **By**, **Tag**, and **Org** filters to narrow down results. When you select a filter, suggested values for each type of filter display in a dropdown list. You can select one or more values for each filter type.
+ 
+6. You can search within your active workspace or collection by selecting it from the options that display under the **Visibility** and **Type** dropdown lists. Click **Search Postman** and your current workspace is the first option. If you’re working in a collection when you search, then both your current workspace and the collection are displayed as options. You can also enter “in:” and select a workspace or collection.
+ 
+
+To search the [Postman API Network](https://learning.postman.com/docs/postman-api-network/overview/), click **Public** from the **Visibility** dropdown list and select an element in the **Type** dropdown list.
+
+For signed-out users, search results only include public resources.
+
+If you don’t find what you are looking for in the list of results, click **View all results** to view all the results on one page.
+
+### Command palette
+
+The command palette uses keystrokes and natural language to navigate features and interface elements in the search bar. For example, instead of pointing and clicking, you can enter “Open runner” to display a Collection Runner tab or enter “Create: New Mock” to create a new mock server.
+
+To use the Postman command palette, press **⌘+Shift+P** or **Ctrl+Shift+P**, or enter ”>” in the search bar, then enter an interface navigation command. The search bar expands to suggest features you may be looking for.
+
+The Postman sidebar provides access to the fundamental [elements of Postman](https://learning.postman.com/docs/getting-started/basics/postman-elements/).
+
+The sidebar groups elements into four tabs: Items, Services, History, and Local Files. Click a tab to switch to that set of elements.
+
+Each element offers more actions for you to choose from. Click an element in the sidebar and hover over an item to expose ![Options icon](https://assets.postman.com/postman-docs/aether-icons/action-options-stroke.svg#icon) **View more actions**. The options vary based on the element type.
+
+To delete or move multiple collections, folders, and requests inside a collection and in **History**, press and hold **⌘** or **Ctrl**, then select the items. For collections and their contents, you can also use [keyboard shortcuts](https://learning.postman.com/docs/getting-started/installation/settings/shortcut-settings/) for tasks like copying, pasting, and deleting.
+
+To create new instances of Postman elements, requests and workspaces, click **+** next to the sidebar’s search bar.
+
+To hide the sidebar, click ![Manage icon](https://assets.postman.com/postman-docs/aether-icons/descriptive-manage-stroke.svg#icon) in the [footer](https://learning.postman.com/docs/getting-started/basics/navigating-postman#footer) and deselect **Left Sidebar**.
+
+By default, the sidebar shows only **Collections**, **Environments**, **Documents**, **Specs**, **SDKs**, **Datasets**, and **Flows**. You can add other elements to the sidebar. To add or remove an element to the sidebar, do the following:
+
+1. In the sidebar, click the ![Options icon](https://assets.postman.com/postman-docs/aether-icons/action-options-stroke.svg#icon) menu and choose **Customize sidebar**.
+2. In **Workspace settings**, choose **Restore panel** or **Delete panel** next to the element you want to change.
+
+If you have admin privileges in other types of workspaces, you can choose which elements to make visible in the sidebar for all members in a workspace.
+
+To view all the elements you created in one place, click your avatar in the Postman header, then click **View Profile**.
+
+### History
+
+To access the requests you’ve made, click the ![History icon](https://assets.postman.com/postman-docs/aether-icons/descriptive-history-stroke.svg#icon) **History tab** in the sidebar. When you’re signed in to Postman, your history [syncs](https://learning.postman.com/docs/getting-started/basics/syncing/) across your devices.
+
+Click a request to open it again in a new tab. To select more than one request, press and hold **⌘** or **Ctrl**, then select the requests.
+
+Your history also includes collection runs, mocks, and simulations. [Collection runs](https://learning.postman.com/docs/tests-and-scripts/running-collections/intro-to-collection-runs/) are a summarized version of the run and aren’t logged as single requests. Each time you start a [mock](https://learning.postman.com/docs/design-apis/mock-apis/mock-server-calls#view-mock-history) or [simulation](https://learning.postman.com/docs/design-apis/simulate-conditions#view-simulation-history), the run is added to your history.
+
+When you make requests in a [shared workspace](https://learning.postman.com/docs/collaborating-in-postman/using-workspaces/create-workspaces/), your request history is visible to you but not to other team members in the workspace.
+
+#### Clearing your history
+
+To remove all requests from your history, click ![Options icon](https://assets.postman.com/postman-docs/aether-icons/action-options-stroke.svg#icon) **View more actions** next to the History search bar, then click **Clear all**.
+
+#### Saving responses in history
+
+To save request responses in your history, click ![History icon](https://assets.postman.com/postman-docs/aether-icons/descriptive-history-stroke.svg#icon) **History**, then click ![Options icon](https://assets.postman.com/postman-docs/aether-icons/action-options-stroke.svg#icon) **View more actions** and turn on **Save Responses**.
+
+You must also turn on **Save Responses** to [share an HTTP request and its response](https://learning.postman.com/docs/collaborating-in-postman/sharing/#share-a-request-with-its-response) from your request’s history with collaborators. If this is turned off when you send a request, you won’t be able to view or share the response from your request’s history.
+
+## Workbench
+
+Whether you’re working with a collection, an API, or another element type, the Postman workbench is where you do the majority of your work. [Tabs](https://learning.postman.com/docs/getting-started/basics/navigating-postman#tabs) enable you to organize your work, while the [right sidebar](https://learning.postman.com/docs/getting-started/basics/navigating-postman#right-sidebar) gives you access to element-specific tools like comments. The [environment selector and variables pane](https://learning.postman.com/docs/getting-started/basics/navigating-postman#environment-selector-and-variables-pane) enable you to manage variables.
+
+### Tabs
+
+Tabs let you organize and work between requests.
+
+This section describes how tabs work in the Postman desktop app. By default, tabs in the Postman web app work this way as well. You can choose to use browser tabs instead, which enables you to use a different tab for each open Postman element. For more information, see [Browser tabs in the Postman web app](https://learning.postman.com/docs/getting-started/basics/navigating-postman#browser-tabs-in-the-postman-web-app).
+
+#### Opening a new tab
+
+To open a new tab, click ![Add icon](https://assets.postman.com/postman-docs/aether-icons/v12/icon-action-add-stroke.svg#icon) **Create new request** in the workbench.
+
+You can also press **⌘+T** or **Ctrl+T** to open a new tab.
+
+If you open a request and don’t edit or send it, then open another request, the second tab replaces the first tab. When the tab is in preview mode, it displays in italics.
+
+You can set whether Postman opens requests and other sidebar items in new tabs. Click ![Setting icon](https://assets.postman.com/postman-docs/aether-icons/descriptive-setting-stroke.svg#icon) **Settings** in the header and select **App settings**. In the **General** tab under **User interface**, turn on or off the **Always open sidebar item in new tab** setting.
+
+#### Saving or discarding changes
+
+If a tab has unsaved changes, Postman displays a dot next to the tab name. Click ![Save icon](https://assets.postman.com/postman-docs/aether-icons/v12/icon-action-save-stroke.svg#icon) **Save** to save the changes. To discard changes, click ![Close icon](https://assets.postman.com/postman-docs/aether-icons/v12/icon-action-close-stroke.svg#icon) and click **Don’t save**.
+
+#### Renaming and linking elements
+
+To rename an element, click the element’s name and enter a new name.
+
+You can also click a collection or its elements (folders, requests, and examples) in the sidebar and press the **Enter** or **Return** key to rename it.
+
+To copy a link to an element to the clipboard, click ![Link icon](https://assets.postman.com/postman-docs/aether-icons/v12/icon-action-link-stroke.svg#icon) **Copy link**. Or click **Share** to invite others to your workspace and view the element. To learn more about inviting people to collaborate in a workspace, see [Share workspaces](https://learning.postman.com/docs/collaborating-in-postman/using-workspaces/internal-workspaces/manage-workspaces/#share-workspaces).
+
+#### Viewing conflicts
+
+If you’re making changes to the same request in two different tabs, the tab alerts you to a conflict before you can save the changes. Clicking the tab displays a message that the request was modified since the last time you opened it. When you save your changes, you can choose override the previous change or save the request as a new one.
+
+#### Managing tabs
+
+You can have many tabs open at the same time. To rearrange your open tabs, click and drag them in the desired order.
+
+To manage your open tabs, right-click the open tab to activate a menu with action options:
+
+* **New Request** — Creates a new request.
+* **Duplicate Tab** — _(Available on the [Postman desktop app](https://learning.postman.com/docs/getting-started/installation/install-app/))_ Duplicates the current tab. This doesn’t create a copy of the request, so when you duplicate a tab any edits you make are reflected in the original request.
+* **Close Tab** — Closes the current tab. If the tab has unsaved changes, Postman asks if you want to save before closing.
+* **Force Close Tab** — Closes the current tab without saving any changes.
+* **Close Other Tabs** — Closes all tabs except the one you’re working in.
+* **Close All Tabs** — Closes all tabs. If any tabs contain unsaved changes, Postman will ask if you want to save before closing.
+* **Force Close All Tabs** — Closes all tabs without saving any changes.
+* **Reveal in Sidebar** — Opens the element in the sidebar.
+
+**Closing unsaved tabs.** You can set whether Postman asks you to save when you close a tab that has changes. Click ![Setting icon](https://assets.postman.com/postman-docs/aether-icons/descriptive-setting-stroke.svg#icon) **Settings** in the header and select **App settings**. In the **General** tab under **User interface**, turn on or off the **Always ask when closing unsaved tabs** setting.
+
+#### Tab search
+
+To search open tabs or access recently closed tabs, click ![Down icon](https://assets.postman.com/postman-docs/aether-icons/v12/icon-direction-down.svg#icon) **Search tabs** in the workbench, or press **Shift+⌘+A** or **Shift+Ctrl+A**. Enter a search term to filter the list of open tabs. Click a tab in the list to open it.
+
+#### Browser tabs in the Postman web app
+
+By default, the Postman web app uses in-app tabs like the Postman desktop app does. You can optionally choose to use browser tabs instead. When enabled, there’s only one collection overview or request in the main work area at a time, and you can open more Postman elements in new browser tabs. This lets you to work across workspaces or to use different environments in the same workspace.
+
+To remove tabs in the Postman web app, click ![Setting icon](https://assets.postman.com/postman-docs/aether-icons/v12/icon-descriptive-setting-stroke.svg#icon) **Settings** in the header, then select **App settings**. In the **General** tab, turn on **Remove tabs** in the **User interface** section.
+
+If you’ve saved changes to a request, when you click a new element Postman opens it in the main work area. If the request has unsaved changes, Postman prompts you to save or discard your changes.
+
+To open a workspace, environment, or request in a new browser tab, press and hold **⌘+Shift** or **Ctrl+Shift** and click the element you want to open.
+
+To open an in-app link in a new browser tab, press and hold **⌘** or **Ctrl** and click the link you want to open.
+
+#### Environment selector and variables pane
+
+The environment selector enables you to choose which [environment](https://learning.postman.com/docs/use/send-requests/variables/managing-environments/) to use in your work. Click an environment from the menu to set it as the active environment, which gives you access to the variables in that environment. You can [pin environments](https://learning.postman.com/docs/use/send-requests/variables/pinned-environments/) to collections to show other Postman users which environments work with that collection.
+
+You can also click ![Add icon](https://assets.postman.com/postman-docs/aether-icons/v12/icon-action-add-stroke.svg#icon) **Create environment** in the environment selector to create a new environment and set it as the active environment.
+
+Use the variables pane to view the variables and vault secrets used in and that you can access from your Postman elements. Click ![Variable list icon](https://assets.postman.com/postman-docs/aether-icons/v12/icon-descriptive-variableList-stroke.svg#icon) **Variables** in the upper-right of the workbench to open the variables pane. To learn more about the variables pane, see [Viewing and editing variables in an element](https://learning.postman.com/docs/use/send-requests/variables/view-variables/).
+
+The right sidebar gives you access to more tools, including comments, code snippets, and request information, based on which kind of Postman element you choose.
+
+| Icon | Tool | Available for | Description |
+| --- | --- | --- | --- |
+| ![Ask Ai Chat icon](https://assets.postman.com/postman-docs/aether-icons/v12/icon-descriptive-ask-ai-chat.svg#icon) | **AI** | All Postman elements | Use Agent Mode. |
+| ![Variable list icon](https://assets.postman.com/postman-docs/aether-icons/v12/icon-descriptive-variableList-stroke.svg#icon) | **Variables in request** | All Postman elements | Review the variables in the current request. |
+| ![Merge icon](https://assets.postman.com/postman-docs/aether-icons/action-merge-stroke.svg#icon) | **Pull Requests** | Collections, environments | View any [pull requests](https://learning.postman.com/docs/collaborating-in-postman/using-version-control/creating-pull-requests/) for a Postman element. |
+| ![Fork icon](https://assets.postman.com/postman-docs/aether-icons/v12/icon-action-fork-stroke.svg#icon) | **Forks** | Collections, environments | View any [forks](https://learning.postman.com/docs/collaborating-in-postman/using-version-control/forking-elements/) of a Postman element. |
+| ![Info icon](https://assets.postman.com/postman-docs/aether-icons/v12/icon-state-info-stroke.svg#icon) | **Info** | All Postman elements | View element details, including its ID, when it was created, who created it, and more. |
+| ![Comments icon](https://assets.postman.com/postman-docs/aether-icons/v12/icon-action-comments-stroke.svg#icon) | **Comments** | Collections, requests, specifications | Leave [comments](https://learning.postman.com/docs/collaborating-in-postman/comments/) on a specific part of a request or an API. |
+| ![Code icon](https://assets.postman.com/postman-docs/aether-icons/v12/icon-descriptive-code-stroke.svg#icon) | **Code** | Requests | Generate [code snippets](https://learning.postman.com/docs/use/send-requests/create-requests/generate-code-snippets/) in a variety of languages and frameworks that you can use in other apps. |
+| ![Docs icon](https://assets.postman.com/postman-docs/aether-icons/v12/icon-entity-docs-stroke.svg#icon) | **Live Preview** | Specifications | Preview the documentation for your specification in your workspace. |
+| ![Changelog icon](https://assets.postman.com/postman-docs/v12/icon-changelog-v12.jpg#icon) | **Changelog** | Collections, specifications | Use the changelog to see changes that you and your collaborators have made in [collections](https://learning.postman.com/docs/use/use-collections/manage-collections/#use-the-changelog) and [specifications](https://learning.postman.com/docs/design-apis/overview/). |
+| ![Activity feed icon](https://assets.postman.com/postman-docs/aether-icons/v12/icon-descriptive-activityFeed-stroke.svg#icon) | **Activity feed** | Monitors | View the activity feed for a [monitor](https://learning.postman.com/docs/monitoring-your-api/intro-monitors/). |
+| ![Unary method icon](https://assets.postman.com/postman-docs/aether-icons/v12/icon-descriptive-unaryMethod-stroke.svg#icon) | **Flow Element Info** | Flows | View the input and output of a single block. |
+| ![Release icon](https://assets.postman.com/postman-docs/aether-icons/descriptive-release-stroke.svg#icon) | **Released Versions** | Flows | View your released flows. |
+| ![Execution Error icon](https://assets.postman.com/postman-docs/aether-icons/state-execution-error-stroke.svg#icon) | **Execution issues** | Flows | View a flow’s execution issues, if any. |
+
+The footer on the bottom of Postman enables you to find and replace text, open the Console, capture requests and cookies, and access several other tools.
+
+| Icon | Element | Description |
+| --- | --- | --- |
+| | **Local View** and **Switch to Local** | Toggles between the view of files on your local machine or the Postman Cloud when using [Native Git](https://learning.postman.com/docs/use/native-git/overview/). |
+| | **Connect to Git** | _(Available on the [Postman desktop app](https://learning.postman.com/docs/getting-started/installation/install-app/) with [Native Git](https://learning.postman.com/docs/use/native-git/overview/))_ Connect to a Git repository. |
+| ![Console icon](https://assets.postman.com/postman-docs/aether-icons/v12/icon-descriptive-console-stroke.svg#icon) | **Console** | [Inspect and debug](https://learning.postman.com/docs/use/send-requests/response-data/troubleshooting-api-requests/#debugging-in-the-console) your Postman requests. |
+| ![Terminal icon](https://assets.postman.com/postman-docs/aether-icons/v12/icon-descriptive-terminal-stroke.svg#icon) | **Terminal** | _(Available on the [Postman desktop app](https://learning.postman.com/docs/getting-started/installation/install-app/) with [Native Git](https://learning.postman.com/docs/use/native-git/overview/))_ Open a terminal in your local Postman environment. |
+| ![Branch icon](https://assets.postman.com/postman-docs/aether-icons/v12/icon-descriptive-branch-stroke.svg#icon) | **Git branch icon** | For APIs using a Git repository, switch branches and open the **Source Control** pane. |
+| ![Success icon](https://assets.postman.com/postman-docs/aether-icons/v12/icon-state-success-stroke.svg#icon) | **Desktop Agent** (or the currently selected agent) | _(Available on the [Postman web app](https://learning.postman.com/docs/getting-started/installation/install-app/#use-the-postman-web-app))_ Displays the currently selected [Postman Agent](https://learning.postman.com/docs/getting-started/basics/about-postman-agent/). Click to switch between the Cloud Agent, Desktop Agent, Browser Agent, or Interceptor Agent, or toggle **Auto-select** to let Postman choose the best agent for your requests. |
+| | **Globals** | View your global variables. |
+| | **Vault** | Store vault secrets in your [Postman Vault](https://learning.postman.com/docs/use/postman-vault/postman-vault-secrets/). Choose your Postman Local Vault or Postman Shared Vault. |
+| | **Library** | Click to access your [Postman Library](https://learning.postman.com/docs/use/postman-library/overview/) packages or components. |
+| | **Tools** | Displays the following tools:
+* ![Run icon](https://assets.postman.com/postman-docs/aether-icons/v12/icon-action-run-stroke.svg#icon) **Runner** — Open the [Collection Runner](https://learning.postman.com/docs/tests-and-scripts/running-collections/intro-to-collection-runs/).
+* ![Open web icon](https://assets.postman.com/postman-docs/aether-icons/v12/icon-action-openWeb-stroke.svg#icon) **Browser** — _(Available on the [Postman desktop app](https://learning.postman.com/docs/getting-started/installation/install-app/))_ Open the [Postman Browser Tool](https://learning.postman.com/docs/use/capturing-request-data/browser-tool/overview) to interact with web applications directly inside Postman and capture network traffic.
+* ![Capture icon](https://assets.postman.com/postman-docs/aether-icons/v12/icon-action-capture-stroke.svg#icon) **Proxy** — _(Available on the [Postman desktop app](https://learning.postman.com/docs/getting-started/installation/install-app/))_ Start the [Postman proxy](https://learning.postman.com/docs/use/capturing-request-data/capture-overview/).
+* ![Cookie icon](https://assets.postman.com/postman-docs/aether-icons/v12/icon-descriptive-cookie-stroke.svg#icon) **Cookies** — View, manage, and sync [cookies](https://learning.postman.com/docs/use/send-requests/response-data/cookies/).
+* ![Search icon](https://assets.postman.com/postman-docs/aether-icons/v12/icon-action-search-stroke.svg#icon) **Find and replace** — _(Available on the [Postman desktop app](https://learning.postman.com/docs/getting-started/installation/install-app/))_ Search the current workspace. You can also use the shortcuts **⌘+Shift+F** or **Ctrl+Shift+F**. Enter your search string then click **Find**. You can search for all elements, or restrict your search to specific elements. You can also replace results that match your search string with a new string.
+* ![Delete icon](https://assets.postman.com/postman-docs/aether-icons/v12/icon-action-delete-stroke.svg#icon) **Trash** — Recover or permanently delete any deleted collections.
+
+ |
+| ![Manage icon](https://assets.postman.com/postman-docs/aether-icons/v12/icon-descriptive-manage-stroke.svg#icon) | **Layout** | Change the visibility and layout of Postman. |
+| ![Left Sidebar Visible icon](https://assets.postman.com/postman-docs/aether-icons/v12/icon-state-left-sidebar-visible-stroke.svg#icon) | **Toggle left sidebar** | Close or reopen the left [sidebar](https://learning.postman.com/docs/getting-started/basics/navigating-postman#sidebar). |
+| ![Right Sidebar Visible icon](https://assets.postman.com/postman-docs/aether-icons/v12/icon-state-right-sidebar-visible-stroke.svg#icon) | **Toggle right sidebar** | Close or reopen the right sidebar. |

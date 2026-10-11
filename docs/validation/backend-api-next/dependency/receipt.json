@@ -1,0 +1,9 @@
+{
+  "library": "yaml-cpp",
+  "version": "0.8.0",
+  "commit": "f7320141120f720aecc4c32be25586e7da9eb978",
+  "url": "https://codeload.github.com/jbeder/yaml-cpp/tar.gz/f7320141120f720aecc4c32be25586e7da9eb978",
+  "sha256": "2fd3bf695ccc056835a70dd6d3046312cc1004e8338b8b5c91646918a27b7ef6",
+  "bytes": 1018426,
+  "source": ".deps/openapi/yaml-cpp-f7320141120f720aecc4c32be25586e7da9eb978"
+}

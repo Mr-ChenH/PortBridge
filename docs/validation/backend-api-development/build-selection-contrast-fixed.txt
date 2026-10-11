@@ -1,0 +1,12 @@
+[0/2] Re-checking globbed directories...
+[1/13] Automatic MOC for target portbridge_ui
+[2/12] Building CXX object CMakeFiles/portbridge_ui.dir/src/ui/backend_api_import_dialog.cpp.obj
+[3/12] Linking CXX static library libportbridge_ui.a
+[4/12] Linking CXX executable PortBridge.exe
+[5/12] Linking CXX executable test_workflow_ui.exe
+[6/12] Linking CXX executable test_workflow_integration.exe
+[7/12] Linking CXX executable test_ui.exe
+[8/12] Linking CXX executable test_workflow_e2e.exe
+[9/12] Linking CXX executable test_protocol_debug.exe
+[10/12] Linking CXX executable test_http_projects.exe
+[11/12] Linking CXX executable test_backend_api.exe

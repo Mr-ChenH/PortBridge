@@ -1,0 +1,11 @@
+********* Start testing of BackendApiTest *********
+Config: Using QtTest library 6.8.3, Qt 6.8.3 (x86_64-little_endian-llp64 shared (dynamic) release build; by GCC 13.1.0), windows 11
+PASS   : BackendApiTest::initTestCase()
+QINFO  : BackendApiTest::nativeMergeFlowAndScreenshots() Native merge capture: dark requested QSize(1440, 1000) actual QSize(1440, 1000) available QRect(0,0 1920x1032) frame QRect(8,0 1440x1031) scale "1" devicePixelRatio 1
+QINFO  : BackendApiTest::nativeMergeFlowAndScreenshots() Native merge capture: dark requested QSize(1024, 768) actual QSize(1024, 768) available QRect(0,0 1920x1032) frame QRect(8,0 1024x799) scale "1" devicePixelRatio 1
+QINFO  : BackendApiTest::nativeMergeFlowAndScreenshots() Native merge capture: light requested QSize(1440, 1000) actual QSize(1440, 1000) available QRect(0,0 1920x1032) frame QRect(8,0 1440x1031) scale "1" devicePixelRatio 1
+QINFO  : BackendApiTest::nativeMergeFlowAndScreenshots() Native merge capture: light requested QSize(1024, 768) actual QSize(1024, 768) available QRect(0,0 1920x1032) frame QRect(8,0 1024x799) scale "1" devicePixelRatio 1
+PASS   : BackendApiTest::nativeMergeFlowAndScreenshots()
+PASS   : BackendApiTest::cleanupTestCase()
+Totals: 3 passed, 0 failed, 0 skipped, 0 blacklisted, 2412ms
+********* Finished testing of BackendApiTest *********

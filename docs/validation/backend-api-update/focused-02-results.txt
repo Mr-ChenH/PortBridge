@@ -1,0 +1,23 @@
+********* Start testing of BackendApiTest *********
+Config: Using QtTest library 6.8.3, Qt 6.8.3 (x86_64-little_endian-llp64 shared (dynamic) release build; by GCC 13.1.0), windows 11
+PASS   : BackendApiTest::initTestCase()
+QWARN  : BackendApiTest::importedFoldersAndGroupedLibrary() This plugin does not support propagateSizeHints()
+QWARN  : BackendApiTest::importedFoldersAndGroupedLibrary() This plugin does not support propagateSizeHints()
+FAIL!  : BackendApiTest::importedFoldersAndGroupedLibrary() Compared values are not the same
+   Actual   (page.exportDraft(&error) .value("documentation") .toObject() .value("path") .toString()): "/a"
+   Expected (QString("/c"))                                                                          : "/c"
+C:/Users/threeTeeth/workSpace/github/PortBridge/tests/test_backend_api_updates.hpp(58) : failure location
+QWARN  : BackendApiTest::legacyCategoriesRepairIsAtomic() This plugin does not support propagateSizeHints()
+QWARN  : BackendApiTest::legacyCategoriesRepairIsAtomic() This plugin does not support propagateSizeHints()
+PASS   : BackendApiTest::legacyCategoriesRepairIsAtomic()
+FAIL!  : BackendApiTest::updateSnapshotReportsRetentionAccurately() Compared values are not the same
+   Actual   (plan.removed): 0
+   Expected (1)           : 1
+C:/Users/threeTeeth/workSpace/github/PortBridge/tests/test_backend_api_updates.hpp(199) : failure location
+PASS   : BackendApiTest::directUpdatePreservesExecutionAndToken()
+QWARN  : BackendApiTest::nativeMergeFlowAndScreenshots() This plugin does not support propagateSizeHints()
+PASS   : BackendApiTest::nativeMergeFlowAndScreenshots()
+PASS   : BackendApiTest::plainImportValidationRemainsAtomic()
+PASS   : BackendApiTest::cleanupTestCase()
+Totals: 6 passed, 2 failed, 0 skipped, 0 blacklisted, 3556ms
+********* Finished testing of BackendApiTest *********

@@ -1,0 +1,16 @@
+********* Start testing of BackendApiAdvancedTest *********
+Config: Using QtTest library 6.8.3, Qt 6.8.3 (x86_64-little_endian-llp64 shared (dynamic) release build; by GCC 13.1.0), windows 11
+PASS   : BackendApiAdvancedTest::initTestCase()
+PASS   : BackendApiAdvancedTest::oauthProviderBindingAndRefreshEndpoint()
+PASS   : BackendApiAdvancedTest::oauthAuthorizationParametersUnique()
+FAIL!  : BackendApiAdvancedTest::multipartCredentialsMaskedBeforeEncoding() 'error.contains(QStringLiteral("已遮蔽"))' returned FALSE. ()
+C:/Users/threeTeeth/workSpace/github/PortBridge/tests/test_backend_api_audit_regressions.hpp(171) : failure location
+PASS   : BackendApiAdvancedTest::sensitiveSchemaConstantsMasked()
+PASS   : BackendApiAdvancedTest::mergePolicyValidationAndNativeDefaults()
+PASS   : BackendApiAdvancedTest::swaggerCollectionFormats()
+PASS   : BackendApiAdvancedTest::multipleOfDecimalPrecisionAndMediaTypes()
+QWARN  : BackendApiAdvancedTest::syncIntervalEditorRequiresPause() This plugin does not support propagateSizeHints()
+PASS   : BackendApiAdvancedTest::syncIntervalEditorRequiresPause()
+PASS   : BackendApiAdvancedTest::cleanupTestCase()
+Totals: 9 passed, 1 failed, 0 skipped, 0 blacklisted, 1986ms
+********* Finished testing of BackendApiAdvancedTest *********

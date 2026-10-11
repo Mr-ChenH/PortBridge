@@ -1,0 +1,30 @@
+[0/2] Re-checking globbed directories...
+[1/16] Automatic MOC for target portbridge_ui
+[2/15] Building CXX object CMakeFiles/portbridge_ui.dir/src/ui/openapi_document.cpp.obj
+[3/15] Linking CXX static library libportbridge_ui.a
+[4/15] Automatic MOC for target test_backend_api
+FAILED: test_backend_api_autogen/timestamp test_backend_api_autogen/mocs_compilation.cpp C:/Users/threeTeeth/workSpace/github/PortBridge/build/workflow-product/test_backend_api_autogen/timestamp C:/Users/threeTeeth/workSpace/github/PortBridge/build/workflow-product/test_backend_api_autogen/mocs_compilation.cpp 
+C:\WINDOWS\system32\cmd.exe /C "cd /D C:\Users\threeTeeth\workSpace\github\PortBridge\build\workflow-product && "C:\Program Files\CMake\bin\cmake.exe" -E cmake_autogen C:/Users/threeTeeth/workSpace/github/PortBridge/build/workflow-product/CMakeFiles/test_backend_api_autogen.dir/AutogenInfo.json Release && "C:\Program Files\CMake\bin\cmake.exe" -E touch C:/Users/threeTeeth/workSpace/github/PortBridge/build/workflow-product/test_backend_api_autogen/timestamp && "C:\Program Files\CMake\bin\cmake.exe" -E cmake_transform_depfile Ninja gccdepfile C:/Users/threeTeeth/workSpace/github/PortBridge C:/Users/threeTeeth/workSpace/github/PortBridge C:/Users/threeTeeth/workSpace/github/PortBridge/build/workflow-product C:/Users/threeTeeth/workSpace/github/PortBridge/build/workflow-product C:/Users/threeTeeth/workSpace/github/PortBridge/build/workflow-product/test_backend_api_autogen/deps C:/Users/threeTeeth/workSpace/github/PortBridge/build/workflow-product/CMakeFiles/d/4aab15386a7b57de2d9e91a39e4560b602e13a04e4e32e5c52ca1b9fbaf12f52.d"
+
+AutoMoc subprocess error
+------------------------
+The moc process failed to compile
+  "SRC:/tests/test_backend_api.cpp"
+into
+  "SRC:/build/workflow-product/test_backend_api_autogen/include/test_backend_api.moc"
+included by
+  "SRC:/tests/test_backend_api.cpp"
+Process failed with return value 1
+
+Command
+-------
+C:/Qt/6.8.3/mingw_64/bin/moc.exe -DMINGW_HAS_SECURE_API=1 -DNODE_EDITOR_STATIC "-DPORTBRIDGE_TEST_SOURCE_DIR=\"C:/Users/threeTeeth/workSpace/github/PortBridge\"" -DQT_CORE_LIB -DQT_GUI_LIB -DQT_NETWORK_LIB -DQT_NO_DEBUG -DQT_OPENGL_LIB -DQT_SERIALPORT_LIB "-DQT_TESTCASE_BUILDDIR=\"C:/Users/threeTeeth/workSpace/github/PortBridge/build/workflow-product\"" "-DQT_TESTCASE_SOURCEDIR=\"C:/Users/threeTeeth/workSpace/github/PortBridge\"" -DQT_TESTLIB_LIB -DQT_WIDGETS_LIB -DUNICODE -DWIN32 -DWIN64 -D_ENABLE_EXTENDED_ALIGNED_STORAGE -D_UNICODE -D_WIN64 -IC:/Users/threeTeeth/workSpace/github/PortBridge/include -IC:/Users/threeTeeth/workSpace/github/PortBridge/src -IC:/Users/threeTeeth/workSpace/github/PortBridge/.deps/workflow-research/nodeeditor-7c6341a66a8e46b8988140b9e60d892b6a3560b3/include -IC:/Qt/6.8.3/mingw_64/include/QtCore -IC:/Qt/6.8.3/mingw_64/include -IC:/Qt/6.8.3/mingw_64/mkspecs/win32-g++ -IC:/Users/threeTeeth/workSpace/github/PortBridge/.deps/qtserialport-install/include/QtSerialPort -IC:/Users/threeTeeth/workSpace/github/PortBridge/.deps/qtserialport-install/include -IC:/Qt/6.8.3/mingw_64/include/QtWidgets -IC:/Qt/6.8.3/mingw_64/include/QtGui -IC:/Qt/6.8.3/mingw_64/include/QtOpenGL -IC:/Qt/6.8.3/mingw_64/include/QtNetwork -IC:/Qt/6.8.3/mingw_64/include/QtTest -IC:/Qt/Tools/mingw1310_64/lib/gcc/x86_64-w64-mingw32/13.1.0/include/c++ -IC:/Qt/Tools/mingw1310_64/lib/gcc/x86_64-w64-mingw32/13.1.0/include/c++/x86_64-w64-mingw32 -IC:/Qt/Tools/mingw1310_64/lib/gcc/x86_64-w64-mingw32/13.1.0/include/c++/backward -IC:/Qt/Tools/mingw1310_64/lib/gcc/x86_64-w64-mingw32/13.1.0/include -IC:/Qt/Tools/mingw1310_64/lib/gcc/x86_64-w64-mingw32/13.1.0/include-fixed -IC:/Qt/Tools/mingw1310_64/x86_64-w64-mingw32/include --include C:/Users/threeTeeth/workSpace/github/PortBridge/build/workflow-product/test_backend_api_autogen/moc_predefs.h --output-dep-file -o C:/Users/threeTeeth/workSpace/github/PortBridge/build/workflow-product/test_backend_api_autogen/include/test_backend_api.moc C:/Users/threeTeeth/workSpace/github/PortBridge/tests/test_backend_api.cpp
+
+Output
+------
+C:/Users/threeTeeth/workSpace/github/PortBridge/tests/test_backend_api.cpp:371:1: error: Not a signal or slot declaration
+
+[5/15] Linking CXX executable PortBridge.exe
+[6/15] Linking CXX executable test_workflow_ui.exe
+[7/15] Linking CXX executable test_ui.exe
+ninja: build stopped: subcommand failed.

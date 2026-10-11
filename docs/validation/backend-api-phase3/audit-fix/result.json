@@ -1,0 +1,49 @@
+{
+  "auditFindingsFixed": true,
+  "fixedFindingIds": [
+    "F01",
+    "F02",
+    "F03",
+    "F04",
+    "F05",
+    "F06",
+    "F07",
+    "F08",
+    "F09",
+    "F10",
+    "F11"
+  ],
+  "originalPhase3PlanComplete": false,
+  "remainingOriginalScope": [
+    "client credentials grant",
+    "password grant",
+    "device authorization grant"
+  ],
+  "fullCTestSuitesPassed": 12,
+  "advancedTestsPassed": 22,
+  "sessionTestsPassed": 28,
+  "softwareScales": [
+    "1",
+    "1.25",
+    "1.5"
+  ],
+  "nativeFlowsPassed": true,
+  "fastapiAcceptancePassed": true,
+  "sourcesUnchanged": true,
+  "applicationUnchanged": true,
+  "sourceInputsVerified": 108,
+  "archive": "PortBridge-backend-api-3-audit-fix-windows-x64.zip",
+  "archiveSha256": "9a4debe28b88ff5f726b91970fbd9d7a6fe0f862fb9451ad0f692d2ba1cf505a",
+  "packageVerified": true,
+  "packageFilesHashed": 4915,
+  "previousPackagesPreserved": true,
+  "historicalEvidencePreserved": true,
+  "newEvidenceDirectory": "docs/validation/backend-api-phase3/audit-fix",
+  "commitPushPublicationPerformed": false,
+  "sha256": {
+    "final/result.json": "a0c1b58d7f64fa1ad7af3688af14d8ddd70bcd9da7877123b340cfb15750ba96",
+    "probe-after/fix-result.json": "7f2749f1f252c9652693c69531eabc1dfc3b9686a3aabe6cdc1d00be026d76be",
+    "package-receipt.json": "6cc6f3a048154cc3480627b6282d9d01c6768366d9f6a5823e6a231db9af0711",
+    "framework-fastapi/result.json": "e6ec8aa10d68840f9eabac6bc7231c5ddf8411670e69be7fc9bad7a78b36ff90"
+  }
+}

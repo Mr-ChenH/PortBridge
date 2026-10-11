@@ -1,0 +1,24 @@
+{
+  "id": "f8426308-04c6-453b-a406-ae9e0c800770",
+  "ok": true,
+  "result": {
+    "workers": [],
+    "counts": {
+      "retained": 6,
+      "released": 17
+    },
+    "page": {
+      "limit": 100,
+      "total": 0,
+      "hasMore": false,
+      "nextCursor": null
+    },
+    "scope": {
+      "run": "run_567504a3704a",
+      "source": "flag"
+    }
+  },
+  "_meta": {
+    "runtimeId": "275371c7-0724-40a7-8e1c-8d1af644b01c"
+  }
+}

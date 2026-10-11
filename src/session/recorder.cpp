@@ -34,10 +34,38 @@ QByteArray frame(const DataRecord& r) {
     b.append(r.peer.address.data(), qsizetype(r.peer.address.size())); if (n) b.append(reinterpret_cast<const char*>(r.payload->data()), qsizetype(n)); return b;
 }
 QByteArray footer(const CaptureInfo& c) { QByteArray b("DONE", 4); put(b, 24, 4); put(b, c.records, 8); put(b, c.bytes, 8); put(b, c.complete, 1); put(b, 0, 7); return b; }
-bool writeCatalog(const CaptureInfo& c) {
-    QSaveFile f(detail::text(c.path) + ".meta.json"); if (!f.open(QIODevice::WriteOnly)) return false;
+std::mutex& captureCatalogIoMutex() {
+    // QFile readers on Windows can prevent QSaveFile from replacing an open
+    // sidecar. Coordinate the short bounded read with commits across Recorder
+    // instances, independently of the recording queue and statistics mutex.
+    static std::mutex mutex;
+    return mutex;
+}
+bool writeCatalog(const CaptureInfo& c, QString* error = nullptr) {
     const auto data = QJsonDocument(QJsonObject{{"schemaVersion", 1}, {"path", detail::text(c.path)}, {"startedUs", QString::number(c.startedUs)}, {"durationUs", QString::number(c.durationUs)}, {"bytes", QString::number(c.bytes)}, {"records", QString::number(c.records)}, {"complete", c.complete}, {"error", detail::text(c.error)}, {"transportSummary", detail::text(c.transportSummary)}}).toJson();
-    return f.write(data) == data.size() && f.commit();
+    // A Windows file watcher or antivirus may briefly deny atomic replacement.
+    // Recreate the temporary sidecar only for replacement/permission failures;
+    // keep raw data and exact counts intact, and report persistent failures.
+    for (int attempt = 0; attempt < 4; ++attempt) {
+        QFileDevice::FileError code = QFileDevice::NoError;
+        QString reason;
+        {
+            std::lock_guard<std::mutex> catalogLock(captureCatalogIoMutex());
+            QSaveFile f(detail::text(c.path) + ".meta.json");
+            if (!f.open(QIODevice::WriteOnly) || f.write(data) != data.size()) {
+                if(error)*error=f.errorString();
+                return false;
+            }
+            if (f.commit()) { if(error)error->clear(); return true; }
+            code=f.error();reason=f.errorString();
+        }
+        if (attempt == 3 || (code != QFileDevice::RenameError && code != QFileDevice::PermissionsError)) {
+            if(error)*error=reason+QStringLiteral(" (file error %1, attempt %2)").arg(int(code)).arg(attempt+1);
+            return false;
+        }
+        std::this_thread::sleep_for(std::chrono::milliseconds(5 << attempt));
+    }
+    return false;
 }
 }
 namespace detail {
@@ -158,11 +186,16 @@ std::vector<CaptureInfo> Recorder::State::loadCatalog(const QString& directory, 
         if (cancelled()) return {};
         const auto absolute = entry.second;
         CaptureInfo c; c.path = utf8(absolute); c.complete = false; c.error = "Capture catalog missing or invalid; completeness is unknown";
-        QFile metadata(absolute + ".meta.json");
+        QByteArray data;
+        {
+            std::lock_guard<std::mutex> catalogLock(captureCatalogIoMutex());
+            QFile metadata(absolute + ".meta.json");
+            if (metadata.open(QIODevice::ReadOnly) && metadata.size() <= 65536)
+                data = metadata.read(65537); // Bound reads even if another process grows the sidecar.
+        } // Close the sidecar before releasing the commit lock or parsing JSON.
         bool valid = false;
-        if (metadata.open(QIODevice::ReadOnly) && metadata.size() <= 65536) {
-            const auto data = metadata.read(65537); // Bound the read even if another process grows the sidecar after size().
-            const auto o = data.size() <= 65536 ? QJsonDocument::fromJson(data).object() : QJsonObject();
+        if (!data.isEmpty() && data.size() <= 65536) {
+            const auto o = QJsonDocument::fromJson(data).object();
             valid = o["schemaVersion"].toInt() == 1 && o["complete"].isBool() && o["startedUs"].isString() && o["durationUs"].isString() && o["bytes"].isString() && o["records"].isString() && o["error"].isString();
             if (valid) {
                 bool numbersValid = true;
@@ -267,7 +300,8 @@ void Recorder::State::run(std::uint64_t failureEpoch) {
             current.error = utf8(file.errorString()); error(file.errorString()); file.close(); update(); writeCatalog(current); return false;
         }
         fileBytes = std::uint64_t(b.size());
-        if (!writeCatalog(current)) { current.error = "Cannot initialize incomplete capture catalog"; error(text(current.error)); file.close(); update(); return false; }
+        QString catalogError;
+        if (!writeCatalog(current,&catalogError)) { current.error = utf8(QStringLiteral("Cannot initialize incomplete capture catalog: ")+catalogError); error(text(current.error)); file.close(); update(); return false; }
         current.metadataAvailable = true; update();
         return true;
     };
@@ -278,8 +312,9 @@ void Recorder::State::run(std::uint64_t failureEpoch) {
         const auto b = footer(current);
         if (file.write(b) != b.size() || !file.flush()) { current.complete = false; current.error = utf8(file.errorString()); error(file.errorString()); }
         file.close();
-        if (!writeCatalog(current)) {
-            current.complete = false; current.metadataAvailable = false; current.error = "Cannot save capture catalog"; error(text(current.error));
+        QString catalogError;
+        if (!writeCatalog(current,&catalogError)) {
+            current.complete = false; current.metadataAvailable = false; current.error = utf8(QStringLiteral("Cannot save capture catalog: ")+catalogError); error(text(current.error));
             // The footer was written before catalog finalization: make the failure visible offline too.
             QFile repair(text(current.path));
             if (!repair.open(QIODevice::ReadWrite) || !repair.seek(repair.size() - 8) || repair.write(QByteArray(1, '\0')) != 1 || !repair.flush()) current.error += "; cannot mark footer incomplete";

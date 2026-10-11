@@ -72,6 +72,7 @@ if (Test-Path "$projectRoot\.deps\qtserialport\LICENSES") {
     Copy-Item "$projectRoot\.deps\qtserialport\LICENSES\*" $serialLicenses -Recurse -Force
     Copy-Item "$projectRoot\.deps\qtserialport\LICENSES\LGPL-3.0-only.txt" "$licenseRoot\Qt-LGPL-3.0.txt" -Force
 }
+Copy-Item (Join-Path $projectRoot 'src\ui\licenses\yaml-cpp-MIT.txt') (Join-Path $licenseRoot 'yaml-cpp-MIT.txt') -Force
 $workflowLicenseRoot = Join-Path $projectRoot '.deps\workflow\licenses'
 if (!(Test-Path $workflowLicenseRoot)) { throw 'Workflow dependency licenses missing; run setup-workflow-deps.ps1.' }
 Copy-Item "$workflowLicenseRoot\*" $licenseRoot -Force

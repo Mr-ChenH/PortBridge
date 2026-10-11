@@ -1,0 +1,76 @@
+{
+  "state": "passed",
+  "scope": "Offline HTML interaction design only; no native Qt, real framework, physical DPI, fetch/import/send acceptance",
+  "checks": [
+    "initial page renders",
+    "desktop dark source window/footer geometry",
+    "file selection required",
+    "sample file enables explicit read",
+    "cancel fences late simulated completion",
+    "401 recovery explains document auth",
+    "editing source invalidates ready result",
+    "group selection does not auto-read",
+    "filter preserves hidden selection",
+    "unsupported operation cannot import",
+    "unsupported reason readable",
+    "desktop dark preview window/footer geometry",
+    "group switch asks before losing selection",
+    "cancel keeps selected group",
+    "business address must be acknowledged",
+    "desktop dark import window/footer geometry",
+    "import selects first request and keeps response idle",
+    "required path parameter blocks simulated send",
+    "document example fills empty path parameter",
+    "send outcome explicitly stays simulated",
+    "request-local path draft survives navigation",
+    "request body draft survives navigation",
+    "compact light source window/footer geometry",
+    "compact light preview window/footer geometry",
+    "compact light import window/footer geometry",
+    "403 cannot advance",
+    "404 cannot advance",
+    "html cannot advance",
+    "tls cannot advance",
+    "timeout cannot advance",
+    "size cannot advance",
+    "version cannot advance",
+    "close clears temporary document token",
+    "group selection does not auto-read",
+    "closing selected draft asks before discard",
+    "discard cancel keeps wizard",
+    "discard closes without creating project",
+    "light additional preview window/footer geometry",
+    "dark additional preview window/footer geometry",
+    "no remote network requests",
+    "no JavaScript or CSP errors"
+  ],
+  "screenshots": [
+    "source-dark.png",
+    "preview-dark.png",
+    "import-dark.png",
+    "editor-dark.png",
+    "source-compact-light.png",
+    "preview-compact-light.png",
+    "import-compact-light.png",
+    "editor-compact-light.png"
+  ],
+  "errors": [],
+  "remoteRequests": [],
+  "sourceInputs": [
+    {
+      "file": "index.html",
+      "bytes": 10340,
+      "sha256": "7da9861bda5660b8bf75619e0b7b3b7be34efd4d51c7b7077f66a4addf9af64b"
+    },
+    {
+      "file": "styles.css",
+      "bytes": 10443,
+      "sha256": "f1180ecdd154bdaa155fbc731075d1bfa900e350a7b733cd545fab66184e8a7c"
+    },
+    {
+      "file": "app.js",
+      "bytes": 25310,
+      "sha256": "d5ee062a790e155dbe9485b9d9c26ea116ad817a4f0941f784958068b4c4bc55"
+    }
+  ]
+}

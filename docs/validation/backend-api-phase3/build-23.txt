@@ -1,0 +1,28 @@
+[0/2] Re-checking globbed directories...
+[1/104] Building CXX object CMakeFiles/portbridge_workflow_protocol.dir/portbridge_workflow_protocol_autogen/mocs_compilation.cpp.obj
+[2/104] Building CXX object third-party/qtnodes/CMakeFiles/QtNodes.dir/src/GraphicsView.cpp.obj
+[3/104] Building CXX object third-party/qtnodes/CMakeFiles/QtNodes.dir/src/NodeGraphicsObject.cpp.obj
+[4/104] Building CXX object third-party/yaml-cpp/CMakeFiles/yaml-cpp.dir/src/scantoken.cpp.obj
+[5/104] Linking CXX static library third-party\yaml-cpp\libyaml-cpp.a
+[6/104] Building CXX object third-party/qtnodes/CMakeFiles/QtNodes.dir/src/UndoCommands.cpp.obj
+[7/104] Linking CXX static library lib\libQtNodes.a
+[8/104] Building CXX object CMakeFiles/portbridge_network.dir/src/network/network_engine.cpp.obj
+[9/104] Linking CXX static library libportbridge_network.a
+[10/104] Automatic MOC for target portbridge_session
+[11/104] Building CXX object CMakeFiles/portbridge_bench.dir/tools/network_bench.cpp.obj
+[12/104] Building CXX object CMakeFiles/portbridge_session.dir/portbridge_session_autogen/mocs_compilation.cpp.obj
+[13/104] Building CXX object CMakeFiles/portbridge_workflow_protocol.dir/src/protocol/workflow_protocol.cpp.obj
+[14/104] Building CXX object CMakeFiles/portbridge_session.dir/src/session/configuration.cpp.obj
+[15/104] Building CXX object CMakeFiles/portbridge_session.dir/src/session/recorder.cpp.obj
+[16/104] Building CXX object CMakeFiles/test_network.dir/tests/test_network.cpp.obj
+[17/104] Linking CXX executable portbridge_bench.exe
+[18/104] Building CXX object CMakeFiles/portbridge_session.dir/src/session/serial_engine.cpp.obj
+[19/104] Linking CXX executable test_network.exe
+[20/104] Building CXX object CMakeFiles/portbridge_workflow_protocol.dir/src/protocol/http_client.cpp.obj
+[21/104] Building CXX object CMakeFiles/portbridge_session.dir/src/session/session_controller.cpp.obj
+[22/104] Linking CXX static library libportbridge_session.a
+[23/104] Automatic MOC for target test_session
+[24/104] Building CXX object CMakeFiles/test_session.dir/test_session_autogen/mocs_compilation.cpp.obj
+[25/104] Building CXX object CMakeFiles/test_session.dir/tests/test_session.cpp.obj
+[26/104] Linking CXX executable test_session.exe
+[27/104] Building CXX object CMakeFiles/portbridge_workflow_protocol.dir/src/protocol/ws_plain.cpp.obj

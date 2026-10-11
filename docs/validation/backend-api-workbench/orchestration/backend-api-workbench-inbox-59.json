@@ -1,0 +1,53 @@
+{
+  "id": "922d2795-8fa4-4340-8e70-4fb8da6dab3c",
+  "ok": true,
+  "result": {
+    "runId": "run_567504a3704a",
+    "deliveryId": "delivery_2fbab832f3a2",
+    "messages": [
+      {
+        "id": "msg_b069ff4c74e9",
+        "run_id": "run_567504a3704a",
+        "delivery_contract": "current_delivery",
+        "from_handle": "term_5b9e6de3-442a-46c2-bfb0-45a3e12ea3f1",
+        "to_handle": "run:run_567504a3704a",
+        "subject": "R12 compact merge layout ready for central native validation",
+        "body": "Implemented bounded context/policy scrolling, a noncollapsible horizontal change-list/diff splitter with 156-pixel minimum list height, persistent selected method/path identity, and the additionally authorized row-count-bounded documentation parameter table. Extended only the existing merge QtTest slot with two operations at 740x480 and 984x650, visible-second-row mouse selection, same-row remote/keep impact and identity, six initial keeps, reachable auth, both footer controls, cancel/revision preservation and always-close diagnostics; all three translation-unit syntax checks and owned-file formatting checks pass. Sources are stable and the durable report records exact changes and limits, while coordinator-owned shared build, QtTest execution and fresh scale-1/1.5 native captures remain because no shared runtime authorization was given.",
+        "type": "worker_done",
+        "priority": "normal",
+        "thread_id": null,
+        "payload": "{\"taskId\":\"task_0f3ead2f05e7\",\"dispatchId\":\"ctx_aea2529cd594\",\"outcome\":\"succeeded\",\"filesModified\":[\"src/ui/backend_api_merge_dialog.cpp\",\"src/ui/http_documentation_view.cpp\",\"tests/test_backend_api_workbench_dialogs.hpp\",\".pi/backend-api-workbench-merge-layout-report.md\"],\"reportPath\":\".pi/backend-api-workbench-merge-layout-report.md\"}",
+        "created_at": "2026-10-10T19:38:51Z",
+        "delivered_at": null
+      },
+      {
+        "id": "msg_cbf74419aeb6",
+        "run_id": "run_567504a3704a",
+        "delivery_contract": "current_delivery",
+        "from_handle": "term_bfe729b1-3acb-42ae-b214-3d1ade7565e6",
+        "to_handle": "run:run_567504a3704a",
+        "subject": "Native review failed: four visual defects",
+        "body": "I independently inspected current native workbench and merge images, corrected sources and fresh central receipts, and appended the retry review with immutable image evidence. I confirmed four remaining visual defects comprising three P2 and one P3, bringing cumulative findings to two P1, eight P2 and two P3. Native acceptance remains blocked pending owner corrections for dark tree contrast, the false empty hint, clipped parameter editors and hidden merge rows, followed by fresh captures including125 percent and coordinator-owned final checks.",
+        "type": "worker_done",
+        "priority": "normal",
+        "thread_id": null,
+        "payload": "{\"taskId\":\"task_125e29783e0c\",\"dispatchId\":\"ctx_b940d315d179\",\"outcome\":\"failed\",\"filesModified\":[\"docs/reviews/backend-api-workbench-independent-review.md\",\"docs/validation/backend-api-workbench/independent-review/retry-02/previous-attempt-report.md\",\"docs/validation/backend-api-workbench/independent-review/retry-02/native-findings-evidence.json\",\"docs/validation/backend-api-workbench/independent-review/retry-02/dark-tree-100.png\",\"docs/validation/backend-api-workbench/independent-review/retry-02/compact-debug-100.png\",\"docs/validation/backend-api-workbench/independent-review/retry-02/compact-dark-history-150.png\",\"docs/validation/backend-api-workbench/independent-review/retry-02/compact-advanced-merge-150.png\"],\"reportPath\":\"docs/reviews/backend-api-workbench-independent-review.md\"}",
+        "created_at": "2026-10-10T19:39:07Z",
+        "delivered_at": null
+      }
+    ],
+    "count": 2,
+    "replayed": false,
+    "acknowledged": "delivery_0099ec53345d",
+    "timedOut": false,
+    "cancelled": false,
+    "connectionLost": false,
+    "mutation": {
+      "requestId": "a4ef2b71-c1fc-4235-9171-fd26c4bf8a86",
+      "replayed": false
+    }
+  },
+  "_meta": {
+    "runtimeId": "275371c7-0724-40a7-8e1c-8d1af644b01c"
+  }
+}

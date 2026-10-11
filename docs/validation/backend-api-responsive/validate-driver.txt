@@ -1,0 +1,5 @@
+Traceback (most recent call last):
+  File "C:\Users\threeTeeth\workSpace\github\PortBridge\.pi\backend-api-responsive-validate.py", line 12, in <module>
+    assert all(x['exitCode']==0 for x in receipt['checks']), receipt
+           ~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: {'complete': True, 'checks': [{'name': 'build-07', 'exitCode': 0, 'seconds': 122.9428356999997}, {'name': 'focused-06', 'exitCode': 1, 'seconds': 11.075688300014008}, {'name': 'visibility-03', 'exitCode': 0, 'seconds': 1.9939772000070661}]}

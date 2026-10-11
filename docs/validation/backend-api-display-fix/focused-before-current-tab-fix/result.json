@@ -1,0 +1,17 @@
+{
+  "complete": true,
+  "passed": false,
+  "checks": [
+    {
+      "name": "focused-projects",
+      "exitCode": 0,
+      "seconds": 0.61
+    },
+    {
+      "name": "focused-documentation",
+      "exitCode": 1,
+      "seconds": 0.32
+    }
+  ],
+  "applicationSha256": "37e6da1f885cd5dc95b1857449b88593d1cb31745d0bcf49e8b8bdceaa63472f"
+}

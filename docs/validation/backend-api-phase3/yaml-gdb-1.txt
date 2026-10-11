@@ -1,0 +1,38 @@
+Argument required (expression to compute).
+[New Thread 33332.0x600c]
+[New Thread 33332.0x2e8c]
+[New Thread 33332.0x7d28]
+warning: ********* Start testing of BackendApiTest *********
+Config: Using QtTest library 6.8.3, Qt 6.8.3 (x86_64-little_endian-llp64 shared (dynamic) release build; by GCC 13.1.0), windows 11
+warning: PASS   : BackendApiTest::initTestCase()
+warning: PASS   : BackendApiTest::versionsReferencesAndSecretExamples()
+warning: PASS   : BackendApiTest::swaggerAndServersAndOverrides()
+[New Thread 33332.0xdac]
+[New Thread 33332.0x2214]
+warning: QWARN  : BackendApiTest::importRoundtripAndRealSend() QFontDatabase: Cannot find font directory C:/Qt/6.8.3/mingw_64/lib/fonts.
+Note that Qt no longer ships fonts. Deploy some (from https://dejavu-fonts.github.io/ for example) or switch to fontconfig.
+[New Thread 33332.0x6d74]
+[New Thread 33332.0x91a0]
+warning: PASS   : BackendApiTest::importRoundtripAndRealSend()
+[New Thread 33332.0x96d4]
+
+Thread 9 received signal SIGSEGV, Segmentation fault.
+[Switching to Thread 33332.0x96d4]
+0x00007ffac80ef6e2 in z_adler32_combine () from C:\Qt\6.8.3\mingw_64\bin\Qt6Core.dll
+#0  0x00007ffac80ef6e2 in z_adler32_combine () from C:\Qt\6.8.3\mingw_64\bin\Qt6Core.dll
+#1  0x00007ffac7fb53e5 in QCollator::sortKey(QString const&) const () from C:\Qt\6.8.3\mingw_64\bin\Qt6Core.dll
+#2  0x00007ffac8103a9d in z_adler32_combine () from C:\Qt\6.8.3\mingw_64\bin\Qt6Core.dll
+#3  0x00007ffc242283fb in ntdll!RtlTimeToSecondsSince1970 () from C:\WINDOWS\SYSTEM32\ntdll.dll
+#4  0x00007ffc2425eada in ntdll!RtlIsCriticalSectionLocked () from C:\WINDOWS\SYSTEM32\ntdll.dll
+#5  0x00007ffc24150c33 in ntdll!RtlRaiseException () from C:\WINDOWS\SYSTEM32\ntdll.dll
+#6  0x00007ffc24150feb in ntdll!RtlRaiseException () from C:\WINDOWS\SYSTEM32\ntdll.dll
+#7  0x00007ffc241ecfa1 in ntdll!LdrShutdownThread () from C:\WINDOWS\SYSTEM32\ntdll.dll
+#8  0x00007ffc241ecb76 in ntdll!RtlExitUserThread () from C:\WINDOWS\SYSTEM32\ntdll.dll
+#9  0x00007ffc2281f0f7 in msvcrt!_endthreadex () from C:\WINDOWS\System32\msvcrt.dll
+#10 0x00007ffba2ac4c13 in pthread_create_wrapper () from C:\Qt\Tools\mingw1310_64\opt\bin\libwinpthread-1.dll
+#11 0x00007ffc2281f0ad in msvcrt!_beginthreadex () from C:\WINDOWS\System32\msvcrt.dll
+#12 0x00007ffc2281f17c in msvcrt!_endthreadex () from C:\WINDOWS\System32\msvcrt.dll
+#13 0x00007ffc231bcd87 in KERNEL32!BaseThreadInitThunk () from C:\WINDOWS\System32\kernel32.dll
+#14 0x00007ffc241ecaec in ntdll!RtlUserThreadStart () from C:\WINDOWS\SYSTEM32\ntdll.dll
+#15 0x0000000000000000 in ?? ()
+Backtrace stopped: previous frame inner to this frame (corrupt stack?)

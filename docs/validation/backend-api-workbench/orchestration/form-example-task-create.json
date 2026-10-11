@@ -1,0 +1,30 @@
+{
+  "id": "abe48362-884a-4c99-b6ec-8282e451961b",
+  "ok": true,
+  "result": {
+    "task": {
+      "id": "task_5deafbab6f20",
+      "run_id": "run_567504a3704a",
+      "parent_id": null,
+      "created_by_terminal_handle": "term_f0dbdbd3-b40f-4354-8f4b-054b076701c6",
+      "created_by_pane_key": "3c4df1f7-949f-4491-af4c-6117b5ae7a03:33d56e6d-ad0f-43bf-b3e3-f08d3cda4f9b",
+      "created_by_process_incarnation": "68036b85-4e71-4964-8440-676b5b794876::C:\\Users\\threeTeeth\\workSpace\\github\\PortBridge@@39a3165d:26cd6f00-4183-49d6-9d0b-94bb64e16b16",
+      "created_by_run_generation": 1,
+      "task_title": "Follow-up C docs example-action enablement (independent reviewer R7) in nativ...",
+      "display_name": "Follow-up C docs example-action enablement (independent reviewer R7) in nativ...",
+      "spec": "Follow-up C docs example-action enablement (independent reviewer R7) in nativeAPIworkbench. Reuse settled proven agent, new Task/Dispatch authoritative. Workspace C:/Users/threeTeeth/workSpace/github/PortBridge. Ownership ONLY src/ui/http_documentation_view.cpp/.hpp and tests/test_backend_api_workbench_dialogs.hpp plus .pi/backend-api-workbench-form-example-report.md. Do not edit Bpage/panel/parser/store/transport/tests/CMake. Prior dialog syntax follow-up successful, preserve build-01 fail/evidence.\nReviewer report docs/reviews/backend-api-workbench-independent-review.md R2/R7: form-only safe text examples currently do not enable Apply because bodyExample/parameters only considered; parser can retain a binary-file example in formExamples. B activefollowup ctx_1dc9fe727357 will skip file-kind rows in ALL actual example-application branches, preserving explicit user-file selections, and add sentinel path tests. Your fix: enable Apply for legitimate usable non-file/non-sensitive formExamples even if no query/body examples; file-only/private-only/empty or already-masked examples must NOT enable Apply. Use consistent existing field names (formRow key/value/example/kind) and sensitivity/reference semantics; applyExamples signal remains explicitconfirm and metadatareadonly/lazy. No file reads, no businesssend. Coordinate exact new/updated QtTest slotnames/inclusion with coordinator and B; prefer extending existingworkbenchDocumentationHierarchyIsReadOnlyAndLazy or adding declaration inside fragment own Q_MOC_RUN branch.\nAcceptance: meaningful read-only docview tests safe textformonly enablesbutton, fileonly/privateonly doesnot, mixed enables safe text without guessinguploadpath. B endtoend confirmation tests run centrally separately. No sharedtargetbuild; static/isolated header testsallowed with own temporarydir. Report stablecompile-ready and outcomes honestly then worker_done once. Final sourcefix report with exactfiles/semantics. Newfollowups via liveOrcacheck; preserve userscope/runtimecredentials/fileupload budgets.",
+      "status": "ready",
+      "deps": "[]",
+      "result": null,
+      "created_at": "2026-10-10 16:10:08",
+      "completed_at": null
+    },
+    "mutation": {
+      "requestId": "b798afc9-307f-40ad-b015-1b15a97747d5",
+      "replayed": false
+    }
+  },
+  "_meta": {
+    "runtimeId": "275371c7-0724-40a7-8e1c-8d1af644b01c"
+  }
+}

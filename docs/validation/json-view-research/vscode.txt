@@ -1,0 +1,348 @@
+--- Result 1 ---
+Title: Editing JSON with Visual Studio Code
+Link: https://code.visualstudio.com/docs/languages/json
+Age: November 3, 2021
+Snippet: You can format your JSON document using <strong>⇧⌥F (Windows Shift+Alt+F, Linux Ctrl+Shift+I) or Format Document from the context menu</strong>. You can fold regions of source code using the folding icons on the gutter between line numbers and line start.
+Content:
+JSON is a data format that is common in configuration files like `package.json` or `project.json`. We also use it extensively in Visual Studio Code for our configuration files. When opening a file that ends with `.json`, VS Code provides features to make it simpler to write or modify the file's content.
+
+![JSON within VS Code](https://code.visualstudio.com/assets/docs/languages/json/json_hero.png)
+
+## IntelliSense and validation
+
+For properties and values, both for JSON data with or without a schema, we offer up suggestions as you type with IntelliSense. You can also manually see suggestions with the **Trigger Suggestions** command (⌃Space (Windows, Linux Ctrl+Space)).
+
+We also perform structural and value verification based on an associated JSON schema giving you red squiggles. To disable validation, use the json.validate.enable [setting](https://code.visualstudio.com/docs/configure/settings).
+
+![IntelliSense](https://code.visualstudio.com/assets/docs/languages/json/intellisense.png)
+
+### Package and project dependencies
+
+We also offer IntelliSense for specific value sets such as package and project dependencies in `package.json`, `project.json`, and `bower.json`.
+
+## Quick navigation
+
+JSON files can get large and we support quick navigation to properties using the **Go to Symbol** command (⇧⌘O (Windows, Linux Ctrl+Shift+O)).
+
+![Goto Symbol](https://code.visualstudio.com/assets/docs/languages/json/gotosymbol.png)
+
+## Hovers
+
+When you hover over properties and values for JSON data with or without schema, we will provide additional context.
+
+![Hover](https://code.visualstudio.com/assets/docs/languages/json/hoverandtoggle.png)
+
+## Formatting
+
+You can format your JSON document using ⇧⌥F (Windows Shift+Alt+F, Linux Ctrl+Shift+I) or **Format Document** from the context menu.
+
+## Folding
+
+You can fold regions of source code using the folding icons on the gutter between line numbers and line start. Folding regions are available for all object and array elements.
+
+In addition to the default JSON mode following the [JSON specification](https://www.json.org/), VS Code also has a **JSON with Comments** (jsonc) mode. This mode is used for the VS Code configuration files such as `settings.json`, `tasks.json`, or `launch.json`. When in the **JSON with Comments** mode, you can use single line (`//`) as well as block comments (`/* */`) as used in JavaScript. The mode also accepts trailing commas, but they are discouraged and the editor will display a warning.
+
+The current editor mode is indicated in the editor's Status Bar. Select the mode indicator to change the mode and to configure how file extensions are associated to modes. You can also directly modify the files.associations [setting](https://code.visualstudio.com/docs/languages/overview#_add-a-file-extension-to-a-language) to associate file names or file name patterns to `jsonc`.
+
+## JSON schemas and settings
+
+To understand the structure of JSON files, we use [JSON schemas](https://json-schema.org/). JSON schemas describe the shape of the JSON file, as well as value sets, default values, and descriptions. The JSON support shipped with VS Code supports all draft versions from draft 4 to draft 7, with limited support for drafts 2019-09 and 2020-12.
+
+Servers like [JSON Schema Store](https://www.schemastore.org/) provide schemas for most of the common JSON-based configuration files. However, schemas can also be defined in a file in the VS Code workspace, as well as the VS Code settings files.
+
+The association of a JSON file to a schema can be done either in the JSON file itself using the `$schema` attribute, or in the User or Workspace [settings](https://code.visualstudio.com/docs/configure/settings) (**File** > **Preferences** > **Settings**) under the property json.schemas.
+
+VS Code extensions can also define schemas and schema mapping. That's why VS Code already knows about the schema of some well-known JSON files such as `package.json`, `bower.json`, and `tsconfig.json`.
+
+### Mapping in the JSON
+
+In the following example, the JSON file specifies that its contents follow the [CoffeeLint](https://coffeelint.github.io/) schema.
+
+```
+{
+ "$schema": "https://json.schemastore.org/coffeelint",
+ "line_endings": "unix"
+}
+```
+
+Note that this syntax is VS Code-specific and not part of the [JSON Schema specification](https://json-schema.org/specification). Adding the `$schema` key changes the JSON itself, which systems consuming the JSON might not expect, for example, schema validation might fail. If this is the case, you can use one of the other mapping methods.
+
+### Mapping in the User Settings
+
+The following excerpt from User [Settings](https://code.visualstudio.com/docs/configure/settings) shows how `.babelrc` files are mapped to the [babelrc](https://babeljs.io/docs/usage/babelrc) schema located on [https://json.schemastore.org/babelrc](https://json.schemastore.org/babelrc).
+
+```
+"json.schemas": [
+ {
+ "fileMatch": [
+ "/.babelrc"
+ ],
+ "url": "https://json.schemastore.org/babe
+
+--- Result 2 ---
+Title: July 2018 (version 1.26)
+Link: https://code.visualstudio.com/updates/v1_26
+Age: November 3, 2021
+Snippet: Breadcrumbs always show the file path and, with the help of extensions, the symbol path up to the cursor position. The symbols shown are the same as in Outline view and Go to Symbol and so existing extensions will just work with breadcrumbs.
+Content:
+**Update 1.26.1**: The update addresses these [issues](https://github.com/microsoft/vscode/milestone/76?closed=1).
+
+## Downloads for 1.26.1
+
+Windows
+
+[x64](https://update.code.visualstudio.com/1.26.1/win32-x64-user/stable)
+
+macOS
+
+[Intel](https://update.code.visualstudio.com/1.26.1/darwin/stable)
+
+Linux 64-bit
+
+[.deb](https://update.code.visualstudio.com/1.26.1/linux-deb-x64/stable)[.rpm](https://update.code.visualstudio.com/1.26.1/linux-rpm-x64/stable)[.tar.gz](https://update.code.visualstudio.com/1.26.1/linux-x64/stable)
+
+Linux 32-bit
+
+[.deb](https://update.code.visualstudio.com/1.26.1/linux-deb-ia32/stable)[.rpm](https://update.code.visualstudio.com/1.26.1/linux-rpm-ia32/stable)[.tar.gz](https://update.code.visualstudio.com/1.26.1/linux-ia32/stable)
+
+* * *
+
+Welcome to the July 2018 release of Visual Studio Code. There are a number of significant updates in this version that we hope you will like, some of the key highlights include:
+
+* **[Breadcrumbs](#_breadcrumbs)** - Breadcrumb navigation lets you jump to symbols and files in your workspace.
+* **[Quick Fixes from Problems panel](#_problems-panel-quick-fixes)** - Apply code fixes while reviewing warnings and errors.
+* **[User setup on Windows](#_user-setup-for-windows)** - Elevation no longer required during Windows setup.
+* **[Terminal column selection](#_column-selection)** - Alt+click to select blocks of text in the integrated terminal.
+* **[Add all missing imports](#_add-all-missing-imports-quick-fix)** - Single action to add all missing imports in a JavaScript/TypeScript file.
+* **[JSX tag completion](#_jsx-tag-completion)** - Work with JSX tags in JavaScript/TypeScript just like you do in HTML.
+* **[Better JS/TS error reporting](#_better-error-reporting)** - Concise, clear messages with relevant source code links.
+* **[Improved extension search](#_intellisense-for-extension-search)** - Filter Marketplace queries to find the extensions you want.
+* **[Extension Pack management](#_extension-packs-revisited)** - Manage Extension Packs as a single unit or by individual extension.
+* **[Preview: Settings editor](#_new-settings-editor)** - Rich settings description display, "Table of Contents" tracks scrolling.
+
+> If you'd like to read these release notes online, go to [Updates](https://code.visualstudio.com/updates) on [code.visualstudio.com](https://code.visualstudio.com/). 
+> You can also check out this 1.26 release [highlights video](https://youtu.be/VwSw-r6fHYQ) from Cloud Developer Advocate [Brian Clark](https://twitter.com/_clarkio).
+
+The release notes are arranged in the following sections related to VS Code focus areas. Here are some further updates:
+
+* **[Workbench](#_workbench)** - New View menu layout, copy relative path action, offline mode.
+* **[Integrated Terminal](#_integrated-terminal)** - Improved multiline support, rendering improvements.
+* **[Languages](#_languages)** - Convert named imports to namespace imports, JSX folding.
+* **[Debugging](#_debugging)** - Improved stop session and smart step debugging.
+* **[Preview Features](#_preview-features)** - Themable custom tool and menu bar for Windows and Linux.
+* **[Extension Authoring](#_extension-authoring)** - QuickInput API, extensionPack declaration, webview titlebar icons.
+
+**Insiders:** Want to see new features as soon as possible? You can download the nightly [Insiders](https://code.visualstudio.com/insiders) build and try the latest updates as soon as they are available. And for the latest Visual Studio Code news, updates, and content, follow us on Twitter [@code](https://twitter.com/code)!
+
+## Workbench
+
+The editor now has a navigation bar above its contents - we call it [Breadcrumbs](https://en.wikipedia.org/wiki/Breadcrumb_\(navigation\)). It shows the current location and allows you to quickly navigate between symbols and files. To start using breadcrumbs, enable it with the **View** > **Show Breadcrumbs** command or via the `breadcrumbs.enabled` setting.
+
+When using editor [tabs](https://code.visualstudio.com/docs/getstarted/userinterface#_tabs) (default), breadcrumbs are displayed in a separate row below the editor title. If you are [not using](https://code.visualstudio.com/docs/getstarted/userinterface#_working-without-tabs) editor tabs, breadcrumbs show as an interactive file path next to the title.
+
+![Breadcrumbs enabled](https://code.visualstudio.com/assets/updates/1_26/breadcrumbs_tabs_notabs.png)
+
+Breadcrumbs always show the file path and, with the help of extensions, the symbol path up to the cursor position. The symbols shown are the same as in Outline view and Go to Symbol and so existing extensions will just work with breadcrumbs.
+
+The appearance of breadcrumbs can be customized. If you have very long paths or are only interested in either file paths or symbols paths, you can use the `breadcrumbs.filePath` and `breadcrumbs.symbolPath` settings. Both support `on`, `off`, and `last` and they define if or what part of the path you see.
+
+To interact with breadcrumbs, u
+
+--- Result 3 ---
+Title: Basic editing
+Link: https://code.visualstudio.com/docs/editing/codebasics
+Age: November 3, 2021
+Snippet: Folding regions can also be computed based on syntax tokens of the editor&#x27;s configured language. The following languages already provide syntax aware folding: Markdown, HTML, CSS, LESS, SCSS, and JSON.
+Content:
+Visual Studio Code is an editor first and foremost, and includes the features you need for highly productive source code editing. This topic takes you through the basics of the editor and helps you get moving with your code.
+
+## Keyboard shortcuts
+
+Being able to keep your hands on the keyboard when writing code is crucial for high productivity. VS Code has a rich set of default keyboard shortcuts as well as allowing you to customize them.
+
+* [Keyboard Shortcuts Reference](https://code.visualstudio.com/docs/configure/keybindings#_keyboard-shortcuts-reference) - Learn the most commonly used and popular keyboard shortcuts by downloading the reference sheet.
+* [Install a Keymap extension](https://code.visualstudio.com/docs/configure/keybindings#_keymap-extensions) - Use the keyboard shortcuts of your old editor (such as Sublime Text, Atom, and Vim) in VS Code by installing a Keymap extension.
+* [Customize Keyboard Shortcuts](https://code.visualstudio.com/docs/configure/keybindings#_keyboard-shortcuts-editor) - Change the default keyboard shortcuts to fit your style.
+
+## Multiple selections (multi-cursor)
+
+VS Code supports multiple cursors for fast, simultaneous edits. You can add secondary cursors (rendered thinner) with Alt+Click. Each cursor operates independently based on the context it sits in. A common way to add more cursors is with ⌥⌘↓ (Windows Ctrl+Alt+Down, Linux Shift+Alt+Down) or ⌥⌘↑ (Windows Ctrl+Alt+Up, Linux Shift+Alt+Up) that insert cursors below or above.
+
+Note
+
+Your graphics card driver (for example NVIDIA) might overwrite these default shortcuts.
+
+⌘D (Windows, Linux Ctrl+D) selects the word at the cursor, or the next occurrence of the current selection.
+
+Tip
+
+You can skip the next matching occurrence while using multi-cursor find by running ⌘K ⌘D (Windows, Linux Ctrl+K Ctrl+D). This helps you avoid adding unwanted selections when editing repeated text.
+
+Tip
+
+You can also add more cursors with ⇧⌘L (Windows, Linux Ctrl+Shift+L), which will add a selection at each occurrence of the current selected text.
+
+### Multi-cursor modifier
+
+If you'd like to change the modifier key for applying multiple cursors to Cmd+Click on macOS and Ctrl+Click on Windows and Linux, you can do so with the editor.multiCursorModifier [setting](https://code.visualstudio.com/docs/configure/settings). This lets users coming from other editors such as Sublime Text or Atom continue to use the keyboard modifier they are familiar with.
+
+The setting can be set to:
+
+* `ctrlCmd` - Maps to Ctrl on Windows and Cmd on macOS.
+* `alt` - The existing default Alt.
+
+There's also a menu item **Selection** > **Switch to Ctrl+Click for Multi-Cursor** or **Selection** > **Switch to Alt+Click for Multi-Cursor** to quickly toggle this setting.
+
+The **Go to Definition** and **Open Link** gestures will also respect this setting and adapt such that they do not conflict. For example, when the setting is `ctrlCmd`, multiple cursors can be added with Ctrl/Cmd+Click, and opening links or going to definition can be invoked with Alt+Click.
+
+### Shrink/expand selection
+
+Quickly shrink or expand the current selection. Trigger it with ⌃⇧⌘← (Windows, Linux Shift+Alt+Left) and ⌃⇧⌘→ (Windows, Linux Shift+Alt+Right).
+
+Here's an example of expanding the selection with ⌃⇧⌘→ (Windows, Linux Shift+Alt+Right):
+
+## Column (box) selection
+
+Place the cursor in one corner and then hold Shift+Alt while dragging to the opposite corner:
+
+Note
+
+This changes to Shift+Ctrl/Cmd when using Ctrl/Cmd as [multi-cursor modifier](#_multi-cursor-modifier).
+
+There are also default keyboard shortcuts for column selection on macOS and Windows, but not on Linux.
+
+| Key | Command | Command ID |
+| --- | --- | --- |
+| ⇧↓ (Windows, Linux Shift+Down) | Column Select Down | `cursorColumnSelectDown` |
+| ⇧↑ (Windows, Linux Shift+Up) | Column Select Up | `cursorColumnSelectUp` |
+| ⇧← (Windows, Linux Shift+Left) | Column Select Left | `cursorColumnSelectLeft` |
+| ⇧→ (Windows, Linux Shift+Right) | Column Select Right | `cursorColumnSelectRight` |
+| ⇧PageDown (Windows, Linux Shift+PageDown) | Column Select Page Down | `cursorColumnSelectPageDown` |
+| ⇧PageUp (Windows, Linux Shift+PageUp) | Column Select Page Up | `cursorColumnSelectPageUp` |
+
+You can [edit](https://code.visualstudio.com/docs/configure/keybindings) your `keybindings.json` to bind them to something more familiar if you want.
+
+### Paste a column selection
+
+When you copy a column selection and paste it at a single cursor, the default `spread` value of editor.multiCursorPaste inserts each copied row on a successive line at the same visible column. To preserve the column, the editor pads shorter destination lines or copied rows with ordinary spaces as needed.
+
+In this example, the copied rows are `A`, `B`, and `C`, and `|` represents the cursor:
+
+```
+Before After
+abc| abcA
+x x B
+123456 123C456
+```
+
+Set editor.multiCursorPaste to `full` to paste the copied text as normal multiline text at one destination.
+
+When you paste at multiple cursor
+
+--- Result 4 ---
+Title: HTML in Visual Studio Code
+Link: https://code.visualstudio.com/docs/languages/html
+Age: 3 days ago
+Snippet: Additionally you can use the following region markers to define a folding region: <strong>&lt;!-- #region --&gt; and &lt;!-- #endregion --&gt;</strong>
+Content:
+Visual Studio Code provides basic support for HTML programming out of the box. There is syntax highlighting, smart completions with IntelliSense, and customizable formatting. VS Code also includes great Emmet support.
+
+## IntelliSense
+
+As you type in HTML, we offer suggestions via HTML IntelliSense. In the image below, you can see a suggested HTML element closure `</div>` as well as a context specific list of suggested elements.
+
+![HTML IntelliSense](https://code.visualstudio.com/assets/docs/languages/html/htmlintellisense.png)
+
+Document symbols are also available for HTML, allowing you to quickly navigate to DOM nodes by id and class name.
+
+You can also work with embedded CSS and JavaScript. However, note that script and style includes from other files are not followed, the language support only looks at the content of the HTML file.
+
+You can trigger suggestions at any time by pressing ⌃Space (Windows, Linux Ctrl+Space).
+
+You can also control which built-in code completion providers are active. Override these in your user or workspace [settings](https://code.visualstudio.com/docs/configure/settings) if you prefer not to see the corresponding suggestions.
+
+```
+// Configures if the built-in HTML language suggests HTML5 tags, properties and values.
+"html.suggest.html5": true
+```
+
+Tag elements are automatically closed when `>` of the opening tag is typed.
+
+The matching closing tag is inserted when `/` of the closing tag is entered.
+
+You can turn off autoclosing tags with the following [setting](https://code.visualstudio.com/docs/configure/settings):
+
+```
+"html.autoClosingTags": false
+```
+
+When modifying a tag, the linked editing feature automatically updates the matching closing tag. The feature is optional and can be enabled by setting:
+
+```
+"editor.linkedEditing": true
+```
+
+## Color picker
+
+The VS Code color picker UI is now available in HTML style sections.
+
+![color picker in HTML](https://code.visualstudio.com/assets/docs/languages/html/color-picker-html.png)
+
+It supports configuration of hue, saturation and opacity for the color that is picked up from the editor. It also provides the ability to trigger between different color modes by clicking on the color string at the top of the picker. The picker appears on a hover when you are over a color definition.
+
+## Hover
+
+Move the mouse over HTML tags or embedded styles and JavaScript to get more information on the symbol under the cursor.
+
+![HTML Hover](https://code.visualstudio.com/assets/docs/languages/html/htmlhover.png)
+
+## Validation
+
+The HTML language support performs validation on all embedded JavaScript and CSS.
+
+You can turn that validation off with the following settings:
+
+```
+// Configures if the built-in HTML language support validates embedded scripts.
+"html.validate.scripts": true,
+
+// Configures if the built-in HTML language support validates embedded styles.
+"html.validate.styles": true
+```
+
+## Folding
+
+You can fold regions of source code using the folding icons on the gutter between line numbers and line start. Folding regions are available for all HTML elements for multiline comments in the source code.
+
+Additionally you can use the following region markers to define a folding region: `<!-- #region -->` and `<!-- #endregion -->`
+
+If you prefer to switch to indentation based folding for HTML use:
+
+```
+"[html]": {
+ "editor.foldingStrategy": "indentation"
+},
+```
+
+## Preview HTML files in the Integrated Browser
+
+You can preview HTML files in the [Integrated Browser](https://code.visualstudio.com/docs/debugtest/integrated-browser) inside VS Code.
+
+To open an HTML file in the Integrated Browser, right-click the file in the File Explorer or the editor tab and select **Open in Integrated Browser**. You can also select the **Show Preview** icon in the editor title bar when an HTML file is active.
+
+As you modify the HTML file, the preview updates in real time to reflect your changes.
+
+## Formatting
+
+To improve the formatting of your HTML source code, you can use the **Format Document** command ⇧⌥F (Windows Shift+Alt+F, Linux Ctrl+Shift+I) to format the entire file or **Format Selection** ⌘K ⌘F (Windows, Linux Ctrl+K Ctrl+F) to just format the selected text.
+
+The HTML formatter is based on [js-beautify](https://www.npmjs.com/package/js-beautify). The formatting options offered by that library are surfaced in the VS Code [settings](https://code.visualstudio.com/docs/configure/settings):
+
+* html.format.wrapLineLength : Maximum amount of characters per line.
+* html.format.unformatted : List of tags that shouldn't be reformatted.
+* html.format.contentUnformatted : List of tags, comma separated, where the content shouldn't be reformatted.
+* html.format.extraLiners : List of tags that should have an extra newline before them.
+* html.format.preserveNewLines : Whether existing line breaks before elements should be preserved.
+* html.format.maxPreserveNewLines : Maximum number of line breaks to be preserved in one chunk.
+* html.format.indentInnerHtml : Indent `<h
+

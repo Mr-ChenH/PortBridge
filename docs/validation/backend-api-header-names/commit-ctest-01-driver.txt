@@ -1,0 +1,31 @@
+Test project C:/Users/threeTeeth/workSpace/github/PortBridge/build/workflow-product
+      Start  1: network
+ 1/13 Test  #1: network ..........................   Passed    1.71 sec
+      Start  2: session
+ 2/13 Test  #2: session ..........................   Passed   40.83 sec
+      Start  3: ui
+ 3/13 Test  #3: ui ...............................   Passed   44.22 sec
+      Start  4: workflow
+ 4/13 Test  #4: workflow .........................   Passed    2.25 sec
+      Start  5: workflow_ui
+ 5/13 Test  #5: workflow_ui ......................   Passed   14.79 sec
+      Start  6: workflow_protocol
+ 6/13 Test  #6: workflow_protocol ................   Passed    8.41 sec
+      Start  7: workflow_integration
+ 7/13 Test  #7: workflow_integration .............   Passed    5.64 sec
+      Start  8: workflow_e2e
+ 8/13 Test  #8: workflow_e2e .....................   Passed    5.54 sec
+      Start  9: protocol_debug
+ 9/13 Test  #9: protocol_debug ...................   Passed   39.93 sec
+      Start 10: http_projects
+10/13 Test #10: http_projects ....................   Passed   12.29 sec
+      Start 11: backend_api
+11/13 Test #11: backend_api ......................   Passed   21.07 sec
+      Start 12: backend_api_advanced
+12/13 Test #12: backend_api_advanced .............   Passed    7.44 sec
+      Start 13: http_request_library
+13/13 Test #13: http_request_library .............   Passed    0.25 sec
+
+100% tests passed, 0 tests failed out of 13
+
+Total Test time (real) = 204.59 sec

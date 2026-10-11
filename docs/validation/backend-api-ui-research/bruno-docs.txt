@@ -1,0 +1,352 @@
+--- Result 1 ---
+Title: OpenAPI Sync - Bruno Docs
+Link: https://docs.usebruno.com/open-api/openapi-sync
+Age: 2 weeks ago
+Snippet: It replaces the spec-derived fields ... kept. Use Reset when you want to deliberately discard local changes to a request and start fresh from the spec. The Spec Updates tab shows what your collection will look like after sync, not the raw spec....
+Content:
+OpenAPI Sync keeps your Bruno collection aligned with a remote OpenAPI/Swagger spec. It tracks changes locally, removes the manual effort of re-importing when the spec changes, and helps teams stay in sync.
+
+## Connect to OpenAPI Sync
+
+There are two ways to connect to OpenAPI Sync:
+
+1. [Existing Collection](#existing-collection)
+2. [New Import](#new-import)
+
+### Existing Collection
+
+1. Click on the **context menu** (**`···`**) in your collection.
+2. Select option **OpenAPI (Beta)**.
+
+![Click context menu and select OpenAPI Sync](https://mintcdn.com/bruno-a6972042/qa2L4fEUippGcR7C/images/screenshots/open-api/openapi-sync/click-context-menu-openapi-sync.webp?fit=max&auto=format&n=qa2L4fEUippGcR7C&q=85&s=49d36d37a095090f8a1cc37aec943eab)
+
+3. You have two options:
+ * **Add URL** – Enter the remote OpenAPI spec URL, or
+ * **Upload file** – Upload an OpenAPI spec file from your machine.
+
+![Enter URL or upload file and connect](https://mintcdn.com/bruno-a6972042/qa2L4fEUippGcR7C/images/screenshots/open-api/openapi-sync/enter-url-file-connect-openapisync.webp?fit=max&auto=format&n=qa2L4fEUippGcR7C&q=85&s=7199a05c3afcafdb642e83fa9c9bb931)
+
+4. Click **Connect**.
+
+### New Import
+
+1. Import collection with OpenAPI spec file or URL.
+
+![Import new collection with OpenAPI Sync](https://mintcdn.com/bruno-a6972042/qa2L4fEUippGcR7C/images/screenshots/open-api/openapi-sync/import-new-collection-openapi-sync.webp?fit=max&auto=format&n=qa2L4fEUippGcR7C&q=85&s=0b7843f8ef604f881cbcf1b4d1e9efe5)
+
+2. Enable option **Check for Spec Updates** to automatically connect to OpenAPI Sync.
+
+![Enable Check for Spec Updates on import](https://mintcdn.com/bruno-a6972042/qa2L4fEUippGcR7C/images/screenshots/open-api/openapi-sync/enable-check-for-spec-updates.webp?fit=max&auto=format&n=qa2L4fEUippGcR7C&q=85&s=c087f6c8e176395aca61232410b6df6f) If you have the same endpoints in your OpenAPI spec and collection, you don’t need to sync. If the endpoints don’t match, then you have to perform **Initial Sync** changes with the collection. ![review and sync collection](https://mintcdn.com/bruno-a6972042/qa2L4fEUippGcR7C/images/screenshots/open-api/openapi-sync/review-and-sync-collection.webp?fit=max&auto=format&n=qa2L4fEUippGcR7C&q=85&s=5dc1e4e738d2ec6c2898276a017a06ee)
+
+## OpenAPI Sync UI at a glance
+
+The UI shows a summary of sync status: ![openapi sync ui at a glance](https://mintcdn.com/bruno-a6972042/qa2L4fEUippGcR7C/images/screenshots/open-api/openapi-sync/openapi-sync-ui.webp?fit=max&auto=format&n=qa2L4fEUippGcR7C&q=85&s=1fb97f1062c159ce15e643ab661fb3d2)
+
+### 1\. Overview
+
+Your dashboard: summary of sync status, pending spec updates, and local collection changes. Shows **last synced** time and **spec version** (or title) so you know which spec version the collection is based on.
+
+| Term | Meaning |
+| --- | --- |
+| **Total in Collection** | Total number of endpoints in your collection. |
+| **In Sync with Spec** | Endpoints where your local collection matches the OpenAPI spec. |
+| **Changed in Collection** | Changes you made locally in Bruno (URL, params, headers, body, etc.). |
+| **Spec Updated Pending** | Changes from the remote spec that are not yet applied locally. |
+
+### 2\. Collection Changes
+
+Shows **your local collection changes** in Bruno:
+
+* **Deleted** – Endpoints or fields removed in your collection.
+* **Added** – Endpoints or fields added in your collection.
+* **Modified** – Endpoints or fields modified in your collection.
+
+Only **body, URL, params, and headers** are tracked here. Tests, scripts, assertions, and request settings are not tracked. Auth config differences within the same auth mode (for example, changing an OAuth2 scope or token value) are not treated as drift. Only a change in auth mode is tracked as a modification. This means preserved auth values will not keep your collection in a permanent out-of-sync state. ![Collection Changes tab](https://mintcdn.com/bruno-a6972042/qa2L4fEUippGcR7C/images/screenshots/open-api/openapi-sync/collection-changes-tab.webp?fit=max&auto=format&n=qa2L4fEUippGcR7C&q=85&s=f904aca4bd1f6e47654b8282c8ea7985)
+
+### 3\. Spec Updated
+
+Shows when the **remote spec has been updated** and changes are pending. You can:
+
+* **Sync collection** – Apply the remote spec changes to your local collection
+* **Skip All** – Skip all the changes and continue with your local collection
+* **Accept All** – Accept all the changes
+* **Keep Current** – Keep the current changes
+
+![Spec Updated tab](https://mintcdn.com/bruno-a6972042/qa2L4fEUippGcR7C/images/screenshots/open-api/openapi-sync/view-spec-updates.webp?fit=max&auto=format&n=qa2L4fEUippGcR7C&q=85&s=178a408bfa09020bfbc8952f5e718488) Click **Confirm and Sync Collection** to apply the remote spec changes to your local collection. ![Confirm and sync collection](https://mintcdn.com/bruno-a6972042/qa2L4fEUippGcR7C/images/screenshots/open-api/openapi-sync/confirm-and-sync-collection.webp?fit=max&auto=format&n=qa2L4fEUippGcR7C&q=85&s=ac7d179038717fe324de3a59d58cb428) ![a
+
+--- Result 2 ---
+Title: Quick Start - Bruno Docs
+Link: https://docs.usebruno.com/introduction/quick-start
+Age: 4 days ago
+Snippet: You will see all requests running ... summary table showing metrics and results. Success Criteria: All requests are running one by one in the collection runner. Response status is 200 for all requests. Response body contains the data of the request. More: Bruno CLI · Objective: Export your collection as an OpenAPI document ...
+Content:
+Bruno is a Git-friendly, local-first, open-source API client designed for developers. This guide will take you from the basics to more advanced features, helping you build a strong understanding of Bruno.
+
+## Prerequisites
+
+* A basic understanding of HTTP and REST
+* [Bruno installed](https://www.usebruno.com/downloads) (v3.x)
+* **[Git](https://git-scm.com/install/)** (Needed for collaboration via Git)
+* **[Node.js](https://nodejs.org/en/download/)** (Needed for the CLI workflow)
+
+## Getting started
+
+You can refer to the **[Bruno Starter Guide](https://github.com/bruno-collections/bruno-starter-guide)** collection for solutions: **Fetch in Bruno** button to open the collection in Bruno, **or** git clone the repository [Bruno Starter Guide](https://github.com/bruno-collections/bruno-starter-guide).
+
+Work through the challenges **in order**. Each step assumes the previous one.
+
+* * *
+
+## 1\. Create a collection
+
+**Objective:** Create a collection (sequence of requests) to store your API requests.
+
+1. Open Bruno (workspace home).
+2. Click the **+** icon (top-left) → **Create collection**.
+
+![click-icon](https://mintcdn.com/bruno-a6972042/mu42fkKkCIlMqx4o/images/screenshots/quick-start/01-create-a-collection/01-click-icon-to-create-collection.webp?fit=max&auto=format&n=mu42fkKkCIlMqx4o&q=85&s=3d753b284bf12efb0bc1c4288bb4d18c)
+
+3. Enter a name **Bruno Starter Guide** (click on settings icon for advanced options) and choose the desired folder on your system.
+
+![name-collection](https://mintcdn.com/bruno-a6972042/mu42fkKkCIlMqx4o/images/screenshots/quick-start/01-create-a-collection/02-name-collection.webp?fit=max&auto=format&n=mu42fkKkCIlMqx4o&q=85&s=4f18db8b1a7bcf5a8345e3d50a8733bf)
+
+4. Select file format (YAML or BRU -> YAML recommended) and click **Create**.
+
+![store-collection](https://mintcdn.com/bruno-a6972042/mu42fkKkCIlMqx4o/images/screenshots/quick-start/01-create-a-collection/03-store-collection.webp?fit=max&auto=format&n=mu42fkKkCIlMqx4o&q=85&s=39add063144e8473900ee78798eaea67) Congratulations! You have successfully created your first collection. The UI should look like this: ![after-collection](https://mintcdn.com/bruno-a6972042/mu42fkKkCIlMqx4o/images/screenshots/quick-start/01-create-a-collection/04-after-collection.webp?fit=max&auto=format&n=mu42fkKkCIlMqx4o&q=85&s=46a5ac5591450cb4fa8dab08146b5296) **Success Criteria:**
+
+* Collection is visible in the sidebar with name **Bruno Starter Guide**.
+* Collection is created with the desired file format (YAML recommended).
+
+* * *
+
+## 2\. Create a request
+
+**Objective:** Create and execute your first request from the collection.
+
+1. Click the collection context menu (…) → create a **New Request**.
+
+![create-request](https://mintcdn.com/bruno-a6972042/mu42fkKkCIlMqx4o/images/screenshots/quick-start/02-create-a-request/01-new-request.webp?fit=max&auto=format&n=mu42fkKkCIlMqx4o&q=85&s=6bfc372719ef84b412dc7595d9ddf045)
+
+2. Select:
+
+* `type` HTTP - (GraphQL, gRPC, WebSocket, or cURL is also supported)
+* `Request Name` as `01-github-api`
+* `URL` as `https://api.github.com/users/usebruno`.
+
+![name-api](https://mintcdn.com/bruno-a6972042/mu42fkKkCIlMqx4o/images/screenshots/quick-start/02-create-a-request/02-name-api.webp?fit=max&auto=format&n=mu42fkKkCIlMqx4o&q=85&s=162b4e4b8b0e93592787bbceeaf4b634)
+
+3. Execute request by clicking on Send button or pressing Cmd/Ctrl + Enter.
+
+![execute-request](https://mintcdn.com/bruno-a6972042/mu42fkKkCIlMqx4o/images/screenshots/quick-start/02-create-a-request/03-execute-req.webp?fit=max&auto=format&n=mu42fkKkCIlMqx4o&q=85&s=8d624d06c32c5af377b67e55633b1e6f) You have successfully sent your first request. The UI should look like this: ![after-request](https://mintcdn.com/bruno-a6972042/mu42fkKkCIlMqx4o/images/screenshots/quick-start/02-create-a-request/04-after-req.webp?fit=max&auto=format&n=mu42fkKkCIlMqx4o&q=85&s=7cdce64242a9e50a0bf4c6625d8580c1) **Success Criteria:**
+
+* Status is **200** (Green text - 200 OK)
+* Response body with details of the `usebruno` user.
+
+* * *
+
+## 3\. Send a request with data
+
+**Objective:** Create a request with **POST** method and send data with API request.
+
+1. Create a new request with:
+ * Request type as **HTTP**
+ * Request name as `02-echo-bru`
+ * method as **POST**
+ * URL as `https://echo.usebruno.com`
+
+![create-request-with-data](https://mintcdn.com/bruno-a6972042/mu42fkKkCIlMqx4o/images/screenshots/quick-start/03-send-a-request-with-data/01-create-echo-bru.webp?fit=max&auto=format&n=mu42fkKkCIlMqx4o&q=85&s=a0fbdb8b0398db8423b50719a4a8e6a1)
+
+2. Go to the **Body** tab and select → **JSON** as an option
+
+![select-json-as-body](https://mintcdn.com/bruno-a6972042/mu42fkKkCIlMqx4o/images/screenshots/quick-start/03-send-a-request-with-data/02-select-json-body-option.webp?fit=max&auto=format&n=mu42fkKkCIlMqx4o&q=85&s=0465e060fbdf934c49956d17baf206d7)
+
+3. Add the following JSON data to the body of the request:
+
+4. Execute request by clicking on Send button or pressing Cmd/Ctrl + Enter.
+
+![Send data to th
+
+--- Result 3 ---
+Title: Fetch in Bruno Button - Bruno Docs
+Link: https://docs.usebruno.com/git-integration/embed-bruno-collection
+Age: July 2, 2026
+Snippet: Once the collection is loaded in Bruno, you’ll be able to see the folder, requests, and all associated parameters. You can replace the Fetch in Bruno title and logo with your preferred logo and name. Simply follow the changes below in the markdown link: [&lt;img src=&quot;your-custom-image.svg&quot; alt=&quot;your-custom-name&quot;] Make sure to keep everything else as it is. In addition to importing Git repositories, the Fetch in Bruno button now supports importing OpenAPI specifications directly.
+Content:
+Bruno allows you to share your Git-synchronized workspace and collections via an embedded “Fetch in Bruno” (FiB) button turning the import/cloning process into a single click! This button can be placed in websites, articles, and documentation, with support for both HTML and Markdown formats.
+
+## Import workspace and collections from Git
+
+This feature helps you to share your workspace and collections in an easy and flexible way - meeting the user wherever they are. Once imported, the user now has a Git-synced collections and can seamlessly pull down new changes as updates are made.
+
+1. [How to share your collections](#how-to-share-your-collections)
+2. [How to share your workspace](#how-to-share-your-workspace)
+
+### Things You Need
+
+1. Bruno installed on your system.
+2. A collection or workspace that has been initialized as a Git repository [either through the UI](https://docs.usebruno.com/git-integration/using-gui/provider#initializing-git) or from [the CLI](https://docs.usebruno.com/git-integration/using-cli#initializing-git-in-bruno-collection).
+
+1. Open Bruno.
+2. Either go to the collection Overview tab or click on the `...` and select `Share`.
+
+![collection-settings](https://mintcdn.com/bruno-a6972042/V3LtOSG-Boioz6Xl/images/screenshots/git-integration/share-collection/01-share-option.webp?fit=max&auto=format&n=V3LtOSG-Boioz6Xl&q=85&s=fa36b611bb507520bf4a521d14344b04)
+
+3. Go to **Embed** tab and copy the generated link (HTML or Markdown).
+
+![share-option](https://mintcdn.com/bruno-a6972042/V3LtOSG-Boioz6Xl/images/screenshots/git-integration/share-collection/02-share-embed-markdown.webp?fit=max&auto=format&n=V3LtOSG-Boioz6Xl&q=85&s=905740b8c68239de9f44ba814ea84d4e)
+
+1. Go to workspace settings (double tap on the workspace name) and click on the `...` and select `Export`.
+
+![export-workspace](https://mintcdn.com/bruno-a6972042/V3LtOSG-Boioz6Xl/images/screenshots/git-integration/share-collection/07-export-workspace.webp?fit=max&auto=format&n=V3LtOSG-Boioz6Xl&q=85&s=84f1975104141a9bf68394d5fb37e30f)
+
+2. Go to **Embed** tab and copy the generated link (HTML or Markdown).
+
+![workspace-export-tab](https://mintcdn.com/bruno-a6972042/V3LtOSG-Boioz6Xl/images/screenshots/git-integration/share-collection/08-workspace-export-tab.webp?fit=max&auto=format&n=V3LtOSG-Boioz6Xl&q=85&s=2c010c25ac063b471d7f94b0900902c3) Embed the link into your website, article, or documentation(e.g. GitHub Readme).
+
+### Manual Embedding Options
+
+#### HTML Format
+
+#### Markdown Format
+
+### How to Open Your Shared Workspace and Collections
+
+1. Click on any Fetch in Bruno button.
+2. A popup will appear. Click on **Open In Bruno**.
+
+![open-in-bruno](https://mintcdn.com/bruno-a6972042/lK4oxIJsFt1GYUhN/images/screenshots/git-integration/share-collection/4-fetch-in-bruno.webp?fit=max&auto=format&n=lK4oxIJsFt1GYUhN&q=85&s=795338999dd1ffb583b69642e1d70bd6)
+
+3. Choose the location where you’d like to store your collection.
+
+![collection-location](https://mintcdn.com/bruno-a6972042/V3LtOSG-Boioz6Xl/images/screenshots/git-integration/share-collection/04-import-dialog.webp?fit=max&auto=format&n=V3LtOSG-Boioz6Xl&q=85&s=810572be73dc8eb44c0d431a0f0c025f)
+
+4. You will see a list of available Bruno collections in the repository.
+
+![clone-collection](https://mintcdn.com/bruno-a6972042/V3LtOSG-Boioz6Xl/images/screenshots/git-integration/share-collection/05-clone-git-dialog.webp?fit=max&auto=format&n=V3LtOSG-Boioz6Xl&q=85&s=ede3b803ae0252dca66a0b7b7fc703a1) Once the collection is loaded in Bruno, you’ll be able to see the folder, requests, and all associated parameters. ![after-fetch-in-bruno](https://mintcdn.com/bruno-a6972042/V3LtOSG-Boioz6Xl/images/screenshots/git-integration/share-collection/06-after-fetch.webp?fit=max&auto=format&n=V3LtOSG-Boioz6Xl&q=85&s=6da733cf86f4ac2983a3e9319f9618e0)
+
+### Customizations
+
+You can replace the Fetch in Bruno title and logo with your preferred logo and name. Simply follow the changes below in the markdown link:
+
+Make sure to keep everything else as it is.
+
+## Import collections from OpenAPI Specifications
+
+In addition to importing Git repositories, the Fetch in Bruno button now supports importing OpenAPI specifications directly. This allows you to easily convert any OpenAPI specification into a Bruno collection with a single click.
+
+### How to Use
+
+1. Choose your preferred embedding format:
+
+#### HTML Format
+
+#### Markdown Format
+
+2. Replace `https://linktoOpenAPIspec.json` with your OpenAPI specification URL.
+3. Embed this code in your website, documentation, or any HTML page.
+
+When users click the button, Bruno will automatically:
+
+* Fetch the OpenAPI specification from the provided URL
+* Convert it into a Bruno collection
+* Open it in the Bruno app and prompt the user to choose a location to save the collection
+
+--- Result 4 ---
+Title: Import OpenAPI Specification (OAS) - Bruno Docs
+Link: https://docs.usebruno.com/open-api/importOAS
+Age: 2 weeks ago
+Snippet: <strong>Tag-based grouping organizes endpoints into folders based on the tags defined in the OpenAPI specification</strong>. This approach groups endpoints by their functional purpose as defined by the API author.
+Content:
+OpenAPI
+
+Bruno provides seamless integration with OpenAPI Specification (OAS), allowing you to import API definitions through both files and URLs. This feature enables you to quickly create collections in Bruno by leveraging existing OpenAPI documentation.
+
+## Prerequisites
+
+Before importing an OpenAPI specification, ensure you have:
+
+* A valid **OpenAPI 2.0 or 3.x** specification file (YAML or JSON format)
+* Or a publicly accessible URL that returns such a specification
+
+## Import Methods
+
+Bruno offers two ways to import OpenAPI specifications:
+
+1. **File Import**: Import from a local OpenAPI specification file
+2. **URL Import**: Import directly from a publicly accessible OpenAPI specification URL
+3. **Bruno Converter**: Programmatically convert an OAS file to a Bruno collection [by using our converter **↗**.](https://docs.usebruno.com/converters/overview)
+
+### Importing from a File
+
+1. Open Bruno and navigate to your collection
+2. Click on the context menu (three dots) in the collections panel
+3. Select **Import** from the dropdown menu
+4. Choose **OpenAPI** option
+
+![select-openapi-file](https://mintcdn.com/bruno-a6972042/V3LtOSG-Boioz6Xl/images/screenshots/get-started/import-export/import_collection/import-modal.webp?fit=max&auto=format&n=V3LtOSG-Boioz6Xl&q=85&s=d061f3fe7090ab3d335c884b393fe666)
+
+5. Browse and select your OpenAPI specification file (`.yaml` or `.json`)
+6. Configure the import settings (see [Import Settings](#import-settings) below)
+7. Click **Import** to create the collection
+
+### Importing from a URL
+
+1. Select **OpenAPI** and choose the URL option
+2. Provide the public URL of the OpenAPI file you’re trying to import
+
+![import-openapi-url](https://mintcdn.com/bruno-a6972042/K-YsMv4Crp6p2uFR/images/screenshots/get-started/import-export/import_collection/import-openapi-url-modal.webp?fit=max&auto=format&n=K-YsMv4Crp6p2uFR&q=85&s=07eb9e475c7b64eb81f7dc1cdb180259)
+
+3. Configure the import settings (see [Import Settings](#import-settings) below)
+4. Click **Import** to create the collection
+
+After importing the OAS file, the sample collection will look like this: ![import-collection-oas](https://mintcdn.com/bruno-a6972042/bhHnFle6fniGMyOW/images/screenshots/open-api/import-collection-oas.webp?fit=max&auto=format&n=bhHnFle6fniGMyOW&q=85&s=055674248cfac076e056eedf8bde2885)
+
+## Import Settings
+
+Bruno provides flexible options for organizing your imported OpenAPI collection. You can choose how to group your API endpoints into folders during the import process.
+
+### Folder Arrangement Options
+
+When importing an OpenAPI specification, you can choose between two folder grouping strategies:
+
+#### Path-Based Grouping
+
+Path-based grouping organizes endpoints into folders based on their URL path structure. This approach mirrors how APIs are typically organized and provides better compatibility with Postman imports. **Example:**
+
+#### Tag-Based Grouping (default)
+
+Tag-based grouping organizes endpoints into folders based on the `tags` defined in the OpenAPI specification. This approach groups endpoints by their functional purpose as defined by the API author. **Example:**
+
+### Configuring Import Settings
+
+1. **Select Import Method**: Choose either file or URL import
+
+![import-openapi-url](https://mintcdn.com/bruno-a6972042/K-YsMv4Crp6p2uFR/images/screenshots/get-started/import-export/import_collection/import-openapi-url-modal.webp?fit=max&auto=format&n=K-YsMv4Crp6p2uFR&q=85&s=07eb9e475c7b64eb81f7dc1cdb180259)
+
+2. **Choose Folder Arrangement**: Select your preferred grouping method from the dropdown:
+ * **Paths**: Group by URL path structure
+ * **Tags** (default): Group by OpenAPI tags
+3. **Import**: Click the import button to create your collection
+
+![OpenAPI Import Dialog](https://mintcdn.com/bruno-a6972042/bhHnFle6fniGMyOW/images/screenshots/open-api/openapi-import.webp?fit=max&auto=format&n=bhHnFle6fniGMyOW&q=85&s=53ca7d054272a9298d8c4bbafc038920)
+
+## Example OpenAPI Specifications
+
+You can test the import functionality using these example OpenAPI specifications:
+
+1. **Petstore API**:
+ * URL: `https://petstore3.swagger.io/api/v3/openapi.json`
+ * Description: A sample API for a pet store
+
+Was this page helpful?
+
+[
+
+Overview
+
+](https://docs.usebruno.com/open-api/overview)[
+
+Export a Collection as OpenAPI Spec
+
+](https://docs.usebruno.com/open-api/exportOAS)
+

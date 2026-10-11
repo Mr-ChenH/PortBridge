@@ -1,0 +1,30 @@
+********* Start testing of BackendApiTest *********
+Config: Using QtTest library 6.8.3, Qt 6.8.3 (x86_64-little_endian-llp64 shared (dynamic) release build; by GCC 13.1.0), windows 11
+PASS   : BackendApiTest::initTestCase()
+QWARN  : BackendApiTest::importedFoldersAndGroupedLibrary() This plugin does not support propagateSizeHints()
+QWARN  : BackendApiTest::importedFoldersAndGroupedLibrary() This plugin does not support propagateSizeHints()
+PASS   : BackendApiTest::importedFoldersAndGroupedLibrary()
+QWARN  : BackendApiTest::legacyCategoriesRepairIsAtomic() This plugin does not support propagateSizeHints()
+QWARN  : BackendApiTest::legacyCategoriesRepairIsAtomic() This plugin does not support propagateSizeHints()
+PASS   : BackendApiTest::legacyCategoriesRepairIsAtomic()
+PASS   : BackendApiTest::updateSnapshotReportsRetentionAccurately()
+FAIL!  : BackendApiTest::directUpdatePreservesExecutionAndToken() 'policyPreviewCorrect' returned FALSE. ()
+C:/Users/threeTeeth/workSpace/github/PortBridge/tests/test_backend_api_updates.hpp(390) : failure location
+PASS   : BackendApiTest::fileUpdateWithNoRemainingOperations()
+QWARN  : BackendApiTest::nativeMergeFlowAndScreenshots() This plugin does not support propagateSizeHints()
+PASS   : BackendApiTest::nativeMergeFlowAndScreenshots()
+PASS   : BackendApiTest::plainImportValidationRemainsAtomic()
+QINFO  : BackendApiTest::largeDefinitionResponsiveImport() large stage fixture ready 5554794
+QINFO  : BackendApiTest::largeDefinitionResponsiveImport() large stage fetch
+QINFO  : BackendApiTest::largeDefinitionResponsiveImport() large stage preview
+QINFO  : BackendApiTest::largeDefinitionResponsiveImport() large stage selected 5
+QINFO  : BackendApiTest::largeDefinitionResponsiveImport() large stage preparing 14
+QINFO  : BackendApiTest::largeDefinitionResponsiveImport() large stage submit
+QINFO  : BackendApiTest::largeDefinitionResponsiveImport() large stage submitted true "" submit ms 1107
+QINFO  : BackendApiTest::largeDefinitionResponsiveImport() large import bytes 5554794 select ms 5 settings ms 14 max GUI heartbeat gap ms 1121 stage "prepare-and-submit" submit ms 1107 ticks 169
+QINFO  : BackendApiTest::largeDefinitionResponsiveImport() large update requests 512 max GUI heartbeat gap ms 1254 stage "update-prepare-confirm-commit"
+FAIL!  : BackendApiTest::largeDefinitionResponsiveImport() 'maxGap < 1200' returned FALSE. (Update GUI stalled 1254 ms)
+C:/Users/threeTeeth/workSpace/github/PortBridge/tests/test_backend_api_responsive.hpp(230) : failure location
+PASS   : BackendApiTest::cleanupTestCase()
+Totals: 8 passed, 2 failed, 0 skipped, 0 blacklisted, 13913ms
+********* Finished testing of BackendApiTest *********

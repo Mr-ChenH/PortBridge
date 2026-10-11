@@ -1,0 +1,27 @@
+{
+  "url": "http://127.0.0.1:50203",
+  "springBoot": "3.4.5",
+  "springdoc": "2.8.8",
+  "knife4jUI": "4.5.0",
+  "java": "Temurin 25.0.2",
+  "checks": [
+    {
+      "path": "/v3/api-docs",
+      "status": 200,
+      "contentType": "application/json",
+      "bytes": 488
+    },
+    {
+      "path": "/v3/api-docs/swagger-config",
+      "status": 200,
+      "contentType": "application/json",
+      "bytes": 191
+    },
+    {
+      "path": "/doc.html",
+      "status": 200,
+      "contentType": "text/html",
+      "bytes": 1903
+    }
+  ]
+}

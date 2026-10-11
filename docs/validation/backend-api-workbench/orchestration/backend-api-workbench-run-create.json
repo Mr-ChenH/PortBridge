@@ -1,0 +1,22 @@
+{
+  "id": "0203338d-9021-419e-9d3e-63b448f183ca",
+  "ok": true,
+  "result": {
+    "run": {
+      "id": "run_567504a3704a",
+      "objective": "Refactor PortBridge native HTTP API workbench from researched design: real collapsible directory, clear documentation/debug modes, project/environment action ownership, on-demand history, consistent import/update UX; preserve transport/store/auth safeguards; validate and package separately.",
+      "coordinator_handle": "term_f0dbdbd3-b40f-4354-8f4b-054b076701c6",
+      "consumer_generation": 1,
+      "legacy": 0,
+      "created_at": "2026-10-10T14:36:34Z",
+      "updated_at": "2026-10-10T14:36:34Z"
+    },
+    "mutation": {
+      "requestId": "85e62e04-079d-473b-be49-b02c8b7f8798",
+      "replayed": false
+    }
+  },
+  "_meta": {
+    "runtimeId": "275371c7-0724-40a7-8e1c-8d1af644b01c"
+  }
+}

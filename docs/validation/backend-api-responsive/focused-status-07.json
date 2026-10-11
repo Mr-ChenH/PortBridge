@@ -1,0 +1,20 @@
+{
+  "complete": true,
+  "checks": [
+    {
+      "name": "build-08",
+      "exitCode": 0,
+      "seconds": 43.74371790001169
+    },
+    {
+      "name": "focused-07",
+      "exitCode": 0,
+      "seconds": 4.720372999960091
+    },
+    {
+      "name": "visibility-04",
+      "exitCode": 0,
+      "seconds": 1.1009582999977283
+    }
+  ]
+}

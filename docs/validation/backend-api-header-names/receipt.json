@@ -1,0 +1,13 @@
+{
+  "state": "passed",
+  "localDeployment": "C:\\Users\\threeTeeth\\workSpace\\github\\PortBridge\\dist\\PortBridge-backend-api-header-names-1",
+  "applicationSha256": "0e52d7ad14db07fef581aabc6e36ae6b102c99e2e6cc24e162a639b71a578318",
+  "startupExit": 0,
+  "environment": "Windows system PATH only; QT variables removed",
+  "focusedTestLogs": [
+    "names-focused-01-results.txt",
+    "privacy-focused-01-results.txt",
+    "runtime-focused-01-results.txt"
+  ],
+  "scope": "Header identifier repair plus focused regressions and deployed HTTP startup; no full CTest/ZIP claimed"
+}

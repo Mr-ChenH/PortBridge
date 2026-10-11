@@ -1,0 +1,227 @@
+********* Start testing of BackendApiTest *********
+Config: Using QtTest library 6.8.3, Qt 6.8.3 (x86_64-little_endian-llp64 shared (dynamic) release build; by GCC 13.1.0), windows 11
+PASS   : BackendApiTest::initTestCase()
+QWARN  : BackendApiTest::workbenchDocumentationHierarchyIsReadOnlyAndLazy() This plugin does not support propagateSizeHints()
+PASS   : BackendApiTest::workbenchDocumentationHierarchyIsReadOnlyAndLazy()
+PASS   : BackendApiTest::workbenchMergePoliciesCollapseAndRefreshCurrentRow()
+PASS   : BackendApiTest::workbenchFileSourceWaitsForExplicitRead()
+QWARN  : BackendApiTest::workbenchDocumentationFormExamplesRequireUsableText() This plugin does not support propagateSizeHints()
+QWARN  : BackendApiTest::workbenchDocumentationFormExamplesRequireUsableText() This plugin does not support propagateSizeHints()
+QWARN  : BackendApiTest::workbenchDocumentationFormExamplesRequireUsableText() This plugin does not support propagateSizeHints()
+QWARN  : BackendApiTest::workbenchDocumentationFormExamplesRequireUsableText() This plugin does not support propagateSizeHints()
+PASS   : BackendApiTest::workbenchDocumentationFormExamplesRequireUsableText()
+QWARN  : BackendApiTest::workbenchRejectedLeafRestoresSelection() This plugin does not support propagateSizeHints()
+QWARN  : BackendApiTest::workbenchRejectedLeafRestoresSelection() This plugin does not support propagateSizeHints()
+QWARN  : BackendApiTest::workbenchRejectedLeafRestoresSelection() This plugin does not support propagateSizeHints()
+PASS   : BackendApiTest::workbenchRejectedLeafRestoresSelection()
+QWARN  : BackendApiTest::workbenchFileExamplesPreserveUploadSelection() This plugin does not support propagateSizeHints()
+QINFO  : BackendApiTest::workbenchFileExamplesPreserveUploadSelection() backend API import stage checker-created elapsed ms 15
+QINFO  : BackendApiTest::workbenchFileExamplesPreserveUploadSelection() backend API import stage requests-validated elapsed ms 17
+QINFO  : BackendApiTest::workbenchFileExamplesPreserveUploadSelection() backend API import stage store-imported elapsed ms 23
+QINFO  : BackendApiTest::workbenchFileExamplesPreserveUploadSelection() backend API import stage draft-loaded elapsed ms 25
+QINFO  : BackendApiTest::workbenchFileExamplesPreserveUploadSelection() backend API import stage lists-refreshed elapsed ms 25
+QWARN  : BackendApiTest::workbenchFileExamplesPreserveUploadSelection() This plugin does not support propagateSizeHints()
+QWARN  : BackendApiTest::workbenchFileExamplesPreserveUploadSelection() This plugin does not support propagateSizeHints()
+QWARN  : BackendApiTest::workbenchFileExamplesPreserveUploadSelection() This plugin does not support propagateSizeHints()
+QWARN  : BackendApiTest::workbenchFileExamplesPreserveUploadSelection() This plugin does not support propagateSizeHints()
+QWARN  : BackendApiTest::workbenchFileExamplesPreserveUploadSelection() This plugin does not support propagateSizeHints()
+QWARN  : BackendApiTest::workbenchFileExamplesPreserveUploadSelection() This plugin does not support propagateSizeHints()
+QINFO  : BackendApiTest::workbenchFileExamplesPreserveUploadSelection() backend API import stage checker-created elapsed ms 15
+QINFO  : BackendApiTest::workbenchFileExamplesPreserveUploadSelection() backend API import stage requests-validated elapsed ms 17
+QINFO  : BackendApiTest::workbenchFileExamplesPreserveUploadSelection() backend API import stage store-imported elapsed ms 23
+QINFO  : BackendApiTest::workbenchFileExamplesPreserveUploadSelection() backend API import stage draft-loaded elapsed ms 24
+QINFO  : BackendApiTest::workbenchFileExamplesPreserveUploadSelection() backend API import stage lists-refreshed elapsed ms 24
+QWARN  : BackendApiTest::workbenchFileExamplesPreserveUploadSelection() This plugin does not support propagateSizeHints()
+QWARN  : BackendApiTest::workbenchFileExamplesPreserveUploadSelection() This plugin does not support propagateSizeHints()
+QWARN  : BackendApiTest::workbenchFileExamplesPreserveUploadSelection() This plugin does not support propagateSizeHints()
+QWARN  : BackendApiTest::workbenchFileExamplesPreserveUploadSelection() This plugin does not support propagateSizeHints()
+QWARN  : BackendApiTest::workbenchFileExamplesPreserveUploadSelection() This plugin does not support propagateSizeHints()
+PASS   : BackendApiTest::workbenchFileExamplesPreserveUploadSelection()
+QWARN  : BackendApiTest::workbenchSelectedFailureCancelAndOmittedStatus() This plugin does not support propagateSizeHints()
+QWARN  : BackendApiTest::workbenchSelectedFailureCancelAndOmittedStatus() This plugin does not support propagateSizeHints()
+QWARN  : BackendApiTest::workbenchSelectedFailureCancelAndOmittedStatus() This plugin does not support propagateSizeHints()
+QWARN  : BackendApiTest::workbenchSelectedFailureCancelAndOmittedStatus() This plugin does not support propagateSizeHints()
+QWARN  : BackendApiTest::workbenchSelectedFailureCancelAndOmittedStatus() This plugin does not support propagateSizeHints()
+QWARN  : BackendApiTest::workbenchSelectedFailureCancelAndOmittedStatus() This plugin does not support propagateSizeHints()
+QWARN  : BackendApiTest::workbenchSelectedFailureCancelAndOmittedStatus() This plugin does not support propagateSizeHints()
+PASS   : BackendApiTest::workbenchSelectedFailureCancelAndOmittedStatus()
+QWARN  : BackendApiTest::workbenchMainWindowShortcutRouting() This plugin does not support propagateSizeHints()
+QINFO  : BackendApiTest::workbenchMainWindowShortcutRouting() backend API import stage checker-created elapsed ms 19
+QINFO  : BackendApiTest::workbenchMainWindowShortcutRouting() backend API import stage requests-validated elapsed ms 20
+QINFO  : BackendApiTest::workbenchMainWindowShortcutRouting() backend API import stage store-imported elapsed ms 26
+QINFO  : BackendApiTest::workbenchMainWindowShortcutRouting() backend API import stage draft-loaded elapsed ms 27
+QINFO  : BackendApiTest::workbenchMainWindowShortcutRouting() backend API import stage lists-refreshed elapsed ms 27
+QWARN  : BackendApiTest::workbenchMainWindowShortcutRouting() This plugin does not support propagateSizeHints()
+PASS   : BackendApiTest::workbenchMainWindowShortcutRouting()
+QWARN  : BackendApiTest::workbenchNavigationDraftAndHistory() This plugin does not support propagateSizeHints()
+QWARN  : BackendApiTest::workbenchNavigationDraftAndHistory() This plugin does not support propagateSizeHints()
+QWARN  : BackendApiTest::workbenchNavigationDraftAndHistory() This plugin does not support propagateSizeHints()
+QWARN  : BackendApiTest::workbenchNavigationDraftAndHistory() This plugin does not support propagateSizeHints()
+QINFO  : BackendApiTest::workbenchNavigationDraftAndHistory() backend API import stage checker-created elapsed ms 17
+QINFO  : BackendApiTest::workbenchNavigationDraftAndHistory() backend API import stage requests-validated elapsed ms 21
+QINFO  : BackendApiTest::workbenchNavigationDraftAndHistory() backend API import stage store-imported elapsed ms 28
+QINFO  : BackendApiTest::workbenchNavigationDraftAndHistory() backend API import stage draft-loaded elapsed ms 29
+QINFO  : BackendApiTest::workbenchNavigationDraftAndHistory() backend API import stage lists-refreshed elapsed ms 30
+QWARN  : BackendApiTest::workbenchNavigationDraftAndHistory() This plugin does not support propagateSizeHints()
+QWARN  : BackendApiTest::workbenchNavigationDraftAndHistory() This plugin does not support propagateSizeHints()
+QWARN  : BackendApiTest::workbenchNavigationDraftAndHistory() This plugin does not support propagateSizeHints()
+QWARN  : BackendApiTest::workbenchNavigationDraftAndHistory() This plugin does not support propagateSizeHints()
+QWARN  : BackendApiTest::workbenchNavigationDraftAndHistory() This plugin does not support propagateSizeHints()
+QWARN  : BackendApiTest::workbenchNavigationDraftAndHistory() This plugin does not support propagateSizeHints()
+QWARN  : BackendApiTest::workbenchNavigationDraftAndHistory() This plugin does not support propagateSizeHints()
+QWARN  : BackendApiTest::workbenchNavigationDraftAndHistory() This plugin does not support propagateSizeHints()
+QWARN  : BackendApiTest::workbenchNavigationDraftAndHistory() This plugin does not support propagateSizeHints()
+QWARN  : BackendApiTest::workbenchNavigationDraftAndHistory() This plugin does not support propagateSizeHints()
+QWARN  : BackendApiTest::workbenchNavigationDraftAndHistory() This plugin does not support propagateSizeHints()
+QWARN  : BackendApiTest::workbenchNavigationDraftAndHistory() This plugin does not support propagateSizeHints()
+QWARN  : BackendApiTest::workbenchNavigationDraftAndHistory() This plugin does not support propagateSizeHints()
+QWARN  : BackendApiTest::workbenchNavigationDraftAndHistory() This plugin does not support propagateSizeHints()
+QWARN  : BackendApiTest::workbenchNavigationDraftAndHistory() This plugin does not support propagateSizeHints()
+QWARN  : BackendApiTest::workbenchNavigationDraftAndHistory() This plugin does not support propagateSizeHints()
+QWARN  : BackendApiTest::workbenchNavigationDraftAndHistory() This plugin does not support propagateSizeHints()
+PASS   : BackendApiTest::workbenchNavigationDraftAndHistory()
+SKIP   : BackendApiTest::workbenchNativeScreenshots() Set PORTBRIDGE_WORKBENCH_SCREENSHOT_DIR for workbench captures.
+C:/Users/threeTeeth/workSpace/github/PortBridge/tests/test_backend_api_updates.hpp(844) : failure location
+QWARN  : BackendApiTest::importedFoldersAndGroupedLibrary() This plugin does not support propagateSizeHints()
+QINFO  : BackendApiTest::importedFoldersAndGroupedLibrary() backend API import stage checker-created elapsed ms 13
+QINFO  : BackendApiTest::importedFoldersAndGroupedLibrary() backend API import stage requests-validated elapsed ms 16
+QINFO  : BackendApiTest::importedFoldersAndGroupedLibrary() backend API import stage store-imported elapsed ms 23
+QINFO  : BackendApiTest::importedFoldersAndGroupedLibrary() backend API import stage draft-loaded elapsed ms 24
+QINFO  : BackendApiTest::importedFoldersAndGroupedLibrary() backend API import stage lists-refreshed elapsed ms 24
+QWARN  : BackendApiTest::importedFoldersAndGroupedLibrary() This plugin does not support propagateSizeHints()
+QINFO  : BackendApiTest::importedFoldersAndGroupedLibrary() backend API import stage checker-created elapsed ms 13
+QINFO  : BackendApiTest::importedFoldersAndGroupedLibrary() backend API import stage requests-validated elapsed ms 15
+QINFO  : BackendApiTest::importedFoldersAndGroupedLibrary() backend API import stage store-imported elapsed ms 20
+QINFO  : BackendApiTest::importedFoldersAndGroupedLibrary() backend API import stage draft-loaded elapsed ms 21
+QINFO  : BackendApiTest::importedFoldersAndGroupedLibrary() backend API import stage lists-refreshed elapsed ms 22
+QINFO  : BackendApiTest::importedFoldersAndGroupedLibrary() backend API import stage checker-created elapsed ms 12
+QINFO  : BackendApiTest::importedFoldersAndGroupedLibrary() backend API import stage requests-validated elapsed ms 14
+QINFO  : BackendApiTest::importedFoldersAndGroupedLibrary() backend API import stage store-imported elapsed ms 20
+QINFO  : BackendApiTest::importedFoldersAndGroupedLibrary() backend API import stage draft-loaded elapsed ms 21
+QINFO  : BackendApiTest::importedFoldersAndGroupedLibrary() backend API import stage lists-refreshed elapsed ms 21
+PASS   : BackendApiTest::importedFoldersAndGroupedLibrary()
+QINFO  : BackendApiTest::legacyCategoriesRepairIsAtomic() backend API import stage checker-created elapsed ms 12
+QINFO  : BackendApiTest::legacyCategoriesRepairIsAtomic() backend API import stage requests-validated elapsed ms 13
+QINFO  : BackendApiTest::legacyCategoriesRepairIsAtomic() backend API import stage store-imported elapsed ms 19
+QINFO  : BackendApiTest::legacyCategoriesRepairIsAtomic() backend API import stage draft-loaded elapsed ms 21
+QINFO  : BackendApiTest::legacyCategoriesRepairIsAtomic() backend API import stage lists-refreshed elapsed ms 22
+QWARN  : BackendApiTest::legacyCategoriesRepairIsAtomic() This plugin does not support propagateSizeHints()
+QWARN  : BackendApiTest::legacyCategoriesRepairIsAtomic() This plugin does not support propagateSizeHints()
+PASS   : BackendApiTest::legacyCategoriesRepairIsAtomic()
+PASS   : BackendApiTest::updateSnapshotReportsRetentionAccurately()
+QINFO  : BackendApiTest::directUpdatePreservesExecutionAndToken() backend API import stage checker-created elapsed ms 13
+QINFO  : BackendApiTest::directUpdatePreservesExecutionAndToken() backend API import stage requests-validated elapsed ms 17
+QINFO  : BackendApiTest::directUpdatePreservesExecutionAndToken() backend API import stage store-imported elapsed ms 23
+QINFO  : BackendApiTest::directUpdatePreservesExecutionAndToken() backend API import stage draft-loaded elapsed ms 25
+QINFO  : BackendApiTest::directUpdatePreservesExecutionAndToken() backend API import stage lists-refreshed elapsed ms 25
+PASS   : BackendApiTest::directUpdatePreservesExecutionAndToken()
+QINFO  : BackendApiTest::fileUpdateWithNoRemainingOperations() backend API import stage checker-created elapsed ms 23
+QINFO  : BackendApiTest::fileUpdateWithNoRemainingOperations() backend API import stage requests-validated elapsed ms 25
+QINFO  : BackendApiTest::fileUpdateWithNoRemainingOperations() backend API import stage store-imported elapsed ms 34
+QINFO  : BackendApiTest::fileUpdateWithNoRemainingOperations() backend API import stage draft-loaded elapsed ms 36
+QINFO  : BackendApiTest::fileUpdateWithNoRemainingOperations() backend API import stage lists-refreshed elapsed ms 37
+PASS   : BackendApiTest::fileUpdateWithNoRemainingOperations()
+QINFO  : BackendApiTest::largeDefinitionResponsiveImport() large stage fixture ready 5554794
+QINFO  : BackendApiTest::largeDefinitionResponsiveImport() large stage fetch
+QINFO  : BackendApiTest::largeDefinitionResponsiveImport() large stage preview
+QINFO  : BackendApiTest::largeDefinitionResponsiveImport() large stage selected 4
+QINFO  : BackendApiTest::largeDefinitionResponsiveImport() large stage preparing 11
+QINFO  : BackendApiTest::largeDefinitionResponsiveImport() large stage submit
+QINFO  : BackendApiTest::largeDefinitionResponsiveImport() backend API import stage checker-created elapsed ms 21
+QINFO  : BackendApiTest::largeDefinitionResponsiveImport() backend API import stage requests-validated elapsed ms 152
+QINFO  : BackendApiTest::largeDefinitionResponsiveImport() backend API import stage store-imported elapsed ms 467
+QINFO  : BackendApiTest::largeDefinitionResponsiveImport() backend API import stage draft-loaded elapsed ms 473
+QINFO  : BackendApiTest::largeDefinitionResponsiveImport() backend API import stage lists-refreshed elapsed ms 479
+QINFO  : BackendApiTest::largeDefinitionResponsiveImport() large stage submitted true "" submit ms 528
+QINFO  : BackendApiTest::largeDefinitionResponsiveImport() large import bytes 5554794 select ms 4 settings ms 11 max GUI heartbeat gap ms 532 stage "prepare-and-submit" submit ms 528 ticks 94
+QINFO  : BackendApiTest::largeDefinitionResponsiveImport() large update requests 512 max GUI heartbeat gap ms 609 stage "update-prepare-confirm-commit"
+PASS   : BackendApiTest::largeDefinitionResponsiveImport()
+QINFO  : BackendApiTest::plainImportValidationRemainsAtomic() backend API import stage checker-created elapsed ms 20
+QINFO  : BackendApiTest::plainImportValidationRemainsAtomic() backend API import stage checker-created elapsed ms 20
+QINFO  : BackendApiTest::plainImportValidationRemainsAtomic() backend API import stage checker-created elapsed ms 17
+QINFO  : BackendApiTest::plainImportValidationRemainsAtomic() backend API import stage checker-created elapsed ms 13
+QINFO  : BackendApiTest::plainImportValidationRemainsAtomic() backend API import stage checker-created elapsed ms 16
+QINFO  : BackendApiTest::plainImportValidationRemainsAtomic() backend API import stage checker-created elapsed ms 18
+QINFO  : BackendApiTest::plainImportValidationRemainsAtomic() backend API import stage requests-validated elapsed ms 20
+QINFO  : BackendApiTest::plainImportValidationRemainsAtomic() backend API import stage store-imported elapsed ms 27
+QINFO  : BackendApiTest::plainImportValidationRemainsAtomic() backend API import stage draft-loaded elapsed ms 28
+QINFO  : BackendApiTest::plainImportValidationRemainsAtomic() backend API import stage lists-refreshed elapsed ms 28
+PASS   : BackendApiTest::plainImportValidationRemainsAtomic()
+PASS   : BackendApiTest::asynchronousImportCancellationAndContext()
+PASS   : BackendApiTest::documentationTabsRenderOnDemand()
+PASS   : BackendApiTest::versionsReferencesAndSecretExamples()
+PASS   : BackendApiTest::swaggerAndServersAndOverrides()
+QINFO  : BackendApiTest::importRoundtripAndRealSend() backend API import stage checker-created elapsed ms 15
+QINFO  : BackendApiTest::importRoundtripAndRealSend() backend API import stage requests-validated elapsed ms 16
+QINFO  : BackendApiTest::importRoundtripAndRealSend() backend API import stage store-imported elapsed ms 22
+QINFO  : BackendApiTest::importRoundtripAndRealSend() backend API import stage draft-loaded elapsed ms 23
+QINFO  : BackendApiTest::importRoundtripAndRealSend() backend API import stage lists-refreshed elapsed ms 23
+PASS   : BackendApiTest::importRoundtripAndRealSend()
+PASS   : BackendApiTest::discoveryGroupsCancellationAndContext()
+PASS   : BackendApiTest::fileDoesNotCancelOtherCommunication()
+PASS   : BackendApiTest::externalRefsAndOpenapi32()
+QINFO  : BackendApiTest::openapi32AndComplexSerialization() backend API import stage checker-created elapsed ms 13
+QINFO  : BackendApiTest::openapi32AndComplexSerialization() backend API import stage requests-validated elapsed ms 14
+QINFO  : BackendApiTest::openapi32AndComplexSerialization() backend API import stage store-imported elapsed ms 20
+QINFO  : BackendApiTest::openapi32AndComplexSerialization() backend API import stage draft-loaded elapsed ms 22
+QINFO  : BackendApiTest::openapi32AndComplexSerialization() backend API import stage lists-refreshed elapsed ms 22
+PASS   : BackendApiTest::openapi32AndComplexSerialization()
+PASS   : BackendApiTest::yamlMappingAndLimits()
+QINFO  : BackendApiTest::yamlFetchImportAndRealSend() backend API import stage checker-created elapsed ms 13
+QINFO  : BackendApiTest::yamlFetchImportAndRealSend() backend API import stage requests-validated elapsed ms 14
+QINFO  : BackendApiTest::yamlFetchImportAndRealSend() backend API import stage store-imported elapsed ms 19
+QINFO  : BackendApiTest::yamlFetchImportAndRealSend() backend API import stage draft-loaded elapsed ms 20
+QINFO  : BackendApiTest::yamlFetchImportAndRealSend() backend API import stage lists-refreshed elapsed ms 20
+PASS   : BackendApiTest::yamlFetchImportAndRealSend()
+QINFO  : BackendApiTest::mergePreservesLocalExecutionAndRuntime() backend API import stage checker-created elapsed ms 14
+QINFO  : BackendApiTest::mergePreservesLocalExecutionAndRuntime() backend API import stage requests-validated elapsed ms 15
+QINFO  : BackendApiTest::mergePreservesLocalExecutionAndRuntime() backend API import stage store-imported elapsed ms 22
+QINFO  : BackendApiTest::mergePreservesLocalExecutionAndRuntime() backend API import stage draft-loaded elapsed ms 23
+QINFO  : BackendApiTest::mergePreservesLocalExecutionAndRuntime() backend API import stage lists-refreshed elapsed ms 24
+QWARN  : BackendApiTest::mergePreservesLocalExecutionAndRuntime() This plugin does not support propagateSizeHints()
+PASS   : BackendApiTest::mergePreservesLocalExecutionAndRuntime()
+QINFO  : BackendApiTest::mergeConfirmationCancelAndContextFence() backend API import stage checker-created elapsed ms 12
+QINFO  : BackendApiTest::mergeConfirmationCancelAndContextFence() backend API import stage requests-validated elapsed ms 14
+QINFO  : BackendApiTest::mergeConfirmationCancelAndContextFence() backend API import stage store-imported elapsed ms 19
+QINFO  : BackendApiTest::mergeConfirmationCancelAndContextFence() backend API import stage draft-loaded elapsed ms 20
+QINFO  : BackendApiTest::mergeConfirmationCancelAndContextFence() backend API import stage lists-refreshed elapsed ms 20
+PASS   : BackendApiTest::mergeConfirmationCancelAndContextFence()
+QINFO  : BackendApiTest::requiredRequestBodyChecks() backend API import stage checker-created elapsed ms 13
+QINFO  : BackendApiTest::requiredRequestBodyChecks() backend API import stage requests-validated elapsed ms 15
+QINFO  : BackendApiTest::requiredRequestBodyChecks() backend API import stage store-imported elapsed ms 23
+QINFO  : BackendApiTest::requiredRequestBodyChecks() backend API import stage draft-loaded elapsed ms 25
+QINFO  : BackendApiTest::requiredRequestBodyChecks() backend API import stage lists-refreshed elapsed ms 25
+PASS   : BackendApiTest::requiredRequestBodyChecks()
+PASS   : BackendApiTest::recoverableFetchFailures()
+PASS   : BackendApiTest::credentialOriginIsolation()
+QWARN  : BackendApiTest::realActivityOwnershipGuards() This plugin does not support propagateSizeHints()
+QWARN  : BackendApiTest::realActivityOwnershipGuards() This plugin does not support propagateSizeHints()
+PASS   : BackendApiTest::realActivityOwnershipGuards()
+SKIP   : BackendApiTest::realFrameworkAcceptance() External framework URL not configured
+C:/Users/threeTeeth/workSpace/github/PortBridge/tests/test_backend_api.cpp(905) : failure location
+QWARN  : BackendApiTest::nativeMergeFlowAndScreenshots() This plugin does not support propagateSizeHints()
+QINFO  : BackendApiTest::nativeMergeFlowAndScreenshots() backend API import stage checker-created elapsed ms 25
+QINFO  : BackendApiTest::nativeMergeFlowAndScreenshots() backend API import stage requests-validated elapsed ms 28
+QINFO  : BackendApiTest::nativeMergeFlowAndScreenshots() backend API import stage store-imported elapsed ms 35
+QINFO  : BackendApiTest::nativeMergeFlowAndScreenshots() backend API import stage draft-loaded elapsed ms 37
+QINFO  : BackendApiTest::nativeMergeFlowAndScreenshots() backend API import stage lists-refreshed elapsed ms 37
+QINFO  : BackendApiTest::nativeMergeFlowAndScreenshots() Native merge capture: dark requested QSize(1440, 1000) actual QSize(1440, 1000) available QRect(0,0 800x800) frame QRect(0,0 1444x1004) scale "1" devicePixelRatio 1
+QINFO  : BackendApiTest::nativeMergeFlowAndScreenshots() Native merge capture: dark requested QSize(1024, 768) actual QSize(1024, 768) available QRect(0,0 800x800) frame QRect(0,0 1028x772) scale "1" devicePixelRatio 1
+QINFO  : BackendApiTest::nativeMergeFlowAndScreenshots() Native merge capture: light requested QSize(1440, 1000) actual QSize(1440, 1000) available QRect(0,0 800x800) frame QRect(0,0 1444x1004) scale "1" devicePixelRatio 1
+QINFO  : BackendApiTest::nativeMergeFlowAndScreenshots() Native merge capture: light requested QSize(1024, 768) actual QSize(1024, 768) available QRect(0,0 800x800) frame QRect(0,0 1028x772) scale "1" devicePixelRatio 1
+PASS   : BackendApiTest::nativeMergeFlowAndScreenshots()
+QWARN  : BackendApiTest::nativeDialogFlowAndScreenshots() This plugin does not support propagateSizeHints()
+QINFO  : BackendApiTest::nativeDialogFlowAndScreenshots() backend API import stage checker-created elapsed ms 23
+QINFO  : BackendApiTest::nativeDialogFlowAndScreenshots() backend API import stage requests-validated elapsed ms 26
+QINFO  : BackendApiTest::nativeDialogFlowAndScreenshots() backend API import stage store-imported elapsed ms 38
+QINFO  : BackendApiTest::nativeDialogFlowAndScreenshots() backend API import stage draft-loaded elapsed ms 39
+QINFO  : BackendApiTest::nativeDialogFlowAndScreenshots() backend API import stage lists-refreshed elapsed ms 40
+QINFO  : BackendApiTest::nativeDialogFlowAndScreenshots() backend API import stage checker-created elapsed ms 23
+QINFO  : BackendApiTest::nativeDialogFlowAndScreenshots() backend API import stage requests-validated elapsed ms 26
+QINFO  : BackendApiTest::nativeDialogFlowAndScreenshots() backend API import stage store-imported elapsed ms 34
+QINFO  : BackendApiTest::nativeDialogFlowAndScreenshots() backend API import stage draft-loaded elapsed ms 41
+QINFO  : BackendApiTest::nativeDialogFlowAndScreenshots() backend API import stage lists-refreshed elapsed ms 42
+PASS   : BackendApiTest::nativeDialogFlowAndScreenshots()
+PASS   : BackendApiTest::cleanupTestCase()
+Totals: 37 passed, 0 failed, 2 skipped, 0 blacklisted, 23734ms
+********* Finished testing of BackendApiTest *********

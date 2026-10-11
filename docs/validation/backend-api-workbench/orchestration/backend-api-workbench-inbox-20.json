@@ -1,0 +1,68 @@
+{
+  "id": "6ffb3996-8b84-4104-b9ad-1cea4a551e23",
+  "ok": true,
+  "result": {
+    "runId": "run_567504a3704a",
+    "deliveryId": "delivery_262199adb8c9",
+    "messages": [
+      {
+        "id": "msg_ab5e8d0fa52d",
+        "run_id": "run_567504a3704a",
+        "delivery_contract": "current_delivery",
+        "from_handle": "dispatch:ctx_76b39cb07fd6",
+        "to_handle": "run:run_567504a3704a",
+        "subject": "Question",
+        "body": "B/C final correction reports are now present and I re-read their stable source; the central check-status still shows failed build-01. Is another dispatch or integration gate still holding build/native capture, or are the central receipts now being prepared? Reviewer remains blocked on fresh runtime evidence and will respect the no-execution instruction.",
+        "type": "question",
+        "priority": "normal",
+        "thread_id": "msg_ab5e8d0fa52d",
+        "payload": "{\"taskId\":\"task_125e29783e0c\",\"dispatchId\":\"ctx_76b39cb07fd6\",\"question\":\"B/C final correction reports are now present and I re-read their stable source; the central check-status still shows failed build-01. Is another dispatch or integration gate still holding build/native capture, or are the central receipts now being prepared? Reviewer remains blocked on fresh runtime evidence and will respect the no-execution instruction.\",\"options\":[]}",
+        "created_at": "2026-10-10T16:40:25Z",
+        "delivered_at": null
+      },
+      {
+        "id": "msg_428c0fce401f",
+        "run_id": "run_567504a3704a",
+        "delivery_contract": "current_delivery",
+        "from_handle": "term_2fb8d6a6-3fdf-4ccf-8e5f-a40bd7fa602b",
+        "to_handle": "run:run_567504a3704a",
+        "subject": "Stable compile-ready: native capture states complete",
+        "body": "Actual source changes are stable in workbenchNativeScreenshots and nativeMergeFlowAndScreenshots: compact collapsed sidebar, expanded source advanced, and expanded merge policy top/bottom native panels and viewport captures now cover both themes and wide/compact contexts with scale filenames. Functional geometry/readability/reopen/Apply-Cancel/identity/count assertions run even without an output directory, composites are explicitly labeled, and original business counts plus 1200ms thresholds remain unchanged. Targeted formatting and whitespace checks passed; no shared build/tests/captures ran here, and .pi/backend-api-workbench-native-capture-report.md documents the exact central slots and artifact names.",
+        "type": "status",
+        "priority": "normal",
+        "thread_id": null,
+        "payload": "{\"taskId\":\"task_185a5126c955\",\"dispatchId\":\"ctx_2dfd1401a583\"}",
+        "created_at": "2026-10-10T16:51:48Z",
+        "delivered_at": null
+      },
+      {
+        "id": "msg_dbb3f455bb1f",
+        "run_id": "run_567504a3704a",
+        "delivery_contract": "current_delivery",
+        "from_handle": "term_2fb8d6a6-3fdf-4ccf-8e5f-a40bd7fa602b",
+        "to_handle": "run:run_567504a3704a",
+        "subject": "Native capture follow-up complete and compile-ready",
+        "body": "Extended the two owned native screenshot slots with compact collapsed-sidebar, expanded source advanced, and expanded merge policy top/bottom panel and scroll-viewport captures, with both themes, available-screen constraints and scale filenames. The prior capture gaps are now covered by source changes and always-running geometry, readability, reopen, footer-action, identity and unchanged-call-count assertions, while composites are honestly labeled and formatting/whitespace checks passed. The report is .pi/backend-api-workbench-native-capture-report.md, and central compilation plus actual native screenshot/test execution remain required because this worker ran no shared build or tests.",
+        "type": "worker_done",
+        "priority": "normal",
+        "thread_id": null,
+        "payload": "{\"taskId\":\"task_185a5126c955\",\"dispatchId\":\"ctx_2dfd1401a583\",\"outcome\":\"succeeded\",\"filesModified\":[\"tests/test_backend_api.cpp\",\"tests/test_backend_api_updates.hpp\",\".pi/backend-api-workbench-native-capture-report.md\"],\"reportPath\":\".pi/backend-api-workbench-native-capture-report.md\"}",
+        "created_at": "2026-10-10T16:52:02Z",
+        "delivered_at": null
+      }
+    ],
+    "count": 3,
+    "replayed": false,
+    "acknowledged": "delivery_0ce121f9f6ff",
+    "timedOut": false,
+    "cancelled": false,
+    "connectionLost": false,
+    "mutation": {
+      "requestId": "ec19bba5-cc9c-4984-972a-96247fa84067",
+      "replayed": false
+    }
+  },
+  "_meta": {
+    "runtimeId": "275371c7-0724-40a7-8e1c-8d1af644b01c"
+  }
+}

@@ -1,0 +1,30 @@
+********* Start testing of BackendApiAdvancedTest *********
+Config: Using QtTest library 6.8.3, Qt 6.8.3 (x86_64-little_endian-llp64 shared (dynamic) release build; by GCC 13.1.0), windows 11
+PASS   : BackendApiAdvancedTest::initTestCase()
+PASS   : BackendApiAdvancedTest::nestedFileRefsAndCancellation()
+PASS   : BackendApiAdvancedTest::networkLimitsRedirectsAndCancel()
+PASS   : BackendApiAdvancedTest::oauthCallbackExchangeRefreshAndOidc()
+PASS   : BackendApiAdvancedTest::multipartBinaryRoundtrip()
+PASS   : BackendApiAdvancedTest::syncBackoffStopAndNotify()
+PASS   : BackendApiAdvancedTest::mergeRenameMoveAndConflicts()
+QWARN  : BackendApiAdvancedTest::nativeAdvancedDialogs() This plugin does not support propagateSizeHints()
+QWARN  : BackendApiAdvancedTest::nativeAdvancedDialogs() This plugin does not support propagateSizeHints()
+QWARN  : BackendApiAdvancedTest::nativeAdvancedDialogs() This plugin does not support propagateSizeHints()
+QWARN  : BackendApiAdvancedTest::nativeAdvancedDialogs() This plugin does not support propagateSizeHints()
+QWARN  : BackendApiAdvancedTest::nativeAdvancedDialogs() This plugin does not support propagateSizeHints()
+QWARN  : BackendApiAdvancedTest::nativeAdvancedDialogs() This plugin does not support propagateSizeHints()
+QWARN  : BackendApiAdvancedTest::nativeAdvancedDialogs() This plugin does not support propagateSizeHints()
+PASS   : BackendApiAdvancedTest::nativeAdvancedDialogs()
+QWARN  : BackendApiAdvancedTest::syncWindowFetchNotifyAndMerge() This plugin does not support propagateSizeHints()
+QWARN  : BackendApiAdvancedTest::syncWindowFetchNotifyAndMerge() This plugin does not support propagateSizeHints()
+PASS   : BackendApiAdvancedTest::syncWindowFetchNotifyAndMerge()
+QWARN  : BackendApiAdvancedTest::authenticationOwnershipAndMainWindowGuard() This plugin does not support propagateSizeHints()
+QWARN  : BackendApiAdvancedTest::authenticationOwnershipAndMainWindowGuard() This plugin does not support propagateSizeHints()
+QWARN  : BackendApiAdvancedTest::authenticationOwnershipAndMainWindowGuard() This plugin does not support propagateSizeHints()
+PASS   : BackendApiAdvancedTest::authenticationOwnershipAndMainWindowGuard()
+FAIL!  : BackendApiAdvancedTest::schemaValidationBoundariesAndRequestResolution() '!resolveHttpRequest(request, store, &error).isEmpty()' returned FALSE. (HTTP请求模板格式无效。)
+C:/Users/threeTeeth/workSpace/github/PortBridge/tests/test_backend_api_advanced.cpp(664) : failure location
+PASS   : BackendApiAdvancedTest::referenceLiteralsContextsAndExpansionBudget()
+PASS   : BackendApiAdvancedTest::cleanupTestCase()
+Totals: 12 passed, 1 failed, 0 skipped, 0 blacklisted, 7696ms
+********* Finished testing of BackendApiAdvancedTest *********

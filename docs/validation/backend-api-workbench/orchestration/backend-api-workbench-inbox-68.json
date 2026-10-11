@@ -1,0 +1,38 @@
+{
+  "id": "5606245e-3e07-42de-9e59-4317de86d3c9",
+  "ok": true,
+  "result": {
+    "runId": "run_567504a3704a",
+    "deliveryId": "delivery_16a70eadec5f",
+    "messages": [
+      {
+        "id": "msg_ca8c6c06791b",
+        "run_id": "run_567504a3704a",
+        "delivery_contract": "current_delivery",
+        "from_handle": "term_5b265739-b39e-453a-9337-7e330e46d9fa",
+        "to_handle": "run:run_567504a3704a",
+        "subject": "HTTP parameter scroll theme fix ready for native verification",
+        "body": "Updated the HTTP parameter scroll viewport and content palettes after stylesheet application, and extended existing native screenshots with painted-margin and description-contrast checks while preserving all prior behavior assertions. Static whitespace checks and an isolated Qt render diagnostic passed dark/light/dark transitions, and the diagnostic confirmed stylesheet polish restores the stale light palette unless the palette update runs afterward. The source is stable for the coordinator to rebuild and run native application captures on Qt 6.8.3, since no shared build or test was run by this worker.",
+        "type": "worker_done",
+        "priority": "normal",
+        "thread_id": null,
+        "payload": "{\"taskId\":\"task_fb0532ce1c1b\",\"dispatchId\":\"ctx_f836d73eb07e\",\"outcome\":\"succeeded\",\"filesModified\":[\"src/ui/protocol_debug_page.cpp\",\"tests/test_backend_api_updates.hpp\",\".pi/backend-api-workbench-parameter-theme-report.md\"],\"reportPath\":\".pi/backend-api-workbench-parameter-theme-report.md\"}",
+        "created_at": "2026-10-10T20:48:33Z",
+        "delivered_at": null
+      }
+    ],
+    "count": 1,
+    "replayed": false,
+    "acknowledged": "delivery_abb0699315d7",
+    "timedOut": false,
+    "cancelled": false,
+    "connectionLost": false,
+    "mutation": {
+      "requestId": "3deebacf-2774-490b-a3e1-9ffd7b42ea2e",
+      "replayed": false
+    }
+  },
+  "_meta": {
+    "runtimeId": "275371c7-0724-40a7-8e1c-8d1af644b01c"
+  }
+}

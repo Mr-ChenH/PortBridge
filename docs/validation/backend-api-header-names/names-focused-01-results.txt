@@ -1,0 +1,23 @@
+********* Start testing of BackendApiTest *********
+Config: Using QtTest library 6.8.3, Qt 6.8.3 (x86_64-little_endian-llp64 shared (dynamic) release build; by GCC 13.1.0), windows 11
+PASS   : BackendApiTest::initTestCase()
+QINFO  : BackendApiTest::apiKeyIdentifiersSurviveImportAndPersistence() backend API import stage checker-created elapsed ms 13
+QINFO  : BackendApiTest::apiKeyIdentifiersSurviveImportAndPersistence() backend API import stage requests-validated elapsed ms 14
+QINFO  : BackendApiTest::apiKeyIdentifiersSurviveImportAndPersistence() backend API import stage store-imported elapsed ms 18
+QINFO  : BackendApiTest::apiKeyIdentifiersSurviveImportAndPersistence() backend API import stage draft-loaded elapsed ms 20
+QINFO  : BackendApiTest::apiKeyIdentifiersSurviveImportAndPersistence() backend API import stage lists-refreshed elapsed ms 20
+QINFO  : BackendApiTest::apiKeyIdentifiersSurviveImportAndPersistence() backend API import stage checker-created elapsed ms 12
+QINFO  : BackendApiTest::apiKeyIdentifiersSurviveImportAndPersistence() backend API import stage requests-validated elapsed ms 13
+QINFO  : BackendApiTest::apiKeyIdentifiersSurviveImportAndPersistence() backend API import stage store-imported elapsed ms 18
+QINFO  : BackendApiTest::apiKeyIdentifiersSurviveImportAndPersistence() backend API import stage draft-loaded elapsed ms 19
+QINFO  : BackendApiTest::apiKeyIdentifiersSurviveImportAndPersistence() backend API import stage lists-refreshed elapsed ms 19
+QINFO  : BackendApiTest::apiKeyIdentifiersSurviveImportAndPersistence() backend API import stage checker-created elapsed ms 12
+QINFO  : BackendApiTest::apiKeyIdentifiersSurviveImportAndPersistence() backend API import stage requests-validated elapsed ms 13
+QINFO  : BackendApiTest::apiKeyIdentifiersSurviveImportAndPersistence() backend API import stage store-imported elapsed ms 17
+QINFO  : BackendApiTest::apiKeyIdentifiersSurviveImportAndPersistence() backend API import stage draft-loaded elapsed ms 18
+QINFO  : BackendApiTest::apiKeyIdentifiersSurviveImportAndPersistence() backend API import stage lists-refreshed elapsed ms 19
+PASS   : BackendApiTest::apiKeyIdentifiersSurviveImportAndPersistence()
+PASS   : BackendApiTest::updateSnapshotReportsRetentionAccurately()
+PASS   : BackendApiTest::cleanupTestCase()
+Totals: 4 passed, 0 failed, 0 skipped, 0 blacklisted, 450ms
+********* Finished testing of BackendApiTest *********

@@ -1,0 +1,42 @@
+{
+  "complete": true,
+  "checks": [
+    {
+      "name": "ctest-all",
+      "exitCode": 0,
+      "seconds": 199.92
+    },
+    {
+      "name": "native-1",
+      "exitCode": 0,
+      "seconds": 1.32
+    },
+    {
+      "name": "import-refresh-1",
+      "exitCode": 0,
+      "seconds": 4.27
+    },
+    {
+      "name": "native-1.25",
+      "exitCode": 0,
+      "seconds": 1.57
+    },
+    {
+      "name": "import-refresh-1.25",
+      "exitCode": 0,
+      "seconds": 4.82
+    },
+    {
+      "name": "native-1.5",
+      "exitCode": 0,
+      "seconds": 1.72
+    },
+    {
+      "name": "import-refresh-1.5",
+      "exitCode": 0,
+      "seconds": 5.15
+    }
+  ],
+  "sourcesUnchanged": true,
+  "passed": true
+}

@@ -1,0 +1,9 @@
+********* Start testing of BackendApiTest *********
+Config: Using QtTest library 6.8.3, Qt 6.8.3 (x86_64-little_endian-llp64 shared (dynamic) release build; by GCC 13.1.0), windows 11
+PASS   : BackendApiTest::initTestCase()
+QWARN  : BackendApiTest::workbenchNativeScreenshots() This plugin does not support propagateSizeHints()
+QINFO  : BackendApiTest::workbenchNativeScreenshots() backend API import stage checker-created elapsed ms 11
+QINFO  : BackendApiTest::workbenchNativeScreenshots() backend API import stage requests-validated elapsed ms 13
+QINFO  : BackendApiTest::workbenchNativeScreenshots() backend API import stage store-imported elapsed ms 19
+QINFO  : BackendApiTest::workbenchNativeScreenshots() backend API import stage draft-loaded elapsed ms 20
+QINFO  : BackendApiTest::workbenchNativeScreenshots() backend API import stage lists-refreshed elapsed ms 20

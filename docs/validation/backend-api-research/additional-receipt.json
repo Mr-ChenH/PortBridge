@@ -1,0 +1,29 @@
+{
+  "method": "Official documentation via Brave skill extraction",
+  "results": [
+    {
+      "url": "https://learn.microsoft.com/en-us/aspnet/core/fundamentals/openapi/using-openapi-documents?view=aspnetcore-10.0",
+      "file": "aspnet-ui.txt",
+      "exitCode": 0,
+      "bytes": 11817,
+      "sha256": "66cce3be9a45a89e2570f014fc215796d740717a5b9d281b36b9b30c925199c6",
+      "error": null
+    },
+    {
+      "url": "https://docs.spring.io/spring-boot/api/rest/actuator/mappings.html",
+      "file": "actuator-mappings.txt",
+      "exitCode": 0,
+      "bytes": 13645,
+      "sha256": "71b685f10ceb52b70203850310449810878b8500905180e75e9c329f6765e84c",
+      "error": null
+    },
+    {
+      "url": "https://springfox.github.io/springfox/docs/current/",
+      "file": "springfox.txt",
+      "exitCode": 0,
+      "bytes": 25088,
+      "sha256": "8fe41f5a115a21eeff28894f159e9d8cc3beaced194139eec702d5ba3812612c",
+      "error": null
+    }
+  ]
+}

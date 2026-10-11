@@ -1,0 +1,17 @@
+[
+  {
+    "method": "GET",
+    "path": "/openapi.json",
+    "status": 200
+  },
+  {
+    "method": "GET",
+    "path": "/openapi.json",
+    "status": 200
+  },
+  {
+    "method": "GET",
+    "path": "/api/users/42",
+    "status": 200
+  }
+]

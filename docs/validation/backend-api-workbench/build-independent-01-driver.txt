@@ -1,0 +1,11 @@
+ninja: Entering directory `build/workflow-product'
+[0/2] Re-checking globbed directories...
+[1/10] Automatic MOC for target test_http_request_library
+[2/10] Building CXX object CMakeFiles/test_protocol_debug.dir/tests/test_protocol_debug.cpp.obj
+[3/10] Building CXX object CMakeFiles/test_http_request_library.dir/test_http_request_library_autogen/mocs_compilation.cpp.obj
+[4/10] Building CXX object CMakeFiles/test_http_projects.dir/tests/test_http_projects.cpp.obj
+[5/10] Building CXX object CMakeFiles/test_http_request_library.dir/tests/test_http_request_library.cpp.obj
+[6/10] Linking CXX executable PortBridge.exe
+[7/10] Linking CXX executable test_protocol_debug.exe
+[8/10] Linking CXX executable test_http_projects.exe
+[9/10] Linking CXX executable test_http_request_library.exe

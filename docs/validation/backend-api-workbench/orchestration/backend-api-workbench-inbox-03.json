@@ -1,0 +1,38 @@
+{
+  "id": "0b34a3bc-1016-41fb-94ee-a0bf4213f192",
+  "ok": true,
+  "result": {
+    "runId": "run_567504a3704a",
+    "deliveryId": "delivery_f69c186c7af1",
+    "messages": [
+      {
+        "id": "msg_36edfc501d21",
+        "run_id": "run_567504a3704a",
+        "delivery_contract": "current_delivery",
+        "from_handle": "term_8e5815e3-715b-4272-a689-e97d4c9560e1",
+        "to_handle": "run:run_567504a3704a",
+        "subject": "alive",
+        "body": "",
+        "type": "heartbeat",
+        "priority": "normal",
+        "thread_id": null,
+        "payload": "{\"taskId\":\"task_3ec926f091a7\",\"dispatchId\":\"ctx_1a57eb82cb28\",\"phase\":\"implementing\"}",
+        "created_at": "2026-10-10T15:00:13Z",
+        "delivered_at": null
+      }
+    ],
+    "count": 1,
+    "replayed": false,
+    "acknowledged": "delivery_a22e713d168f",
+    "timedOut": false,
+    "cancelled": false,
+    "connectionLost": false,
+    "mutation": {
+      "requestId": "fa3461eb-66e7-4d7a-a797-3df831b7adee",
+      "replayed": false
+    }
+  },
+  "_meta": {
+    "runtimeId": "275371c7-0724-40a7-8e1c-8d1af644b01c"
+  }
+}

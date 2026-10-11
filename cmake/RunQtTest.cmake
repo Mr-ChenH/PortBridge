@@ -3,12 +3,15 @@ if(NOT DEFINED TEST_EXECUTABLE OR NOT DEFINED TEST_LOG)
 endif()
 get_filename_component(report_directory "${TEST_LOG}" DIRECTORY)
 file(MAKE_DIRECTORY "${report_directory}")
+if(NOT DEFINED TEST_TIMEOUT)
+  set(TEST_TIMEOUT 80)
+endif()
 execute_process(
   COMMAND "${TEST_EXECUTABLE}" -o "${TEST_LOG},txt"
   RESULT_VARIABLE test_result
   OUTPUT_VARIABLE test_stdout
   ERROR_VARIABLE test_stderr
-  TIMEOUT 80
+  TIMEOUT ${TEST_TIMEOUT}
 )
 if(EXISTS "${TEST_LOG}")
   file(READ "${TEST_LOG}" test_report)

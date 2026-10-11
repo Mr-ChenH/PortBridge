@@ -4,6 +4,7 @@
 #include "ui/http_configuration_dialog.hpp"
 #include "ui/http_project_panel.hpp"
 #include "ui/http_project_store.hpp"
+#include "ui/http_request_library.hpp"
 #include "ui/http_request_resolver.hpp"
 #include "ui/http_sequence_runner.hpp"
 #include "ui/main_window.hpp"
@@ -37,6 +38,7 @@
 #include <QTcpSocket>
 #include <QTemporaryDir>
 #include <QTimer>
+#include <QToolButton>
 #include <QtTest>
 using namespace portbridge;
 namespace {
@@ -114,7 +116,8 @@ struct Server {
                                      {"headers", headers},
                                      {"body", QString::fromUtf8(body)}});
                     socket->disconnect(socket, &QTcpSocket::readyRead, nullptr, nullptr);
-                    const bool login = start[1].startsWith("/login") || start[1].startsWith("/late");
+                    const bool login =
+                        start[1].startsWith("/login") || start[1].startsWith("/late");
                     const auto result =
                         (start[1].startsWith("/array")
                              ? QJsonDocument(QJsonArray{QJsonObject{
@@ -216,7 +219,7 @@ class HttpProjectsTest : public QObject {
             QCOMPARE(page.projectStore()->requests().size(), 1);
             QCOMPARE(page.projectStore()->requests().first().toObject().value("id").toString(),
                      "original-request");
-            QCOMPARE(widget<QListWidget>(page, "protocolLibrary")->count(), 1);
+            QCOMPARE(widget<HttpRequestLibrary>(page, "protocolLibrary")->requestCount(), 1);
             QCOMPARE(widget<QComboBox>(page, "httpFolderFilter")->currentData().toString(), "*");
             QVERIFY(!page.session()->active());
             QCOMPARE(settings.value("manual/httpLibrary").toByteArray(), legacy);
@@ -265,18 +268,18 @@ class HttpProjectsTest : public QObject {
         HttpProjectStore store(nullptr);
         QString error;
         const auto pid = store.projectId(), eid = store.environmentId();
-        QVERIFY(store.extract(success("first-secret"), {rule("access_token", "$.data.access_token")},
-                              pid, eid, &error));
+        QVERIFY(store.extract(success("first-secret"),
+                              {rule("access_token", "$.data.access_token")}, pid, eid, &error));
         QCOMPARE(store.expand("{{access_token}}"), "first-secret");
         QVERIFY(!store.extract(
             success("new-secret"),
-            {rule("access_token", "$.data.access_token"), rule("missing", "$.data.missing")}, pid, eid,
-            &error));
+            {rule("access_token", "$.data.access_token"), rule("missing", "$.data.missing")}, pid,
+            eid, &error));
         QCOMPARE(store.expand("{{access_token}}"), "first-secret");
         auto failure = success("bad-token");
         failure["status"] = 401;
-        QVERIFY(
-            !store.extract(failure, {rule("access_token", "$.data.access_token")}, pid, eid, &error));
+        QVERIFY(!store.extract(failure, {rule("access_token", "$.data.access_token")}, pid, eid,
+                               &error));
         QCOMPARE(store.expand("{{access_token}}"), "first-secret");
         QVERIFY(store.createEnvironment("other"));
         store.expand("{{access_token}}", &error);
@@ -297,23 +300,27 @@ class HttpProjectsTest : public QObject {
         QSettings settings(dir.filePath("projects.ini"), QSettings::IniFormat);
         HttpProjectStore store(&settings);
         QString error;
-        QVERIFY(
-            store.setEnvironmentVariables({variable("base_url", "https://example.com"),
-                                           variable("access_token", "synthetic-private-value", false)},
-                                          &error));
+        QVERIFY(store.setEnvironmentVariables(
+            {variable("base_url", "https://example.com"),
+             variable("access_token", "synthetic-private-value", false)},
+            &error));
         QCOMPARE(store.expand("{{access_token}}"), "synthetic-private-value");
+        QVERIFY(!settings.value("manual/httpProjectsV2")
+                     .toByteArray()
+                     .contains("synthetic-private-value"));
         QVERIFY(
-            !settings.value("manual/httpProjectsV2").toByteArray().contains("synthetic-private-value"));
-        QVERIFY(!QJsonDocument(store.exportProject({})).toJson().contains("synthetic-private-value"));
+            !QJsonDocument(store.exportProject({})).toJson().contains("synthetic-private-value"));
         HttpProjectStore restarted(&settings);
         restarted.expand("{{access_token}}", &error);
         QVERIFY(!error.isEmpty());
         QCOMPARE(restarted.expand("{{base_url}}"), "https://example.com");
         const auto malformedSecret = QStringLiteral("literal-private-token{{not-a-template");
         QVERIFY(store.setProjectAuth({{"kind", "bearer"}, {"token", malformedSecret}}, &error));
+        QVERIFY(!settings.value("manual/httpProjectsV2")
+                     .toByteArray()
+                     .contains(malformedSecret.toUtf8()));
         QVERIFY(
-            !settings.value("manual/httpProjectsV2").toByteArray().contains(malformedSecret.toUtf8()));
-        QVERIFY(!QJsonDocument(store.exportProject({})).toJson().contains(malformedSecret.toUtf8()));
+            !QJsonDocument(store.exportProject({})).toJson().contains(malformedSecret.toUtf8()));
     }
     void realLoginReuseAndTemplateSaving() {
         Server server;
@@ -325,11 +332,15 @@ class HttpProjectsTest : public QObject {
         QVERIFY(store->setEnvironmentVariables({variable("base_url", server.base())}, &error));
         QVERIFY(store->setProjectAuth({{"kind", "bearer"}, {"token", "{{access_token}}"}}, &error));
         QVERIFY(page.loadDraft(request("{{base_url}}/login", "登录"), &error));
-        row(widget<QTableWidget>(page, "httpExtractionRules"), "access_token", "$.data.access_token");
+        row(widget<QTableWidget>(page, "httpExtractionRules"), "access_token",
+            "$.data.access_token");
         QVERIFY2(page.saveDraft(&error), qPrintable(error));
-        QVERIFY(
-            page.exportDraft(&error).value("editor").toObject().value("baseUrl").toString().contains(
-                "{{base_url}}"));
+        QVERIFY(page.exportDraft(&error)
+                    .value("editor")
+                    .toObject()
+                    .value("baseUrl")
+                    .toString()
+                    .contains("{{base_url}}"));
         QVERIFY(!page.session()->active());
         QCOMPARE(server.received.size(), 0);
         page.triggerSend();
@@ -347,7 +358,8 @@ class HttpProjectsTest : public QObject {
         QTRY_VERIFY_WITH_TIMEOUT(!page.session()->active() && server.received.size() == 2, 5000);
         QCOMPARE(server.received[1].value("headers").toObject().value("authorization").toString(),
                  "Bearer " + server.token);
-        QVERIFY(!settings.value("manual/httpProjectsV2").toByteArray().contains(server.token.toUtf8()));
+        QVERIFY(
+            !settings.value("manual/httpProjectsV2").toByteArray().contains(server.token.toUtf8()));
         QVERIFY(!widget<QPlainTextEdit>(page, "protocolResponseBody")
                      ->toPlainText()
                      .contains(server.token));
@@ -363,8 +375,8 @@ class HttpProjectsTest : public QObject {
         QString error;
         const auto special = QStringLiteral("+% /&=引号\"\\\n中文🙂");
         QVERIFY(page.projectStore()->setEnvironmentVariables(
-            {variable("base_url", server.base()), variable("special", special), variable("count", 9),
-             variable("unsafe", "ok\r\nX-Injected:yes")},
+            {variable("base_url", server.base()), variable("special", special),
+             variable("count", 9), variable("unsafe", "ok\r\nX-Injected:yes")},
             &error));
         QVERIFY(page.loadDraft(request("{{base_url}}/echo"), &error));
         widget<QComboBox>(page, "protocolMethod")->setCurrentText("POST");
@@ -400,7 +412,8 @@ class HttpProjectsTest : public QObject {
         const auto other = store->environmentId();
         QVERIFY(store->selectEnvironment(old));
         QVERIFY(page.loadDraft(request(server.base() + "/late"), &error));
-        row(widget<QTableWidget>(page, "httpExtractionRules"), "access_token", "$.data.access_token");
+        row(widget<QTableWidget>(page, "httpExtractionRules"), "access_token",
+            "$.data.access_token");
         page.triggerSend();
         QTRY_COMPARE_WITH_TIMEOUT(server.received.size(), 1, 5000);
         QVERIFY(!widget<QComboBox>(page, "httpEnvironmentChoice")->isEnabled());
@@ -458,18 +471,18 @@ class HttpProjectsTest : public QObject {
         panel->refresh();
         auto *folders = widget<QComboBox>(page, "httpFolderFilter");
         folders->setCurrentIndex(folders->findData("认证"));
-        QCOMPARE(widget<QListWidget>(page, "protocolLibrary")->count(), 1);
+        QCOMPARE(widget<HttpRequestLibrary>(page, "protocolLibrary")->requestCount(), 1);
         folders->setCurrentIndex(folders->findData(""));
-        QCOMPARE(widget<QListWidget>(page, "protocolLibrary")->count(), 0);
+        QCOMPARE(widget<HttpRequestLibrary>(page, "protocolLibrary")->requestCount(), 0);
         const auto pid = page.projectStore()->projectId();
         QVERIFY(page.projectStore()->createProject("第二项目"));
         panel->refresh();
         folders->setCurrentIndex(folders->findData("*"));
-        QCOMPARE(widget<QListWidget>(page, "protocolLibrary")->count(), 0);
+        QCOMPARE(widget<HttpRequestLibrary>(page, "protocolLibrary")->requestCount(), 0);
         QVERIFY(page.projectStore()->selectProject(pid));
         panel->refresh();
         folders->setCurrentIndex(folders->findData("认证"));
-        QCOMPARE(widget<QListWidget>(page, "protocolLibrary")->count(), 1);
+        QCOMPARE(widget<HttpRequestLibrary>(page, "protocolLibrary")->requestCount(), 1);
         QCOMPARE(server.received.size(), 0);
     }
     void extractionEditorBoundIsRoundTripSafe() {
@@ -523,7 +536,8 @@ class HttpProjectsTest : public QObject {
         HttpProjectStore store(nullptr);
         QString error;
         QVERIFY(store.setProjectVariables(
-            {variable("name", "project"), variable("access_token", "project-runtime-secret")}, &error));
+            {variable("name", "project"), variable("access_token", "project-runtime-secret")},
+            &error));
         QCOMPARE(store.expand("{{name}}"), "project");
         const auto old = store.environmentId();
         QVERIFY(store.setEnvironmentVariables({variable("name", "environment")}, &error));
@@ -554,9 +568,10 @@ class HttpProjectsTest : public QObject {
         QTRY_VERIFY_WITH_TIMEOUT(!page.session()->active() && server.received.size() == 1, 5000);
         const auto encoded = QString::fromLatin1(QUrl::toPercentEncoding(special));
         QCOMPARE(server.received[0].value("uri").toString(), "/echo/" + encoded + "?q=" + encoded);
-        QCOMPARE(QUrl::fromPercentEncoding(
-                     server.received[0].value("body").toString().mid(5).replace('+', ' ').toLatin1()),
-                 special);
+        QCOMPARE(
+            QUrl::fromPercentEncoding(
+                server.received[0].value("body").toString().mid(5).replace('+', ' ').toLatin1()),
+            special);
         row(widget<QTableWidget>(page, "protocolQuery"), "{{undefined}}", "{{missing_value}}");
         page.triggerSend();
         QTest::qWait(100);
@@ -592,7 +607,7 @@ class HttpProjectsTest : public QObject {
         QVERIFY(oldId != store->projectId());
         QCOMPARE(store->projects().size(), 2);
         QCOMPARE(store->requests().size(), 2);
-        QCOMPARE(widget<QListWidget>(page, "protocolLibrary")->count(), 1);
+        QCOMPARE(widget<HttpRequestLibrary>(page, "protocolLibrary")->requestCount(), 1);
         QVERIFY(!page.session()->active());
         QCOMPARE(server.received.size(), 0);
         store->expand("{{access_token}}", &error);
@@ -728,10 +743,10 @@ class HttpProjectsTest : public QObject {
             {{"body", QJsonObject{{"data", QJsonArray{item}}}}}, {assertion("$.data[0].id", 7)})));
         QVERIFY(HttpAssertions::passed(HttpAssertions::evaluate(
             {{"body", QJsonObject{{"data", QJsonArray{item}}}}}, {assertion("data.0.id", 7)})));
-        QVERIFY(
-            HttpAssertions::passed(HttpAssertions::evaluate(root, {assertion("$", QJsonArray{item})})));
-        for (const auto &path :
-             {QString("$[1].id"), QString("$[999999999999999999999].id"), QString("$[0].missing")}) {
+        QVERIFY(HttpAssertions::passed(
+            HttpAssertions::evaluate(root, {assertion("$", QJsonArray{item})})));
+        for (const auto &path : {QString("$[1].id"), QString("$[999999999999999999999].id"),
+                                 QString("$[0].missing")}) {
             const QJsonArray rules{assertion(path, 7)};
             QVERIFY(HttpAssertions::validate(rules).isEmpty());
             QVERIFY(!HttpAssertions::passed(HttpAssertions::evaluate(root, rules)));
@@ -742,8 +757,120 @@ class HttpProjectsTest : public QObject {
             QVERIFY2(!HttpAssertions::validate({assertion(path, 7)}).isEmpty(), qPrintable(path));
         const auto longest = QString("$[0].") + QString(507, 'a');
         const QJsonObject longBody{{"body", QJsonArray{QJsonObject{{QString(507, 'a'), 7}}}}};
-        QVERIFY(HttpAssertions::passed(HttpAssertions::evaluate(longBody, {assertion(longest, 7)})));
+        QVERIFY(
+            HttpAssertions::passed(HttpAssertions::evaluate(longBody, {assertion(longest, 7)})));
         QVERIFY(!HttpAssertions::validate({assertion(longest + 'a', 7)}).isEmpty());
+    }
+    void sequenceHistoryUsesStepIdentityAndOriginalEnvironment() {
+        Server server;
+        QTemporaryDir dir;
+        QSettings settings(dir.filePath("sequence-history.ini"), QSettings::IniFormat);
+        ProtocolDebugPage page(ProtocolDebugSession::Mode::Http, &settings);
+        page.resize(1440, 1000);
+        page.show();
+        auto *store = page.projectStore();
+        QString error;
+        QVERIFY(store->renameEnvironment("Sequence original environment", &error));
+        const auto originalEnvironment = store->environmentId();
+        const auto originalProject = store->projectId();
+        QVERIFY(
+            page.createSavedRequest("First sequence request", server.base() + "/alpha", &error));
+        const auto first = page.exportDraft(&error);
+        const auto firstId = first.value("id").toString();
+        QVERIFY(
+            page.createSavedRequest("Second sequence request", server.base() + "/beta", &error));
+        const auto second = page.exportDraft(&error);
+        const auto secondId = second.value("id").toString();
+        QVERIFY(firstId != secondId);
+        // The editor points at a third request throughout the real sequence.
+        QVERIFY(page.createSavedRequest("Unrelated editor", server.base() + "/editor", &error));
+        const auto editor = page.exportDraft(&error);
+        QVERIFY(editor.value("id") != first.value("id"));
+        QVERIFY(editor.value("id") != second.value("id"));
+        auto *history = widget<QTableView>(page, "protocolHistory");
+        widget<QToolButton>(page, "httpHistoryToggle")->setChecked(true);
+        // Direct session operations have no authoritative saved-request identity.
+        QVERIFY(page.session()->start({{"url", server.base() + "/unknown"}}, &error));
+        QTRY_VERIFY_WITH_TIMEOUT(!page.session()->active() && server.received.size() == 1, 3000);
+        QTest::qWait(80);
+        QCOMPARE(history->model()->rowCount(), 0);
+        QCOMPARE(page.session()->entries().size(), 1);
+
+        QHash<QString, QJsonObject> startedContexts;
+        connect(page.session(), &ProtocolDebugSession::changed, &page, [&] {
+            const auto snapshot = page.session()->requestSnapshot();
+            if (page.session()->phase() == ProtocolDebugSession::Phase::Requesting &&
+                !snapshot.value("httpSequenceId").toString().isEmpty()) {
+                auto step = snapshot.value("httpProjectContext").toObject();
+                step["requestId"] = snapshot.value("httpSequenceRequestId");
+                startedContexts.insert(page.session()->requestOperation(), step);
+            }
+        });
+        QVERIFY2(page.startHttpSequence({firstId, secondId}, false, &error), qPrintable(error));
+        QTRY_VERIFY_WITH_TIMEOUT(!page.sequenceRunner()->running(), 5000);
+        QCOMPARE(server.received.size(), 3);
+        QCOMPARE(server.received[1].value("uri").toString(), QString("/alpha"));
+        QCOMPARE(server.received[2].value("uri").toString(), QString("/beta"));
+        QCOMPARE(startedContexts.size(), 2);
+        for (const auto &step : startedContexts) {
+            QCOMPARE(step.value("projectId").toString(), originalProject);
+            QCOMPARE(step.value("environmentId").toString(), originalEnvironment);
+            QVERIFY(step.value("requestId").toString() == firstId ||
+                    step.value("requestId").toString() == secondId);
+        }
+        QCOMPARE(page.property("httpCurrentRequestId").toString(), editor.value("id").toString());
+        QTest::qWait(80);
+        QCOMPARE(history->model()->rowCount(), 0);
+        QCOMPARE(page.session()->entries().size(), 3);
+        const auto latestOperation = page.session()->requestOperation();
+        QVERIFY(store->createEnvironment("Current later environment", &error));
+        widget<HttpProjectPanel>(page, "httpProjectPanel")->refresh();
+        const auto epoch = page.session()->epoch();
+        const auto runtime = store->runtimeVariables();
+        for (const auto &draft : {first, second, editor}) {
+            QVERIFY2(page.loadDraft(draft, &error), qPrintable(error));
+            const auto id = draft.value("id").toString();
+            const bool unrelated = id == editor.value("id").toString();
+            QTRY_COMPARE(history->model()->rowCount(), unrelated ? 0 : 1);
+            if (unrelated) {
+                const auto body =
+                    widget<QPlainTextEdit>(page, "protocolResponseBody")->toPlainText();
+                QVERIFY(!body.contains("/alpha"));
+                QVERIFY(!body.contains("/beta"));
+                QVERIFY(!body.contains("/unknown"));
+                continue;
+            }
+            history->setCurrentIndex(history->model()->index(0, 0));
+            QCOMPARE(history->model()->index(0, 1).data().toString(), QStringLiteral("已响应"));
+            const auto body =
+                QJsonDocument::fromJson(
+                    widget<QPlainTextEdit>(page, "protocolResponseBody")->toPlainText().toUtf8())
+                    .object();
+            const auto uri = id == firstId ? QString("/alpha") : QString("/beta");
+            QCOMPARE(body.value("echo").toObject().value("uri").toString(), uri);
+            const auto label = widget<QLabel>(page, "httpResponseRecordContext")->text();
+            QVERIFY(label.contains("Sequence original environment"));
+            QVERIFY(label.contains("Current later environment"));
+            QVERIFY(label.contains(draft.value("name").toString()));
+            QVERIFY(!label.contains("Unrelated editor"));
+            const auto preview = widget<QPlainTextEdit>(page, "protocolSentRequest")->toPlainText();
+            if (id == firstId) {
+                QVERIFY(preview.contains(QStringLiteral("仅保留最近一次")));
+                QVERIFY(!preview.contains("/beta"));
+            } else {
+                QVERIFY(preview.contains("/beta"));
+                QVERIFY(!preview.contains("/alpha"));
+            }
+            widget<QToolButton>(page, "httpHistoryToggle")->setChecked(false);
+            widget<QToolButton>(page, "httpHistoryToggle")->setChecked(true);
+            QCOMPARE(server.received.size(), 3);
+            QCOMPARE(page.session()->epoch(), epoch);
+            QCOMPARE(page.session()->requestOperation(), latestOperation);
+            QCOMPARE(store->runtimeVariables(), runtime);
+        }
+        QCOMPARE(server.received.size(), 3);
+        QCOMPARE(page.session()->epoch(), epoch);
+        QVERIFY(!page.session()->active());
     }
     void realRootArrayAssertionsPersistAndRun() {
         Server server;
@@ -773,7 +900,8 @@ class HttpProjectsTest : public QObject {
         QVERIFY(page.startHttpSequence({id, id}, false, &error));
         QTRY_VERIFY_WITH_TIMEOUT(!page.sequenceRunner()->running(), 5000);
         QCOMPARE(server.requests.size(), 3);
-        QCOMPARE(page.sequenceRunner()->report().value("counts").toObject().value("passed").toInt(), 2);
+        QCOMPARE(page.sequenceRunner()->report().value("counts").toObject().value("passed").toInt(),
+                 2);
     }
     void expandedAssertionsRevalidateScalarAndNestedBudget() {
         HttpProjectStore store(nullptr);
@@ -817,8 +945,8 @@ class HttpProjectsTest : public QObject {
         widget<QPushButton>(window, "httpWorkspaceMode")->click();
         auto *page = widget<ProtocolDebugPage>(window, "httpDebugPage");
         QString error;
-        QVERIFY(page->projectStore()->setEnvironmentVariables({variable("large", QString(20000, 'x'))},
-                                                              &error));
+        QVERIFY(page->projectStore()->setEnvironmentVariables(
+            {variable("large", QString(20000, 'x'))}, &error));
         auto doc = request(server.base() + "/never");
         doc["assertions"] = QJsonArray{QJsonObject{{"enabled", true},
                                                    {"source", "json"},
@@ -861,8 +989,8 @@ class HttpProjectsTest : public QObject {
         QSettings settings(dir.filePath("later-budget.ini"), QSettings::IniFormat);
         ProtocolDebugPage page(ProtocolDebugSession::Mode::Http, &settings);
         QString error;
-        QVERIFY(page.projectStore()->setEnvironmentVariables({variable("large", QString(20000, 'x'))},
-                                                             &error));
+        QVERIFY(page.projectStore()->setEnvironmentVariables(
+            {variable("large", QString(20000, 'x'))}, &error));
         auto invalid = request(server.base() + "/never");
         invalid["assertions"] = QJsonArray{QJsonObject{{"enabled", true},
                                                        {"source", "json"},
@@ -894,8 +1022,9 @@ class HttpProjectsTest : public QObject {
         QCOMPARE(counts.value("skipped").toInt(), 0);
         for (const auto &wire : server.requests)
             QVERIFY(wire.value("uri").toString() != "/never");
-        QVERIFY(
-            !QJsonDocument(page.sequenceRunner()->report()).toJson().contains(QByteArray(20000, 'x')));
+        QVERIFY(!QJsonDocument(page.sequenceRunner()->report())
+                     .toJson()
+                     .contains(QByteArray(20000, 'x')));
     }
     void manualAssertionsPersistAndAreSilent() {
         Server server;
@@ -933,8 +1062,8 @@ class HttpProjectsTest : public QObject {
         QVERIFY(store->setEnvironmentVariables({variable("base_url", server.base())}, &error));
         QVERIFY(store->setProjectAuth({{"kind", "bearer"}, {"token", "{{access_token}}"}}, &error));
         auto login = request("{{base_url}}/login", "登录");
-        login["extractionRows"] = QJsonArray{
-            QJsonObject{{"enabled", true}, {"key", "access_token"}, {"value", "$.data.access_token"}}};
+        login["extractionRows"] = QJsonArray{QJsonObject{
+            {"enabled", true}, {"key", "access_token"}, {"value", "$.data.access_token"}}};
         login["assertions"] = QJsonArray{QJsonObject{
             {"enabled", true}, {"source", "status"}, {"relation", "equals"}, {"expected", 200}}};
         auto business = request("{{base_url}}/business", "查询");
@@ -964,13 +1093,14 @@ class HttpProjectsTest : public QObject {
         QVERIFY(!page.session()->active());
         QVERIFY(page.startHttpSequence({ids[2], ids[1]}, false, &error));
         QTRY_VERIFY_WITH_TIMEOUT(!page.sequenceRunner()->running(), 5000);
-        QCOMPARE(page.sequenceRunner()->report().value("counts").toObject().value("skipped").toInt(),
-                 1);
+        QCOMPARE(
+            page.sequenceRunner()->report().value("counts").toObject().value("skipped").toInt(), 1);
         const int count = server.requests.size();
         QVERIFY(page.startHttpSequence({ids[2], ids[1]}, true, &error));
         QTRY_VERIFY_WITH_TIMEOUT(!page.sequenceRunner()->running(), 5000);
         QCOMPARE(server.requests.size(), count + 2);
-        QCOMPARE(page.sequenceRunner()->report().value("counts").toObject().value("passed").toInt(), 1);
+        QCOMPARE(page.sequenceRunner()->report().value("counts").toObject().value("passed").toInt(),
+                 1);
     }
     void sequenceCancellationLocksAndLateResponse() {
         Server server;
@@ -979,8 +1109,8 @@ class HttpProjectsTest : public QObject {
         ProtocolDebugPage page(ProtocolDebugSession::Mode::Http, &settings);
         QString error;
         auto late = request(server.base() + "/late");
-        late["extractionRows"] = QJsonArray{
-            QJsonObject{{"enabled", true}, {"key", "access_token"}, {"value", "$.data.access_token"}}};
+        late["extractionRows"] = QJsonArray{QJsonObject{
+            {"enabled", true}, {"key", "access_token"}, {"value", "$.data.access_token"}}};
         QVERIFY(page.loadDraft(late, &error));
         QVERIFY(page.saveDraft(&error));
         const auto id = page.exportDraft(&error).value("id").toString();
@@ -993,10 +1123,11 @@ class HttpProjectsTest : public QObject {
         QTest::qWait(450);
         QCOMPARE(server.requests.size(), 1);
         QVERIFY(page.projectStore()->runtimeVariables().isEmpty());
-        QCOMPARE(page.sequenceRunner()->report().value("counts").toObject().value("cancelled").toInt(),
-                 1);
-        QCOMPARE(page.sequenceRunner()->report().value("counts").toObject().value("skipped").toInt(),
-                 1);
+        QCOMPARE(
+            page.sequenceRunner()->report().value("counts").toObject().value("cancelled").toInt(),
+            1);
+        QCOMPARE(
+            page.sequenceRunner()->report().value("counts").toObject().value("skipped").toInt(), 1);
         QVERIFY(widget<QComboBox>(page, "httpEnvironmentChoice")->isEnabled());
     }
     void sequenceContextMutationAndFirstValidationPreserveActivity() {
@@ -1013,7 +1144,8 @@ class HttpProjectsTest : public QObject {
         QVERIFY(page.projectStore()->createEnvironment("外部变更", &error));
         QTRY_VERIFY_WITH_TIMEOUT(!page.sequenceRunner()->running(), 2000);
         QCOMPARE(server.requests.size(), 1);
-        QCOMPARE(page.sequenceRunner()->report().value("counts").toObject().value("failed").toInt(), 1);
+        QCOMPARE(page.sequenceRunner()->report().value("counts").toObject().value("failed").toInt(),
+                 1);
         QVERIFY(!page.session()->active());
         QVERIFY(!page.startHttpSequence({"missing-request"}, false, &error));
     }
@@ -1053,10 +1185,11 @@ class HttpProjectsTest : public QObject {
         QVERIFY(raw.connected());
         QVERIFY(!page->session()->active());
         QCOMPARE(server.requests.size(), 0);
-        QCOMPARE(page->sequenceRunner()->report().value("counts").toObject().value("failed").toInt(),
-                 1);
-        QCOMPARE(page->sequenceRunner()->report().value("counts").toObject().value("skipped").toInt(),
-                 1);
+        QCOMPARE(
+            page->sequenceRunner()->report().value("counts").toObject().value("failed").toInt(), 1);
+        QCOMPARE(
+            page->sequenceRunner()->report().value("counts").toObject().value("skipped").toInt(),
+            1);
     }
     void sequenceStepBoundaryKeepsResourceAndFrozenRequests() {
         Server server;
@@ -1075,16 +1208,16 @@ class HttpProjectsTest : public QObject {
             observed = true;
             QVERIFY(page.session()->active());
             QVERIFY(page.session()->phase() == ProtocolDebugSession::Phase::Idle);
-            QVERIFY(
-                !page.session()->start({{"url", server.base() + "/unauthorized-interleave"}}, &error));
+            QVERIFY(!page.session()->start({{"url", server.base() + "/unauthorized-interleave"}},
+                                           &error));
             page.sequenceRunner()->stop();
         });
         QVERIFY(page.startHttpSequence({id, id}, false, &error));
         QTRY_VERIFY_WITH_TIMEOUT(!page.sequenceRunner()->running(), 3000);
         QVERIFY(observed);
         QCOMPARE(server.requests.size(), 1);
-        QCOMPARE(page.sequenceRunner()->report().value("counts").toObject().value("skipped").toInt(),
-                 1);
+        QCOMPARE(
+            page.sequenceRunner()->report().value("counts").toObject().value("skipped").toInt(), 1);
     }
     void sequenceAcceptedResourceConfirmationDoesNotCompleteDuringDialog() {
         Server server;
@@ -1123,8 +1256,8 @@ class HttpProjectsTest : public QObject {
         QVERIFY(page->startHttpSequence({id, id}, false, &error));
         QTRY_VERIFY_WITH_TIMEOUT(!page->sequenceRunner()->running(), 5000);
         QCOMPARE(server.requests.size(), 2);
-        QCOMPARE(page->sequenceRunner()->report().value("counts").toObject().value("passed").toInt(),
-                 2);
+        QCOMPARE(
+            page->sequenceRunner()->report().value("counts").toObject().value("passed").toInt(), 2);
         QVERIFY(!raw.connected());
     }
     void queuedNextStepCannotSendAfterEscapeCancellation() {
@@ -1149,9 +1282,10 @@ class HttpProjectsTest : public QObject {
         QTest::qWait(100);
         QVERIFY(scheduled);
         QCOMPARE(server.requests.size(), 1);
-        QCOMPARE(page.sequenceRunner()->report().value("counts").toObject().value("passed").toInt(), 1);
-        QCOMPARE(page.sequenceRunner()->report().value("counts").toObject().value("skipped").toInt(),
+        QCOMPARE(page.sequenceRunner()->report().value("counts").toObject().value("passed").toInt(),
                  1);
+        QCOMPARE(
+            page.sequenceRunner()->report().value("counts").toObject().value("skipped").toInt(), 1);
         QVERIFY(!page.session()->start(
             {{"url", server.base() + "/orphan"}, {"httpSequenceId", "expired-run"}}, &error));
         QTest::qWait(80);
@@ -1180,8 +1314,8 @@ class HttpProjectsTest : public QObject {
                         {"source", "json"},
                         {"path", "$.data.access_token"},
                         {"relation", "exists"}}};
-        login["extractionRows"] = QJsonArray{
-            QJsonObject{{"enabled", true}, {"key", "access_token"}, {"value", "$.data.access_token"}}};
+        login["extractionRows"] = QJsonArray{QJsonObject{
+            {"enabled", true}, {"key", "access_token"}, {"value", "$.data.access_token"}}};
         QVERIFY(page.loadDraft(login, &error));
         QVERIFY(page.saveDraft(&error));
         const auto id = page.exportDraft(&error).value("id").toString();
@@ -1214,8 +1348,9 @@ class HttpProjectsTest : public QObject {
         QTRY_VERIFY_WITH_TIMEOUT(!page.sequenceRunner()->running(), 5000);
         QTest::qWait(120);
         QVERIFY(page.grab().save(target + "/sequence-results-dark.png"));
-        QVERIFY(
-            !widget<QPlainTextEdit>(page, "httpSequenceResults")->toPlainText().contains(server.token));
+        QVERIFY(!widget<QPlainTextEdit>(page, "httpSequenceResults")
+                     ->toPlainText()
+                     .contains(server.token));
     }
     void browserFingerprintGeneratesStableScopedHeaders() {
         QTemporaryDir dir;
@@ -1241,12 +1376,14 @@ class HttpProjectsTest : public QObject {
         QVERIFY(!httpFingerprint::headerTemplates(first, false).contains("Sec-CH-UA"));
         const auto firefox = httpFingerprint::generate("firefox", "Linux", "de-DE");
         QVERIFY(!httpFingerprint::headerTemplates(firefox, true).contains("Sec-CH-UA"));
-        QVERIFY(store.setEnvironmentVariables({variable("base_url", "http://127.0.0.1:1")}, &error));
+        QVERIFY(
+            store.setEnvironmentVariables({variable("base_url", "http://127.0.0.1:1")}, &error));
         QVERIFY(store.setBrowserFingerprint(first, &error));
         QVERIFY(store.effectiveVariables().contains("browser_user_agent"));
         QVERIFY(store.copyEnvironment("Fingerprint copy", &error));
-        QCOMPARE(store.environment().value("browserFingerprint").toObject().value("browser").toString(),
-                 "chrome");
+        QCOMPARE(
+            store.environment().value("browserFingerprint").toObject().value("browser").toString(),
+            "chrome");
         QVERIFY(store.setBrowserFingerprint({}, &error));
         QVERIFY(!store.effectiveVariables().contains("browser_user_agent"));
         QVERIFY2(store.selectEnvironment(store.project()
@@ -1283,8 +1420,9 @@ class HttpProjectsTest : public QObject {
         QTRY_VERIFY_WITH_TIMEOUT(!page.session()->active() && server.received.size() == 2, 5000);
         QCOMPARE(server.received.last().value("headers").toObject().value("user-agent").toString(),
                  "PortBridge-Test/1.0");
-        QVERIFY(page.exportDraft(&error).value("editor").toObject().value("headers").toArray().size() ==
-                1);
+        QVERIFY(
+            page.exportDraft(&error).value("editor").toObject().value("headers").toArray().size() ==
+            1);
         QVERIFY(!settings.value("manual/httpProjectsV2").toByteArray().contains("PortBridge-Test"));
         QVERIFY(store->createEnvironment("Firefox env", &error));
         const auto firefox = httpFingerprint::generate("firefox", "Linux", "de-DE");
@@ -1305,10 +1443,12 @@ class HttpProjectsTest : public QObject {
             HttpConfigurationDialog dialog(&store, 4);
             dialog.show();
             QCOMPARE(widget<QCheckBox>(dialog, "httpBrowserFingerprintEnabled")->isChecked(), true);
-            QVERIFY(widget<QLabel>(dialog, "httpBrowserFingerprintSummary")->text().contains("Edge"));
-            widget<QPushButton>(dialog, "httpBrowserFingerprintGenerate")->click();
             QVERIFY(
-                widget<QLabel>(dialog, "httpBrowserFingerprintSummary")->text().contains("自动请求头"));
+                widget<QLabel>(dialog, "httpBrowserFingerprintSummary")->text().contains("Edge"));
+            widget<QPushButton>(dialog, "httpBrowserFingerprintGenerate")->click();
+            QVERIFY(widget<QLabel>(dialog, "httpBrowserFingerprintSummary")
+                        ->text()
+                        .contains("自动请求头"));
             dialog.reject();
         }
         QCOMPARE(store.project(), before);
@@ -1349,9 +1489,9 @@ class HttpProjectsTest : public QObject {
 #endif
         QVERIFY2(QFile::exists(openssl), "OpenSSL CLI is required for the isolated HTTPS fixture");
         QProcess generator;
-        generator.start(openssl, {"req", "-x509", "-newkey", "rsa:2048", "-nodes", "-keyout", keyPath,
-                                  "-out", ca, "-days", "2", "-subj", "/CN=localhost", "-addext",
-                                  "subjectAltName=DNS:localhost", "-addext",
+        generator.start(openssl, {"req", "-x509", "-newkey", "rsa:2048", "-nodes", "-keyout",
+                                  keyPath, "-out", ca, "-days", "2", "-subj", "/CN=localhost",
+                                  "-addext", "subjectAltName=DNS:localhost", "-addext",
                                   "basicConstraints=critical,CA:TRUE"});
         QVERIFY(generator.waitForFinished(10000));
         QCOMPARE(generator.exitCode(), 0);
@@ -1378,9 +1518,10 @@ class HttpProjectsTest : public QObject {
             QVERIFY(page.loadDraft(draft, &error));
             const auto count = server.requests.size();
             page.triggerSend();
-            QTRY_VERIFY_WITH_TIMEOUT(!page.session()->active() && server.requests.size() == count + 1,
-                                     5000);
-            QVERIFY2(page.session()->lastError().isEmpty(), qPrintable(page.session()->lastError()));
+            QTRY_VERIFY_WITH_TIMEOUT(
+                !page.session()->active() && server.requests.size() == count + 1, 5000);
+            QVERIFY2(page.session()->lastError().isEmpty(),
+                     qPrintable(page.session()->lastError()));
             const auto headers = server.requests.last();
             const auto values = httpFingerprint::variables(profile);
             QCOMPARE(headers.value("user-agent"), values.value("browser_user_agent"));
@@ -1391,9 +1532,11 @@ class HttpProjectsTest : public QObject {
                 QVERIFY(headers.value("user-agent").toString().endsWith("Firefox/" + major + ".0"));
                 QVERIFY(!headers.contains("sec-ch-ua"));
             } else {
-                QVERIFY(headers.value("user-agent").toString().contains("Chrome/" + major + ".0.0.0"));
                 QVERIFY(
-                    headers.value("sec-ch-ua").toString().contains("\"Chromium\";v=\"" + major + "\""));
+                    headers.value("user-agent").toString().contains("Chrome/" + major + ".0.0.0"));
+                QVERIFY(headers.value("sec-ch-ua")
+                            .toString()
+                            .contains("\"Chromium\";v=\"" + major + "\""));
                 QCOMPARE(headers.value("sec-ch-ua"), values.value("browser_sec_ch_ua"));
                 QCOMPARE(headers.value("sec-ch-ua-platform").toString(), "\"Windows\"");
                 QCOMPARE(headers.value("sec-ch-ua-mobile").toString(), "?0");
@@ -1453,7 +1596,8 @@ class HttpProjectsTest : public QObject {
         QCOMPARE(imported.projects(), before);
         QVERIFY(store.setProjectVariables({variable("browser_user_agent", "project-agent")}));
         QVERIFY(store.expand("{{browser_user_agent}}") != "project-agent");
-        QVERIFY(store.setEnvironmentVariables({variable("browser_user_agent", "environment-agent")}));
+        QVERIFY(
+            store.setEnvironmentVariables({variable("browser_user_agent", "environment-agent")}));
         QCOMPARE(store.expand("{{browser_user_agent}}"), "environment-agent");
         QVERIFY(store.extract({{"status", 200}, {"body", QJsonObject{{"ua", "runtime-agent"}}}},
                               {rule("browser_user_agent", "$.ua")}, store.projectId(),
@@ -1461,8 +1605,8 @@ class HttpProjectsTest : public QObject {
         QCOMPARE(store.expand("{{browser_user_agent}}"), "runtime-agent");
         store.clearRuntime();
         QCOMPARE(store.expand("{{browser_user_agent}}"), "environment-agent");
-        QVERIFY(
-            store.setEnvironmentVariables({variable("browser_user_agent", "unsafe\r\nInjected: yes")}));
+        QVERIFY(store.setEnvironmentVariables(
+            {variable("browser_user_agent", "unsafe\r\nInjected: yes")}));
         QVERIFY(resolveHttpRequest(request("https://localhost/"), store, &error).isEmpty());
         QVERIFY(!error.isEmpty());
     }
@@ -1522,9 +1666,9 @@ class HttpProjectsTest : public QObject {
         QString error;
         QVERIFY(store.setProjectVariables({variable("region", "project-default")}));
         QVERIFY(store.setEnvironmentVariables({variable("region", "environment-default")}));
-        QVERIFY(store.extract({{"status", 200}, {"body", QJsonObject{{"region", "response-private"}}}},
-                              {rule("region", "$.region")}, store.projectId(), store.environmentId(),
-                              &error));
+        QVERIFY(store.extract(
+            {{"status", 200}, {"body", QJsonObject{{"region", "response-private"}}}},
+            {rule("region", "$.region")}, store.projectId(), store.environmentId(), &error));
         auto configuration = QJsonObject{
             {"projectName", "Shared API"},
             {"environmentName", "Local"},
@@ -1537,8 +1681,8 @@ class HttpProjectsTest : public QObject {
         const auto revision = store.revision();
         auto invalid = configuration;
         invalid["environmentVariables"] = QJsonArray{variable("same", 1), variable("same", 2)};
-        QVERIFY(!store.saveConfiguration(store.projectId(), store.environmentId(), revision, invalid,
-                                         {"region"}, &error));
+        QVERIFY(!store.saveConfiguration(store.projectId(), store.environmentId(), revision,
+                                         invalid, {"region"}, &error));
         QCOMPARE(store.project(), beforeProject);
         QCOMPARE(store.runtimeVariables(), beforeRuntime);
         QCOMPARE(store.revision(), revision);
@@ -1547,10 +1691,15 @@ class HttpProjectsTest : public QObject {
                                          configuration, {}, &error),
                  qPrintable(error));
         QCOMPARE(store.expand("{{region}}"), "response-private");
-        QCOMPARE(
-            store.environment().value("variables").toArray()[0].toObject().value("value").toString(),
-            "new-environment-default");
-        QVERIFY(!settings.value("manual/httpProjectsV2").toByteArray().contains("response-private"));
+        QCOMPARE(store.environment()
+                     .value("variables")
+                     .toArray()[0]
+                     .toObject()
+                     .value("value")
+                     .toString(),
+                 "new-environment-default");
+        QVERIFY(
+            !settings.value("manual/httpProjectsV2").toByteArray().contains("response-private"));
         QVERIFY(!store.saveConfiguration(store.projectId(), store.environmentId(), revision,
                                          configuration, {}, &error));
         QVERIFY(store.saveConfiguration(store.projectId(), store.environmentId(), store.revision(),
@@ -1566,8 +1715,9 @@ class HttpProjectsTest : public QObject {
     void configurationDialogCancelSaveAndSensitiveDefinitions() {
         HttpProjectStore store(nullptr);
         QString error;
-        QVERIFY(store.setEnvironmentVariables({variable("base_url", "http://localhost:8000"),
-                                               variable("access_token", "synthetic-private", true)}));
+        QVERIFY(
+            store.setEnvironmentVariables({variable("base_url", "http://localhost:8000"),
+                                           variable("access_token", "synthetic-private", true)}));
         QVERIFY(store.setProjectAuth({{"kind", "bearer"}, {"token", "{{access_token}}"}}));
         const auto p = store.project(), runtime = store.runtimeVariables();
         const auto revision = store.revision();
@@ -1616,7 +1766,67 @@ class HttpProjectsTest : public QObject {
         QCOMPARE(dialog.result(), int(QDialog::Accepted));
         QCOMPARE(store.expand("{{base_url}}"), "http://localhost:9000");
         QCOMPARE(store.expand("{{access_token}}"), "synthetic-private");
-        QVERIFY(!store.environment().value("variables").toArray().first().toObject().contains("value"));
+        QVERIFY(
+            !store.environment().value("variables").toArray().first().toObject().contains("value"));
+    }
+    void configurationSensitiveVisibilitySavesDisplayOnly() {
+        Server server;
+        QTemporaryDir dir;
+        QSettings settings(dir.filePath("visibility.ini"), QSettings::IniFormat);
+        ProtocolDebugPage page(ProtocolDebugSession::Mode::Http, &settings);
+        page.show();
+        auto *store = page.projectStore();
+        QString error;
+        QVERIFY(store->setEnvironmentVariables({variable("base_url", server.base()),
+            variable("access_token", "visibility-real-token", true)}));
+        QVERIFY(store->setProjectAuth({{"kind", "bearer"}, {"token", "{{access_token}}"}}));
+        const auto auth = store->project().value("auth");
+        const auto runtime = store->runtimeVariables();
+        const auto pid = store->projectId();
+        QVERIFY(!store->showSensitiveValues());
+        auto editDisplay = [&](bool visible, bool save) {
+            QTimer::singleShot(0, &page, [&page, visible, save] {
+                auto *dialog = qobject_cast<QDialog *>(QApplication::activeModalWidget());
+                QVERIFY(dialog);
+                widget<QCheckBox>(*dialog, "httpSettingsShowSensitive")->setChecked(visible);
+                auto *buttons = widget<QDialogButtonBox>(*dialog, "httpSettingsButtons");
+                buttons->button(save ? QDialogButtonBox::Save : QDialogButtonBox::Cancel)->click();
+            });
+            widget<HttpProjectPanel>(page, "httpProjectPanel")->editAuthentication();
+        };
+        editDisplay(true, false);
+        QVERIFY(!store->showSensitiveValues());
+        QVERIFY(!widget<QCheckBox>(page, "protocolShowSensitive")->isChecked());
+        editDisplay(true, true);
+        QVERIFY(store->showSensitiveValues());
+        QVERIFY(widget<QCheckBox>(page, "protocolShowSensitive")->isChecked());
+        QCOMPARE(store->project().value("auth"), auth);
+        QCOMPARE(store->runtimeVariables(), runtime);
+        QCOMPARE(store->expand("{{access_token}}", &error), QString("visibility-real-token"));
+        const auto persisted = settings.value("manual/httpProjectsV2").toByteArray();
+        QVERIFY(!persisted.contains("visibility-real-token"));
+        QVERIFY(!store->exportProject(store->requests()).contains("displayPreferences"));
+        HttpConfigurationDialog reopened(store, 2);
+        QVERIFY(widget<QCheckBox>(reopened, "httpSettingsShowSensitive")->isChecked());
+        QCOMPARE(widget<QLineEdit>(reopened, "httpProjectAuthToken")->text(), QString("{{access_token}}"));
+        QVERIFY(widget<QLabel>(reopened, "httpProjectAuthPreview")->text().contains("visibility-real-token"));
+        ProtocolDebugPage restarted(ProtocolDebugSession::Mode::Http, &settings);
+        QVERIFY(restarted.projectStore()->showSensitiveValues());
+        QVERIFY(widget<QCheckBox>(restarted, "protocolShowSensitive")->isChecked());
+        QVERIFY(restarted.projectStore()->runtimeVariables().isEmpty());
+        QVERIFY(store->createProject("Other project", &error));
+        QVERIFY(!store->showSensitiveValues());
+        QVERIFY(store->selectProject(pid, &error));
+        QVERIFY(store->showSensitiveValues());
+        editDisplay(false, true);
+        QVERIFY(!store->showSensitiveValues());
+        QVERIFY(!widget<QCheckBox>(page, "protocolShowSensitive")->isChecked());
+        HttpConfigurationDialog hidden(store, 2);
+        QVERIFY(!widget<QCheckBox>(hidden, "httpSettingsShowSensitive")->isChecked());
+        QCOMPARE(store->project().value("auth"), auth);
+        QCOMPARE(store->runtimeVariables(), runtime);
+        QVERIFY(server.received.isEmpty());
+        QVERIFY(page.session()->entries().isEmpty());
     }
     void configurationWriteFailureKeepsDefinitionsAndRuntime() {
         QTemporaryDir dir;
@@ -1636,13 +1846,16 @@ class HttpProjectsTest : public QObject {
             {"environmentName", "Changed"},
             {"projectVariables", QJsonArray{variable("shared", 1)}},
             {"environmentVariables", QJsonArray{variable("access_token", "new-private", true)}},
-            {"auth",
-             QJsonObject{{"kind", "basic"}, {"username", "new-user"}, {"password", "new-password"}}}};
+            {"auth", QJsonObject{{"kind", "basic"},
+                                 {"username", "new-user"},
+                                 {"password", "new-password"}}},
+            {"showSensitiveValues", true}};
         QVERIFY(!store.saveConfiguration(store.projectId(), store.environmentId(), revision,
                                          configuration, {"access_token"}, &error));
         QCOMPARE(store.project(), project);
         QCOMPARE(store.runtimeVariables(), runtime);
         QCOMPARE(store.revision(), revision);
+        QVERIFY(!store.showSensitiveValues());
         QCOMPARE(settings.value("manual/httpProjectsV2").toByteArray(), diskIntent);
         QVERIFY(settings.status() != QSettings::NoError);
         QVERIFY(error.contains(QStringLiteral("写入失败")));
@@ -1673,12 +1886,12 @@ class HttpProjectsTest : public QObject {
         filter->setCurrentIndex(filter->findData("业务"));
         QVERIFY2(page.createSavedRequest("查询订单", "", &error), qPrintable(error));
         QCOMPARE(store->requests().last().toObject().value("folder").toString(), "业务");
-        QCOMPARE(widget<QListWidget>(page, "protocolLibrary")->count(), 1);
+        QCOMPARE(widget<HttpRequestLibrary>(page, "protocolLibrary")->requestCount(), 1);
         filter->setCurrentIndex(filter->findData("认证"));
-        QCOMPARE(widget<QListWidget>(page, "protocolLibrary")->count(), 0);
+        QCOMPARE(widget<HttpRequestLibrary>(page, "protocolLibrary")->requestCount(), 0);
         QVERIFY(widget<QLabel>(page, "protocolLibraryEmpty")->text().contains("当前分类"));
         filter->setCurrentIndex(filter->findData("*"));
-        QCOMPARE(widget<QListWidget>(page, "protocolLibrary")->count(), 1);
+        QCOMPARE(widget<HttpRequestLibrary>(page, "protocolLibrary")->requestCount(), 1);
         widget<QLineEdit>(page, "protocolLibrarySearch")->setText("missing-request");
         QVERIFY(widget<QLabel>(page, "protocolLibraryEmpty")->text().contains("没有匹配"));
         widget<QLineEdit>(page, "protocolLibrarySearch")->clear();
@@ -1702,7 +1915,6 @@ class HttpProjectsTest : public QObject {
         ProtocolDebugPage page(ProtocolDebugSession::Mode::Http, &settings);
         page.show();
         auto *store = page.projectStore();
-        auto *panel = widget<HttpProjectPanel>(page, "httpProjectPanel");
         const auto previousCount = store->projects().size();
         int phase = 0;
         QTimer setup;
@@ -1733,7 +1945,9 @@ class HttpProjectsTest : public QObject {
             }
         });
         setup.start();
-        panel->findChild<QAction *>("httpProjectNew")->trigger();
+        auto *newProject = page.findChild<QAction *>("httpProjectNew");
+        QVERIFY(newProject);
+        newProject->trigger();
         QCOMPARE(phase, 2);
         QCOMPARE(store->projects().size(), previousCount + 1);
         QCOMPARE(store->project().value("name").toString(), "订单服务");
@@ -1816,7 +2030,8 @@ class HttpProjectsTest : public QObject {
         QCOMPARE(dialog.result(), 0);
         QCOMPARE(store.project(), current);
         QVERIFY(store.environmentId() != oldEnvironment);
-        QVERIFY(widget<QLabel>(dialog, "httpSettingsError")->text().contains(QStringLiteral("已变化")));
+        QVERIFY(
+            widget<QLabel>(dialog, "httpSettingsError")->text().contains(QStringLiteral("已变化")));
     }
     void configurationEnvironmentAndAuthenticationReachRealWire() {
         Server first, second;
@@ -1847,8 +2062,9 @@ class HttpProjectsTest : public QObject {
         QCOMPARE(second.received.size(), 0);
         page.triggerSend();
         QTRY_VERIFY_WITH_TIMEOUT(!page.session()->active() && first.received.size() == 1, 5000);
-        QCOMPARE(first.received.last().value("headers").toObject().value("authorization").toString(),
-                 "Bearer first-private");
+        QCOMPARE(
+            first.received.last().value("headers").toObject().value("authorization").toString(),
+            "Bearer first-private");
         QVERIFY(store->createEnvironment("Other"));
         QVERIFY(configure(second.base(), "second-private",
                           {{"kind", "bearer"}, {"token", "{{access_token}}"}}));
@@ -1856,17 +2072,19 @@ class HttpProjectsTest : public QObject {
         page.triggerSend();
         QTRY_VERIFY_WITH_TIMEOUT(!page.session()->active() && second.received.size() == 1, 5000);
         QCOMPARE(first.received.size(), 1);
-        QCOMPARE(second.received.last().value("headers").toObject().value("authorization").toString(),
-                 "Bearer second-private");
+        QCOMPARE(
+            second.received.last().value("headers").toObject().value("authorization").toString(),
+            "Bearer second-private");
         QVERIFY(store->selectEnvironment(firstId));
-        QVERIFY(
-            configure(first.base(), "first-private",
-                      {{"kind", "basic"}, {"username", "{{username}}"}, {"password", "{{password}}"}}));
+        QVERIFY(configure(
+            first.base(), "first-private",
+            {{"kind", "basic"}, {"username", "{{username}}"}, {"password", "{{password}}"}}));
         QVERIFY(page.loadDraft(draft, &error));
         page.triggerSend();
         QTRY_VERIFY_WITH_TIMEOUT(!page.session()->active() && first.received.size() == 2, 5000);
-        QCOMPARE(first.received.last().value("headers").toObject().value("authorization").toString(),
-                 "Basic " + QString::fromLatin1(QByteArray("shared-user:scoped-password").toBase64()));
+        QCOMPARE(
+            first.received.last().value("headers").toObject().value("authorization").toString(),
+            "Basic " + QString::fromLatin1(QByteArray("shared-user:scoped-password").toBase64()));
         widget<QComboBox>(page, "protocolAuthKind")->setCurrentIndex(0);
         page.triggerSend();
         QTRY_VERIFY_WITH_TIMEOUT(!page.session()->active() && first.received.size() == 3, 5000);
@@ -1887,10 +2105,11 @@ class HttpProjectsTest : public QObject {
         parent.resize(1000, 700);
         QVERIFY(store.renameProject(QStringLiteral("会员服务联调")));
         QVERIFY(store.renameEnvironment(QStringLiteral("本地开发")));
-        QVERIFY(store.setProjectVariables({variable("api_version", "v1"), variable("page_size", 20)}));
-        QVERIFY(store.setEnvironmentVariables({variable("base_url", "http://localhost:8080"),
-                                               variable("username", "demo"),
-                                               variable("access_token", "synthetic-secret", true)}));
+        QVERIFY(
+            store.setProjectVariables({variable("api_version", "v1"), variable("page_size", 20)}));
+        QVERIFY(store.setEnvironmentVariables(
+            {variable("base_url", "http://localhost:8080"), variable("username", "demo"),
+             variable("access_token", "synthetic-secret", true)}));
         QVERIFY(store.setProjectAuth({{"kind", "bearer"}, {"token", "{{access_token}}"}}));
         QVERIFY(store.setBrowserFingerprint(httpFingerprint::generate("edge", "Windows", "zh-CN")));
         for (bool dark : {true, false}) {
@@ -1901,10 +2120,12 @@ class HttpProjectsTest : public QObject {
             auto *tabs = widget<QTabWidget>(dialog, "httpSettingsTabs");
             auto *navigation = widget<QListWidget>(dialog, "httpSettingsNavigation");
             const auto verifyFooter = [&] {
-                for (auto* label : dialog.findChildren<QLabel*>())
-                    if (label->isVisible()) QVERIFY(QFontInfo(label->font()).pixelSize() >= 14);
-                for (auto* field : dialog.findChildren<QLineEdit*>())
-                    if (field->isVisible()) QVERIFY(QFontInfo(field->font()).pixelSize() >= 14);
+                for (auto *label : dialog.findChildren<QLabel *>())
+                    if (label->isVisible())
+                        QVERIFY(QFontInfo(label->font()).pixelSize() >= 14);
+                for (auto *field : dialog.findChildren<QLineEdit *>())
+                    if (field->isVisible())
+                        QVERIFY(QFontInfo(field->font()).pixelSize() >= 14);
                 auto *buttons = dialog.findChild<QDialogButtonBox *>();
                 QVERIFY(dialog.rect().contains(buttons->geometry()));
                 for (auto role : {QDialogButtonBox::Save, QDialogButtonBox::Cancel}) {
@@ -1926,7 +2147,8 @@ class HttpProjectsTest : public QObject {
             tabs->setCurrentIndex(2);
             widget<QComboBox>(dialog, "httpProjectAuthKind")->setCurrentIndex(2);
             QTest::qWait(40);
-            QVERIFY(dialog.grab().save(target + QString("/basic-%1.png").arg(dark ? "dark" : "light")));
+            QVERIFY(
+                dialog.grab().save(target + QString("/basic-%1.png").arg(dark ? "dark" : "light")));
             dialog.resize(740, 500);
             for (int tab : {0, 2, 4}) {
                 tabs->setCurrentIndex(tab);
@@ -1990,7 +2212,8 @@ class HttpProjectsTest : public QObject {
         page.setStyleSheet(theme.styleSheet() + page.styleSheet() +
                            "#httpDebugPage {background:#101618;}");
         widget<QTabWidget>(page, "protocolRequestTabs")->setCurrentIndex(5);
-        row(widget<QTableWidget>(page, "httpExtractionRules"), "access_token", "$.data.access_token");
+        row(widget<QTableWidget>(page, "httpExtractionRules"), "access_token",
+            "$.data.access_token");
         QTest::qWait(70);
         QVERIFY(page.grab().save(target + "/extraction-dark.png"));
         QTimer capture;

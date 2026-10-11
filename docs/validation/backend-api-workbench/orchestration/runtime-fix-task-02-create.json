@@ -1,0 +1,30 @@
+{
+  "id": "16e5cf80-6a80-443d-b964-c5bf6ac1f92e",
+  "ok": true,
+  "result": {
+    "task": {
+      "id": "task_5eb1f500327f",
+      "run_id": "run_567504a3704a",
+      "parent_id": null,
+      "created_by_terminal_handle": "term_f0dbdbd3-b40f-4354-8f4b-054b076701c6",
+      "created_by_pane_key": "3c4df1f7-949f-4491-af4c-6117b5ae7a03:33d56e6d-ad0f-43bf-b3e3-f08d3cda4f9b",
+      "created_by_process_incarnation": "68036b85-4e71-4964-8440-676b5b794876::C:\\Users\\threeTeeth\\workSpace\\github\\PortBridge@@39a3165d:26cd6f00-4183-49d6-9d0b-94bb64e16b16",
+      "created_by_run_generation": 1,
+      "task_title": "Follow-up B test/evidence corrections after build-03 runtime. Workspace curre...",
+      "display_name": "Follow-up B test/evidence corrections after build-03 runtime. Workspace curre...",
+      "spec": "Follow-up B test/evidence corrections after build-03 runtime. Workspace current PortBridge. Ownership ONLY tests/test_backend_api_updates.hpp and .pi/backend-api-workbench-runtime-fix-report.md (no product unless coordinator explicitly routes). Prior B fix settled; new Task/Dispatch. Central build-03 succeeded with all sources including current backend test. Focused backend run `backend-focused-01` failed: workbenchMainWindowShortcutRouting offscreen assertion QApplication::focusWidget null vs themeButton at tests/test_backend_api_updates.hpp:375 (likely platform offscreen focus limitation; make test truthful by conditionalizing only focus-widget identity assertion on non-offscreen while retaining actual route/epoch/mode/zero-network checks; native Windows focus remains validated). `workbenchNativeScreenshots` alone exit3221225477 after import/info before screenshots; results show init + import stages then crash, no PASS/SKIP. Reproduce read-only as needed; inspect capture function recent edits and isolate with explicit PORTBRIDGE_WORKBENCH_SCREENSHOT_DIR. Fix test/capture-owned crash, no hide skip; preserve screenshot states/assertions and direct native captures. If crash is product callback, report and route owner; if test lifetime, exact fix. Ensure offscreen output not dependent on stale env: screenshot test should QSKIP cleanly with no screenshot env, and capture should close dialogs/timers safely. No shared build/test; central coordinator runs. No CMake/product/parser/store/transport/auth changes. No commit/reset/stash/push. Send stable report/worker_done only after actual source/static and isolated focused reproduction. Follow live lifecycle.\nAdditional narrow correction: prior fix now passed path crash, but offscreen backend-focused fails collapse remains checked after QTest Ctrl+K because no focus widget. Add helper in workbenchMainWindowShortcutRouting: on offscreen only, trigger the exact registered Ctrl+K QAction after QTest keyClick; preserve native key path assertions and do not loosen native focus. The existing function must pass offscreen without fake product behavior. Use stable test fix/report and central rebuild.",
+      "status": "ready",
+      "deps": "[]",
+      "result": null,
+      "created_at": "2026-10-10 17:58:10",
+      "completed_at": null
+    },
+    "mutation": {
+      "requestId": "e501ad6c-b681-4996-98d5-29dcefcb49b7",
+      "replayed": false
+    }
+  },
+  "_meta": {
+    "runtimeId": "275371c7-0724-40a7-8e1c-8d1af644b01c"
+  }
+}

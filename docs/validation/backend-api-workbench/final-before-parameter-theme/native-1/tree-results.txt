@@ -1,0 +1,21 @@
+********* Start testing of HttpRequestLibraryTest *********
+Config: Using QtTest library 6.8.3, Qt 6.8.3 (x86_64-little_endian-llp64 shared (dynamic) release build; by GCC 13.1.0), windows 11
+PASS   : HttpRequestLibraryTest::initTestCase()
+PASS   : HttpRequestLibraryTest::independentFoldersCountsAndIdentity()
+PASS   : HttpRequestLibraryTest::categoryToggleAndArrowNavigationAreSilent()
+PASS   : HttpRequestLibraryTest::clickEnterAndDoubleClickActivateOnlyOnce()
+PASS   : HttpRequestLibraryTest::programmaticSelectionAndCancelledNavigation()
+PASS   : HttpRequestLibraryTest::searchableFieldsAndHiddenSelection()
+PASS   : HttpRequestLibraryTest::expansionRestoresAcrossSearchRebuildAndProjects()
+PASS   : HttpRequestLibraryTest::blankAndLiteralUnclassifiedShareOneFolder()
+PASS   : HttpRequestLibraryTest::malformedRowsAndSelectionDeletion()
+PASS   : HttpRequestLibraryTest::logicalGeometryThemeAndAccessibility()
+PASS   : HttpRequestLibraryTest::themeRendersThroughParentStylesheet(platform-native)
+PASS   : HttpRequestLibraryTest::themeRendersThroughParentStylesheet(fusion)
+QINFO  : HttpRequestLibraryTest::boundedRows(512-request-library) 512 rows: populate 2 ms, search 0 ms, restore/rebuild 3 ms
+PASS   : HttpRequestLibraryTest::boundedRows(512-request-library)
+QINFO  : HttpRequestLibraryTest::boundedRows(2000-operation-directory) 2000 rows: populate 7 ms, search 0 ms, restore/rebuild 10 ms
+PASS   : HttpRequestLibraryTest::boundedRows(2000-operation-directory)
+PASS   : HttpRequestLibraryTest::cleanupTestCase()
+Totals: 15 passed, 0 failed, 0 skipped, 0 blacklisted, 205ms
+********* Finished testing of HttpRequestLibraryTest *********

@@ -1,0 +1,45 @@
+{
+  "complete": true,
+  "checks": [
+    {
+      "name": "ctest-all",
+      "exitCode": 8,
+      "seconds": 256.43
+    },
+    {
+      "name": "native-1",
+      "exitCode": 0,
+      "seconds": 2.26
+    },
+    {
+      "name": "import-refresh-1",
+      "exitCode": 0,
+      "seconds": 7.84
+    },
+    {
+      "name": "native-1.25",
+      "exitCode": 0,
+      "seconds": 6.3
+    },
+    {
+      "name": "import-refresh-1.25",
+      "exitCode": 0,
+      "seconds": 13.23
+    },
+    {
+      "name": "native-1.5",
+      "exitCode": 0,
+      "seconds": 5.04
+    },
+    {
+      "name": "import-refresh-1.5",
+      "exitCode": 0,
+      "seconds": 11.32
+    }
+  ],
+  "fullSuiteCheckpoint": "../before-parameter-metadata-mask/result.json",
+  "applicationSha256": "ce2385dbc9817f9c30f177d7612724fde39e065ad000611dca02fb3853204605",
+  "sourcesUnchanged": false,
+  "applicationUnchanged": true,
+  "passed": false
+}

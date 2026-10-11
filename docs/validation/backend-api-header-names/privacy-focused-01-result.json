@@ -1,0 +1,15 @@
+{
+  "state": "passed",
+  "label": "privacy-focused-01",
+  "command": [
+    "build/workflow-product/test_backend_api_advanced.exe",
+    "multipartCredentialsMaskedBeforeEncoding",
+    "sensitiveSchemaConstantsMasked",
+    "mergePolicyValidationAndNativeDefaults",
+    "-o",
+    "docs/validation/backend-api-header-names/privacy-focused-01-results.txt,txt"
+  ],
+  "log": "docs\\validation\\backend-api-header-names\\privacy-focused-01-driver.txt",
+  "exitCode": 0,
+  "seconds": 0.38
+}

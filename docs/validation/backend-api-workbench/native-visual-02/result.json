@@ -1,0 +1,42 @@
+{
+  "complete": true,
+  "passed": true,
+  "checks": [
+    {
+      "name": "workbench",
+      "scale": "1",
+      "exitCode": 0,
+      "seconds": 6.18
+    },
+    {
+      "name": "merge",
+      "scale": "1",
+      "exitCode": 0,
+      "seconds": 2.87
+    },
+    {
+      "name": "workbench",
+      "scale": "1.25",
+      "exitCode": 0,
+      "seconds": 6.58
+    },
+    {
+      "name": "merge",
+      "scale": "1.25",
+      "exitCode": 0,
+      "seconds": 3.18
+    },
+    {
+      "name": "workbench",
+      "scale": "1.5",
+      "exitCode": 0,
+      "seconds": 7.19
+    },
+    {
+      "name": "merge",
+      "scale": "1.5",
+      "exitCode": 0,
+      "seconds": 3.44
+    }
+  ]
+}

@@ -1,0 +1,24 @@
+{
+  "passed": true,
+  "exitCode": 0,
+  "applicationSha256": "4e55785ba614c86718e2f771cb72d9d86dd615164b56658f2e8d3e8347cfb30c",
+  "sourcesUnchanged": true,
+  "businessRequestOnlyAfterExplicitSend": true,
+  "wire": [
+    {
+      "method": "GET",
+      "path": "/openapi.json",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/openapi.json",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/users/42",
+      "status": 200
+    }
+  ]
+}

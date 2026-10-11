@@ -1,0 +1,27 @@
+{
+  "complete": true,
+  "checks": [
+    {
+      "name": "ctest-all",
+      "exitCode": 8,
+      "seconds": 412.83
+    },
+    {
+      "name": "native-1",
+      "exitCode": 0,
+      "seconds": 2.82
+    },
+    {
+      "name": "native-1.25",
+      "exitCode": 0,
+      "seconds": 2.94
+    },
+    {
+      "name": "native-1.5",
+      "exitCode": 0,
+      "seconds": 2.9
+    }
+  ],
+  "sourcesUnchanged": false,
+  "passed": false
+}

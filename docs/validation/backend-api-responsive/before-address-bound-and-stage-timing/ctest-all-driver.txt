@@ -1,0 +1,149 @@
+Test project C:/Users/threeTeeth/workSpace/github/PortBridge/build/workflow-product
+      Start  1: network
+ 1/12 Test  #1: network ..........................   Passed    1.61 sec
+      Start  2: session
+ 2/12 Test  #2: session ..........................   Passed   42.86 sec
+      Start  3: ui
+ 3/12 Test  #3: ui ...............................   Passed   73.06 sec
+      Start  4: workflow
+ 4/12 Test  #4: workflow .........................   Passed    2.34 sec
+      Start  5: workflow_ui
+ 5/12 Test  #5: workflow_ui ......................   Passed   15.13 sec
+      Start  6: workflow_protocol
+ 6/12 Test  #6: workflow_protocol ................   Passed    8.47 sec
+      Start  7: workflow_integration
+ 7/12 Test  #7: workflow_integration .............   Passed   14.47 sec
+      Start  8: workflow_e2e
+ 8/12 Test  #8: workflow_e2e .....................   Passed    6.02 sec
+      Start  9: protocol_debug
+ 9/12 Test  #9: protocol_debug ...................   Passed   39.80 sec
+      Start 10: http_projects
+10/12 Test #10: http_projects ....................   Passed   12.41 sec
+      Start 11: backend_api
+11/12 Test #11: backend_api ......................***Failed   18.60 sec
+CMake Error at C:/Users/threeTeeth/workSpace/github/PortBridge/cmake/RunQtTest.cmake:22 (message):
+  Qt Test failed (1).
+
+  ********* Start testing of BackendApiTest *********
+
+  Config: Using QtTest library 6.8.3, Qt 6.8.3 (x86_64-little_endian-llp64
+  shared (dynamic) release build; by GCC 13.1.0), windows 11
+
+  PASS : BackendApiTest::initTestCase()
+
+  QINFO : BackendApiTest::largeDefinitionResponsiveImport() large stage
+  fixture ready 5554794
+
+  QINFO : BackendApiTest::largeDefinitionResponsiveImport() large stage fetch
+
+  QINFO : BackendApiTest::largeDefinitionResponsiveImport() large stage
+  preview
+
+  QINFO : BackendApiTest::largeDefinitionResponsiveImport() large stage
+  selected 3
+
+  QINFO : BackendApiTest::largeDefinitionResponsiveImport() large stage
+  preparing 21
+
+  QINFO : BackendApiTest::largeDefinitionResponsiveImport() large stage
+  submit
+
+  QINFO : BackendApiTest::largeDefinitionResponsiveImport() large stage
+  submitted true "" submit ms 1960
+
+  QINFO : BackendApiTest::largeDefinitionResponsiveImport() large import
+  bytes 5554794 select ms 3 settings ms 21 max GUI heartbeat gap ms 1978
+  stage "prepare-and-submit" submit ms 1960 ticks 114
+
+  FAIL! : BackendApiTest::largeDefinitionResponsiveImport() 'maxGap < 1200'
+  returned FALSE.  (GUI stalled 1978 ms)
+
+  
+  C:/Users/threeTeeth/workSpace/github/PortBridge/tests/test_backend_api_responsive.hpp(158)
+  : failure location
+
+  PASS : BackendApiTest::plainImportValidationRemainsAtomic()
+
+  PASS : BackendApiTest::asynchronousImportCancellationAndContext()
+
+  PASS : BackendApiTest::documentationTabsRenderOnDemand()
+
+  PASS : BackendApiTest::versionsReferencesAndSecretExamples()
+
+  PASS : BackendApiTest::swaggerAndServersAndOverrides()
+
+  PASS : BackendApiTest::importRoundtripAndRealSend()
+
+  PASS : BackendApiTest::discoveryGroupsCancellationAndContext()
+
+  PASS : BackendApiTest::fileDoesNotCancelOtherCommunication()
+
+  PASS : BackendApiTest::externalRefsAndOpenapi32()
+
+  PASS : BackendApiTest::openapi32AndComplexSerialization()
+
+  PASS : BackendApiTest::yamlMappingAndLimits()
+
+  PASS : BackendApiTest::yamlFetchImportAndRealSend()
+
+  QWARN : BackendApiTest::mergePreservesLocalExecutionAndRuntime() This
+  plugin does not support propagateSizeHints()
+
+  PASS : BackendApiTest::mergePreservesLocalExecutionAndRuntime()
+
+  PASS : BackendApiTest::mergeConfirmationCancelAndContextFence()
+
+  PASS : BackendApiTest::requiredRequestBodyChecks()
+
+  PASS : BackendApiTest::recoverableFetchFailures()
+
+  PASS : BackendApiTest::credentialOriginIsolation()
+
+  QWARN : BackendApiTest::realActivityOwnershipGuards() This plugin does not
+  support propagateSizeHints()
+
+  QWARN : BackendApiTest::realActivityOwnershipGuards() This plugin does not
+  support propagateSizeHints()
+
+  PASS : BackendApiTest::realActivityOwnershipGuards()
+
+  SKIP : BackendApiTest::realFrameworkAcceptance() External framework URL not
+  configured
+
+  
+  C:/Users/threeTeeth/workSpace/github/PortBridge/tests/test_backend_api.cpp(871)
+  : failure location
+
+  QWARN : BackendApiTest::nativeMergeFlowAndScreenshots() This plugin does
+  not support propagateSizeHints()
+
+  PASS : BackendApiTest::nativeMergeFlowAndScreenshots()
+
+  QWARN : BackendApiTest::nativeDialogFlowAndScreenshots() This plugin does
+  not support propagateSizeHints()
+
+  PASS : BackendApiTest::nativeDialogFlowAndScreenshots()
+
+  PASS : BackendApiTest::cleanupTestCase()
+
+  Totals: 22 passed, 1 failed, 1 skipped, 0 blacklisted, 18440ms
+
+  ********* Finished testing of BackendApiTest *********
+
+
+
+
+
+
+
+
+      Start 12: backend_api_advanced
+12/12 Test #12: backend_api_advanced .............   Passed    8.10 sec
+
+92% tests passed, 1 tests failed out of 12
+
+Total Test time (real) = 242.90 sec
+
+The following tests FAILED:
+	 11 - backend_api (Failed)
+Errors while running CTest

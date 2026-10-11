@@ -1,0 +1,30 @@
+{
+  "id": "7d91f011-581d-4c18-afe9-4a721b0609fa",
+  "ok": true,
+  "result": {
+    "task": {
+      "id": "task_0a9dbb5b08d3",
+      "run_id": "run_567504a3704a",
+      "parent_id": null,
+      "created_by_terminal_handle": "term_f0dbdbd3-b40f-4354-8f4b-054b076701c6",
+      "created_by_pane_key": "3c4df1f7-949f-4491-af4c-6117b5ae7a03:33d56e6d-ad0f-43bf-b3e3-f08d3cda4f9b",
+      "created_by_process_incarnation": "68036b85-4e71-4964-8440-676b5b794876::C:\\Users\\threeTeeth\\workSpace\\github\\PortBridge@@39a3165d:26cd6f00-4183-49d6-9d0b-94bb64e16b16",
+      "created_by_run_generation": 1,
+      "task_title": "Immediate B followup for confirmed native visual R11 after empty-state task c...",
+      "display_name": "Immediate B followup for confirmed native visual R11 after empty-state task c...",
+      "spec": "Immediate B followup for confirmed native visual R11 after empty-state task completed. WorkspacePortBridgecurrent. Ownership ONLY src/ui/protocol_debug_page.cpp and tests/test_backend_api_updates.hpp plus .pi/backend-api-workbench-parameter-scroll-report.md. Prior empty-state source/reportkeep, currenttree-themeowner editsdifferent component. Native screenshots docs/validation/backend-api-workbench/native-1/workbench-light-1024x768-debug-scale-1.png andnative-1.5 counterpart show path id/42 row clipped beneathheader, querytoolbar overlaps/obscuresfirstrow at verticalsplitter boundary. Existing parametersPane is QWidget/QVBox no enclosingScrollArea. Make HTTP parameterspane genuinelyscrollable (QScrollArea/frame-free/widgetResizable) or feasiblecontainer min layout; normalfont16/14 and1024x768 preserved. Keep responseavailable, path/query rows/keys/value data, currentdraftID, guardedexplicitSend, WS unchanged. Do not merely increase minimumscreen orhide rows/reducefonts.\nAcceptance: add realnative test path that scrollsensures path/queryfields/toolbar reachable with ancestor clipping accounted; edit ID andq by actualmouse/keyboard in visiblecells, verifycurrentdraft+stableID and no requestuntil explicitSend. Existing captures should show clear scrollcontainer and nooverlap. Canextend existingnativecapture/Navigation slot toavoidmocchanges, keep explicit env screenshot skip semantics ifappropriate. Do not weaken assertions/1200ms, no parser/store/transport/CMake/otherfiles edits. No sharedbuild/test; coordinatorruns. Source/readstatic reportandworker_done once stable. No commit/reset/stash/push/publish. Followcurrentlivepreamble IDs.",
+      "status": "ready",
+      "deps": "[]",
+      "result": null,
+      "created_at": "2026-10-10 19:20:17",
+      "completed_at": null
+    },
+    "mutation": {
+      "requestId": "89deea26-f4b5-40c7-9231-63587347c027",
+      "replayed": false
+    }
+  },
+  "_meta": {
+    "runtimeId": "275371c7-0724-40a7-8e1c-8d1af644b01c"
+  }
+}

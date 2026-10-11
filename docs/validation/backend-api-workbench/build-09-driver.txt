@@ -1,0 +1,8 @@
+ninja: Entering directory `build/workflow-product'
+[0/2] Re-checking globbed directories...
+[1/9] Automatic MOC for target test_http_projects
+[2/8] Automatic MOC for target test_protocol_debug
+[3/7] Building CXX object CMakeFiles/test_protocol_debug.dir/tests/test_protocol_debug.cpp.obj
+[4/7] Building CXX object CMakeFiles/test_http_projects.dir/tests/test_http_projects.cpp.obj
+[5/7] Linking CXX executable test_protocol_debug.exe
+[6/7] Linking CXX executable test_http_projects.exe

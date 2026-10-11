@@ -1,0 +1,20 @@
+[New Thread 24888.0x4fb4]
+[New Thread 24888.0x8c0]
+[New Thread 24888.0x426c]
+warning: ********* Start testing of BackendApiTest *********
+Config: Using QtTest library 6.8.3, Qt 6.8.3 (x86_64-little_endian-llp64 shared (dynamic) release build; by GCC 13.1.0), windows 11
+warning: PASS   : BackendApiTest::initTestCase()
+
+Thread 1 received signal SIGSEGV, Segmentation fault.
+0x00007ff6324c3a62 in portbridge::openapi::structuredDocument(QByteArray const&, QString*) ()
+#0  0x00007ff6324c3a62 in portbridge::openapi::structuredDocument(QByteArray const&, QString*) ()
+#1  0x00007ff6323e6ce6 in BackendApiTest::yamlMappingAndLimits() [clone .isra.0] ()
+#2  0x00007ffac7dd7ebf in QMetaMethodInvoker::invokeImpl(QMetaMethod, void*, Qt::ConnectionType, long long, void const* const*, char const* const*, QtPrivate::QMetaTypeInterface const* const*) () from C:\Qt\6.8.3\mingw_64\bin\Qt6Core.dll
+#3  0x00007ffac7dd9387 in QMetaMethod::invokeImpl(QMetaMethod, void*, Qt::ConnectionType, long long, void const* const*, char const* const*, QtPrivate::QMetaTypeInterface const* const*) () from C:\Qt\6.8.3\mingw_64\bin\Qt6Core.dll
+#4  0x00007ffbcefae274 in QTestPrivate::parseBlackList() () from C:\Qt\6.8.3\mingw_64\bin\Qt6Test.dll
+#5  0x00007ffbcefb61d5 in QTest::qInit(QObject*, int, char**) () from C:\Qt\6.8.3\mingw_64\bin\Qt6Test.dll
+#6  0x00007ffbcefb6feb in QTest::qInit(QObject*, int, char**) () from C:\Qt\6.8.3\mingw_64\bin\Qt6Test.dll
+#7  0x00007ffbcefb7837 in QTest::qInit(QObject*, int, char**) () from C:\Qt\6.8.3\mingw_64\bin\Qt6Test.dll
+#8  0x00007ffbcefb83d1 in QTest::qRun() () from C:\Qt\6.8.3\mingw_64\bin\Qt6Test.dll
+#9  0x00007ffbcefb8635 in QTest::qExec(QObject*, int, char**) () from C:\Qt\6.8.3\mingw_64\bin\Qt6Test.dll
+#10 0x00007ff632da3a29 in main ()

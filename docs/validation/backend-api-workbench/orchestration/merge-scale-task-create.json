@@ -1,0 +1,30 @@
+{
+  "id": "9c14e8d3-419f-4136-ae70-e8f189dd2a28",
+  "ok": true,
+  "result": {
+    "task": {
+      "id": "task_90facb66223c",
+      "run_id": "run_567504a3704a",
+      "parent_id": null,
+      "created_by_terminal_handle": "term_f0dbdbd3-b40f-4354-8f4b-054b076701c6",
+      "created_by_pane_key": "3c4df1f7-949f-4491-af4c-6117b5ae7a03:33d56e6d-ad0f-43bf-b3e3-f08d3cda4f9b",
+      "created_by_process_incarnation": "68036b85-4e71-4964-8440-676b5b794876::C:\\Users\\threeTeeth\\workSpace\\github\\PortBridge@@39a3165d:26cd6f00-4183-49d6-9d0b-94bb64e16b16",
+      "created_by_run_generation": 1,
+      "task_title": "Narrow native merge screenshot scale adaptation in PortBridge current checkou...",
+      "display_name": "Narrow native merge screenshot scale adaptation in PortBridge current checkou...",
+      "spec": "Narrow native merge screenshot scale adaptation in PortBridge current checkout. Native workbenchScreenshots worker task_98b4dfa90a1f fixed BackendApiTest::workbenchNativeScreenshots requested-size assertion for Windows scale1.5. Reviewer notes tests/test_backend_api.cpp::nativeMergeFlowAndScreenshots around line1062 still `QCOMPARE(window.size(), size)` and may fail same actual available desktop constraint at scale1.5, outside current task ownership. Ownership ONLY tests/test_backend_api.cpp nativeMergeFlowAndScreenshots and .pi/backend-api-workbench-merge-scale-report.md. Preserve all expanded policy capture/geometry/ApplyCancel/identity/business-count assertions, no product changes/CMake/other tests. Adapt to actual constrained size >=1024x768 and use actual context in filenames/overlay names; do not hard-require requested 1440x1000 at software scale. No shared build/test; static report then worker_done. No commit/reset/stash/push.",
+      "status": "ready",
+      "deps": "[]",
+      "result": null,
+      "created_at": "2026-10-10 18:40:56",
+      "completed_at": null
+    },
+    "mutation": {
+      "requestId": "a567103d-0a85-4203-bc92-1e4721d5c95a",
+      "replayed": false
+    }
+  },
+  "_meta": {
+    "runtimeId": "275371c7-0724-40a7-8e1c-8d1af644b01c"
+  }
+}

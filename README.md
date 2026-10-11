@@ -28,7 +28,23 @@ powershell -NoProfile -ExecutionPolicy Bypass -File scripts/deploy.ps1
 
 应用图标采用深色圆角底、薄荷绿桥接线和橙色端点，提供 16–256 像素九种 Windows ICO 尺寸，嵌入 EXE 文件资源及 Qt 窗口资源。资源管理器、快捷方式、标题栏和任务栏可使用同一图标，无需外部图片文件；图稿位于 `assets/app-icon/`，离线再生成可运行 `python scripts/generate-icon.py`（需要 PySide6、Pillow）。
 
-当前版本直接运行 `dist/PortBridge-ui-readability-1/PortBridge.exe`。全界面正文统一16逻辑px、辅助文字至少14逻辑px，提高深浅主题说明、占位文字与禁用文字的对比度；同步优化字节详情、HTTP历史列、工作流节点与配置弹窗。紧凑通信窗口和展开编辑时收起大号统计区，保留数据查看空间；统计仍更新，可在状态栏与诊断中查看计数。见 [全界面可读性审核](docs/reviews/ui-readability.md) 和 [新旧界面图集](docs/validation/ui-readability/gallery.html)。
+调试原值恢复修复版为 `dist/PortBridge-backend-api-live-values-1/PortBridge.exe`。当前运行中输入的敏感参数、Header、Body和认证值在保存后切换接口仍可恢复，真实发送不受显示开关影响；磁盘与便携导出保持遮蔽，其他环境/重启/外部执行变化不借用旧值。已只有遮蔽占位的旧字段须重新填写或引用登录运行变量。完整13/13回归与三档原生检查通过，见 [修复报告](docs/reviews/backend-api-live-values.md)。
+
+上一类型与显示保存修复版为 `dist/PortBridge-backend-api-display-fix-1/PortBridge.exe`。文档树使用原始 `object/array` 类型；项目设置中的“显示敏感值”点击保存后按项目记住，重开与重启沿用，取消/失败不保存。显示选项与认证/运行Token/便携导出规则分开。见 [修复报告](docs/reviews/backend-api-display-fix.md) 和 [工作台指南](docs/backend-api-workbench-guide.md)。
+
+上一原生接口工作台重构版本为 `dist/PortBridge-backend-api-workbench-1/PortBridge.exe`。采用可折叠分类树、单击打开、可调/收起目录、明确的接口文档与调试模式、工作区环境和按需请求历史；项目来源/更新与请求操作收进各自菜单。紧凑参数页支持真实滚动编辑，高级合并保持可见变更行与选中接口身份，深浅主题有原生绘制和对比度验证。运行Token、显示敏感值、实际发送与便携遮蔽规则保留。完整13/13回归与三档软件缩放通过，步骤见 [原生工作台指南](docs/backend-api-workbench-guide.md)、[重构审核](docs/reviews/backend-api-workbench.md) 与 [真实原生图集](docs/validation/backend-api-workbench/gallery.html)。
+
+上一接口更新与分类修订为 `dist/PortBridge-backend-api-update-1/PortBridge.exe`。修复导入校验时丢失 tag 分类的问题，“全部请求”按分类标题与数量显示；“管理 → 按后端标签整理分类…”可整理此前未分类的导入接口。“更新后端接口…”沿用导入来源，默认勾选已有接口，新接口明确勾选后添加，确认差异后更新；本地分类、执行配置与运行Token默认保留。步骤见 [更新与分类指南](docs/backend-api-update-guide.md)，验证见 [修订报告](docs/reviews/backend-api-update.md)。
+
+上一界面响应与调试显示修订为 `dist/PortBridge-backend-api-responsive-1/PortBridge.exe`。大量接口导入改为批量选择、后台准备和按需渲染详情，获取成功直接进入“选择接口”，高级设置默认折叠。HTTP/WS响应区及HTTP项目设置提供“显示敏感值”开关，可查看登录Token、运行变量和认证头，复制与预览导出跟随显示状态；HTTP“已发送请求”显示最近一次请求的快照。旧版本与审核证据保留，详情见[修订报告](docs/reviews/backend-api-responsive.md)。
+
+第三阶段开发验证版本为 `dist/PortBridge-backend-api-3/PortBridge.exe`；审核修复版为 `dist/PortBridge-backend-api-3-audit-fix/PortBridge.exe`，修复 11 项审核发现并保留旧版本与原始证据，详情见 [审核修复报告](docs/reviews/backend-api-phase3-audit-fix.md)。新增受控异步外部引用、OAuth授权码/PKCE与OIDC发现、原始二进制multipart上传、后台定义检查与退避、按字段分组的三方合并和operationId移动匹配。打开与编辑不通信，自动检查须显式启用，Token须明确应用，差异仍须确认。能力边界和操作步骤见 [第三阶段指南](docs/backend-api-phase3-guide.md)，验证记录见 [本轮实施审核](docs/reviews/backend-api-phase3.md)。
+
+上一开发版本直接运行 `dist/PortBridge-backend-api-2/PortBridge.exe`。新增YAML定义读取、“合并当前项目”和“刷新接口定义…”：获取后明确预览差异，已有请求只更新说明，保留本地Body、参数、认证、断言、提取与运行值；取消、上下文变化和容量错误不部分应用。见 [刷新与合并指南](docs/backend-api-refresh-guide.md)、[本轮验证](docs/reviews/backend-api-next.md) 和 [原生图集](docs/validation/backend-api-next/gallery.html)。
+
+上一接口导入版本为 `dist/PortBridge-backend-api-1/PortBridge.exe`。HTTP左侧新增“获取后端接口…”：读取Swagger 2.0 / OpenAPI 3.0、3.1 JSON，通过来源获取、接口预览和导入设置建立新项目；支持分组、接口说明、server变量和请求独立路径参数。获取定义与显式业务发送分离，文档凭据不写入业务配置。见 [使用指南](docs/backend-api-guide.md)、[原生实施与验证](docs/reviews/backend-api.md) 和 [原生界面图集](docs/validation/backend-api-development/gallery.html)。
+
+上一可读性版本为 `dist/PortBridge-ui-readability-1/PortBridge.exe`。全界面正文统一16逻辑px、辅助文字至少14逻辑px，提高深浅主题说明、占位文字与禁用文字的对比度；同步优化字节详情、HTTP历史列、工作流节点与配置弹窗。紧凑通信窗口和展开编辑时收起大号统计区，保留数据查看空间；统计仍更新，可在状态栏与诊断中查看计数。见 [全界面可读性审核](docs/reviews/ui-readability.md) 和 [新旧界面图集](docs/validation/ui-readability/gallery.html)。
 
 上一版本为 `dist/PortBridge-http-clarity-fix-1/PortBridge.exe`。HTTP交互一致性审核修正10项：草稿/保存区别、项目归属、导入导出范围、分类空态和地址状态等；报告与清单见 [一致性审核](docs/reviews/http-clarity.md)，当前原生界面见 [图集](docs/validation/http-clarity/gallery.html)。上一 `dist/PortBridge-http-interaction-1/PortBridge.exe`。HTTP统一为项目/环境/请求层级：创建请求只填名称，地址引用环境；新建项目后直接配置环境；设置采用左侧分类、右侧编辑和固定保存区。见 [交互与布局验收](docs/reviews/http-interaction.md)、[实际界面](docs/validation/http-interaction/gallery.html) 与 [项目/环境/请求指南](docs/http-project-guide.md)。上一 `dist/PortBridge-browser-fingerprint-1/PortBridge.exe`。当前环境可离线随机生成并保存Chrome/Edge/Firefox浏览器请求头配置，手动发送和顺序联调稳定使用，手填同名头优先；完整10/10回归、三档原生软件缩放各9通过。见 [指南](docs/browser-fingerprint-guide.md)、[实施验收](docs/reviews/browser-fingerprint.md) 与 [原生界面](docs/validation/browser-fingerprint/gallery.html)。上一 `dist/PortBridge-http-history-1/PortBridge.exe`。该修订将HTTP发送状态和最终结果合并为同一条请求记录，失败/取消也更新原记录；完整10/10回归及原生软件100/125/150%各7项通过，见 [请求历史优化](docs/reviews/http-history.md) 与 [真实界面](docs/validation/http-history/gallery.html)。上一 `dist/PortBridge-http-configuration-1/PortBridge.exe` 统一项目、环境、共享变量、运行值及公共认证配置，环境创建后直接进入配置；完整10/10回归及原生软件100/125/150%各10项通过，见 [HTTP配置重构](docs/reviews/http-configuration.md) 与 [真实界面](docs/validation/http-configuration/gallery.html)。上一 `dist/PortBridge-ui-latency-fix-1/PortBridge.exe` 修复GUI等待后台线程退出与重复布局/详情刷新，保留当时UDP/TCP各5分钟152/43ms心跳证据，见 [界面响应修复](docs/reviews/ui-latency-fix.md)。上一 `dist/PortBridge-http-sequence-fix-1/PortBridge.exe`、`dist/PortBridge-http-sequence-1/PortBridge.exe`、`dist/PortBridge-http-project-1/PortBridge.exe`、`dist/PortBridge-connection-ui-1/PortBridge.exe`、`dist/PortBridge-http-ws-1/PortBridge.exe`、`dist/PortBridge-workflow-ui-2/PortBridge.exe`、`dist/PortBridge-workflow-1/PortBridge.exe`、`dist/PortBridge-profile-picker-1/PortBridge.exe` 和被用户占用的历史版本保持保留。部署目录包含 Qt 运行时、平台插件、编译器运行库及必要的串口模块。实际可分发验证结果见验收报告。
 
@@ -57,7 +73,7 @@ UDP 工作台把“本地接收绑定”和发送区的“UDP 发送目标”分
 
 在“调试工作台”上方选择HTTP或WebSocket；“通信调试”继续使用原有串口/TCP/UDP方案。HTTP支持七种方法、启用/禁用参数与请求头、Bearer/Basic认证、原文/JSON/urlencoded Body，以及真实状态码、耗时、Body/JSON/Headers/HEX和有界历史。HEAD只读取响应头，不发送Body；3xx不自动跟随，4xx/5xx也保留真实响应。WebSocket支持ws/wss握手、请求头与子协议、UTF-8/HEX完整消息、主动推送、关闭码/原因、暂停显示和历史预算。
 
-先编辑、保存或载入，再明确发送/连接。WebSocket消息可在离线时准备，连接不会自动发送它。开始另一类通信需要明确处理旧活动；拒绝或确认期间活动状态改变，会保留现状。默认方案、结果预览、复制与预览导出遮蔽凭据；原始结果不被改写。TLS保持证书/主机名校验。完整说明见 [操作指南](docs/manual-protocol-guide.md)、[设计与调研](docs/project-factory/14-manual-protocol-design.md)、[本轮实施验证](docs/reviews/manual-protocol.md) 和 [真实界面](docs/validation/manual-protocol/gallery.html)。本地请求示例在 `docs/examples/`，载入不会启动服务或通信。
+先编辑、保存或载入，再明确发送/连接。WebSocket消息可在离线时准备，连接不会自动发送它。开始另一类通信需要明确处理旧活动；拒绝或确认期间活动状态改变，会保留现状。默认方案与结果预览遮蔽凭据；勾选“显示敏感值”可查看真实调试值，复制与预览导出跟随显示状态，原始结果不被改写。TLS保持证书/主机名校验。完整说明见 [操作指南](docs/manual-protocol-guide.md)、[设计与调研](docs/project-factory/14-manual-protocol-design.md)、[本轮实施验证](docs/reviews/manual-protocol.md) 和 [真实界面](docs/validation/manual-protocol/gallery.html)。本地请求示例在 `docs/examples/`，载入不会启动服务或通信。
 
 HTTP项目功能支持项目/文件夹分类、独立环境、双大括号变量、项目公共认证和可视化响应提取。登录请求可把 `$.data.access_token` 写入当前环境运行变量，后续请求以 `{{access_token}}` 继承Bearer；模板可在登录前保存。敏感值只保留在运行期，环境/项目互相隔离，项目导出省略运行值。旧HTTP库迁入默认项目，WS与原始连接继续使用原方案。步骤见 [HTTP项目联调指南](docs/http-project-guide.md)，依据见 [调研](docs/project-factory/15-http-project-research.md) 与 [第一期要求](docs/project-factory/16-http-project-requirements.md)。
 

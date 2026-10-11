@@ -1,0 +1,85 @@
+{
+  "id": "78c10a00-7941-43ba-9b9f-964dffde83f1",
+  "ok": true,
+  "result": {
+    "runId": "run_567504a3704a",
+    "taskId": "task_5eb1f500327f",
+    "dispatchId": "ctx_3d30667ec100",
+    "state": "ready",
+    "stage": "input_accepted",
+    "turnStart": "unsupported",
+    "setup": {
+      "requested": "not_applicable",
+      "effective": "not_applicable",
+      "source": "existing_worktree",
+      "hookFound": false,
+      "startupPolicy": "start-immediately",
+      "state": "not_applicable"
+    },
+    "launch": {
+      "requested": {
+        "agent": "pi",
+        "model": null,
+        "effort": null
+      },
+      "effective": {
+        "agent": "pi",
+        "model": null,
+        "effort": null
+      }
+    },
+    "mode": {
+      "mode": "terminal",
+      "preferred": "terminal",
+      "reason": "user_default",
+      "detail": "Started a terminal agent worker, the default for new agent tabs in your settings."
+    },
+    "timeoutMs": 45000,
+    "effects": [
+      {
+        "kind": "worktree",
+        "action": "reused",
+        "id": "68036b85-4e71-4964-8440-676b5b794876::C:\\Users\\threeTeeth\\workSpace\\github\\PortBridge"
+      },
+      {
+        "kind": "setup",
+        "action": "not_applicable",
+        "state": "not_applicable"
+      },
+      {
+        "kind": "terminal",
+        "role": "agent",
+        "action": "created",
+        "id": "term_c0f0106b-9d8c-450f-8d64-7f12f5ef91ff",
+        "surface": "visible"
+      },
+      {
+        "kind": "dispatch_input",
+        "role": "agent",
+        "id": "term_c0f0106b-9d8c-450f-8d64-7f12f5ef91ff",
+        "state": "accepted"
+      }
+    ],
+    "prompt": {
+      "requestId": "43ddee11-da32-4916-9905-767dbf51f043",
+      "stages": [
+        "input_accepted"
+      ],
+      "provider": "unsupported",
+      "observation": "unsupported",
+      "processIncarnation": "bae18350-acc2-4d2a-96c3-10cd2c11dc68",
+      "generation": 23,
+      "baselineWorkingSequence": 0,
+      "baselineExplicitWorkingStartedAt": null,
+      "baselinePermissionSequence": 0
+    },
+    "residualResources": [],
+    "mutation": {
+      "requestId": "43ddee11-da32-4916-9905-767dbf51f043",
+      "replayed": false
+    }
+  },
+  "_meta": {
+    "runtimeId": "275371c7-0724-40a7-8e1c-8d1af644b01c"
+  }
+}

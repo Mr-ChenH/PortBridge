@@ -1,0 +1,48 @@
+{
+  "scope": "Read-only source traces for upload examples, form enablement and category breadcrumb; no product execution",
+  "capturedAt": "2026-10-10T16:03:15.708778+00:00",
+  "references": [
+    {
+      "file": "src/ui/openapi_document.cpp",
+      "sha256": "c8b7d534bd480804d0492c76ebbc9a233d037e7ff236d2ab955ad5ec472c48e4",
+      "start": 240,
+      "end": 257,
+      "excerpt": "240: QJsonValue sample(const QJsonObject &schema, int depth = 0) {\n241:   if (depth > 12 || schema.contains(\"$ref\") || schema.contains(\"oneOf\") ||\n242:       schema.contains(\"anyOf\") || schema.contains(\"allOf\"))\n243:     return QJsonValue(QJsonValue::Undefined);\n244:   if (schema.contains(\"example\"))\n245:     return schema.value(\"example\");\n246:   if (schema.value(\"examples\").isArray() &&\n247:       !schema.value(\"examples\").toArray().isEmpty())\n248:     return schema.value(\"examples\").toArray().first();\n249:   if (schema.contains(\"default\"))\n250:     return schema.value(\"default\");\n251:   if (schema.value(\"enum\").isArray() &&\n252:       !schema.value(\"enum\").toArray().isEmpty())\n253:     return schema.value(\"enum\").toArray().first();\n254:   const auto type = schema.value(\"type\").toString();\n255:   if (type == \"object\" || schema.contains(\"properties\")) {\n256:     QJsonObject out;\n257:     const auto properties = schema.value(\"properties\").toObject();"
+    },
+    {
+      "file": "src/ui/openapi_document.cpp",
+      "sha256": "c8b7d534bd480804d0492c76ebbc9a233d037e7ff236d2ab955ad5ec472c48e4",
+      "start": 535,
+      "end": 551,
+      "excerpt": "535:     for (auto it = properties.begin(); it != properties.end(); ++it) {\n536:       const auto s = it.value().toObject();\n537:       auto formRow = row(it.key(), \"\", required.contains(it.key()));\n538:       formRow[\"example\"] = secret(it.key()) ? QString() : scalar(sample(s));\n539:       if (s.value(\"format\").toString() == \"binary\" ||\n540:           s.value(\"contentMediaType\").isString()) {\n541:         formRow[\"kind\"] = \"file\";\n542:         formRow[\"contentType\"] =\n543:             spec.value(\"encoding\")\n544:                 .toObject()\n545:                 .value(it.key())\n546:                 .toObject()\n547:                 .value(\"contentType\")\n548:                 .toString(s.value(\"contentMediaType\").toString());\n549:       }\n550:       if (s.value(\"type\") == \"array\" || s.value(\"type\") == \"object\")\n551:         disable(op, QStringLiteral("
+    },
+    {
+      "file": "src/ui/openapi_document.cpp",
+      "sha256": "c8b7d534bd480804d0492c76ebbc9a233d037e7ff236d2ab955ad5ec472c48e4",
+      "start": 585,
+      "end": 597,
+      "excerpt": "585:   }\n586:   if (op.body.size() > 1024 * 1024 || op.form.size() > 64)\n587:     disable(op, QStringLiteral(\"请求体超出编辑预算。\"));\n588:   op.documentation[\"formExamples\"] = op.form;\n589:   bool contentType = false;\n590:   for (const auto &h : op.headers)\n591:     contentType |= h.toObject().value(\"key\").toString().compare(\n592:                        \"Content-Type\", Qt::CaseInsensitive) == 0;\n593:   if (!contentType)\n594:     op.headers.append(row(\"Content-Type\", media));\n595:   op.documentation[\"bodyExample\"] = op.body;\n596:   op.documentation[\"exampleGenerated\"] = generated;\n597: }"
+    },
+    {
+      "file": "src/ui/protocol_debug_page.cpp",
+      "sha256": "3880beabe434a9698a9e1d1821948e6f2fd62b64b3a373baf802c2af74fe4ba0",
+      "start": 1818,
+      "end": 1842,
+      "excerpt": "1818:         !metadata.value(\"method\").toString().isEmpty() &&\n1819:         metadata.value(\"path\").toString().startsWith('/') && !tags.isEmpty() &&\n1820:         !tags.first().toString().trimmed().isEmpty())\n1821:       ++count;\n1822:   }\n1823:   if (!count) {\n1824:     warn(QStringLiteral(\n1825:              \"没有需要整理的接口；已有分类保留，无标签接口留在未分类。\"),\n1826:          false);\n1827:     return;\n1828:   }\n1829:   const auto pid = projects->projectId(), eid = projects->environmentId();\n1830:   const auto revision = projects->revision();\n1831:   QMessageBox confirm(QMessageBox::Question,\n1832:                       QStringLiteral(\"按后端标签整理分类\"),\n1833:                       QStringLiteral(\"将 %1 个未分类接口按第一个后端 tag \"\n1834:                                      \"分组。已有分类和自定义分类保留；请求内容\"\n1835:                                      \"、认证与登录Token保留，不发送请求。\")\n1836:                           .arg(count),\n1837:                       QMessageBox::Ok | QMessageBox::Cancel, q);\n1838:   confirm.setObjectName(\"httpBackendApiCategorizeConfirmation\");\n1839:   confirm.setDefaultButton(QMessageBox::Cancel);\n1840:   if (confirm.exec() != QMessageBox::Ok)\n1841:     return;\n1842:   QString error;"
+    },
+    {
+      "file": "src/ui/protocol_debug_page.cpp",
+      "sha256": "3880beabe434a9698a9e1d1821948e6f2fd62b64b3a373baf802c2af74fe4ba0",
+      "start": 1919,
+      "end": 1969,
+      "excerpt": "1919:   for (int i = 0; i < paths.size(); ++i) {\n1920:     auto r = paths[i].toObject();\n1921:     if ((replace || r.value(\"value\").toString().isEmpty()) &&\n1922:         !sensitive(r.value(\"key\").toString())) {\n1923:       QJsonValue example(QJsonValue::Undefined);\n1924:       for (const auto &value : doc.value(\"parameters\").toArray()) {\n1925:         const auto parameter = value.toObject();\n1926:         if (parameter.value(\"in\") != \"path\" ||\n1927:             parameter.value(\"name\") != r.value(\"key\"))\n1928:           continue;\n1929:         const auto schema = parameter.value(\"schema\").toObject();\n1930:         example = parameter.value(\"example\");\n1931:         if (example.isUndefined())\n1932:           example = schema.value(\"example\");\n1933:         if (example.isUndefined())\n1934:           example = schema.value(\"default\");\n1935:         if (example.isUndefined() && !schema.value(\"enum\").toArray().isEmpty())\n1936:           example = schema.value(\"enum\").toArray().first();\n1937:         break;\n1938:       }\n1939:       if (!example.isUndefined() && !example.isObject() && !example.isArray())\n1940:         r[\"value\"] = jsonText(example);\n1941:     }\n1942:     paths[i] = r;\n1943:   }\n1944:   pathParameters->setRows(paths);\n1945:   for (auto *table : {query, headers, formBody}) {\n1946:     auto rows = table->rows();\n1947:     for (int i = 0; i < rows.size(); ++i) {\n1948:       auto r = rows[i].toObject();\n1949:       if ((replace || r.value(\"value\").toString().isEmpty()) &&\n1950:           !sensitive(r.value(\"key\").toString()) && r.contains(\"example\"))\n1951:         r[\"value\"] = r.value(\"example\");\n1952:       // Saved KeyValues rows carry only key/value. Look up examples in the\n1953:       // definition.\n1954:       for (const auto &v : doc.value(\"parameters\").toArray()) {\n1955:         const auto p = v.toObject();\n1956:         const auto location = table == query     ? \"query\"\n1957:                               : table == headers ? \"header\"\n1958:                                                  : \"formData\";\n1959:         if (p.value(\"in\").toString() != location ||\n1960:             p.value(\"name\") != r.value(\"key\") ||\n1961:             sensitive(r.value(\"key\").toString()) ||\n1962:             (!replace && !r.value(\"value\").toString().isEmpty()))\n1963:           continue;\n1964:         auto value = p.value(\"example\");\n1965:         const auto schema = p.value(\"schema\").toObject();\n1966:         if (value.isUndefined())\n1967:           value = schema.value(\"example\");\n1968:         if (value.isUndefined())\n1969:           value = schema.value(\"default\");"
+    },
+    {
+      "file": "src/ui/http_documentation_view.cpp",
+      "sha256": "b5a5813b5bd7720f5b397cd01ee60b12c96ce84d51622bc68ea4942aa4a811d3",
+      "start": 400,
+      "end": 417,
+      "excerpt": "400:   renderTab(tabs_->currentIndex());\n401:   if (examples_) {\n402:     bool has = !d.value(\"bodyExample\").toString().isEmpty();\n403:     for (const auto &p : d.value(\"parameters\").toArray()) {\n404:       const auto o = p.toObject();\n405:       has |= o.contains(\"example\") ||\n406:              o.value(\"schema\").toObject().contains(\"example\") ||\n407:              o.value(\"schema\").toObject().contains(\"default\");\n408:     }\n409:     examples_->setEnabled(has);\n410:   }\n411: }\n412: void HttpDocumentationView::renderTab(int index) {\n413:   auto *page = tabs_->widget(index);\n414:   if (!page || page->property(\"rendered\").toBool())\n415:     return;\n416:   page->setProperty(\"rendered\", true);\n417:   const auto section = page->property(\"section\").toString();"
+    }
+  ]
+}

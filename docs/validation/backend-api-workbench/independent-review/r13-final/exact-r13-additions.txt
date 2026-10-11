@@ -1,0 +1,37 @@
+PRODUCT ADDITION
+  if (d->http) {
+    // Apply after stylesheet polish, which can restore the old content palette.
+    // setWidget() enables content auto-fill; theme its surface explicitly too.
+    auto *scroll = findChild<QScrollArea *>("httpParametersScroll");
+    const QColor surface(dark ? "#171c1f" : "#ffffff");
+    for (auto *widget : {scroll->viewport(), scroll->widget()}) {
+      auto colors = design::textPalette(widget->palette(), dark);
+      colors.setColor(QPalette::Window, surface);
+      colors.setColor(QPalette::Base, surface);
+      widget->setPalette(colors);
+      widget->setAutoFillBackground(true);
+    }
+  }
+
+EXISTING NATIVE CAPTURE ASSERTION ADDITION
+        if (mode) {
+          // Sample the actual painted margin: a themed table can conceal a
+          // stale light auto-fill palette on the surrounding scroll content.
+          const auto contentImage =
+              parametersScroll->widget()->grab().toImage();
+          const auto viewportImage =
+              parametersScroll->viewport()->grab().toImage();
+          QVERIFY(!contentImage.isNull());
+          QVERIFY(!viewportImage.isNull());
+          const auto surface = contentImage.pixelColor(2, 2);
+          QVERIFY(dark ? surface.lightness() < 80 : surface.lightness() > 200);
+          QCOMPARE(viewportImage.pixelColor(2, 2), surface);
+          auto *description = pathTable->parentWidget()->findChild<QLabel *>(
+              QString(), Qt::FindDirectChildrenOnly);
+          QVERIFY(description);
+          QVERIFY(fullyVisible(description, description->rect()));
+          const auto ink =
+              description->palette().color(description->foregroundRole());
+          QVERIFY(dark ? ink.lightness() - surface.lightness() > 100
+                       : surface.lightness() - ink.lightness() > 100);
+        }

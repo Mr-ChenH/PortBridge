@@ -1,0 +1,30 @@
+{
+  "id": "a8bd6573-b7cc-4966-a5a2-ed694d7fc016",
+  "ok": true,
+  "result": {
+    "task": {
+      "id": "task_125e29783e0c",
+      "run_id": "run_567504a3704a",
+      "parent_id": null,
+      "created_by_terminal_handle": "term_f0dbdbd3-b40f-4354-8f4b-054b076701c6",
+      "created_by_pane_key": "3c4df1f7-949f-4491-af4c-6117b5ae7a03:33d56e6d-ad0f-43bf-b3e3-f08d3cda4f9b",
+      "created_by_process_incarnation": "68036b85-4e71-4964-8440-676b5b794876::C:\\Users\\threeTeeth\\workSpace\\github\\PortBridge@@39a3165d:26cd6f00-4183-49d6-9d0b-94bb64e16b16",
+      "created_by_run_generation": 1,
+      "task_title": "Review-only native API workbench refactor at C:/Users/threeTeeth/workSpace/gi...",
+      "display_name": "Review-only native API workbench refactor at C:/Users/threeTeeth/workSpace/gi...",
+      "spec": "Review-only native API workbench refactor at C:/Users/threeTeeth/workSpace/github/PortBridge after implementers finish. Read .pi/backend-api-workbench-coordination.md, docs/project-factory/30-backend-api-ui-research.md,31-backend-api-workbench-interaction.md,32-backend-api-workbench-refactor.md, and implementer .pi/backend-api-workbench-{tree,page,dialog}-report.md. Target tree/page/panel/import/merge/docs UI and adapted tests. Ownership: ONLY report docs/reviews/backend-api-workbench-independent-review.md and evidence under docs/validation/backend-api-workbench/independent-review/. DO NOT edit product/tests/CMake/store or native release. No commits/resets/stash/push/publish. Coordinator routes fixes to originalowners.\nChange: independently inspect real implementation vs researched interaction, not just screenshot appearance. Verify folder nodes/leafIDs/counts/collisionhandling, singleclick and keyboard, selectionrestore after dirty/activeblocked, search expansion restoration, branch WS unchanged, adjustable/sidebar collapse accesses, project/environment/menu actions actually reachable, importeddocs/free-debug default and switching without draftloss, explicit businesssend onlyincludingCtrlEnter, save identity, precise response/oldhistory environment/immutable snapshot identity and sensitivevisibility. Import/merge advancedcollapsedcontrols must preserve explicitdefaultkeep and advancedguard/impact immediaterefresh; docs readonly lazybounded models, no autoread/upload/remoteexamples. Inspect regressions for real behaviors and newperformancebounds kept1200ms. Look for visualusability failures e.g hiddenunreachablecontrols, minimumwidth overflow1024x768 at100/125/150, tiny/lowcontrasttext, excessiveblankframes, conflictingeditingmodes, rawtransport/regression.\nAcceptance: write prioritized findings with file/line, concrete trigger, impact, proposedowningfix and validation. Say what was directlyobserved vs inferred. Do not marknativeacceptance fromHTMLprototype. Build/testonlyifcoordinatorauthorizes sharedbuild to avoidrace; can read existing centraltestlogs/native screenshots and runread-only focused executableifapproved. Report blockerif centralbuild unavailable not claimtests. Final executive3sentences and valid worker_done outcome exactlyonce, severitycounts, files/reportpath. Communicate neededcorrections before final if any, do not implement them. Follow exact livepreamble/check/ask lifecycle.",
+      "status": "pending",
+      "deps": "[\"task_3ec926f091a7\",\"task_e2a59f4a3c6a\",\"task_f75d51b28b78\"]",
+      "result": null,
+      "created_at": "2026-10-10 15:07:26",
+      "completed_at": null
+    },
+    "mutation": {
+      "requestId": "9a54d378-47cf-4a16-86b8-6b06cd2cf0d2",
+      "replayed": false
+    }
+  },
+  "_meta": {
+    "runtimeId": "275371c7-0724-40a7-8e1c-8d1af644b01c"
+  }
+}

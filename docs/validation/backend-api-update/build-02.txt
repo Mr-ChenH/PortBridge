@@ -1,0 +1,22 @@
+ninja: Entering directory `build/workflow-product'
+[0/2] Re-checking globbed directories...
+[1/26] Automatic MOC for target portbridge_ui
+[2/25] Building CXX object CMakeFiles/portbridge_ui.dir/src/ui/protocol_debug_page.cpp.obj
+[3/25] Linking CXX static library libportbridge_ui.a
+[4/25] Automatic MOC for target test_http_projects
+[5/24] Automatic MOC for target test_protocol_debug
+[6/23] Automatic MOC for target test_backend_api
+[7/22] Automatic MOC for target test_backend_api_advanced
+[8/21] Building CXX object CMakeFiles/test_protocol_debug.dir/tests/test_protocol_debug.cpp.obj
+[9/21] Building CXX object CMakeFiles/test_http_projects.dir/tests/test_http_projects.cpp.obj
+[10/21] Building CXX object CMakeFiles/test_backend_api.dir/tests/test_backend_api.cpp.obj
+[11/21] Building CXX object CMakeFiles/test_backend_api_advanced.dir/tests/test_backend_api_advanced.cpp.obj
+[12/21] Linking CXX executable PortBridge.exe
+[13/21] Linking CXX executable test_ui.exe
+[14/21] Linking CXX executable test_workflow_ui.exe
+[15/21] Linking CXX executable test_workflow_integration.exe
+[16/21] Linking CXX executable test_workflow_e2e.exe
+[17/21] Linking CXX executable test_protocol_debug.exe
+[18/21] Linking CXX executable test_http_projects.exe
+[19/21] Linking CXX executable test_backend_api.exe
+[20/21] Linking CXX executable test_backend_api_advanced.exe

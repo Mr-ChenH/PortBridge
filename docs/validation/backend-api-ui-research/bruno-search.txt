@@ -1,0 +1,378 @@
+--- Result 1 ---
+Title: Import collections - Bruno Docs
+Link: https://docs.usebruno.com/get-started/import-export-data/import-collections
+Age: 2 weeks ago
+Snippet: Make sure the Git repository contains a valid Bruno collection · Ensure you have access credentials for the repository Steps: ... <strong>Click the + button in the top-left corner and select Import Collection</strong>.
+Content:
+Bruno supports importing collections from multiple tools and formats, making it easy to transition from other API clients or work with API specifications. This guide provides step-by-step instructions for each import format.
+
+## How to Access Import Collection
+
+You can import collections in two ways: **Option 1: From Home Screen** ![Import from home screen](https://mintcdn.com/bruno-a6972042/K-YsMv4Crp6p2uFR/images/screenshots/get-started/import-export/import_collection/home-screen.webp?fit=max&auto=format&n=K-YsMv4Crp6p2uFR&q=85&s=2165b1a67fb0e19df36cbac4296c4182) Click **Import Collection** on the Bruno home screen. **Option 2: From the + menu** ![Import from options menu](https://mintcdn.com/bruno-a6972042/lK4oxIJsFt1GYUhN/images/screenshots/get-started/import-export/import_collection/import_collection_main_menu.webp?fit=max&auto=format&n=lK4oxIJsFt1GYUhN&q=85&s=b3548b3c692a0ff2a2ef107287596a5c) Click the **+** button in the top-left corner and select **Import Collection**. **Import Options Dialog** ![Import options](https://mintcdn.com/bruno-a6972042/V3LtOSG-Boioz6Xl/images/screenshots/get-started/import-export/import_collection/import-modal.webp?fit=max&auto=format&n=V3LtOSG-Boioz6Xl&q=85&s=d061f3fe7090ab3d335c884b393fe666) Once the import dialog opens, you’ll see all available import formats. Select the one that matches your source.
+
+* * *
+
+## Import Formats
+
+### 1\. Bruno Collection
+
+**Use this when:** A colleague shares their Bruno collection with you or you’re restoring a backup. **Steps:**
+
+1. Open Bruno
+2. Click the **+** button in the top-left corner and select **Import Collection**.
+3. Browse and select your Bruno collection folder
+4. Click **Import**
+
+Your collection with all requests, folders, and configurations will be imported.
+
+* * *
+
+### 2\. Postman Collection
+
+**Use this when:** You’re migrating from Postman or importing collections shared by Postman users. **Steps:**
+
+1. **Export from Postman:**
+ * Open Postman
+ * Click on your collection → **Export**
+ * Choose **Collection** format
+ * Save the `.json` file
+2. **Import to Bruno:**
+ * Open Bruno
+ * Click the **+** button in the top-left corner and select **Import Collection**.
+ * Drag and drop your exported `.json` file, or click to browse
+ * Click **Import**
+
+**Learn more:** [Postman Migration](https://docs.usebruno.com/get-started/import-export-data/postman-migration)
+
+* * *
+
+### 3\. Postman Data Export
+
+**Use this when:** You want to migrate all of your Postman data to Bruno. **Steps:**
+
+1. **Export from Postman:**
+ * Open Postman
+ * Go to **Settings** → **Data**
+ * Click **Export Data**
+ * Choose what to include (collections, environments, globals)
+ * Download the export file
+2. **Import to Bruno:**
+ * Open Bruno
+ * Click the **+** button in the top-left corner and select **Import Collection**.
+ * Select your exported data file
+ * Click **Import**
+
+**Complete guide:** [Postman Migration Guide](https://docs.usebruno.com/get-started/import-export-data/postman-migration)
+
+* * *
+
+### 4\. Insomnia Collection
+
+**Use this when:** You’re migrating from Insomnia or importing collections from Insomnia users. **Steps:**
+
+1. **Export from Insomnia:**
+ * Open Insomnia
+ * Click on your workspace/collection
+ * Go to **Application** menu → **Preferences** → **Data**
+ * Click **Export Data**
+ * Choose **Export Collections** or **Export Workspace**
+ * Save the exported file
+
+2. **Import to Bruno:**
+ * Open Bruno
+ * Click the **+** button in the top-left corner and select **Import Collection**.
+ * Drag and drop your exported file (`.yaml` or `.json`), or click to browse
+ * Click **Import**
+
+* * *
+
+### 5\. Cloning a Git Repository
+
+**Use this when:** Your team stores Bruno collections in a Git repository for version control and collaboration. **Prerequisites:**
+
+* Make sure the Git repository contains a valid Bruno collection
+* Ensure you have access credentials for the repository
+
+**Steps:**
+
+1. Open Bruno
+2. Click the **+** button in the top-left corner and select **Import Collection**.
+3. Select **Clone from Git Repository**
+4. Enter the Git repository URL
+5. Choose the local destination folder
+6. Click **Clone**
+
+![Clone Git Repository](https://mintcdn.com/bruno-a6972042/K-YsMv4Crp6p2uFR/images/screenshots/get-started/import-export/import_collection/import-git-repo-modal.webp?fit=max&auto=format&n=K-YsMv4Crp6p2uFR&q=85&s=214d33ad6588c500e4922ad25feab5fc) The collection will be cloned and you can start using it immediately. Any changes you make can be committed back to the repository. **Complete guide:** [Git Integration Overview](https://docs.usebruno.com/git-integration/overview)
+
+* * *
+
+### 6\. OpenAPI Specification
+
+**Use this when:** You have an OpenAPI (Swagger) specification file and want to generate API requests from it.
+
+#### Import from OpenAPI File
+
+**Steps:**
+
+1. **Obtain your OpenAPI file:**
+ * Get your OpenAPI specification file (`.json` or `.yaml` format)
+ * Use a valid **OpenAPI 2.0** (Swagger 2.0) or **OpenAPI 3.x** spec
+2. **Import 
+
+--- Result 2 ---
+Title: Sidebar and Collection Navigation | usebruno/bruno | DeepWiki
+Link: https://deepwiki.com/usebruno/bruno/7.4-sidebar-and-collection-navigation
+Age: June 6, 2026
+Snippet: Postman: Uses postmanToBruno. Includes an issue tracker for skipped/degraded items packages/bruno-app/src/components/Sidebar/ImportCollectionLocation/index.js71-76 · OpenAPI: <strong>Uses convertOpenapiToBruno</strong>.
+Content:
+(Error: The operation was aborted due to timeout)
+
+--- Result 3 ---
+Title: Import OpenAPI Specifications | usebruno/bruno-docs | DeepWiki
+Link: https://deepwiki.com/usebruno/bruno-docs/11.1-import-openapi-specifications
+Age: January 7, 2026
+Snippet: <strong>This document explains how Bruno imports OpenAPI Specification documents to generate collections, requests, and folder structures</strong>. It covers the import process for OpenAPI 3.0 and Swagger 2.0 specific
+Content:
+(Error: The operation was aborted due to timeout)
+
+--- Result 4 ---
+Title: How to Sync API Collections with OpenAPI Specifications Using Bruno OpenAPI Sync
+Link: https://blog.usebruno.com/keep-your-api-collections-in-sync-with-openapi-sync
+Age: May 20, 2026
+Snippet: This tab shows changes that were made directly in the Bruno collection. ... Tests, scripts, and request assertions are preserved. If the remote OpenAPI specification changes, this tab will display the pending updates. ... Once you’re ready, click Confirm and Sync Collection. When you synchronize your collection with the OpenAPI spec: Updated from spec: URLs, parameters, request bodies, and folder/request structures are regenerated.
+Content:
+![How to Sync API Collections with OpenAPI Specifications Using Bruno OpenAPI Sync](https://blog.usebruno.com/hubfs/ChatGPT%20Image%20Mar%2016%2c%202026%2c%2005_09_15%20PM.png)
+
+Keeping API collections aligned with a constantly evolving OpenAPI or Swagger specification can be frustrating. Teams often end up manually re-importing specs, recreating endpoints, and dealing with inconsistencies between the API documentation and their testing tools.
+
+**OpenAPI Sync** in Bruno solves this problem by automatically keeping your Bruno collection aligned with a remote OpenAPI specification. It tracks changes, removes the manual effort of re-importing specs, and helps teams stay synchronized with their API definitions.
+
+* * *
+
+## Connecting Your Collection to OpenAPI Sync
+
+There are two ways to connect your Bruno collection with OpenAPI Sync:
+
+1. Connecting an existing collection
+2. Importing a new collection with OpenAPI Sync enabled
+
+### Option 1: Connect an Existing Collection
+
+1. Open the **context menu (···)** in your Bruno collection.
+2. Select **OpenAPI Sync (Beta)**.
+
+![click-context-menu-openapi-sync](https://blog.usebruno.com/hs-fs/hubfs/click-context-menu-openapi-sync.webp?width=2606&height=1238&name=click-context-menu-openapi-sync.webp)
+
+You will then see two options:
+
+* **Add URL** – Enter the remote OpenAPI specification URL
+* **Upload file** – Upload an OpenAPI spec file from your machine
+
+![enter-url-file-connect-openapisync](https://blog.usebruno.com/hs-fs/hubfs/enter-url-file-connect-openapisync.webp?width=954&height=433&name=enter-url-file-connect-openapisync.webp)
+
+After selecting the spec source, click **Connect**.
+
+### Option 2: Import a New Collection
+
+You can also enable OpenAPI Sync during the import process.
+
+1. Import a collection using an OpenAPI spec file or URL.
+
+![import-new-collection-openapi-sync](https://blog.usebruno.com/hs-fs/hubfs/import-new-collection-openapi-sync.webp?width=954&height=404&name=import-new-collection-openapi-sync.webp)
+
+2. Enable **Check for Spec Updates** to connect the collection to OpenAPI Sync automatically.
+
+![enable-check-for-spec-updates](https://blog.usebruno.com/hs-fs/hubfs/enable-check-for-spec-updates.webp?width=954&height=453&name=enable-check-for-spec-updates.webp)
+
+**Warning:** OpenAPI Sync is currently in beta. Syncing will overwrite your collection based on the OpenAPI specification. This action is irreversible. Make sure your spec is up to date before performing the first sync.
+
+![review-and-sync-collection](https://blog.usebruno.com/hs-fs/hubfs/review-and-sync-collection.webp?width=948&height=493&name=review-and-sync-collection.webp)
+
+Click **Review and Sync Collection** to preview the changes before confirming the sync.
+
+* * *
+
+## Understanding the OpenAPI Sync UI
+
+The OpenAPI Sync interface provides a quick overview of your collection’s synchronization status.
+
+### Overview
+
+The overview dashboard shows the current sync status, pending updates from the specification, and changes made locally in the collection.
+
+| Term | Meaning |
+| --- | --- |
+| Total in Collection | Total number of endpoints currently in your Bruno collection. |
+| In Sync with Spec | Endpoints that match the OpenAPI specification. |
+| Changed in Collection | Endpoints modified locally in Bruno (URL, params, headers, or request body). |
+| Spec Updated Pending | Changes detected in the remote spec that have not yet been applied locally. |
+
+* * *
+
+### Collection Changes
+
+This tab shows changes that were made directly in the Bruno collection.
+
+* **Deleted** – Endpoints removed from the collection
+* **Added** – New endpoints or fields added locally
+* **Modified** – Changes made to existing endpoints
+
+The following elements are being tracked:
+
+* Request body
+* URL
+* Parameters
+* Headers
+
+Tests, scripts, and request assertions are preserved.
+
+![collection-changes-tab](https://blog.usebruno.com/hs-fs/hubfs/collection-changes-tab.webp?width=954&height=552&name=collection-changes-tab.webp)
+
+* * *
+
+### Spec Updates
+
+If the remote OpenAPI specification changes, this tab will display the pending updates.
+
+You can then choose how to handle those updates:
+
+* **Sync collection** – Apply changes from the spec
+* **Skip All** – Ignore all spec updates
+* **Accept All** – Apply all detected changes
+* **Keep Current** – Preserve your current local changes
+
+![spec-updates-tab](https://blog.usebruno.com/hs-fs/hubfs/spec-updates-tab.webp?width=954&height=514&name=spec-updates-tab.webp)
+
+Once you’re ready, click **Confirm and Sync Collection**.
+
+![confirm-and-sync-collection](https://blog.usebruno.com/hs-fs/hubfs/confirm-and-sync-collection.webp?width=954&height=321&name=confirm-and-sync-collection.webp)
+
+* * *
+
+## What Happens During a Sync
+
+When you synchronize your collection with the OpenAPI spec:
+
+* **Updated from spec:** URLs, parameters, request bodies, and folder/request structures are regenerated.
+* **Preserved:** Tests, scripts, and assertions remain intact.
+* **Stored locally:** The latest spe
+
+--- Result 5 ---
+Title: Bruno Changelog - Latest API Client Updates and Features
+Link: https://www.usebruno.com/changelog
+Snippet: Sidebar context-menu option to ignore collection folders without manually editing the Bruno config. Added an option to retain scripts and tests as is during Postman import and export. OpenAPI import now preserves collection-level info.description, tag-level descriptions, and request descriptions, populating the Docs tab.
+Content:
+![](https://www.usebruno.com/changelog-shield.svg)Security fixes
+
+Local module paths are now resolved to their real path in the QuickJS runtime, preventing scripts from reaching files outside the intended location (e.g. via symlinks or path tricks).
+
+Internal module loader is no longer accessible from user scripts, reducing the sandbox’s attack surface.
+
+![](https://www.usebruno.com/changelog-gift.svg)What's new?
+
+Added scripting for gRPC requests across call lifecycle.
+
+Create GitHub pull requests directly from the Git UI after pushing a branch, and view open and closed pull requests in the app.
+
+Environments can now inherit from a parent environment, so shared variables and secrets can be defined once and overridden only where needed.
+
+Select multiple items in the sidebar and run bulk actions such as delete, remove, collapse, and drag-and-drop.
+
+Sidebar actions now automatically resolve duplicate names during clone, copy/paste, create, rename, and drag-and-drop.
+
+Default headers added by Bruno are now visible in the Headers tab and can be disabled per request.
+
+Choose the target scope when adding a new variable from the variable tooltip.
+
+Importing environments with names that already exist now lets you replace, skip, or import as new.
+
+Importing multiple environment files no longer fails when one file is invalid.
+
+Timeline, DevTools Network tab, and request history now show every header actually sent.
+
+Revamped variables view with copy option, state persistence and collapsible sectiosn for each variable type.
+
+Postman import now translates legacy global and environment variable APIs.
+
+Mock Server is now enabled by default and can be turned off from Preferences → Beta.
+
+Create Mock Server now offers Standalone as a source option and syncs routes from collection examples automatically on creation.
+
+Reduced memory usage in the Collection Runner.
+
+Collections without apps now show a Learn more empty state with a Create App option instead of a placeholder app.
+
+Redesigned the Support page with separate Help and Community sections.
+
+NTLM authentication now respects SSL verification, custom CA certificates, client certificates, and proxy settings.
+
+Click a URL in the response body to open it as a new request, or Cmd/Ctrl+click to open it in the browser.
+
+Find and Replace now fills the search field with the selected text.
+
+Collection Docs now render GraphQL and gRPC requests as read-only documentation pages.
+
+Collection Docs support filtering by request tags in search and in the generate flow, with an option to show or hide the Git repository link.
+
+Added a Code Snippet button to request examples in Collection Docs and to the URL bar in the docs playground.
+
+Collection Docs playground now supports the full safe mode scripting API, built-in script libraries, and Digest auth.
+
+Collection Docs playground now remembers split-pane size and dock placement across refreshes.
+
+![](https://www.usebruno.com/changelog-bug.svg)Bug fixes
+
+Fixed Postman import failing when a request has maxRedirects greater than 50.
+
+Fixed Create Mock Server listing API specs from other workspaces.
+
+Fixed bru to YAML migration discarding unsaved changes.
+
+Fixed bru to YAML migration leaving.bru paths in bru.runRequest() calls unchanged.
+
+Fixed OpenAPI Spec panel failing to import multi-file specs with relative $ref references.
+
+Fixed Postman import not translating pm.sendRequest() promise chains using.then() and.catch().
+
+Fixed async test functions not being awaited in developer mode.
+
+Fixed autosave failing when a secret name is entered before other required fields.
+
+Fixed Bruno reopening into a broken state restored from the previous session.
+
+Fixed OpenAPI sync configuration being lost on OpenCollection single-file YAML export and import.
+
+Fixed Postman environment import failing when a variable has no enabled field.
+
+Fixed async expressions in post-response variables crashing Bruno.
+
+Fixed scripts throwing when referencing \_\_dirname or \_\_filename in developer mode.
+
+Fixed variables set in req.onFail() not persisting to subsequent requests.
+
+Fixed variable type validation flagging template references as type mismatches.
+
+Fixed Assertion Builder not resolving variables in input JSON.
+
+Fixed collection preset base URL not being applied when creating a request via + Add Request.
+
+Fixed elapsed time resetting when navigating away from an in-progress streaming request.
+
+Fixed gRPC reflection and cache issues when fetching service definitions.
+
+Fixed XML preview crashing when the response has an <error> root element.
+
+Fixed parsing auth:ntlm blocks without a domain field.
+
+Fixed request-start-time being overridden, sent on the wire and shown in the Timeline.
+
+Fixed the Default Headers info icon not showing a pointer cursor.
+
+Fixed the old search and replace still appearing in the GraphQL query editor.
+
+Fixed Git branch names being limited to 50 characters.
+
+Fixed the Git stash list disappearing briefly while applying a stash.
+
+Fixed Apply bei
+

@@ -1,0 +1,59 @@
+********* Start testing of BackendApiAdvancedTest *********
+Config: Using QtTest library 6.8.3, Qt 6.8.3 (x86_64-little_endian-llp64 shared (dynamic) release build; by GCC 13.1.0), windows 11
+PASS   : BackendApiAdvancedTest::initTestCase()
+PASS   : BackendApiAdvancedTest::oauthProviderBindingAndRefreshEndpoint()
+PASS   : BackendApiAdvancedTest::oauthAuthorizationParametersUnique()
+PASS   : BackendApiAdvancedTest::multipartCredentialsMaskedBeforeEncoding()
+PASS   : BackendApiAdvancedTest::sensitiveSchemaConstantsMasked()
+PASS   : BackendApiAdvancedTest::mergePolicyValidationAndNativeDefaults()
+PASS   : BackendApiAdvancedTest::swaggerCollectionFormats()
+PASS   : BackendApiAdvancedTest::multipleOfDecimalPrecisionAndMediaTypes()
+QINFO  : BackendApiAdvancedTest::syncIntervalEditorRequiresPause() backend API import stage checker-created elapsed ms 6
+QINFO  : BackendApiAdvancedTest::syncIntervalEditorRequiresPause() backend API import stage requests-validated elapsed ms 7
+QINFO  : BackendApiAdvancedTest::syncIntervalEditorRequiresPause() backend API import stage store-imported elapsed ms 11
+QINFO  : BackendApiAdvancedTest::syncIntervalEditorRequiresPause() backend API import stage draft-loaded elapsed ms 11
+QINFO  : BackendApiAdvancedTest::syncIntervalEditorRequiresPause() backend API import stage lists-refreshed elapsed ms 12
+QWARN  : BackendApiAdvancedTest::syncIntervalEditorRequiresPause() This plugin does not support propagateSizeHints()
+PASS   : BackendApiAdvancedTest::syncIntervalEditorRequiresPause()
+PASS   : BackendApiAdvancedTest::nestedFileRefsAndCancellation()
+PASS   : BackendApiAdvancedTest::networkLimitsRedirectsAndCancel()
+PASS   : BackendApiAdvancedTest::oauthCallbackExchangeRefreshAndOidc()
+QINFO  : BackendApiAdvancedTest::multipartBinaryRoundtrip() backend API import stage checker-created elapsed ms 8
+QINFO  : BackendApiAdvancedTest::multipartBinaryRoundtrip() backend API import stage requests-validated elapsed ms 8
+QINFO  : BackendApiAdvancedTest::multipartBinaryRoundtrip() backend API import stage store-imported elapsed ms 11
+QINFO  : BackendApiAdvancedTest::multipartBinaryRoundtrip() backend API import stage draft-loaded elapsed ms 12
+QINFO  : BackendApiAdvancedTest::multipartBinaryRoundtrip() backend API import stage lists-refreshed elapsed ms 12
+PASS   : BackendApiAdvancedTest::multipartBinaryRoundtrip()
+PASS   : BackendApiAdvancedTest::syncBackoffStopAndNotify()
+PASS   : BackendApiAdvancedTest::mergeRenameMoveAndConflicts()
+QINFO  : BackendApiAdvancedTest::nativeAdvancedDialogs() backend API import stage checker-created elapsed ms 5
+QINFO  : BackendApiAdvancedTest::nativeAdvancedDialogs() backend API import stage requests-validated elapsed ms 6
+QINFO  : BackendApiAdvancedTest::nativeAdvancedDialogs() backend API import stage store-imported elapsed ms 9
+QINFO  : BackendApiAdvancedTest::nativeAdvancedDialogs() backend API import stage draft-loaded elapsed ms 9
+QINFO  : BackendApiAdvancedTest::nativeAdvancedDialogs() backend API import stage lists-refreshed elapsed ms 10
+QWARN  : BackendApiAdvancedTest::nativeAdvancedDialogs() This plugin does not support propagateSizeHints()
+QWARN  : BackendApiAdvancedTest::nativeAdvancedDialogs() This plugin does not support propagateSizeHints()
+QWARN  : BackendApiAdvancedTest::nativeAdvancedDialogs() This plugin does not support propagateSizeHints()
+QWARN  : BackendApiAdvancedTest::nativeAdvancedDialogs() This plugin does not support propagateSizeHints()
+QWARN  : BackendApiAdvancedTest::nativeAdvancedDialogs() This plugin does not support propagateSizeHints()
+QWARN  : BackendApiAdvancedTest::nativeAdvancedDialogs() This plugin does not support propagateSizeHints()
+QWARN  : BackendApiAdvancedTest::nativeAdvancedDialogs() This plugin does not support propagateSizeHints()
+PASS   : BackendApiAdvancedTest::nativeAdvancedDialogs()
+QINFO  : BackendApiAdvancedTest::syncWindowFetchNotifyAndMerge() backend API import stage checker-created elapsed ms 7
+QINFO  : BackendApiAdvancedTest::syncWindowFetchNotifyAndMerge() backend API import stage requests-validated elapsed ms 8
+QINFO  : BackendApiAdvancedTest::syncWindowFetchNotifyAndMerge() backend API import stage store-imported elapsed ms 12
+QINFO  : BackendApiAdvancedTest::syncWindowFetchNotifyAndMerge() backend API import stage draft-loaded elapsed ms 13
+QINFO  : BackendApiAdvancedTest::syncWindowFetchNotifyAndMerge() backend API import stage lists-refreshed elapsed ms 13
+QWARN  : BackendApiAdvancedTest::syncWindowFetchNotifyAndMerge() This plugin does not support propagateSizeHints()
+QWARN  : BackendApiAdvancedTest::syncWindowFetchNotifyAndMerge() This plugin does not support propagateSizeHints()
+PASS   : BackendApiAdvancedTest::syncWindowFetchNotifyAndMerge()
+PASS   : BackendApiAdvancedTest::destructionCancelsWithoutUiCallbacks()
+QWARN  : BackendApiAdvancedTest::authenticationOwnershipAndMainWindowGuard() This plugin does not support propagateSizeHints()
+QWARN  : BackendApiAdvancedTest::authenticationOwnershipAndMainWindowGuard() This plugin does not support propagateSizeHints()
+QWARN  : BackendApiAdvancedTest::authenticationOwnershipAndMainWindowGuard() This plugin does not support propagateSizeHints()
+PASS   : BackendApiAdvancedTest::authenticationOwnershipAndMainWindowGuard()
+PASS   : BackendApiAdvancedTest::schemaValidationBoundariesAndRequestResolution()
+PASS   : BackendApiAdvancedTest::referenceLiteralsContextsAndExpansionBudget()
+PASS   : BackendApiAdvancedTest::cleanupTestCase()
+Totals: 22 passed, 0 failed, 0 skipped, 0 blacklisted, 6608ms
+********* Finished testing of BackendApiAdvancedTest *********

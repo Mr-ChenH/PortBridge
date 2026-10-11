@@ -1,0 +1,10 @@
+********* Start testing of SessionTest *********
+Config: Using QtTest library 6.8.3, Qt 6.8.3 (x86_64-little_endian-llp64 shared (dynamic) release build; by GCC 13.1.0), windows 11
+PASS   : SessionTest::initTestCase()
+FAIL!  : SessionTest::captureRotationAndDecoder() Compared values are not the same
+   Actual   (recorder.snapshot().records): 2
+   Expected (std::uint64_t(5))           : 5
+C:/Users/threeTeeth/workSpace/github/PortBridge/tests/test_session.cpp(268) : failure location
+PASS   : SessionTest::cleanupTestCase()
+Totals: 2 passed, 1 failed, 0 skipped, 0 blacklisted, 11239ms
+********* Finished testing of SessionTest *********

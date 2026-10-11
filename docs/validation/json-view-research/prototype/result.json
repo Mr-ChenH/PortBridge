@@ -1,0 +1,68 @@
+{
+  "state": "passed",
+  "scope": "Offline JSON design prototype only; no production Qt changes, no real response/clipboard guarantee/lossless large-number or large-document native performance acceptance",
+  "checks": [
+    "initial response tree readonly and secret hidden",
+    "array initial page20 with40total",
+    "unloaded array rows excluded fromDOM",
+    "load more displaysremainingitems",
+    "deep search findsonevalue",
+    "search opensancestorpath",
+    "copyvalueusesactualselectedprimitive",
+    "copyJSONPathcorrect",
+    "clearingsearchrestoresfoldstate",
+    "hiddenvaluecannotbesearched",
+    "revealedvaluecanbesearched",
+    "explicitrevealedcopyvalue",
+    "hidesearchandselectioncopyconsistency",
+    "wholecopydoesnotleakhiddensecret",
+    "syntaxtextlinegutterandtokenclasses",
+    "maskedrawclearlylabeled",
+    "specialkeypathescaped",
+    "JSONPointerescapeconsistent",
+    "copyJSONPointercorrect",
+    "longvaluecollapsedwithshowmore",
+    "longvalueexpandedpernode",
+    "emptystringdistinguishedfromnull",
+    "nullnotstring",
+    "stringnullretainsstringtype",
+    "HTMLvaluenotexecuted",
+    "false rootvalid",
+    "scalarcopyvalidJSON",
+    "invalidJSONpreservestextwithoutfaketree",
+    "compacttoolbarsandfooterfitvertically",
+    "compactnohorizontalpageoverflow",
+    "CtrlFfocusessearch",
+    "emptysearchresultskeepsdata",
+    "noJavaScripterrors",
+    "zeroremotenetworkincludingHTMLvalue"
+  ],
+  "screenshots": [
+    "tree-light.png",
+    "search-deep.png",
+    "formatted-light.png",
+    "formatted-dark.png",
+    "invalid-dark.png",
+    "tree-dark-compact.png",
+    "tree-light-compact.png"
+  ],
+  "errors": [],
+  "remoteRequests": [],
+  "inputs": [
+    {
+      "file": "index.html",
+      "sha256": "740647457f4d59dae3f286b3a32cbf3f957f5132e2177cb00a3f97b133613789",
+      "bytes": 3606
+    },
+    {
+      "file": "styles.css",
+      "sha256": "ff76683e785ba63c0b833375dcd73426c68a9cb2e049f3730e4c1df0748d9b07",
+      "bytes": 8654
+    },
+    {
+      "file": "app.js",
+      "sha256": "83aafb67430edcf34ed3ff9edcaace5bb730031e4c4ede72bdfc791e26224586",
+      "bytes": 13915
+    }
+  ]
+}

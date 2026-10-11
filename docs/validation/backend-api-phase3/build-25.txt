@@ -1,0 +1,13 @@
+[0/2] Re-checking globbed directories...
+[1/13] Building CXX object CMakeFiles/test_backend_api.dir/tests/test_backend_api.cpp.obj
+[2/13] Building CXX object CMakeFiles/test_protocol_debug.dir/tests/test_protocol_debug.cpp.obj
+[3/13] Linking CXX executable PortBridge.exe
+[4/13] Building CXX object CMakeFiles/test_http_projects.dir/tests/test_http_projects.cpp.obj
+[5/13] Linking CXX executable test_workflow_ui.exe
+[6/13] Linking CXX executable test_workflow_integration.exe
+[7/13] Linking CXX executable test_workflow_e2e.exe
+[8/13] Linking CXX executable test_protocol_debug.exe
+[9/13] Building CXX object CMakeFiles/test_ui.dir/tests/test_ui.cpp.obj
+[10/13] Linking CXX executable test_http_projects.exe
+[11/13] Linking CXX executable test_backend_api.exe
+[12/13] Linking CXX executable test_ui.exe

@@ -1,0 +1,105 @@
+Test project C:/Users/threeTeeth/workSpace/github/PortBridge/build/workflow-product
+      Start  1: network
+ 1/12 Test  #1: network ..........................   Passed    1.78 sec
+      Start  2: session
+ 2/12 Test  #2: session ..........................***Failed  104.36 sec
+CMake Error at C:/Users/threeTeeth/workSpace/github/PortBridge/cmake/RunQtTest.cmake:22 (message):
+  Qt Test failed (1).
+
+  ********* Start testing of SessionTest *********
+
+  Config: Using QtTest library 6.8.3, Qt 6.8.3 (x86_64-little_endian-llp64
+  shared (dynamic) release build; by GCC 13.1.0), windows 11
+
+  PASS : SessionTest::initTestCase()
+
+  PASS : SessionTest::codec()
+
+  PASS : SessionTest::profilesAndCommands()
+
+  PASS : SessionTest::configSizePreservesPriorFile()
+
+  PASS : SessionTest::periodicFiniteAndStop()
+
+  PASS : SessionTest::captureRotationAndDecoder()
+
+  FAIL! : SessionTest::captureConcurrentCatalogReadersAndRotation()
+  'recorder.snapshot().failures == 0' returned FALSE.  (Cannot save capture
+  catalog)
+
+  C:/Users/threeTeeth/workSpace/github/PortBridge/tests/test_session.cpp(369)
+  : failure location
+
+  PASS : SessionTest::captureQueueDurationAndFailures()
+
+  PASS : SessionTest::displayPauseSequenceAndOverflow()
+
+  PASS : SessionTest::normalDisplayByteBoundAndSwitch()
+
+
+
+
+
+
+
+
+      Start  3: ui
+ 3/12 Test  #3: ui ...............................   Passed   33.55 sec
+      Start  4: workflow
+ 4/12 Test  #4: workflow .........................   Passed    2.28 sec
+      Start  5: workflow_ui
+ 5/12 Test  #5: workflow_ui ......................   Passed   38.27 sec
+      Start  6: workflow_protocol
+ 6/12 Test  #6: workflow_protocol ................   Passed    8.11 sec
+      Start  7: workflow_integration
+ 7/12 Test  #7: workflow_integration .............   Passed    6.79 sec
+      Start  8: workflow_e2e
+ 8/12 Test  #8: workflow_e2e .....................   Passed    8.76 sec
+      Start  9: protocol_debug
+ 9/12 Test  #9: protocol_debug ...................   Passed   34.27 sec
+      Start 10: http_projects
+10/12 Test #10: http_projects ....................   Passed    9.96 sec
+      Start 11: backend_api
+11/12 Test #11: backend_api ......................***Failed    1.58 sec
+CMake Error at C:/Users/threeTeeth/workSpace/github/PortBridge/cmake/RunQtTest.cmake:22 (message):
+  Qt Test failed (Access violation).
+
+  ********* Start testing of BackendApiTest *********
+
+  Config: Using QtTest library 6.8.3, Qt 6.8.3 (x86_64-little_endian-llp64
+  shared (dynamic) release build; by GCC 13.1.0), windows 11
+
+  PASS : BackendApiTest::initTestCase()
+
+  PASS : BackendApiTest::versionsReferencesAndSecretExamples()
+
+  PASS : BackendApiTest::swaggerAndServersAndOverrides()
+
+  PASS : BackendApiTest::importRoundtripAndRealSend()
+
+  PASS : BackendApiTest::discoveryGroupsCancellationAndContext()
+
+  PASS : BackendApiTest::fileDoesNotCancelOtherCommunication()
+
+  PASS : BackendApiTest::externalRefsAndOpenapi32()
+
+  PASS : BackendApiTest::openapi32AndComplexSerialization()
+
+
+
+
+
+
+
+
+      Start 12: backend_api_advanced
+12/12 Test #12: backend_api_advanced .............   Passed    6.51 sec
+
+83% tests passed, 2 tests failed out of 12
+
+Total Test time (real) = 256.40 sec
+
+The following tests FAILED:
+	  2 - session (Failed)
+	 11 - backend_api (Failed)
+Errors while running CTest

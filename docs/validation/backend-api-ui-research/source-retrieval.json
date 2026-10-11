@@ -1,0 +1,61 @@
+[
+  {
+    "file": "bruno-sidebar.js",
+    "url": "https://raw.githubusercontent.com/usebruno/bruno/main/packages/bruno-app/src/components/Sidebar/index.js",
+    "branch": "main (retrieved snapshot; not a pinned commit)",
+    "retrievedAt": "2026-10-10T13:47:13.981955+00:00",
+    "exitCode": 0,
+    "bytes": 4971,
+    "sha256": "5e57b160699b8b47ffd81e60fc81eb351f2bd23a9f3daa4ed29d63d8e3a5ffe7"
+  },
+  {
+    "file": "bruno-collection.js",
+    "url": "https://raw.githubusercontent.com/usebruno/bruno/main/packages/bruno-app/src/components/Sidebar/Collection/index.js",
+    "branch": "main (retrieved snapshot; not a pinned commit)",
+    "retrievedAt": "2026-10-10T13:47:14.082961+00:00",
+    "exitCode": 22,
+    "error": "curl: (22) The requested URL returned error: 404\r\n"
+  },
+  {
+    "file": "bruno-folder.js",
+    "url": "https://raw.githubusercontent.com/usebruno/bruno/main/packages/bruno-app/src/components/Sidebar/Collection/Folder/index.js",
+    "branch": "main (retrieved snapshot; not a pinned commit)",
+    "retrievedAt": "2026-10-10T13:47:14.091008+00:00",
+    "exitCode": 22,
+    "error": "curl: (22) The requested URL returned error: 404\r\n"
+  },
+  {
+    "file": "bruno-request.js",
+    "url": "https://raw.githubusercontent.com/usebruno/bruno/main/packages/bruno-app/src/components/Sidebar/Collection/CollectionItem/index.js",
+    "branch": "main (retrieved snapshot; not a pinned commit)",
+    "retrievedAt": "2026-10-10T13:47:14.107866+00:00",
+    "exitCode": 22,
+    "error": "curl: (22) The requested URL returned error: 404\r\n"
+  },
+  {
+    "file": "scalar-sidebar.vue",
+    "url": "https://raw.githubusercontent.com/scalar/scalar/main/packages/api-reference/src/components/Sidebar/Sidebar.vue",
+    "branch": "main (retrieved snapshot; not a pinned commit)",
+    "retrievedAt": "2026-10-10T13:47:14.084648+00:00",
+    "exitCode": 22,
+    "error": "curl: (22) The requested URL returned error: 404\r\n"
+  },
+  {
+    "file": "hoppscotch-collection.vue",
+    "url": "https://raw.githubusercontent.com/hoppscotch/hoppscotch/main/packages/hoppscotch-common/src/components/collections/Collection.vue",
+    "branch": "main (retrieved snapshot; not a pinned commit)",
+    "retrievedAt": "2026-10-10T13:47:15.005501+00:00",
+    "exitCode": 0,
+    "bytes": 23812,
+    "sha256": "d8479e885a6a8585494460b4484c34281fa3f44d1d930b76dbc4b02a57e68346"
+  },
+  {
+    "file": "hoppscotch-request.vue",
+    "url": "https://raw.githubusercontent.com/hoppscotch/hoppscotch/main/packages/hoppscotch-common/src/components/http/Request.vue",
+    "branch": "main (retrieved snapshot; not a pinned commit)",
+    "retrievedAt": "2026-10-10T13:47:15.280562+00:00",
+    "exitCode": 0,
+    "bytes": 21432,
+    "sha256": "945a5d11f9bceccb07e20bde9e5f4ff412cbcb9b6c1234ba5e80560849a607fb"
+  }
+]

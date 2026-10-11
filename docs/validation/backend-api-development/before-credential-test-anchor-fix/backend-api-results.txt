@@ -1,0 +1,14 @@
+********* Start testing of BackendApiTest *********
+Config: Using QtTest library 6.8.3, Qt 6.8.3 (x86_64-little_endian-llp64 shared (dynamic) release build; by GCC 13.1.0), windows 11
+PASS   : BackendApiTest::initTestCase()
+PASS   : BackendApiTest::versionsReferencesAndSecretExamples()
+PASS   : BackendApiTest::swaggerAndServersAndOverrides()
+PASS   : BackendApiTest::importRoundtripAndRealSend()
+PASS   : BackendApiTest::discoveryGroupsCancellationAndContext()
+PASS   : BackendApiTest::fileDoesNotCancelOtherCommunication()
+PASS   : BackendApiTest::requiredRequestBodyChecks()
+PASS   : BackendApiTest::recoverableFetchFailures()
+QFATAL : BackendApiTest::credentialOriginIsolation() Missing backendApiPrimary
+FAIL!  : BackendApiTest::credentialOriginIsolation() Received a fatal error.
+Totals: 8 passed, 1 failed, 0 skipped, 0 blacklisted, 1742ms
+********* Finished testing of BackendApiTest *********

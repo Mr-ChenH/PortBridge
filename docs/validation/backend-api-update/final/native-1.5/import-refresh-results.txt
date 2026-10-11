@@ -1,0 +1,89 @@
+********* Start testing of BackendApiTest *********
+Config: Using QtTest library 6.8.3, Qt 6.8.3 (x86_64-little_endian-llp64 shared (dynamic) release build; by GCC 13.1.0), windows 11
+PASS   : BackendApiTest::initTestCase()
+QWARN  : BackendApiTest::nativeDialogFlowAndScreenshots() setGeometry: Unable to set geometry 1925x1152+8+32 (frame: 1941x1191+0+1) on QWidgetWindow/"mainWindowWindow" on "\\.\DISPLAY1". Resulting geometry: 1924x1152+8+32 (frame: 1940x1191+0+1) margins: 8, 31, 8, 8 minimum size: 1024x768 MINMAXINFO(maxSize=POINT(x=0, y=0), maxpos=POINT(x=0, y=0), maxtrack=POINT(x=0, y=0), mintrack=POINT(x=1552, y=1191)))
+QINFO  : BackendApiTest::nativeDialogFlowAndScreenshots() backend API import stage checker-created elapsed ms 79
+QINFO  : BackendApiTest::nativeDialogFlowAndScreenshots() backend API import stage requests-validated elapsed ms 81
+QINFO  : BackendApiTest::nativeDialogFlowAndScreenshots() backend API import stage store-imported elapsed ms 87
+QINFO  : BackendApiTest::nativeDialogFlowAndScreenshots() backend API import stage draft-loaded elapsed ms 89
+QINFO  : BackendApiTest::nativeDialogFlowAndScreenshots() backend API import stage lists-refreshed elapsed ms 91
+QINFO  : BackendApiTest::nativeDialogFlowAndScreenshots() backend API import stage checker-created elapsed ms 61
+QINFO  : BackendApiTest::nativeDialogFlowAndScreenshots() backend API import stage requests-validated elapsed ms 63
+QINFO  : BackendApiTest::nativeDialogFlowAndScreenshots() backend API import stage store-imported elapsed ms 70
+QINFO  : BackendApiTest::nativeDialogFlowAndScreenshots() backend API import stage draft-loaded elapsed ms 74
+QINFO  : BackendApiTest::nativeDialogFlowAndScreenshots() backend API import stage lists-refreshed elapsed ms 76
+PASS   : BackendApiTest::nativeDialogFlowAndScreenshots()
+QWARN  : BackendApiTest::nativeMergeFlowAndScreenshots() setGeometry: Unable to set geometry 1925x1152+8+32 (frame: 1941x1191+0+1) on QWidgetWindow/"mainWindowWindow" on "\\.\DISPLAY1". Resulting geometry: 1924x1152+8+32 (frame: 1940x1191+0+1) margins: 8, 31, 8, 8 minimum size: 1024x768 MINMAXINFO(maxSize=POINT(x=0, y=0), maxpos=POINT(x=0, y=0), maxtrack=POINT(x=0, y=0), mintrack=POINT(x=1552, y=1191)))
+QINFO  : BackendApiTest::nativeMergeFlowAndScreenshots() backend API import stage checker-created elapsed ms 83
+QINFO  : BackendApiTest::nativeMergeFlowAndScreenshots() backend API import stage requests-validated elapsed ms 85
+QINFO  : BackendApiTest::nativeMergeFlowAndScreenshots() backend API import stage store-imported elapsed ms 92
+QINFO  : BackendApiTest::nativeMergeFlowAndScreenshots() backend API import stage draft-loaded elapsed ms 95
+QINFO  : BackendApiTest::nativeMergeFlowAndScreenshots() backend API import stage lists-refreshed elapsed ms 97
+PASS   : BackendApiTest::nativeMergeFlowAndScreenshots()
+QINFO  : BackendApiTest::importedFoldersAndGroupedLibrary() backend API import stage checker-created elapsed ms 70
+QINFO  : BackendApiTest::importedFoldersAndGroupedLibrary() backend API import stage requests-validated elapsed ms 73
+QINFO  : BackendApiTest::importedFoldersAndGroupedLibrary() backend API import stage store-imported elapsed ms 79
+QINFO  : BackendApiTest::importedFoldersAndGroupedLibrary() backend API import stage draft-loaded elapsed ms 81
+QINFO  : BackendApiTest::importedFoldersAndGroupedLibrary() backend API import stage lists-refreshed elapsed ms 83
+QWARN  : BackendApiTest::importedFoldersAndGroupedLibrary() setGeometry: Unable to set geometry 1925x1215+8+32 (frame: 1941x1254+0+1) on QWidgetWindow/"httpDebugPageWindow" on "\\.\DISPLAY1". Resulting geometry: 1925x1284+8+32 (frame: 1941x1323+0+1) margins: 8, 31, 8, 8 minimum size: 800x810 MINMAXINFO(maxSize=POINT(x=0, y=0), maxpos=POINT(x=0, y=0), maxtrack=POINT(x=0, y=0), mintrack=POINT(x=1216, y=1254)))
+QINFO  : BackendApiTest::importedFoldersAndGroupedLibrary() backend API import stage checker-created elapsed ms 63
+QINFO  : BackendApiTest::importedFoldersAndGroupedLibrary() backend API import stage requests-validated elapsed ms 66
+QINFO  : BackendApiTest::importedFoldersAndGroupedLibrary() backend API import stage store-imported elapsed ms 76
+QINFO  : BackendApiTest::importedFoldersAndGroupedLibrary() backend API import stage draft-loaded elapsed ms 78
+QINFO  : BackendApiTest::importedFoldersAndGroupedLibrary() backend API import stage lists-refreshed elapsed ms 79
+QINFO  : BackendApiTest::importedFoldersAndGroupedLibrary() backend API import stage checker-created elapsed ms 59
+QINFO  : BackendApiTest::importedFoldersAndGroupedLibrary() backend API import stage requests-validated elapsed ms 61
+QINFO  : BackendApiTest::importedFoldersAndGroupedLibrary() backend API import stage store-imported elapsed ms 69
+QINFO  : BackendApiTest::importedFoldersAndGroupedLibrary() backend API import stage draft-loaded elapsed ms 71
+QINFO  : BackendApiTest::importedFoldersAndGroupedLibrary() backend API import stage lists-refreshed elapsed ms 72
+PASS   : BackendApiTest::importedFoldersAndGroupedLibrary()
+QINFO  : BackendApiTest::legacyCategoriesRepairIsAtomic() backend API import stage checker-created elapsed ms 61
+QINFO  : BackendApiTest::legacyCategoriesRepairIsAtomic() backend API import stage requests-validated elapsed ms 63
+QINFO  : BackendApiTest::legacyCategoriesRepairIsAtomic() backend API import stage store-imported elapsed ms 70
+QINFO  : BackendApiTest::legacyCategoriesRepairIsAtomic() backend API import stage draft-loaded elapsed ms 73
+QINFO  : BackendApiTest::legacyCategoriesRepairIsAtomic() backend API import stage lists-refreshed elapsed ms 74
+PASS   : BackendApiTest::legacyCategoriesRepairIsAtomic()
+PASS   : BackendApiTest::updateSnapshotReportsRetentionAccurately()
+QINFO  : BackendApiTest::directUpdatePreservesExecutionAndToken() backend API import stage checker-created elapsed ms 81
+QINFO  : BackendApiTest::directUpdatePreservesExecutionAndToken() backend API import stage requests-validated elapsed ms 86
+QINFO  : BackendApiTest::directUpdatePreservesExecutionAndToken() backend API import stage store-imported elapsed ms 93
+QINFO  : BackendApiTest::directUpdatePreservesExecutionAndToken() backend API import stage draft-loaded elapsed ms 95
+QINFO  : BackendApiTest::directUpdatePreservesExecutionAndToken() backend API import stage lists-refreshed elapsed ms 96
+PASS   : BackendApiTest::directUpdatePreservesExecutionAndToken()
+QINFO  : BackendApiTest::fileUpdateWithNoRemainingOperations() backend API import stage checker-created elapsed ms 56
+QINFO  : BackendApiTest::fileUpdateWithNoRemainingOperations() backend API import stage requests-validated elapsed ms 58
+QINFO  : BackendApiTest::fileUpdateWithNoRemainingOperations() backend API import stage store-imported elapsed ms 63
+QINFO  : BackendApiTest::fileUpdateWithNoRemainingOperations() backend API import stage draft-loaded elapsed ms 64
+QINFO  : BackendApiTest::fileUpdateWithNoRemainingOperations() backend API import stage lists-refreshed elapsed ms 66
+PASS   : BackendApiTest::fileUpdateWithNoRemainingOperations()
+QINFO  : BackendApiTest::largeDefinitionResponsiveImport() large stage fixture ready 5554794
+QINFO  : BackendApiTest::largeDefinitionResponsiveImport() large stage fetch
+QINFO  : BackendApiTest::largeDefinitionResponsiveImport() large stage preview
+QINFO  : BackendApiTest::largeDefinitionResponsiveImport() large stage selected 3
+QINFO  : BackendApiTest::largeDefinitionResponsiveImport() large stage preparing 34
+QINFO  : BackendApiTest::largeDefinitionResponsiveImport() large stage submit
+QINFO  : BackendApiTest::largeDefinitionResponsiveImport() backend API import stage checker-created elapsed ms 70
+QINFO  : BackendApiTest::largeDefinitionResponsiveImport() backend API import stage requests-validated elapsed ms 176
+QINFO  : BackendApiTest::largeDefinitionResponsiveImport() backend API import stage store-imported elapsed ms 417
+QINFO  : BackendApiTest::largeDefinitionResponsiveImport() backend API import stage draft-loaded elapsed ms 423
+QINFO  : BackendApiTest::largeDefinitionResponsiveImport() backend API import stage lists-refreshed elapsed ms 430
+QINFO  : BackendApiTest::largeDefinitionResponsiveImport() large stage submitted true "" submit ms 472
+QINFO  : BackendApiTest::largeDefinitionResponsiveImport() large import bytes 5554794 select ms 3 settings ms 34 max GUI heartbeat gap ms 480 stage "prepare-and-submit" submit ms 472 ticks 80
+QINFO  : BackendApiTest::largeDefinitionResponsiveImport() large update requests 512 max GUI heartbeat gap ms 423 stage "update-prepare-confirm-commit"
+PASS   : BackendApiTest::largeDefinitionResponsiveImport()
+QINFO  : BackendApiTest::plainImportValidationRemainsAtomic() backend API import stage checker-created elapsed ms 54
+QINFO  : BackendApiTest::plainImportValidationRemainsAtomic() backend API import stage checker-created elapsed ms 56
+QINFO  : BackendApiTest::plainImportValidationRemainsAtomic() backend API import stage checker-created elapsed ms 50
+QINFO  : BackendApiTest::plainImportValidationRemainsAtomic() backend API import stage checker-created elapsed ms 58
+QINFO  : BackendApiTest::plainImportValidationRemainsAtomic() backend API import stage checker-created elapsed ms 53
+QINFO  : BackendApiTest::plainImportValidationRemainsAtomic() backend API import stage checker-created elapsed ms 58
+QINFO  : BackendApiTest::plainImportValidationRemainsAtomic() backend API import stage requests-validated elapsed ms 59
+QINFO  : BackendApiTest::plainImportValidationRemainsAtomic() backend API import stage store-imported elapsed ms 64
+QINFO  : BackendApiTest::plainImportValidationRemainsAtomic() backend API import stage draft-loaded elapsed ms 66
+QINFO  : BackendApiTest::plainImportValidationRemainsAtomic() backend API import stage lists-refreshed elapsed ms 67
+PASS   : BackendApiTest::plainImportValidationRemainsAtomic()
+PASS   : BackendApiTest::asynchronousImportCancellationAndContext()
+PASS   : BackendApiTest::documentationTabsRenderOnDemand()
+PASS   : BackendApiTest::cleanupTestCase()
+Totals: 13 passed, 0 failed, 0 skipped, 0 blacklisted, 13545ms
+********* Finished testing of BackendApiTest *********

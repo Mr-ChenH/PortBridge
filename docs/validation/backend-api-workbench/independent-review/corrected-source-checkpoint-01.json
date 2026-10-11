@@ -1,0 +1,78 @@
+{
+  "scope": "Stable owner-report source reinspection only; no product execution and runtime validation pending",
+  "capturedAt": "2026-10-10T16:37:45.963842+00:00",
+  "references": [
+    {
+      "finding": "R1/R3",
+      "file": "src/ui/main_window.cpp",
+      "sha256": "4fb05638fe41243b61a1485e5ae2cb73630dc2c8d83635e924eff857d601c5c4",
+      "start": 438,
+      "end": 444,
+      "excerpt": "438:     footer=label({},\"statusSummary\");q->statusBar()->setFixedHeight(28);q->statusBar()->setSizeGripEnabled(false);q->statusBar()->addWidget(footer,1);\n439:     auto* operations=q->menuBar()->addMenu(QStringLiteral(\"操作(&O)\"));menu->setMenu(operations);q->menuBar()->hide();\n440:     auto action=[this,operations](const QString& text,const QKeySequence& shortcut,auto fn){auto* a=new QAction(text,q);a->setShortcut(shortcut);q->addAction(a);operations->addAction(a);QObject::connect(a,&QAction::triggered,q,fn);};\n441:     action(QStringLiteral(\"搜索样本 / 搜索HTTP目录 / 聚焦WebSocket URL\"),QKeySequence(\"Ctrl+K\"),[this]{navigate(0);if(workspaceMode==1)httpPage->focusRequestSearch();else if(workspaceMode==2)webSocketPage->focusUrl();else{filter->setFocus();filter->selectAll();}});\n442:     action(QStringLiteral(\"发送当前内容 / 取消HTTP / 停止周期\"),QKeySequence(\"Ctrl+Return\"),[this]{if(workspaceMode>0){if(pages->currentIndex()==0)(workspaceMode==1?httpPage:webSocketPage)->triggerShortcutSend();}else send();});\n443:     action(QStringLiteral(\"开始 / 停止记录\"),QKeySequence(\"Ctrl+Shift+R\"),[this]{toggleRecording();});\n444:     action(QStringLiteral(\"停止周期 / 取消连接或请求\"),QKeySequence(Qt::Key_Escape),[this]{if(pages->currentIndex()==0&&workspaceMode>0){auto* session=(workspaceMode==1?httpPage:webSocketPage)->session();if(session->active()&&!session->connected())session->cancel();}else if(c->periodicActive())c->stopPeriodic();else if(c->connecting())c->stop();updateState();});"
+    },
+    {
+      "finding": "R1",
+      "file": "src/ui/protocol_debug_page.cpp",
+      "sha256": "c3e45255023001da45f8620e9ef9cbb580b81fa7603dc5f38828833e8bba63e0",
+      "start": 3738,
+      "end": 3752,
+      "excerpt": "3738: void ProtocolDebugPage::triggerShortcutSend() {\n3739:   if (d->http && d->workspaceModes->currentIndex() != 1)\n3740:     return;\n3741:   triggerSend();\n3742: }\n3743: void ProtocolDebugPage::focusRequestSearch() {\n3744:   if (!d->http) {\n3745:     focusUrl();\n3746:     return;\n3747:   }\n3748:   d->libraryToggle->setChecked(false);\n3749:   d->search->setFocus();\n3750:   d->search->selectAll();\n3751: }\n3752: void ProtocolDebugPage::focusUrl() {"
+    },
+    {
+      "finding": "R2",
+      "file": "src/ui/protocol_debug_page.cpp",
+      "sha256": "c3e45255023001da45f8620e9ef9cbb580b81fa7603dc5f38828833e8bba63e0",
+      "start": 1986,
+      "end": 2034,
+      "excerpt": "1986:     auto rows = table->rows();\n1987:     for (int i = 0; i < rows.size(); ++i) {\n1988:       auto r = rows[i].toObject();\n1989:       // A document example must never become a local upload selection, in any\n1990:       // example branch. Preserve even an already selected file path verbatim.\n1991:       if (table == formBody && r.value(\"kind\") == \"file\")\n1992:         continue;\n1993:       if ((replace || r.value(\"value\").toString().isEmpty()) &&\n1994:           !sensitive(r.value(\"key\").toString()) &&\n1995:           usableExample(r.value(\"example\")))\n1996:         r[\"value\"] = jsonText(r.value(\"example\"));\n1997:       // Saved KeyValues rows carry only key/value. Look up examples in the\n1998:       // definition.\n1999:       for (const auto &v : doc.value(\"parameters\").toArray()) {\n2000:         const auto p = v.toObject();\n2001:         const auto location = table == query     ? \"query\"\n2002:                               : table == headers ? \"header\"\n2003:                                                  : \"formData\";\n2004:         if (p.value(\"in\").toString() != location ||\n2005:             p.value(\"name\") != r.value(\"key\") ||\n2006:             sensitive(r.value(\"key\").toString()) ||\n2007:             (!replace && !r.value(\"value\").toString().isEmpty()))\n2008:           continue;\n2009:         const auto schema = p.value(\"schema\").toObject();\n2010:         if (table == formBody &&\n2011:             (p.value(\"type\") == \"file\" || p.value(\"kind\") == \"file\" ||\n2012:              schema.value(\"format\") == \"binary\"))\n2013:           continue;\n2014:         auto value = p.value(\"example\");\n2015:         if (value.isUndefined())\n2016:           value = schema.value(\"example\");\n2017:         if (value.isUndefined())\n2018:           value = schema.value(\"default\");\n2019:         if (usableExample(value))\n2020:           r[\"value\"] = jsonText(value);\n2021:       }\n2022:       if (table == formBody) {\n2023:         for (const auto &v : doc.value(\"formExamples\").toArray()) {\n2024:           const auto p = v.toObject();\n2025:           if (p.value(\"key\") == r.value(\"key\") && p.value(\"kind\") != \"file\" &&\n2026:               !sensitive(r.value(\"key\").toString()) &&\n2027:               p.value(\"example\").isString() &&\n2028:               usableExample(p.value(\"example\")) &&\n2029:               (replace || r.value(\"value\").toString().isEmpty()))\n2030:             r[\"value\"] = p.value(\"example\").toString();\n2031:         }\n2032:       }\n2033:       rows[i] = r;\n2034:     }"
+    },
+    {
+      "finding": "R4",
+      "file": "src/ui/protocol_debug_page.cpp",
+      "sha256": "c3e45255023001da45f8620e9ef9cbb580b81fa7603dc5f38828833e8bba63e0",
+      "start": 1334,
+      "end": 1375,
+      "excerpt": "1334:     if (http && session->phase() == ProtocolDebugSession::Phase::Requesting) {\n1335:       const auto snapshot = session->requestSnapshot();\n1336:       const auto context = snapshot.value(\"httpProjectContext\").toObject();\n1337:       const auto requestId = snapshot.value(\"httpSequenceRequestId\").toString();\n1338:       const auto operation = session->requestOperation();\n1339:       // The immutable sent snapshot supplies the runner's actual step identity.\n1340:       // Resolve labels only against that saved ID in its validated send\n1341:       // context, never against the editor, and retain them unchanged for this\n1342:       // operation.\n1343:       if (!snapshot.value(\"httpSequenceId\").toString().isEmpty() &&\n1344:           !requestId.isEmpty() && !operation.isEmpty() &&\n1345:           context.value(\"projectId\").toString() == projects->projectId() &&\n1346:           context.value(\"environmentId\").toString() ==\n1347:               projects->environmentId() &&\n1348:           context.value(\"revision\").toDouble() ==\n1349:               double(projects->revision()) &&\n1350:           !operationContext.contains(operation)) {\n1351:         QJsonObject record{\n1352:             {\"requestId\", requestId},\n1353:             {\"projectId\", context.value(\"projectId\")},\n1354:             {\"environmentId\", context.value(\"environmentId\")},\n1355:             {\"environment\", projects->environment().value(\"name\")}};\n1356:         for (const auto &value : projects->requests()) {\n1357:           const auto request = value.toObject();\n1358:           if (request.value(\"id\").toString() == requestId &&\n1359:               request.value(\"projectId\") == context.value(\"projectId\")) {\n1360:             record[\"name\"] = request.value(\"name\");\n1361:             break;\n1362:           }\n1363:         }\n1364:         operationContext.insert(operation, record);\n1365:       }\n1366:     }\n1367:     pruneOperationContext();\n1368:     processExtraction();\n1369:     captureSecrets();\n1370:     if (session->phase() != shownPhase || session->writing() != shownWrite)\n1371:       controls();\n1372:     if (!refreshTimer.isActive())\n1373:       refreshTimer.start();\n1374:   });\n1375:   connect(log->selectionModel(), &QItemSelectionModel::currentRowChanged, q,"
+    },
+    {
+      "finding": "R4",
+      "file": "src/ui/protocol_debug_page.cpp",
+      "sha256": "c3e45255023001da45f8620e9ef9cbb580b81fa7603dc5f38828833e8bba63e0",
+      "start": 319,
+      "end": 339,
+      "excerpt": "319:     beginResetModel();\n320:     http = session.mode() == ProtocolDebugSession::Mode::Http;\n321:     rows.clear();\n322:     for (const auto &e : session.entries()) {\n323:       // Per-request history includes only operations with known ownership.\n324:       const auto operation = context.constFind(e.operationId);\n325:       if (http && (operation == context.cend() ||\n326:                    operation->value(\"requestId\").toString() != requestId ||\n327:                    operation->value(\"projectId\").toString() != projectId))\n328:         continue;\n329:       const auto response = e.operationId == session.latestOperation()\n330:                                 ? session.latestResponse()\n331:                                 : e.response;\n332:       rows.append({e.id,\n333:                    QDateTime::fromMSecsSinceEpoch(e.timestampMs)\n334:                        .toString(\"HH:mm:ss.zzz\"),\n335:                    e.direction, redactText(e.detail, secrets),\n336:                    response.value(\"status\").toInt()});\n337:     }\n338:     endResetModel();\n339:   }"
+    },
+    {
+      "finding": "R5",
+      "file": "src/ui/protocol_debug_page.cpp",
+      "sha256": "c3e45255023001da45f8620e9ef9cbb580b81fa7603dc5f38828833e8bba63e0",
+      "start": 1435,
+      "end": 1456,
+      "excerpt": "1435:                 warn(QStringLiteral(\n1436:                     \"当前活动已保留；请先取消请求或断开连接后载入配置。\"));\n1437:                 httpLibrary->setCurrentRequestId(draftId);\n1438:                 return;\n1439:               }\n1440:               if (!agreeToReplace()) {\n1441:                 httpLibrary->setCurrentRequestId(draftId);\n1442:                 return;\n1443:               }\n1444:               for (const auto &value : saved)\n1445:                 if (value.toObject().value(\"id\").toString() == id) {\n1446:                   QString error;\n1447:                   if (!applyDraft(value.toObject(), &error)) {\n1448:                     httpLibrary->setCurrentRequestId(draftId);\n1449:                     warn(error);\n1450:                   }\n1451:                   return;\n1452:                 }\n1453:               httpLibrary->setCurrentRequestId(draftId);\n1454:               warn(QStringLiteral(\"请求已不存在；当前编辑请求已保留。\"));\n1455:             });\n1456:   } else {"
+    },
+    {
+      "finding": "R6",
+      "file": "src/ui/protocol_debug_page.cpp",
+      "sha256": "c3e45255023001da45f8620e9ef9cbb580b81fa7603dc5f38828833e8bba63e0",
+      "start": 2650,
+      "end": 2691,
+      "excerpt": "2650: void ProtocolDebugPage::Impl::showHttpRecordStatus(\n2651:     const ProtocolDebugEntry *item) {\n2652:   QString value = QStringLiteral(\"当前请求尚无发送记录\");\n2653:   QString color = dark ? \"#85dec4\" : \"#176e58\";\n2654:   if (item) {\n2655:     const auto response = item->operationId == session->latestOperation()\n2656:                               ? session->latestResponse()\n2657:                               : item->response;\n2658:     if (!response.isEmpty()) {\n2659:       value = QStringLiteral(\"选中响应 · HTTP %1 · %2ms · Body %3B\")\n2660:                   .arg(response.value(\"status\").toInt())\n2661:                   .arg(response.value(\"elapsedMs\").toDouble())\n2662:                   .arg(response.value(\"bodyBytes\").toDouble());\n2663:       if (response.value(\"status\").toInt() >= 400)\n2664:         color = dark ? \"#ffbd70\" : \"#925400\";\n2665:     } else {\n2666:       const auto detail = redactText(item->detail, secrets);\n2667:       if (item->direction == \"ERROR\") {\n2668:         value = QStringLiteral(\"选中请求失败 · \") + detail;\n2669:         color = dark ? \"#ef7e7e\" : \"#a93731\";\n2670:       } else if (item->direction == \"CANCEL\") {\n2671:         value = QStringLiteral(\"选中请求已取消 · \") + detail;\n2672:         color = dark ? \"#ffbd70\" : \"#925400\";\n2673:       } else if (item->direction == \"PENDING\") {\n2674:         value = QStringLiteral(\"选中请求等待响应 · \") + detail;\n2675:       } else if (item->direction == \"HTTP\") {\n2676:         value = QStringLiteral(\"选中响应未保留 · 仅保留事件元数据\");\n2677:         color = dark ? \"#ffbd70\" : \"#925400\";\n2678:       } else {\n2679:         value = QStringLiteral(\"选中记录 · \") + detail;\n2680:       }\n2681:     }\n2682:   }\n2683:   status->setText(value);\n2684:   status->setStyleSheet(QString(\"color:%1\").arg(color));\n2685: }\n2686: void ProtocolDebugPage::Impl::pruneOperationContext() {\n2687:   QSet<QString> retainedOperations;\n2688:   for (const auto &entry : session->entries())\n2689:     retainedOperations.insert(entry.operationId);\n2690:   retainedOperations.insert(session->requestOperation());\n2691:   for (auto it = operationContext.begin(); it != operationContext.end();)"
+    },
+    {
+      "finding": "R7",
+      "file": "src/ui/http_documentation_view.cpp",
+      "sha256": "c2c86b18641bb021df8cbc46129617c51cc1eaa9e13f16226e60b666c2e76ea4",
+      "start": 429,
+      "end": 449,
+      "excerpt": "429:   if (examples_) {\n430:     bool has = d.value(\"bodyExample\").isString() &&\n431:                usableExample(d.value(\"bodyExample\"));\n432:     for (const auto &p : d.value(\"parameters\").toArray())\n433:       has |= usableParameterExample(p.toObject());\n434:     for (const auto &value : d.value(\"formExamples\").toArray()) {\n435:       const auto formRow = value.toObject();\n436:       const auto key = formRow.value(\"key\").toString();\n437:       // formExamples use key/example/kind, not parameter name/schema/default.\n438:       // Do not infer an upload selection from either example or saved value.\n439:       has |= !key.isEmpty() && formRow.value(\"kind\") != \"file\" &&\n440:              !workflowUi::sensitive(key) &&\n441:              formRow.value(\"example\").isString() &&\n442:              usableExample(formRow.value(\"example\"));\n443:     }\n444:     examples_->setEnabled(has);\n445:   }\n446: }\n447: void HttpDocumentationView::renderTab(int index) {\n448:   auto *page = tabs_->widget(index);\n449:   if (!page || page->property(\"rendered\").toBool())"
+    },
+    {
+      "finding": "R8",
+      "file": "src/ui/protocol_debug_page.cpp",
+      "sha256": "c3e45255023001da45f8620e9ef9cbb580b81fa7603dc5f38828833e8bba63e0",
+      "start": 1874,
+      "end": 1895,
+      "excerpt": "1874:       !projects->categorizeBackendApi(pid, eid, revision, &error)) {\n1875:     warn(error.isEmpty() ? QStringLiteral(\"活动已变化，未整理分类。\") : error);\n1876:     return;\n1877:   }\n1878:   projectDefinitionsChanged();\n1879:   if (requestFolder->currentData().toString().isEmpty())\n1880:     for (const auto &value : saved) {\n1881:       const auto request = value.toObject();\n1882:       if (request.value(\"id\").toString() == draftId &&\n1883:           request.value(\"projectId\").toString() == pid) {\n1884:         QSignalBlocker block(requestFolder);\n1885:         requestFolder->setCurrentIndex(std::max(\n1886:             0, requestFolder->findData(request.value(\"folder\").toString())));\n1887:         break;\n1888:       }\n1889:     }\n1890:   updateIdentity();\n1891:   warn(QStringLiteral(\"已按后端标签整理 %1 个接口；已有分类保留，未发送。\")\n1892:            .arg(count),\n1893:        false);\n1894: }\n1895: void ProtocolDebugPage::Impl::openBackendApi(bool mergeCurrent) {"
+    }
+  ]
+}

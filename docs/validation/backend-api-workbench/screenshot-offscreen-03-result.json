@@ -1,0 +1,13 @@
+{
+  "state": "passed",
+  "label": "screenshot-offscreen-03",
+  "command": [
+    "build/workflow-product/test_backend_api.exe",
+    "workbenchNativeScreenshots",
+    "-o",
+    "docs/validation/backend-api-workbench/screenshot-offscreen-03-results.txt,txt"
+  ],
+  "log": "docs\\validation\\backend-api-workbench\\screenshot-offscreen-03-driver.txt",
+  "exitCode": 0,
+  "seconds": 0.04
+}

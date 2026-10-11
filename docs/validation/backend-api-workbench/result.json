@@ -1,0 +1,51 @@
+{
+  "revision": "backend-api-workbench-1",
+  "implementationComplete": true,
+  "validationComplete": true,
+  "independentReviewComplete": true,
+  "deliveryComplete": true,
+  "packageVerified": true,
+  "sourceInputs": 115,
+  "applicationSha256": "43e5306e0d5a029e39d0340c10983a547aed6a8ab444c0f5ce193981ba9fe4f5",
+  "performance": {
+    "offscreen": {
+      "bytes": 5554794,
+      "importMaxGapMs": 200,
+      "requests": 512,
+      "updateMaxGapMs": 249
+    },
+    "1": {
+      "bytes": 5554794,
+      "importMaxGapMs": 253,
+      "requests": 512,
+      "updateMaxGapMs": 290
+    },
+    "1.25": {
+      "bytes": 5554794,
+      "importMaxGapMs": 279,
+      "requests": 512,
+      "updateMaxGapMs": 359
+    },
+    "1.5": {
+      "bytes": 5554794,
+      "importMaxGapMs": 310,
+      "requests": 512,
+      "updateMaxGapMs": 301
+    }
+  },
+  "validation": "final/result.json",
+  "framework": "framework-fastapi/result.json",
+  "originalPhase3PlanComplete": false,
+  "independentReviewAccepted": true,
+  "openReviewFindings": 0,
+  "closedHistoricalFindings": 13,
+  "independentReview": "../../reviews/backend-api-workbench-independent-review.md",
+  "packageReceipt": "package-receipt.json",
+  "archive": "PortBridge-backend-api-workbench-1-windows-x64.zip",
+  "archiveSha256": "66ebd3ca66168e314cec1e7cd8258c56500af1943f96c6636e0361a877587439",
+  "archiveBytes": 418657781,
+  "filesHashed": 8291,
+  "priorReleaseFilesVerified": 5542,
+  "orchestrationTasksComplete": 21,
+  "reclaimableWorkers": 0
+}

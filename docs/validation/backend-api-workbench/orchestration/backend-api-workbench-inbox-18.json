@@ -1,0 +1,68 @@
+{
+  "id": "b8d36f8d-de76-47ba-af34-f30fced1a18a",
+  "ok": true,
+  "result": {
+    "runId": "run_567504a3704a",
+    "deliveryId": "delivery_71913b9aca37",
+    "messages": [
+      {
+        "id": "msg_84ba4e8f0c1d",
+        "run_id": "run_567504a3704a",
+        "delivery_contract": "current_delivery",
+        "from_handle": "term_2fb8d6a6-3fdf-4ccf-8e5f-a40bd7fa602b",
+        "to_handle": "run:run_567504a3704a",
+        "subject": "B review corrections compile-ready",
+        "body": "Implemented page-owned R1-R6/R8 corrections with real MainWindow shortcut, upload-example, rejected-leaf, selected-status, two-request sequence-history and repaired-breadcrumb regressions, preserving prior changes and the 1200ms limits. Source inspection confirmed all seven findings, targeted formatting and whitespace checks passed, and authoritative sequence identity comes from the existing immutable sent snapshot with no sequence-runner changes. The durable report is .pi/backend-api-workbench-page-fix-report.md, and central compilation, native tests and acceptance remain required because no shared build or tests were executed by this worker.",
+        "type": "worker_done",
+        "priority": "normal",
+        "thread_id": null,
+        "payload": "{\"taskId\":\"task_a10fc77537da\",\"dispatchId\":\"ctx_1dc9fe727357\",\"outcome\":\"succeeded\",\"filesModified\":[\"src/ui/protocol_debug_page.cpp\",\"src/ui/protocol_debug_page.hpp\",\"src/ui/main_window.cpp\",\"tests/test_backend_api.cpp\",\"tests/test_backend_api_updates.hpp\",\"tests/test_http_projects.cpp\",\".pi/backend-api-workbench-page-fix-report.md\"],\"reportPath\":\".pi/backend-api-workbench-page-fix-report.md\"}",
+        "created_at": "2026-10-10T16:27:55Z",
+        "delivered_at": null
+      },
+      {
+        "id": "msg_823106277121",
+        "run_id": "run_567504a3704a",
+        "delivery_contract": "current_delivery",
+        "from_handle": "term_da10c808-117e-4ba7-809a-940897838f3b",
+        "to_handle": "run:run_567504a3704a",
+        "subject": "compile-ready: R7 form examples",
+        "body": "Documentation Apply enablement now recognizes usable non-file/nonsensitive formExamples and rejects empty/masked/depth examples; B confirmed matching application semantics. Added workbenchDocumentationFormExamplesRequireUsableText in the existing fragment own Q_MOC_RUN branch, with all four declaration bodies preserved, and the full fragment passed isolated MinGW C++17 syntax checking plus formatting. Source is stable for central compile/tests, but the standalone synthetic moc probe was inconclusive and central slot registration must be checked; exact results and remaining acceptance are recorded in .pi/backend-api-workbench-form-example-report.md.",
+        "type": "status",
+        "priority": "normal",
+        "thread_id": null,
+        "payload": "{\"taskId\":\"task_5deafbab6f20\",\"dispatchId\":\"ctx_39cac50ce4ed\",\"reportPath\":\".pi/backend-api-workbench-form-example-report.md\"}",
+        "created_at": "2026-10-10T16:30:25Z",
+        "delivered_at": null
+      },
+      {
+        "id": "msg_a8afd57963b8",
+        "run_id": "run_567504a3704a",
+        "delivery_contract": "current_delivery",
+        "from_handle": "term_da10c808-117e-4ba7-809a-940897838f3b",
+        "to_handle": "run:run_567504a3704a",
+        "subject": "R7 form enablement stable and ready",
+        "body": "Updated documentation Apply enablement for usable non-file/nonsensitive form examples, added the focused QtTest slot, and coordinated matching masking/reference behavior with B. Formatting and isolated MinGW C++17 test-header syntax checks passed, while the separate synthetic moc probe remained inconclusive and no shared build or runtime test was run. Source is stable and compile-ready, original build-01/release evidence is preserved, and central moc slot registration plus full build and docview/application regressions remain coordinator-owned.",
+        "type": "worker_done",
+        "priority": "normal",
+        "thread_id": null,
+        "payload": "{\"taskId\":\"task_5deafbab6f20\",\"dispatchId\":\"ctx_39cac50ce4ed\",\"outcome\":\"succeeded\",\"filesModified\":[\"src/ui/http_documentation_view.cpp\",\"tests/test_backend_api_workbench_dialogs.hpp\",\".pi/backend-api-workbench-form-example-report.md\"],\"reportPath\":\".pi/backend-api-workbench-form-example-report.md\"}",
+        "created_at": "2026-10-10T16:31:04Z",
+        "delivered_at": null
+      }
+    ],
+    "count": 3,
+    "replayed": false,
+    "acknowledged": "delivery_56eed3d2e09f",
+    "timedOut": false,
+    "cancelled": false,
+    "connectionLost": false,
+    "mutation": {
+      "requestId": "be2d05d0-66b2-4f9b-99c3-0de4b0eca64b",
+      "replayed": false
+    }
+  },
+  "_meta": {
+    "runtimeId": "275371c7-0724-40a7-8e1c-8d1af644b01c"
+  }
+}

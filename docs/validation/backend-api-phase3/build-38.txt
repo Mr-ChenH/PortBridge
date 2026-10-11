@@ -1,0 +1,4 @@
+[0/2] Re-checking globbed directories...
+[1/5] Automatic MOC for target test_backend_api_advanced
+[2/4] Building CXX object CMakeFiles/test_backend_api_advanced.dir/tests/test_backend_api_advanced.cpp.obj
+[3/4] Linking CXX executable test_backend_api_advanced.exe

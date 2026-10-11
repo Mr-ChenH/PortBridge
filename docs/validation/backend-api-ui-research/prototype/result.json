@@ -1,0 +1,75 @@
+{
+  "state": "passed",
+  "scope": "Offline research/design prototype; not shipped Qt app. Simulated in-memory send/update; import preview stops before project creation; settings read-only. No native performance/transport acceptance.",
+  "checks": [
+    "defaults to read-only docs, empty history",
+    "desktop docs has no page overflow and visible dialog footer",
+    "category search returns two endpoints",
+    "single click opens selected imported definition without sending",
+    "folder collapses its requests",
+    "debug shows no fabricated response before send",
+    "missing mandatory path blocks simulated send",
+    "dirty request switching shows save guard",
+    "cancel navigation preserves editor",
+    "request-local saved parameter remains on return",
+    "explicit simulated send records one result",
+    "Authorization masks by default",
+    "sensitive switch reveals only preview",
+    "environment switch does not send",
+    "retained snapshot stays bound to original environment",
+    "new send adds separately identified snapshot",
+    "history only current endpoint",
+    "history view restores exact old snapshot without resend",
+    "old history snapshot still uses original environment",
+    "update requires explicit source read",
+    "update addition explicitly selected",
+    "update panel has no page overflow and visible dialog footer",
+    "cancel update changes no library",
+    "confirmed update adds one selected request",
+    "update retains saved parameter",
+    "updated model description shown",
+    "import selected count updates",
+    "compact debug has no page overflow and visible dialog footer",
+    "compact panel confirmation accessible",
+    "keyboard search focus",
+    "search empty state preserves editor",
+    "directory can collapse for narrow workspace",
+    "discard switches after confirmation",
+    "discarded path draft does not leak to next endpoint",
+    "double click fixes current preview without sending",
+    "closing a clean tab keeps saved endpoint and selects another",
+    "prototype makes zero remote requests",
+    "no browser errors"
+  ],
+  "screenshots": [
+    "docs-light-1440.png",
+    "debug-light-1440.png",
+    "history-light.png",
+    "update-light.png",
+    "import-light.png",
+    "docs-dark-1440.png",
+    "debug-dark-1440.png",
+    "debug-dark-1024.png",
+    "update-dark-1024.png",
+    "docs-light-1024.png"
+  ],
+  "errors": [],
+  "remoteRequests": [],
+  "sourceInputs": [
+    {
+      "file": "index.html",
+      "bytes": 7078,
+      "sha256": "063d5bcae1529df6f4264f7eef9b52315acca4151378e299ad223a3c094b1d92"
+    },
+    {
+      "file": "styles.css",
+      "bytes": 20667,
+      "sha256": "e3565cc0c946688df577ffeb3de9166fa01cb4e5326389456811b29d0b96ff3b"
+    },
+    {
+      "file": "app.js",
+      "bytes": 33580,
+      "sha256": "3586521d60316959f40006047de00457adf05234e23fdf39dcd154680ed996ed"
+    }
+  ]
+}

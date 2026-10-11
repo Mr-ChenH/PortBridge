@@ -1,0 +1,30 @@
+Could not find platform independent libraries <prefix>
+Could not find platform dependent libraries <exec_prefix>
+Consider setting $PYTHONHOME to <prefix>[:<exec_prefix>]
+Python path configuration:
+  PYTHONHOME = (not set)
+  PYTHONPATH = (not set)
+  program name = 'c:\buildroot\x86_64-1310-posix-seh-msvcrt-rt_v11-rev1\mingw64\opt/bin/python'
+  isolated = 0
+  environment = 1
+  user site = 1
+  import site = 1
+  sys._base_executable = 'c:\\buildroot\\x86_64-1310-posix-seh-msvcrt-rt_v11-rev1\\mingw64\\opt/bin/python'
+  sys.base_prefix = 'C:/buildroot/x86_64-1310-posix-seh-msvcrt-rt_v11-rev1/mingw64/opt'
+  sys.base_exec_prefix = 'C:/buildroot/x86_64-1310-posix-seh-msvcrt-rt_v11-rev1/mingw64/opt'
+  sys.platlibdir = 'lib'
+  sys.executable = 'c:\\buildroot\\x86_64-1310-posix-seh-msvcrt-rt_v11-rev1\\mingw64\\opt/bin/python'
+  sys.prefix = 'C:/buildroot/x86_64-1310-posix-seh-msvcrt-rt_v11-rev1/mingw64/opt'
+  sys.exec_prefix = 'C:/buildroot/x86_64-1310-posix-seh-msvcrt-rt_v11-rev1/mingw64/opt'
+  sys.path = [
+    'C:/buildroot/x86_64-1310-posix-seh-msvcrt-rt_v11-rev1/mingw64/opt/lib/python39.zip',
+    'C:/buildroot/x86_64-1310-posix-seh-msvcrt-rt_v11-rev1/mingw64/opt/lib/python3.9',
+    'C:/buildroot/x86_64-1310-posix-seh-msvcrt-rt_v11-rev1/mingw64/opt/lib/lib-dynload',
+    '',
+  ]
+Fatal Python error: init_fs_encoding: failed to get the Python codec of the filesystem encoding
+Python runtime state: core initialized
+ModuleNotFoundError: No module named 'encodings'
+
+Current thread 0x00003760 (most recent call first):
+<no Python frame>

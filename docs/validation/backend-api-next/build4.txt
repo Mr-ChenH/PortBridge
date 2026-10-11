@@ -1,0 +1,49 @@
+[0/2] Re-checking globbed directories...
+[1/51] Automatic MOC for target portbridge_ui
+[2/50] Linking CXX executable test_session.exe
+[3/50] Building CXX object CMakeFiles/portbridge_ui.dir/src/ui/http_assertions.cpp.obj
+[4/50] Building CXX object CMakeFiles/portbridge_ui.dir/src/ui/http_assertions_editor.cpp.obj
+[5/50] Building CXX object CMakeFiles/portbridge_ui.dir/src/ui/backend_api_merge_dialog.cpp.obj
+[6/50] Building CXX object CMakeFiles/portbridge_ui.dir/src/ui/http_browser_fingerprint.cpp.obj
+[7/50] Building CXX object CMakeFiles/portbridge_ui.dir/src/ui/http_documentation_view.cpp.obj
+[8/50] Building CXX object CMakeFiles/portbridge_ui.dir/src/ui/backend_api_import_dialog.cpp.obj
+C:/Users/threeTeeth/workSpace/github/PortBridge/src/ui/backend_api_import_dialog.cpp: In constructor 'portbridge::BackendApiImportDialog::Impl::Impl(portbridge::BackendApiImportDialog*, portbridge::ProtocolDebugSession*, std::function<QJsonObject()>, std::function<int()>, std::function<bool(const QJsonObject&, QString*)>, portbridge::HttpProjectStore*, bool)':
+C:/Users/threeTeeth/workSpace/github/PortBridge/src/ui/backend_api_import_dialog.cpp:178:55: warning: 'portbridge::BackendApiImportDialog::Impl::submit' will be initialized after [-Wreorder]
+  178 |   std::function<bool(const QJsonObject &, QString *)> submit;
+      |                                                       ^~~~~~
+C:/Users/threeTeeth/workSpace/github/PortBridge/src/ui/backend_api_import_dialog.cpp:176:21: warning:   'portbridge::HttpProjectStore* portbridge::BackendApiImportDialog::Impl::store' [-Wreorder]
+  176 |   HttpProjectStore *store = nullptr;
+      |                     ^~~~~
+C:/Users/threeTeeth/workSpace/github/PortBridge/src/ui/backend_api_import_dialog.cpp:209:3: warning:   when initialized here [-Wreorder]
+  209 |   Impl(BackendApiImportDialog *owner, ProtocolDebugSession *session,
+      |   ^~~~
+[9/50] Building CXX object CMakeFiles/portbridge_ui.dir/src/ui/http_configuration_dialog.cpp.obj
+[10/50] Building CXX object CMakeFiles/portbridge_ui.dir/src/ui/http_project_panel.cpp.obj
+[11/50] Building CXX object CMakeFiles/portbridge_ui.dir/src/ui/http_sequence_runner.cpp.obj
+[12/50] Building CXX object CMakeFiles/portbridge_ui.dir/src/ui/http_request_resolver.cpp.obj
+[13/50] Building CXX object CMakeFiles/portbridge_ui.dir/src/ui/openapi_yaml.cpp.obj
+[14/50] Building CXX object CMakeFiles/portbridge_ui.dir/src/ui/http_project_store.cpp.obj
+[15/50] Building CXX object CMakeFiles/portbridge_ui.dir/src/ui/openapi_document.cpp.obj
+[16/50] Building CXX object CMakeFiles/portbridge_ui.dir/src/ui/protocol_debug_page.cpp.obj
+FAILED: CMakeFiles/portbridge_ui.dir/src/ui/protocol_debug_page.cpp.obj 
+C:\Qt\Tools\mingw1310_64\bin\g++.exe -DMINGW_HAS_SECURE_API=1 -DNODE_EDITOR_STATIC -DQT_CORE_LIB -DQT_GUI_LIB -DQT_NETWORK_LIB -DQT_NO_DEBUG -DQT_OPENGL_LIB -DQT_SERIALPORT_LIB -DQT_WIDGETS_LIB -DUNICODE -DWIN32 -DWIN64 -DYAML_CPP_STATIC_DEFINE -D_ENABLE_EXTENDED_ALIGNED_STORAGE -D_UNICODE -D_WIN64 -IC:/Users/threeTeeth/workSpace/github/PortBridge/build/workflow-product/portbridge_ui_autogen/include -IC:/Users/threeTeeth/workSpace/github/PortBridge/include -IC:/Users/threeTeeth/workSpace/github/PortBridge/src -IC:/Users/threeTeeth/workSpace/github/PortBridge/.deps/workflow-research/nodeeditor-7c6341a66a8e46b8988140b9e60d892b6a3560b3/include -IC:/Users/threeTeeth/workSpace/github/PortBridge/.deps/openapi/yaml-cpp-f7320141120f720aecc4c32be25586e7da9eb978/include -isystem C:/Qt/6.8.3/mingw_64/include/QtCore -isystem C:/Qt/6.8.3/mingw_64/include -isystem C:/Qt/6.8.3/mingw_64/mkspecs/win32-g++ -isystem C:/Users/threeTeeth/workSpace/github/PortBridge/.deps/qtserialport-install/include/QtSerialPort -isystem C:/Users/threeTeeth/workSpace/github/PortBridge/.deps/qtserialport-install/include -isystem C:/Qt/6.8.3/mingw_64/include/QtWidgets -isystem C:/Qt/6.8.3/mingw_64/include/QtGui -isystem C:/Qt/6.8.3/mingw_64/include/QtOpenGL -isystem C:/Qt/6.8.3/mingw_64/include/QtNetwork -O3 -DNDEBUG -std=c++17 -Wall -Wextra -Wpedantic -finput-charset=UTF-8 -MD -MT CMakeFiles/portbridge_ui.dir/src/ui/protocol_debug_page.cpp.obj -MF CMakeFiles\portbridge_ui.dir\src\ui\protocol_debug_page.cpp.obj.d -o CMakeFiles/portbridge_ui.dir/src/ui/protocol_debug_page.cpp.obj -c C:/Users/threeTeeth/workSpace/github/PortBridge/src/ui/protocol_debug_page.cpp
+C:/Users/threeTeeth/workSpace/github/PortBridge/src/ui/protocol_debug_page.cpp: In member function 'void portbridge::ProtocolDebugPage::Impl::openBackendApi(bool)':
+C:/Users/threeTeeth/workSpace/github/PortBridge/src/ui/protocol_debug_page.cpp:1299:42: error: use of deleted function 'std::unique_ptr<_Tp, _Dp>::unique_ptr(const std::unique_ptr<_Tp, _Dp>&) [with _Tp = portbridge::HttpProjectStore; _Dp = std::default_delete<portbridge::HttpProjectStore>]'
+ 1299 |       dark, q, mergeCurrent ? projects : nullptr, {}, mergeCurrent);
+      |                                          ^~~~~~~
+In file included from C:/Qt/Tools/mingw1310_64/lib/gcc/x86_64-w64-mingw32/13.1.0/include/c++/memory:78,
+                 from C:/Qt/6.8.3/mingw_64/include/QtCore/qobjectdefs_impl.h:17,
+                 from C:/Qt/6.8.3/mingw_64/include/QtCore/qobjectdefs.h:13,
+                 from C:/Qt/6.8.3/mingw_64/include/QtCore/qobject.h:10,
+                 from C:/Qt/6.8.3/mingw_64/include/QtCore/QObject:1,
+                 from C:/Users/threeTeeth/workSpace/github/PortBridge/include/portbridge/workflow_protocol.hpp:2,
+                 from C:/Users/threeTeeth/workSpace/github/PortBridge/src/ui/protocol_debug_session.hpp:2,
+                 from C:/Users/threeTeeth/workSpace/github/PortBridge/src/ui/protocol_debug_page.hpp:2,
+                 from C:/Users/threeTeeth/workSpace/github/PortBridge/src/ui/protocol_debug_page.cpp:1:
+C:/Qt/Tools/mingw1310_64/lib/gcc/x86_64-w64-mingw32/13.1.0/include/c++/bits/unique_ptr.h:522:7: note: declared here
+  522 |       unique_ptr(const unique_ptr&) = delete;
+      |       ^~~~~~~~~~
+[17/50] Building CXX object CMakeFiles/portbridge_ui.dir/src/ui/protocol_debug_session.cpp.obj
+[18/50] Building CXX object CMakeFiles/portbridge_ui.dir/src/ui/record_model.cpp.obj
+[19/50] Building CXX object CMakeFiles/portbridge_ui.dir/src/ui/main_window.cpp.obj
+ninja: build stopped: subcommand failed.

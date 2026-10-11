@@ -1,0 +1,16 @@
+{
+  "state": "passed",
+  "label": "focused-01",
+  "command": [
+    "build/workflow-product/test_protocol_debug.exe",
+    "savedRequestRuntimeValuesSurviveNavigation",
+    "savedRequestRuntimeUpdateIsAtomic",
+    "savedDraftMasksCredentialsAndRestores",
+    "sensitiveValuesVisibilityAndTokenReuse",
+    "-o",
+    "docs/validation/backend-api-live-values/focused-01-results.txt,txt"
+  ],
+  "log": "docs\\validation\\backend-api-live-values\\focused-01-driver.txt",
+  "exitCode": 0,
+  "seconds": 3.39
+}

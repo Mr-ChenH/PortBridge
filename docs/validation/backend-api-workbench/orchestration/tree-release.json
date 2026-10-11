@@ -1,0 +1,18 @@
+{
+  "id": "6b3c44a9-bfa9-4ac8-978f-10b30e8e5164",
+  "ok": true,
+  "result": {
+    "dispatchId": "ctx_1a57eb82cb28",
+    "state": "retained",
+    "reason": "user_takeover",
+    "processAction": "none",
+    "archive": null,
+    "mutation": {
+      "requestId": "14ad487f-e64c-420a-a4ae-8759d67ce031",
+      "replayed": false
+    }
+  },
+  "_meta": {
+    "runtimeId": "275371c7-0724-40a7-8e1c-8d1af644b01c"
+  }
+}

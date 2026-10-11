@@ -1,0 +1,691 @@
+--- Result 1 ---
+Title: Configuration
+Link: https://scalar.com/products/api-references/configuration
+Snippet: MCP (Model Context Protocol) configuration. When provided, enables MCP integration so users can connect their API reference to MCP-compatible tools. Omit this option to leave MCP disabled. ... Whether the sidebar display text and search should use the operation summary or the operation path.
+Content:
+You can pass a - what we call universal - configuration object to fine-tune your API reference.
+
+> **Note:** This page covers the runtime configuration object for the API Reference used to control how Scalar displays your API docs.
+> 
+> This is NOT the `scalar.config.json` (used for the [Docs](https://scalar.com/products/docs/configuration/scalar.config.json)).
+
+It is universal, because it works in all environments. You can pass it to the JS API directly, or you can use it in one of our integrations.
+
+Let's say you are working with just an HTML file, that's how you pass the configuration:
+
+```
+Scalar.createApiReference('#app', {
+ // Your configuration goes here…
+ url: '…'
+})
+```
+
+Or — just as an example — in the Hono server framework, you would pass the same configuration like this:
+
+```
+app.get(
+ '/doc',
+ Scalar({
+ // Your configuration goes here…
+ url: '…'
+ }),
+)
+```
+
+There is just one thing that is really required to render at least something: The content.
+
+There are a bunch of ways to pass your API document:
+
+### URL
+
+Pass an absolute or relative URL to your API document.
+
+```
+Scalar.createApiReference('#app', {
+ url: '/openapi.json'
+})
+```
+
+This can be JSON or YAML.
+
+It's the recommended way to pass your API document. In most cases, the document can be cached by the browser and subsequent requests are pretty fast then, even if the document grows over time.
+
+> No OpenAPI document? All backend frameworks have some kind of OpenAPI generator. Just search for "yourframework generate openapi document".
+
+### Content
+
+> While this approach is convenient for quick setup, it may impact performance for large documents. For optimal performance with large API documents, consider using a URL to an external document instead.
+
+You can just directly pass JSON/YAML content:
+
+```
+Scalar.createApiReference('#app', {
+ content: `{
+ "openapi": "3.1.0",
+ "info": {
+ "title": "Hello World",
+ "version": "1.0.0"
+ },
+ "paths": {
+ // …
+ }
+ }`
+})
+```
+
+### Multiple Documents
+
+Add multiple API documents to render all of them. We will need a slug and title to distinguish them in the UI and in the URL. You can just omit those attributes, and we will try our best to still distinguish them, though.
+
+```
+Scalar.createApiReference('#app', {
+ sources: [
+ // API #1
+ {
+ title: 'Scalar Galaxy', // optional, would fallback to 'API #1'
+ slug: 'scalar-galaxy', // optional, would be auto-generated from the title or the index
+ url: 'https://registry.scalar.com/@scalar/apis/galaxy?format=json',
+ },
+ // API #2
+ {
+ url: 'https://example.com/openapi.json',
+ },
+ // API #3
+ {
+ content: '{ "openapi": "3.1.1", … }',
+ }
+ ]
+})
+```
+
+The first one in the list is the default one. Sometimes, this list is auto-generated and you might want to explicitly set the default like this:
+
+```
+Scalar.createApiReference('#app', {
+ sources: [
+ // API #1
+ {
+ url: 'https://registry.scalar.com/@scalar/apis/galaxy?format=json',
+ },
+ // API #2
+ {
+ url: 'https://example.com/openapi.json',
+ // This will make it the default document:
+ default: true,
+ }
+ ]
+})
+```
+
+### Multiple Configurations
+
+Sometimes, you want to modify the configuration for your API documents. And the good news is: You can.
+
+Pass an array of configurations to render multiple documents with specific configurations:
+
+```
+Scalar.createApiReference('#app', [
+ // Configuration #1
+ {
+ title: 'Scalar Galaxy', // optional, would fallback to 'API #1'
+ slug: 'scalar-galaxy', // optional, would be auto-generated from the title or the index
+ url: 'https://registry.scalar.com/@scalar/apis/galaxy?format=json',
+ customCss: `body { background-color: #BADA55}`
+ },
+ // Configuration #2
+ {
+ url: 'https://example.com/openapi.json',
+ customCss: `body { background-color: #c0ffee}`
+ },
+ // Configuration #3
+ {
+ content: '{ "openapi": "3.1.1", … }',
+ customCss: `body { background-color: #facade}`
+ }
+])
+```
+
+By default, the first one in the list will be the default configuration. You can explicitly set one with `default: true`:
+
+```
+Scalar.createApiReference('#app', [
+ {
+ url: 'https://registry.scalar.com/@scalar/apis/galaxy?format=json',
+ },
+ {
+ url: 'https://example.com/openapi.json',
+ },
+ {
+ // Make this the default configuration:
+ default: true,
+ content: '{ "openapi": "3.1.1", … }',
+ }
+])
+```
+
+### Multiple Configurations with Sources (Advanced)
+
+You can even combine multiple configurations that each have their own set of sources. This gives you maximum flexibility in organizing and configuring your API documents:
+
+```
+Scalar.createApiReference('#app', [
+ // Configuration #1
+ {
+ // With sources! 🤯
+ sources: [
+ // API #1
+ {
+ url: 'https://registry.scalar.com/@scalar/apis/galaxy?format=json',
+ },
+ // API #2
+ {
+ url: 'https://example.com/openapi.json',
+ // This will make it the default document:
+ default: true,
+ }
+ ]
+ },
+ // Configuration #2
+ {
+ url: 'https://example.com/openapi.json',
+ },
+ // Configuration #3
+ {
+ sources: [
+ {
+ content: '{ "openapi": "3.1.1", … }',
+ }
+ ]
+ }
+])
+```
+
+### JSON or YAML
+
+It is completely up to you whether you
+
+--- Result 2 ---
+Title: Scalar — API Documentation, SDKs, API Client & Registry
+Link: https://scalar.com/
+Snippet: Products Docs MCP &amp; Agent SDKs Registry API References API Client · Solutions Enterprise Pricing Customers Developer Portals OpenAPI Documentation API Docs for Devtools · Resources Compare Migration Blog Library Changelog · Company About Support Terms of Service Privacy Policy Security Brand Cookie Preferences · Search...Ask AI · Introduction · Customers · Enterprise · Company · Products · Docs · MCPs · SDKs · Email · Demo · Sidebar Menu
+Content:
+[Migrate off Stainless Read more](https://scalar.com/resources/migration/stainless)
+
+Create beautiful docs, SDKs and secure MCP servers from your API. Scalar keeps every interface in sync as your API evolves.
+
+SDK
+
+```
+import Profound from '@profoundai/client';
+
+const client = new Profound({
+ apiKey: process.env['PROFOUND_API_KEY'], // defaults to the PROFOUND_API_KEY env var
+ environment: 'production',
+});
+
+const category = await client.organizations.categories.list();
+
+console.log(category);
+```
+
+Docs
+
+![Zoom API documentation preview](https://scalar.com/api-docs-static-zoom-glass.svg) ![Zoom API documentation preview](https://scalar.com/api-docs-static-zoom-glass-dark.svg)
+
+Docs
+
+![Clerk API documentation preview](https://scalar.com/clerk-docs-glass.svg) ![Clerk API documentation preview](https://scalar.com/clerk-docs-glass-dark.svg)
+
+SDK
+
+```
+import WarpAPI from "warp-hr";
+
+const client = new WarpAPI({
+ apiKey: process.env["WARP_API_KEY"], // defaults to the WARP_API_KEY env var
+});
+
+// Auto-paginating: the next cursor page is fetched as you iterate.
+for await (const assignment of client.timeOff.listAssignments({ limit: 50 })) {
+ console.log(assignment.id, assignment.policy.name);
+}
+```
+
+## Take their word for it
+
+**“After years of helping enterprises implement API strategies at SmartBear, I can confidently say Scalar is what the industry has been waiting for.**
+
+The strict OpenAPI compliance, robust CLI/API registry, and seamless CI/CD integration solve the exact pain points I watched customers struggle with daily. This is the modern API platform developers deserve.”
+
+Michael, Former Solutions Architect @ Smartbear
+
+“One of my most recent favorites is a in-browser ad hoc testing UI called Scalar.
+
+One of the things that I really love about Scalar, it's got this modern UI experience, and it provides **built-in test generation code for a variety of targets, from cURL to HttpClient in C#.**”
+
+Captain Safia, Engineer @ Microsoft ASP.NET
+
+“Scalar's ‘golden ticket’ is… Scalar!
+
+**They are (in my own words) building a product ecosystem for API design, docs, testing, and governance** – with offerings at every price point.
+
+They are open source. So I can get in on free features and stay with Scalar no matter how big my API needs blow up.”
+
+Eron, Documentation Engineer @ Qrvey
+
+Docs
+
+Write documentation with Markdown and MDX, generate API references from OpenAPI and AsyncAPI, and keep everything up to date with two-way Git sync.
+
+**Markdown and MDX** **OpenAPI + AsyncAPI** **Two-Way Git Sync** **Custom HTML/CSS/JS** **Chat with AI/MCP** **Private or Public**
+
+![Docs](https://scalar.com/api-docs-static-zoom.svg) ![Docs](https://scalar.com/api-docs-static-zoom-dark.svg)
+
+Scalar SDK Generation
+
+Bring your OpenAPI document and get type-safe client libraries for TypeScript, Python, Golang, PHP, Java and Ruby with more languages coming soon.
+
+**OpenAPI-First** **Custom-code** **Code Samples** **OpenAPI Authentication** **Syncs with Docs** **File Streaming Support**
+
+![SDKs](https://scalar.com/sdks-static.svg) ![SDKs](https://scalar.com/sdks-static-dark.svg)
+
+MCP & Agent
+
+Upload your OpenAPI documents and expose them as a hosted MCP server: just-in-time tool calls, secure delegated auth, and only 0.2% of your context window no matter how many APIs you connect.
+
+**Just-in-time tool calls** **Secure delegated auth** **Scoped access** **Isolated execution** **Markdown in MCP** **Public and internal APIs**
+
+![Claude connected to a Scalar MCP server](https://scalar.com/agent-static.svg) ![Claude connected to a Scalar MCP server](https://scalar.com/agent-static-dark.svg)
+
+Marc from Scalar here,
+
+There's no better feeling than building and being enabled by the software you are integrating with.
+
+We've all experienced friction with out-of-date docs, no client SDKs in your favorite language, and no one to talk to about your struggles on-boarding.
+
+But we've also experienced those magical APIs that just work with everything you need right there. This drives our simple three tenants at Scalar: Accessibility, Open-Source, and API First. Making on-boarding easier and magical enables people to build, and being API first means your business can scale for the future (LLMs).
+
+Why Open-Source? If done right, it’s transparent, builds industry standards (OpenAPI), accelerates innovation, and fosters collaboration. We love Open-Source and keep it core to our values.
+
+We are fans of “show don't tell here” at Scalar: so try our Docs (this page), our SDKs for our API that includes our API Client, Agent to chat with APIs, and our GitHub for all our open-source products. As always, we love your feedback so drop us a line in our discord, email, or book a call with me to see how we can help.
+
+ 
+
+**Marc Laventure** 
+CEO, Scalar
+
+![API Docs Preview](https://scalar.com/api-docs-static-zoom.svg) ![API Docs Preview](https://scalar.com/api-docs-static-zoom-dark.svg)
+
+API Docs
+
+Write beautiful documentation with Markdown, MDX, OpenAPI, AsyncAPI, and two
+
+--- Result 3 ---
+Title: Migrate from Swagger UI to Scalar API Reference
+Link: https://scalar.com/resources/migration/swagger-ui
+Age: 2 weeks ago
+Snippet: <strong>A modern, open-source API testing client, embedded in your API reference</strong> ... Scalar offers a cleaner, more intuitive interface with a modern design that looks great out of the box.
+Content:
+_Last updated: September 2026_
+
+Swagger UI is one of the most widely used tools for rendering OpenAPI documentation. Its [compatibility table](https://github.com/swagger-api/swagger-ui#compatibility) goes back to 2011, it is Apache 2.0 licensed, and it is still actively maintained by SmartBear, with [5.33.0 released in September 2026](https://github.com/swagger-api/swagger-ui/releases). Scalar's API Reference is a modern alternative that offers a more polished developer experience while remaining fully compatible with your existing OpenAPI documents.
+
+When you migrate to Scalar, you unlock additional tools to enhance your API workflow:
+
+* A modern, open-source API testing client, embedded in your API reference
+* Instant search functionality built-in
+
+### Modern UI/UX
+
+Scalar offers a cleaner, more intuitive interface with a modern design that looks great out of the box. The UI is responsive, has a sidebar and full-text search, and provides better navigation for large APIs. Swagger UI [added a dark mode in 5.31.0](https://github.com/swagger-api/swagger-ui/releases/tag/v5.31.0) (December 2025), so that alone is no longer a reason to switch.
+
+### Better Performance
+
+Scalar is built with modern web technologies and tuned for large documents, so the interface stays responsive even with hundreds of endpoints. Try it with your own document; that is the only benchmark that matters.
+
+### Interactive API Client
+
+While Swagger UI has "Try it out" functionality, Scalar's built-in API client is more powerful—supporting environment variables, request history, code snippet generation in 25+ languages, and a standalone desktop application (optional).
+
+### Extensive Customization
+
+Scalar offers 11 built-in themes and extensive CSS customization options. You can style everything from colors and fonts to sidebar layouts and component spacing.
+
+| Feature | Scalar | Swagger UI |
+| --- | --- | --- |
+| **Core Features** | | |
+| OpenAPI 3.0 Support | ✓ | ✓ |
+| OpenAPI 3.1 Support | ✓ | ✓ |
+| OpenAPI 3.1.2 Support | ✓ | ✓ (since [5.19.0](https://github.com/swagger-api/swagger-ui#compatibility)) |
+| OpenAPI 3.2 Support | ✓ ([docs](https://scalar.com/products/api-references/openapi)) | basic support since [5.32.0](https://github.com/swagger-api/swagger-ui/releases/tag/v5.32.0) |
+| Swagger 2.0 Support | ✓ | ✓ |
+| Try It Out / Test Requests | ✓ | simple implementation |
+| Multiple Documents | ✓ | ✓ |
+| **User Interface** | | |
+| Modern Layout | ✓ | |
+| Classic (Swagger-style) Layout | ✓ | ✓ |
+| Dark Mode | ✓ | ✓ (since [5.31.0](https://github.com/swagger-api/swagger-ui/releases/tag/v5.31.0)) |
+| Built-in Themes | 11 themes | |
+| Custom CSS Support | ✓ | ✓ |
+| Sidebar Navigation | ✓ | |
+| Search | ✓ | tag filter ([`filter`](https://swagger.io/docs/open-source-tools/swagger-ui/usage/configuration/)) |
+| **Code Snippets** | | |
+| Code Snippet Generation | 25+ languages | cURL for bash, PowerShell, CMD ([`requestSnippets`](https://swagger.io/docs/open-source-tools/swagger-ui/usage/configuration/)) |
+| Custom Code Examples | ✓ | |
+| **Authentication** | | |
+| OAuth 2.0 Support | ✓ | ✓ |
+| API Key Support | ✓ | ✓ |
+| Persist Auth Credentials | ✓ | ✓ |
+| Pre-fill Auth Credentials | ✓ | via `preauthorizeApiKey` / `initOAuth` |
+| **Integrations** | | |
+| React Component | ✓ | ✓ |
+| Vue Component | ✓ | |
+| **Advanced Features** | | |
+| CORS Proxy | ✓ | |
+| Quick Share | ✓ | |
+| Desktop API Client | ✓ | |
+| **Community** | | |
+| PRs merged (2025) | [2,075](https://github.com/scalar/scalar/pulls?q=is%3Apr+is%3Amerged+merged%3A2025-01-01..2025-12-31) | [176](https://github.com/swagger-api/swagger-ui/pulls?q=is%3Apr+is%3Amerged+merged%3A2025-01-01..2025-12-31) |
+| Discord | [discord.gg/scalar](https://discord.gg/scalar) | |
+
+Migration is straightforward. In most cases, you can swap out Swagger UI for Scalar in minutes while keeping your existing OpenAPI document unchanged.
+
+### Basic HTML Migration
+
+**Swagger UI**
+
+```
+<!doctype html>
+<html>
+ <head>
+ <title>Swagger UI</title>
+ <link rel="stylesheet" href="https://unpkg.com/swagger-ui-dist/swagger-ui.css" />
+ </head>
+ <body>
+ <div id="swagger-ui"></div>
+ <script src="https://unpkg.com/swagger-ui-dist/swagger-ui-bundle.js"></script>
+ <script>
+ SwaggerUIBundle({
+ url: '/openapi.json',
+ dom_id: '#swagger-ui',
+ })
+ </script>
+ </body>
+</html>
+```
+
+**API Reference**
+
+```
+<!doctype html>
+<html>
+ <head>
+ <title>API Reference</title>
+ <meta charset="utf-8" />
+ <meta name="viewport" content="width=device-width, initial-scale=1" />
+ </head>
+ <body>
+ <div id="app"></div>
+ <script src="https://cdn.jsdelivr.net/npm/@scalar/api-reference"></script>
+ <script>
+ Scalar.createApiReference('#app', {
+ url: '/openapi.json',
+ })
+ </script>
+ </body>
+</html>
+```
+
+### Configuration Mapping
+
+Here is how common Swagger UI options map to Scalar:
+
+| Swagger UI | Scalar |
+| --- | --- |
+| `url` | `url` |
+| `spec` | `content` |
+| `urls` | `sources` |
+| `dom_id` | First argument to `createApiReference()` |
+| `deepLinking` | Enabled b
+
+--- Result 4 ---
+Title: How to Use Scalar for API Testing and Documentation
+Link: https://apidog.com/blog/how-to-use-scalar/
+Snippet: This setup uses a CDN, so no server or Node.js is needed—perfect for dipping your toes in. I tried it, and it took me less than two minutes to see a working API reference. How’s it going for you? Once loaded, Scalar shows a sidebar with API endpoints, a main panel with docs, and a testing area. Click around—it’s interactive!
+Content:
+So, you’ve heard the buzz about APIs—those magical bridges that let apps talk to each other—and now you want to dive in, document them like a pro, and test them without breaking a sweat. Enter **Scalar**, an open-source gem that makes **API** documentation and testing feel like a walk in the park. In this beginner’s guide, I’m going to hold your hand through using **Scalar** to create stunning **API** docs and test endpoints, all with a vibe that’s chill and fun. No coding wizardry required—just curiosity and a laptop. Ready to make your **API** game shine? Let’s get rolling!
+
+💡
+
+Before we jump into **Scalar** and **API** goodness, let’s give a quick nod to Apidog—a total lifesaver for **API** lovers! This slick tool simplifies designing, testing, and documenting APIs with an interface so friendly even beginners nail it. If you’re tinkering with APIs alongside **Scalar**, check out [apidog.com](https://apidog.com/?ref=apidog.com)—it’s a dev’s dream come true!
+
+button
+
+![](https://assets.apidog.com/blog-next/2025/04/Screenshot-2025-03-17-215448-5.png)
+
+## What is Scalar? Your API Sidekick
+
+So, what’s **Scalar** all about? It’s a modern, open-source platform designed to make **API** documentation and testing a breeze. Think of it as a stylish notebook that turns your **API** specs (like OpenAPI/Swagger files) into beautiful, interactive docs and a playground to test endpoints without extra tools. **Scalar** offers a REST **API** client, stunning references, and top-notch OpenAPI support, all wrapped in a package that doesn’t scream “designed in 2011.” **I**t’s sleek, developer-friendly, and free to start.
+
+Why use **Scalar**? It saves you from boring text-heavy docs, lets you test APIs right in the browser, and keeps your team happy with clear, clickable references. Whether you’re documenting a payment **API** or testing a to-do app, **Scalar**’s got your back. Let’s set it up!
+
+## Installing and Setting Up Scalar: Zero Hassle
+
+Getting **Scalar** running is as easy as pie—no complicated recipes here. The docs at [guides.scalar.com](https://guides.scalar.com/?ref=apidog.com) make it super clear, and I will walk you through the beginner-friendly way to start.
+
+### Step 1: Choose Your Setup
+
+**Scalar** is flexible—you can use it as a hosted service, embed it in a project, or run it locally. For beginners, let’s go with the simplest: embedding **Scalar** in a basic HTML file to play with an **API**. You don’t need to install anything yet—just a browser and a text editor (like VS Code or Notepad).
+
+### Step 2: Create a Scalar HTML File
+
+1. **Make a File**: Open your text editor and create a new file called `scalar-api.html`.
+2. **Add Scalar Code**: Paste this snippet from the Scalar docs:
+
+```
+<!doctype html>
+<html>
+<head>
+ <title>My Scalar API Reference</title>
+ <meta charset="utf-8" />
+ <meta name="viewport" content="width=device-width, initial-scale=1" />
+</head>
+<body>
+ <div id="app"></div>
+ <!-- Load Scalar -->
+ <script src="https://cdn.jsdelivr.net/npm/@scalar/api-reference"></script>
+ <!-- Initialize Scalar -->
+ <script>
+ Scalar.createApiReference('#app', {
+ url: 'https://cdn.jsdelivr.net/npm/@scalar/galaxy/dist/latest.json',
+ proxyUrl: 'https://proxy.scalar.com'
+ })
+ </script>
+</body>
+</html>
+```
+
+3. **Save and Open**: Save the file, then double-click it to open in your browser (Chrome, Firefox, whatever). Boom—you’ll see **Scalar**’s shiny interface with a sample **API** (Scalar Galaxy) loaded.
+
+This setup uses a CDN, so no server or Node.js is needed—perfect for dipping your toes in. I tried it, and it took me less than two minutes to see a working **API** reference. How’s it going for you?
+
+### Step 3: Explore the Interface
+
+Once loaded, **Scalar** shows a sidebar with **API** endpoints, a main panel with docs, and a testing area. Click around—it’s interactive! The sample Galaxy **API** is fun, but we’ll swap it for your own spec soon. If you want the hosted version, sign up at [scalar.com](https://scalar.com/?ref=apidog.com) for a free account to save your work.
+
+## Creating API Documentation with Scalar
+
+Now, let’s use **Scalar** to document an **API**. Say you’re working on a to-do list **API**—we’ll make it look pro without writing a novel.
+
+### Step 1: Get or Create an OpenAPI Spec
+
+**Scalar** loves OpenAPI (aka Swagger) files—JSON or YAML that describe your **API**’s endpoints, params, and responses. Got one? Great! If not, let’s whip up a simple one:
+
+1. Create a file called `todo-api.yaml`:
+
+```
+openapi: 3.0.2
+info:
+ title: To-Do List API
+ version: 1.0.0
+ description: A simple API to manage tasks
+paths:
+ /tasks:
+ get:
+ summary: List all tasks
+ responses:
+ '200':
+ description: A list of tasks
+ content:
+ application/json:
+ schema:
+ type: array
+ items:
+ type: object
+ properties:
+ id:
+ type: integer
+ title:
+ type: string
+ post:
+ summary: Create a task
+ requestBody:
+ required: true
+ content:
+ application/json:
+ schema:
+ type: object
+ properties:
+ title:
+ type: string
+ responses:
+ '201':
+ description
+
+--- Result 5 ---
+Title: GitHub - scalar/scalar: Scalar is an open-source API platform: 🌐 Modern REST API Client 📖 Beautiful API References ✨ 1st-Class OpenAPI/Swagger Support
+Link: https://github.com/scalar/scalar
+Age: 4 days ago
+Snippet: Scalar is an open-source API platform: 🌐 Modern REST API Client 📖 Beautiful API References ✨ 1st-Class OpenAPI/Swagger Support - scalar/scalar
+Content:
+### Interactive API Reference from OpenAPI/Swagger
+
+└ Renders OpenAPI/Swagger documents 
+└ Comes with an API testing tool 
+└ Doesn't look like 2011 
+└ Generates code examples for many languages & frameworks 
+└ Integrates with your favorite framework 
+└ [Try Demo](https://docs.scalar.com/swagger-editor)
+
+ 
+
+ 
+
+### An offline-first API Client built for OpenAPI
+
+└ Free and open-source 
+└ First-class OpenAPI/Swagger support 
+└ Integrates with dozens of API Frameworks (Elysia, Hono, FastAPI, etc) 
+└ Syncs with your favorite server framework (Watch Mode) 
+└ Has environment variables, dynamic parameters and everything 
+└ [Try It in the Browser](https://client.scalar.com/) └ [Download (Windows, MacOS, Linux)](https://scalar.com/download) 
+
+ 
+
+### Trusted by:
+
+ ![Scalar API client](https://github.com/user-attachments/assets/73dcef95-fc4f-4111-bb09-f3ce37453a81#gh-light-mode-only) ![Scalar API client](https://github.com/user-attachments/assets/1da6b904-34be-4760-b535-0dd2160e6d12#gh-light-mode-only)
+
+### Quickstart
+
+#### Set up with your coding agent
+
+Copy this prompt into your coding agent from your project:
+
+```
+Set up Scalar API Reference in this project.
+
+Inspect the project’s framework, package manager, routing, and existing
+OpenAPI setup. Choose the appropriate framework integration from
+https://scalar.com/products/api-references and install it using this
+project’s conventions.
+
+If no framework integration exists, render a route using the HTML/JS guide:
+https://scalar.com/products/api-references/integrations/html-js
+Also ask whether I want to request a framework integration here:
+https://github.com/scalar/scalar/discussions/new?category=ideas
+
+Serve the API reference at /scalar, or use an existing documentation route,
+and connect it to the project’s OpenAPI document or generated endpoint.
+If no OpenAPI document exists, ask me which source to use or whether
+we need to add OpenAPI generation.
+
+Use these guides for configuration and theming:
+https://scalar.com/products/api-references/configuration
+https://scalar.com/products/api-references/themes
+
+Implement the setup, verify that the page loads and displays the API
+documentation, and tell me how to run it locally and where to find it.
+```
+
+#### Set up with HTML
+
+All you need is a single HTML file. Load the ESM build from our CDN, with no build step required:
+
+<!doctype html\>
+<html\>
+ <head\>
+ <title\>Scalar API Reference</title\>
+ <meta charset\="utf-8" />
+ <meta
+ name\="viewport"
+ content\="width=device-width, initial-scale=1" />
+ </head\>
+
+ <body\>
+ <div id\="app"\></div\>
+
+ <script type\="module"\>
+ import { createApiReference } from 'https://cdn.jsdelivr.net/npm/@scalar/api-reference/esm.js'
+
+ createApiReference('#app', {
+ // The URL of the OpenAPI document
+ url: 'https://registry.scalar.com/@scalar/apis/galaxy?format=json',
+ // Avoid CORS issues
+ proxyUrl: 'https://proxy.scalar.com',
+ })
+ </script\>
+ </body\>
+</html\>
+
+> Need a Custom Header? Check out this example: [https://codepen.io/scalarorg/pen/VwOXqam](https://codepen.io/scalarorg/pen/VwOXqam)
+
+And there's an ever-growing list of plugins and integrations:
+
+### Integrations
+
+* [HTML/JS API](https://scalar.com/products/api-references/integrations/html-js) (works everywhere)
+* [.NET ASP.NET Core](https://scalar.com/products/api-references/integrations/aspnetcore/integration)
+* [Aspire](https://scalar.com/products/api-references/integrations/aspire)
+* [AdonisJS](https://scalar.com/products/api-references/integrations/adonisjs)
+* [Astro](https://scalar.com/products/api-references/integrations/astro)
+* [Django Ninja](https://scalar.com/products/api-references/integrations/django-ninja)
+* [Django](https://scalar.com/products/api-references/integrations/django)
+* [Docker](https://scalar.com/products/api-references/integrations/docker)
+* [Docusaurus](https://scalar.com/products/api-references/integrations/docusaurus)
+* [Elixir](https://scalar.com/products/api-references/integrations/elixir)
+* [Express](https://scalar.com/products/api-references/integrations/express)
+* [FastAPI](https://scalar.com/products/api-references/integrations/fastapi)
+* [Fastify](https://scalar.com/products/api-references/integrations/fastify)
+* [Flask](https://scalar.com/products/api-references/integrations/flask)
+* [Go](https://scalar.com/products/api-references/integrations/go)
+* [Hapi](https://scalar.com/products/api-references/integrations/hapi)
+* [Hono](https://scalar.com/products/api-references/integrations/hono)
+* [Java](https://scalar.com/products/api-references/integrations/java)
+* [Laravel Scribe](https://scalar.com/products/api-references/integrations/laravel-scribe)
+* [Laravel](https://scalar.com/products/api-references/integrations/laravel)
+* [Micronaut](https://scalar.com/products/api-references/integrations/micronaut)
+* [NestJS](https://scalar.com/products/api-references/integrations/nestjs)
+* [Next.js](https://scalar.com/products/api-references/integrations/nextjs)
+* [Nuxt](https://scalar.com/products/api-references/inte
+

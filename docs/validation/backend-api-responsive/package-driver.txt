@@ -1,0 +1,11 @@
+Traceback (most recent call last):
+  File "C:\Users\threeTeeth\workSpace\github\PortBridge\.pi\package-backend-api-responsive.py", line 9, in <module>
+    preserved_api3={p:digest(root/p) for p in ['dist/PortBridge-backend-api-3/PortBridge.exe','dist/PortBridge-backend-api-3-windows-x64.zip','dist/PortBridge-backend-api-3/release-manifest.json']}
+                      ~~~~~~^^^^^^^^
+  File "C:\Users\threeTeeth\workSpace\github\PortBridge\.pi\package-backend-api-responsive.py", line 5, in digest
+    with p.open('rb') as f:return hashlib.file_digest(f,'sha256').hexdigest()
+         ~~~~~~^^^^^^
+  File "C:\Python314\Lib\pathlib\__init__.py", line 771, in open
+    return io.open(self, mode, buffering, encoding, errors, newline)
+           ~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+FileNotFoundError: [Errno 2] No such file or directory: 'C:\\Users\\threeTeeth\\workSpace\\github\\PortBridge\\dist\\PortBridge-backend-api-3\\PortBridge.exe'

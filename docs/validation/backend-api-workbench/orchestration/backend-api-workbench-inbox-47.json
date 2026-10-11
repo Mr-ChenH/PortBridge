@@ -1,0 +1,38 @@
+{
+  "id": "aa3a2d0a-c5a2-4787-8d21-9cae6d7bd37e",
+  "ok": true,
+  "result": {
+    "runId": "run_567504a3704a",
+    "deliveryId": "delivery_b3243f0a3e05",
+    "messages": [
+      {
+        "id": "msg_9373897bc06c",
+        "run_id": "run_567504a3704a",
+        "delivery_contract": "current_delivery",
+        "from_handle": "term_d34d97b8-52a7-4792-8827-bd80132bf272",
+        "to_handle": "run:run_567504a3704a",
+        "subject": "Collapsed directory geometry fix ready for central validation",
+        "body": "Updated protocol_debug_page.cpp so collapse and deferred show restore share a splitter calculation using max(80, actual panel minimumSizeHint width), a compatible collapsed maximum, and available width accounting for the handle, and documented the change in the assigned report. Both native logs show the same reopen-button clipping assertion; static inspection also found the old 100px cap could clip the styled control, and the coordinator approved its narrow adjustment while expanded minima remain unchanged and git diff --check passes. Central rebuild and native/software captures at scales 1 and 1.5 remain for the coordinator, especially reopen geometry at 1024x768, since no shared build or tests were run.",
+        "type": "worker_done",
+        "priority": "normal",
+        "thread_id": null,
+        "payload": "{\"taskId\":\"task_ba0bddb74a59\",\"dispatchId\":\"ctx_dcfe8ebdfd7a\",\"outcome\":\"succeeded\",\"filesModified\":[\"src/ui/protocol_debug_page.cpp\",\".pi/backend-api-workbench-collapse-fix-report.md\"],\"reportPath\":\".pi/backend-api-workbench-collapse-fix-report.md\"}",
+        "created_at": "2026-10-10T18:28:07Z",
+        "delivered_at": null
+      }
+    ],
+    "count": 1,
+    "replayed": false,
+    "acknowledged": "delivery_1b46e0064e58",
+    "timedOut": false,
+    "cancelled": false,
+    "connectionLost": false,
+    "mutation": {
+      "requestId": "f9be51aa-be39-4e7e-8143-309dd9596a7a",
+      "replayed": false
+    }
+  },
+  "_meta": {
+    "runtimeId": "275371c7-0724-40a7-8e1c-8d1af644b01c"
+  }
+}

@@ -1,0 +1,50 @@
+ninja: Entering directory `build/workflow-product'
+[0/2] Re-checking globbed directories...
+[1/25] Automatic MOC for target portbridge_ui
+[2/25] Building CXX object CMakeFiles/portbridge_ui.dir/portbridge_ui_autogen/mocs_compilation.cpp.obj
+[3/25] Building CXX object CMakeFiles/portbridge_ui.dir/src/ui/backend_api_merge_dialog.cpp.obj
+[4/25] Building CXX object CMakeFiles/portbridge_ui.dir/src/ui/backend_api_sync_dialog.cpp.obj
+[5/25] Building CXX object CMakeFiles/portbridge_ui.dir/src/ui/oauth_flow.cpp.obj
+[6/25] Building CXX object CMakeFiles/portbridge_ui.dir/src/ui/backend_api_merge.cpp.obj
+[7/25] Building CXX object CMakeFiles/portbridge_ui.dir/src/ui/http_request_resolver.cpp.obj
+[8/25] Building CXX object CMakeFiles/portbridge_ui.dir/src/ui/oauth_login.cpp.obj
+[9/25] Building CXX object CMakeFiles/portbridge_ui.dir/src/ui/openapi_schema.cpp.obj
+[10/25] Building CXX object CMakeFiles/portbridge_ui.dir/src/ui/openapi_document.cpp.obj
+[11/25] Building CXX object CMakeFiles/portbridge_ui.dir/src/ui/protocol_debug_page.cpp.obj
+[12/25] Linking CXX static library libportbridge_ui.a
+[13/25] Automatic MOC for target test_backend_api_advanced
+[14/24] Linking CXX executable PortBridge.exe
+[15/24] Linking CXX executable test_workflow_ui.exe
+[16/24] Linking CXX executable test_ui.exe
+[17/24] Building CXX object CMakeFiles/test_backend_api_advanced.dir/tests/test_backend_api_advanced.cpp.obj
+FAILED: CMakeFiles/test_backend_api_advanced.dir/tests/test_backend_api_advanced.cpp.obj 
+C:\Qt\Tools\mingw1310_64\bin\g++.exe -DMINGW_HAS_SECURE_API=1 -DNODE_EDITOR_STATIC -DQT_CORE_LIB -DQT_GUI_LIB -DQT_NETWORK_LIB -DQT_NO_DEBUG -DQT_OPENGL_LIB -DQT_SERIALPORT_LIB -DQT_TESTCASE_BUILDDIR=\"C:/Users/threeTeeth/workSpace/github/PortBridge/build/workflow-product\" -DQT_TESTCASE_SOURCEDIR=\"C:/Users/threeTeeth/workSpace/github/PortBridge\" -DQT_TESTLIB_LIB -DQT_WIDGETS_LIB -DUNICODE -DWIN32 -DWIN64 -D_ENABLE_EXTENDED_ALIGNED_STORAGE -D_UNICODE -D_WIN64 -IC:/Users/threeTeeth/workSpace/github/PortBridge/build/workflow-product/test_backend_api_advanced_autogen/include -IC:/Users/threeTeeth/workSpace/github/PortBridge/include -IC:/Users/threeTeeth/workSpace/github/PortBridge/src -IC:/Users/threeTeeth/workSpace/github/PortBridge/.deps/workflow-research/nodeeditor-7c6341a66a8e46b8988140b9e60d892b6a3560b3/include -isystem C:/Qt/6.8.3/mingw_64/include/QtCore -isystem C:/Qt/6.8.3/mingw_64/include -isystem C:/Qt/6.8.3/mingw_64/mkspecs/win32-g++ -isystem C:/Users/threeTeeth/workSpace/github/PortBridge/.deps/qtserialport-install/include/QtSerialPort -isystem C:/Users/threeTeeth/workSpace/github/PortBridge/.deps/qtserialport-install/include -isystem C:/Qt/6.8.3/mingw_64/include/QtWidgets -isystem C:/Qt/6.8.3/mingw_64/include/QtGui -isystem C:/Qt/6.8.3/mingw_64/include/QtOpenGL -isystem C:/Qt/6.8.3/mingw_64/include/QtNetwork -isystem C:/Qt/6.8.3/mingw_64/include/QtTest -O3 -DNDEBUG -std=c++17 -MD -MT CMakeFiles/test_backend_api_advanced.dir/tests/test_backend_api_advanced.cpp.obj -MF CMakeFiles\test_backend_api_advanced.dir\tests\test_backend_api_advanced.cpp.obj.d -o CMakeFiles/test_backend_api_advanced.dir/tests/test_backend_api_advanced.cpp.obj -c C:/Users/threeTeeth/workSpace/github/PortBridge/tests/test_backend_api_advanced.cpp
+In file included from C:/Users/threeTeeth/workSpace/github/PortBridge/tests/test_backend_api_advanced.cpp:135:
+C:/Users/threeTeeth/workSpace/github/PortBridge/tests/test_backend_api_audit_regressions.hpp: In member function 'void BackendApiAdvancedTest::oauthProviderBindingAndRefreshEndpoint()':
+C:/Users/threeTeeth/workSpace/github/PortBridge/tests/test_backend_api_audit_regressions.hpp:11:18: warning: 'BackendApiAdvancedTest::oauthProviderBindingAndRefreshEndpoint()::<lambda(const QByteArray&)>' has a field '{anonymous}::Server& BackendApiAdvancedTest::oauthProviderBindingAndRefreshEndpoint()::<lambda(const QByteArray&)>::<b capture>' whose type uses the anonymous namespace [-Wsubobject-linkage]
+   11 |   b.response = [&](const QByteArray &request) {
+      |                  ^
+C:/Users/threeTeeth/workSpace/github/PortBridge/tests/test_backend_api_audit_regressions.hpp: In member function 'void BackendApiAdvancedTest::multipartCredentialsMaskedBeforeEncoding()':
+C:/Users/threeTeeth/workSpace/github/PortBridge/tests/test_backend_api_audit_regressions.hpp:153:3: error: 'workflowUi' has not been declared
+  153 |   workflowUi::SecretSamples samples;
+      |   ^~~~~~~~~~
+C:/Users/threeTeeth/workSpace/github/PortBridge/tests/test_backend_api_audit_regressions.hpp:154:3: error: 'workflowUi' has not been declared
+  154 |   workflowUi::collectSecrets(resolved, samples);
+      |   ^~~~~~~~~~
+C:/Users/threeTeeth/workSpace/github/PortBridge/tests/test_backend_api_audit_regressions.hpp:154:40: error: 'samples' was not declared in this scope
+  154 |   workflowUi::collectSecrets(resolved, samples);
+      |                                        ^~~~~~~
+C:/Users/threeTeeth/workSpace/github/PortBridge/tests/test_backend_api_audit_regressions.hpp:156:7: error: 'workflowUi' has not been declared
+  156 |       workflowUi::redact(QJsonObject{{"echo", "PRIVATE_MULTIPART_VALUE"}}, {},
+      |       ^~~~~~~~~~
+In file included from C:/Qt/6.8.3/mingw_64/include/QtTest/qtesteventloop.h:8,
+                 from C:/Qt/6.8.3/mingw_64/include/QtTest/qsignalspy.h:10,
+                 from C:/Qt/6.8.3/mingw_64/include/QtTest/QtTest:10,
+                 from C:/Users/threeTeeth/workSpace/github/PortBridge/tests/test_backend_api_advanced.cpp:30:
+C:/Users/threeTeeth/workSpace/github/PortBridge/tests/test_backend_api_audit_regressions.hpp:160:11: error: 'workflowUi' has not been declared
+  160 |   QVERIFY(workflowUi::redact(resolved, {}, samples)
+      |           ^~~~~~~~~~
+[18/24] Linking CXX executable test_protocol_debug.exe
+[19/24] Linking CXX executable test_workflow_integration.exe
+[20/24] Linking CXX executable test_workflow_e2e.exe
+ninja: build stopped: subcommand failed.

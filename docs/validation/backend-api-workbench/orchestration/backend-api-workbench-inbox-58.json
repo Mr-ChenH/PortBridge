@@ -1,0 +1,53 @@
+{
+  "id": "eb89bff6-6ec0-43f0-810a-23c10c71843f",
+  "ok": true,
+  "result": {
+    "runId": "run_567504a3704a",
+    "deliveryId": "delivery_0099ec53345d",
+    "messages": [
+      {
+        "id": "msg_2b384c1fae1d",
+        "run_id": "run_567504a3704a",
+        "delivery_contract": "current_delivery",
+        "from_handle": "term_5b9e6de3-442a-46c2-bfb0-45a3e12ea3f1",
+        "to_handle": "run:run_567504a3704a",
+        "subject": "R12 sources stable; syntax passed, native validation pending",
+        "body": "R12 source/test changes now compile via output-free g++ -fsyntax-only: bounded 80..240 upper context scroll, bounded 80..160 policy scroll, noncollapsible horizontal changes/diff with 156px minimum body, persistent selected method/path label, and unchanged 740x480 minimum/16px normal/14px auxiliary font. Existing workbenchMergePoliciesCollapseAndRefreshCurrentRow now uses two operations at 740x480 and 984x650 with advanced scroll, second-row mouse selection, identity plus same-row remote/keep impact, six initial keeps including ignored incoming presets, both footer buttons, cancellation/revision checks, and an always-close callback scope guard; scoped docs table row-count height caps at 360px. No shared build/runtime was used; coordinator can rebuild/run that existing slot, workbenchDocumentationHierarchyIsReadOnlyAndLazy, and nativeMergeFlowAndScreenshots at scales 1 and 1.5, or authorize me a runtime route before settlement if preferred.",
+        "type": "status",
+        "priority": "normal",
+        "thread_id": null,
+        "payload": "{\"taskId\":\"task_0f3ead2f05e7\",\"dispatchId\":\"ctx_aea2529cd594\"}",
+        "created_at": "2026-10-10T19:34:55Z",
+        "delivered_at": null
+      },
+      {
+        "id": "msg_96e12d9a0d23",
+        "run_id": "run_567504a3704a",
+        "delivery_contract": "current_delivery",
+        "from_handle": "term_5b9e6de3-442a-46c2-bfb0-45a3e12ea3f1",
+        "to_handle": "run:run_567504a3704a",
+        "subject": "alive",
+        "body": "",
+        "type": "heartbeat",
+        "priority": "normal",
+        "thread_id": null,
+        "payload": "{\"taskId\":\"task_0f3ead2f05e7\",\"dispatchId\":\"ctx_aea2529cd594\",\"phase\":\"reviewing\"}",
+        "created_at": "2026-10-10T19:35:51Z",
+        "delivered_at": null
+      }
+    ],
+    "count": 2,
+    "replayed": false,
+    "acknowledged": "delivery_72077bc4100d",
+    "timedOut": false,
+    "cancelled": false,
+    "connectionLost": false,
+    "mutation": {
+      "requestId": "26fcbc8e-04d4-424b-ad7e-91892fe8fca2",
+      "replayed": false
+    }
+  },
+  "_meta": {
+    "runtimeId": "275371c7-0724-40a7-8e1c-8d1af644b01c"
+  }
+}

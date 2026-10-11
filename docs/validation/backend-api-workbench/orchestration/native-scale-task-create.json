@@ -1,0 +1,30 @@
+{
+  "id": "fb158019-8e6b-4d52-ac59-e78af1497333",
+  "ok": true,
+  "result": {
+    "task": {
+      "id": "task_98b4dfa90a1f",
+      "run_id": "run_567504a3704a",
+      "parent_id": null,
+      "created_by_terminal_handle": "term_f0dbdbd3-b40f-4354-8f4b-054b076701c6",
+      "created_by_pane_key": "3c4df1f7-949f-4491-af4c-6117b5ae7a03:33d56e6d-ad0f-43bf-b3e3-f08d3cda4f9b",
+      "created_by_process_incarnation": "68036b85-4e71-4964-8440-676b5b794876::C:\\Users\\threeTeeth\\workSpace\\github\\PortBridge@@39a3165d:26cd6f00-4183-49d6-9d0b-94bb64e16b16",
+      "created_by_run_generation": 1,
+      "task_title": "Narrow native screenshot test geometry adaptation in PortBridge current check...",
+      "display_name": "Narrow native screenshot test geometry adaptation in PortBridge current check...",
+      "spec": "Narrow native screenshot test geometry adaptation in PortBridge current checkout. Previous product/runtime fixes stable. Native scale1 screenshot passed; scale1.5 screenshot reached real UI but failed test assertion at tests/test_backend_api_updates.hpp:854 because requested QSize(1440x1000) became actual native QSize(1283x768) under Windows software scaling/available desktop. Qt warnings show setGeometry constrained by screen (not product crash). Ownership ONLY tests/test_backend_api_updates.hpp and .pi/backend-api-workbench-native-scale-report.md. No product/other tests/CMake changes; preserve all existing real geometry/reopen/footer/advanced policy assertions and screenshot states.\nChange test to accept and record actual constrained MainWindow size under native scaling: after resize verify actual dimensions meet minimum usable 1024x768 (or documented available geometry), use actual size/context for screenshot filename and subsequent checks; do not hard-require requested logical size. Continue capture both requested contexts, dark/light, docs/debug/history/source advanced/merge advanced/collapsed sidebar; no skip when screenshot env present. Keep explicit native scale1.5 image evidence. No shared build/test. Report exact adaptation and limits, worker_done once. Follow live lifecycle.",
+      "status": "ready",
+      "deps": "[]",
+      "result": null,
+      "created_at": "2026-10-10 18:35:22",
+      "completed_at": null
+    },
+    "mutation": {
+      "requestId": "d3f32c70-ae2b-4923-a419-1e21b9a633aa",
+      "replayed": false
+    }
+  },
+  "_meta": {
+    "runtimeId": "275371c7-0724-40a7-8e1c-8d1af644b01c"
+  }
+}

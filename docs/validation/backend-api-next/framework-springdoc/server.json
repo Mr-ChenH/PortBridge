@@ -1,0 +1,7 @@
+{
+  "url": "http://127.0.0.1:58436",
+  "springBoot": "3.4.5",
+  "springdoc": "2.8.8",
+  "knife4jUI": "4.5.0",
+  "fixtureSource": "../backend-api-development/framework-springdoc/Fixture.java"
+}

@@ -1,0 +1,70 @@
+{
+  "state": "passed",
+  "revision": "backend-api-2",
+  "checks": [
+    {
+      "name": "build",
+      "exitCode": 0,
+      "seconds": 16.35
+    },
+    {
+      "name": "backend-api",
+      "exitCode": 0,
+      "seconds": 9.8
+    },
+    {
+      "name": "native-1",
+      "exitCode": 0,
+      "seconds": 2.74
+    },
+    {
+      "name": "native-1.25",
+      "exitCode": 0,
+      "seconds": 2.98
+    },
+    {
+      "name": "native-1.5",
+      "exitCode": 0,
+      "seconds": 3.05
+    },
+    {
+      "name": "framework-fastapi",
+      "exitCode": 0,
+      "seconds": 0.28
+    },
+    {
+      "name": "framework-springdoc",
+      "exitCode": 0,
+      "seconds": 0.43
+    },
+    {
+      "name": "ctest-all",
+      "exitCode": 0,
+      "seconds": 160.66
+    }
+  ],
+  "sourceUnchanged": true,
+  "sourceInputs": 121,
+  "applicationSha256": "c1bedb22b3bacd6c60cf18d4d9a6f6883f4a39e7d30985a5196a1eabf85412a3",
+  "testExecutables": {
+    "test_backend_api.exe": "f97d288a7e2a2e16e932531a11b4616d7d78a6a7b490bfb0cec6b7accef3a98b",
+    "test_http_projects.exe": "f2022ab6a1863f56d6ce9e221058755487da0fd29c5712be77ec26f3bee7394e",
+    "test_network.exe": "6c163a48a5170627da904bfe9f33f4968842115b973df52f0b133536f6cab330",
+    "test_protocol_debug.exe": "811e33630360f35a33c74198bd658e8d0f842c2f9ada1cd342c55f0e929fa7c0",
+    "test_session.exe": "0cd0f5d55603436032acdb04f4419c48b39c0f88ce09653c3b73b83564f66aa1",
+    "test_ui.exe": "aafba5d577bbaf0723d30fb9e42045ccfcace79d7a6e946d27b217295419cfff",
+    "test_workflow.exe": "c717d4bc912ae7a42b8f609cf772565bd6c6aba61abd560f8afa5d18850bed27",
+    "test_workflow_e2e.exe": "883b76cfa5285349be14020e9cd9181c2f7d05e74283b4e4a80dff0e9729d2b2",
+    "test_workflow_integration.exe": "71dbb78825e742d4c82596d81b998932aa51639b712327cf44eacddeb07b7b9f",
+    "test_workflow_protocol.exe": "62f3c5dbe2187d9064598e9933ac1fc2b4e98f43cf4f63d591b99e817420b5d7",
+    "test_workflow_ui.exe": "93d77ceb937260cd87c483361b3e2781ec2c4a4018755ef6ce9b77947be938e3"
+  },
+  "fullSuiteClean": true,
+  "softwareScaleFactors": [
+    1,
+    1.25,
+    1.5
+  ],
+  "physicalDpiCertified": false,
+  "priorFailuresPreserved": true
+}

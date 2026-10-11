@@ -1,0 +1,101 @@
+{
+  "method": "Official content via Brave skill extraction and official raw source via verified HTTPS",
+  "results": [
+    {
+      "kind": "content",
+      "url": "https://swagger.io/docs/open-source-tools/swagger-ui/usage/configuration/",
+      "file": "swagger-ui-config.txt",
+      "exitCode": 0,
+      "httpStatus": null,
+      "finalUrl": null,
+      "bytes": 13588,
+      "sha256": "6db1d56f434443349f86d74474a87fdf4b11e90cf6ed90b398adb509e3d92747",
+      "seconds": 5.634,
+      "error": null
+    },
+    {
+      "kind": "content",
+      "url": "https://springdoc.org/properties",
+      "file": "springdoc-properties.txt",
+      "exitCode": 0,
+      "httpStatus": null,
+      "finalUrl": null,
+      "bytes": 8217,
+      "sha256": "cfefce9464bbb1cf18769057b96a00a7fb0a1cbb718a978ea60072abed58822f",
+      "seconds": 2.527,
+      "error": null
+    },
+    {
+      "kind": "content",
+      "url": "https://doc.xiaominfo.com/docs/quick-start",
+      "file": "knife4j.txt",
+      "exitCode": 0,
+      "httpStatus": null,
+      "finalUrl": null,
+      "bytes": 5266,
+      "sha256": "c6d855e5d4f91994b775fea8e40d4e2dae5db112f89e7bf8479a2e5ecd459b1c",
+      "seconds": 3.61,
+      "error": null
+    },
+    {
+      "kind": "raw",
+      "url": "https://raw.githubusercontent.com/nestjs/docs.nestjs.com/master/content/openapi/introduction.md",
+      "file": "nestjs-source.txt",
+      "exitCode": 0,
+      "httpStatus": 200,
+      "finalUrl": "https://raw.githubusercontent.com/nestjs/docs.nestjs.com/master/content/openapi/introduction.md",
+      "bytes": 17633,
+      "sha256": "f99a7bbe4acb90b067bc0972df24279f07fd01508bc039f68c7ffb814cb8cf09",
+      "seconds": 0.634,
+      "error": null
+    },
+    {
+      "kind": "content",
+      "url": "https://drf-spectacular.readthedocs.io/en/latest/readme.html",
+      "file": "django.txt",
+      "exitCode": 0,
+      "httpStatus": null,
+      "finalUrl": null,
+      "bytes": 10508,
+      "sha256": "61e8d03359168fd2efe6e00513ac457f5c7938ac21abc3811e933e8449037d08",
+      "seconds": 5.822,
+      "error": null
+    },
+    {
+      "kind": "content",
+      "url": "https://learning.postman.com/docs/getting-started/importing-and-exporting/importing-data/",
+      "file": "postman-import.txt",
+      "exitCode": 0,
+      "httpStatus": null,
+      "finalUrl": null,
+      "bytes": 7146,
+      "sha256": "389f6c325489dbc65b32f8a9e906cb146c275965ec538806e7f4b12b57215063",
+      "seconds": 6.06,
+      "error": null
+    },
+    {
+      "kind": "content",
+      "url": "https://swagger.io/docs/open-source-tools/swagger-ui/usage/cors/",
+      "file": "swagger-ui-api.txt",
+      "exitCode": 0,
+      "httpStatus": null,
+      "finalUrl": null,
+      "bytes": 2960,
+      "sha256": "08dac4609a0aa29923958f3505f6f69d96f85e22be346d0c531abcfb0778184a",
+      "seconds": 5.734,
+      "error": null
+    },
+    {
+      "kind": "content",
+      "url": "https://github.com/swaggo/gin-swagger",
+      "file": "gin-swagger.txt",
+      "exitCode": 0,
+      "httpStatus": null,
+      "finalUrl": null,
+      "bytes": 5984,
+      "sha256": "3fc02bd75cd9656bc2f2ea874f79df782f6c424d689e80c08a60f30d67ed4a72",
+      "seconds": 3.191,
+      "error": null
+    }
+  ]
+}

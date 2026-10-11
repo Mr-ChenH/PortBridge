@@ -108,6 +108,14 @@ QString ProtocolDebugSession::validate(const QJsonObject &p, Mode mode) {
         (p.value("body").isObject() || p.value("body").isArray() ||
          !p.value("body").toString().isEmpty()))
         return QStringLiteral("HEAD只读取响应头，本工作台不发送Body；请清空Body或改用其他方法。");
+    if (http && p.contains("bodyBase64")) {
+        const auto text = p.value("bodyBase64");
+        if (p.contains("body") || !text.isString() || text.toString().size() > ((8 * 1024 * 1024 + 2) / 3) * 4)
+            return QStringLiteral("二进制请求体格式或容量无效。");
+        const auto decoded = QByteArray::fromBase64Encoding(text.toString().toLatin1(), QByteArray::AbortOnBase64DecodingErrors);
+        if (!decoded || decoded.decoded.size() > 8 * 1024 * 1024) return QStringLiteral("二进制请求体无效或超过8MiB。");
+        if (p.value("method").toString() == "HEAD" && !decoded.decoded.isEmpty()) return QStringLiteral("HEAD不能发送Body。");
+    }
     if (p.value("body").isString() && p.value("body").toString().toUtf8().size() > 8 * 1024 * 1024)
         return QStringLiteral("请求体超过8MiB。");
     if (!http && !p.value("subprotocol").toString().isEmpty() &&
@@ -211,6 +219,18 @@ ProtocolDebugSession::~ProtocolDebugSession() { client_->cancelAll(); }
 QString ProtocolDebugSession::nextId() {
     return "manual-" + QUuid::createUuid().toString(QUuid::WithoutBraces);
 }
+bool ProtocolDebugSession::acquireActivity(const QString &id, const QJsonObject &context, QString *error) {
+    QString why;
+    if (active() || starting_) why = QStringLiteral("已有活动，不能开始认证。");
+    QScopedValueRollback<QJsonObject> pending(pendingParameters_, QJsonObject{{"httpProjectContext",context}});
+    const auto before=epoch_;
+    if (why.isEmpty()) why=pendingContextError();
+    if (why.isEmpty() && guard_ && !guard_(&why) && why.isEmpty()) why=QStringLiteral("保留了当前活动。");
+    if (why.isEmpty()) why=pendingContextError();
+    if (why.isEmpty() && epoch_!=before) why=QStringLiteral("确认期间活动发生变化。");
+    if (!why.isEmpty()) {if(error)*error=why;return false;}
+    return acquireSequence(id,error);
+}
 bool ProtocolDebugSession::acquireSequence(const QString &id, QString *error) {
     if (mode_ != Mode::Http || id.isEmpty() || active() || starting_) {
         if (error)
@@ -275,6 +295,7 @@ bool ProtocolDebugSession::start(const QJsonObject &parameters, QString *error) 
     client_->cancelAll();
     activeId_ = nextId();
     snapshot_ = normalized;
+    snapshotId_ = activeId_;
     endpoint_ = parameters.value("url").toString();
     error_.clear();
     phase_ = mode_ == Mode::Http ? Phase::Requesting : Phase::Connecting;
@@ -396,6 +417,14 @@ void ProtocolDebugSession::add(QString direction, QString detail, QByteArray byt
     }
     retainedBytes_ += e.cost;
     entries_.push_back(std::move(e));
+}
+void ProtocolDebugSession::clearIdleRequest() {
+    if (active()) return;
+    snapshot_ = {};
+    snapshotId_.clear();
+    pendingParameters_ = {};
+    endpoint_.clear();
+    clearHistory();
 }
 void ProtocolDebugSession::clearHistory() {
     entries_.clear();

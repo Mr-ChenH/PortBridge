@@ -1,0 +1,113 @@
+{
+  "id": "cb4b3e77-af3e-487b-a7fa-f028140a2f42",
+  "ok": true,
+  "result": {
+    "runId": "run_567504a3704a",
+    "deliveryId": "delivery_df7d07dbc534",
+    "messages": [
+      {
+        "id": "msg_92b4da20f33f",
+        "run_id": "run_567504a3704a",
+        "delivery_contract": "current_delivery",
+        "from_handle": "term_5708b852-4366-4851-91cd-d2e33b5eb29b",
+        "to_handle": "run:run_567504a3704a",
+        "subject": "Compile-ready B test corrections",
+        "body": "Owned source/report are stable and ready for central compilation. Exact assertion changes: all 14 focusWidget pointer comparisons guarded only for platform != offscreen; added visible Body CtrlK native focus checks plus unconditional directory/draft/mode/epoch/empty-history/zero-network assertions; added stable GET activation/current-ID/one-path-row/non-null-item assertions before real send; screenshot opt-in QSKIP occurs before setup using only its own env; output mkdir is asserted; all capture geometry/state assertions retained and dialog rejection/local timer cleanup apply on success and assertion returns. Read-only existing-binary GDB reproduced the null item crash in both offscreen/native Windows; static source and explicit whitespace checks passed, with patched runtime checks reserved for your post-settlement rebuild as requested.",
+        "type": "status",
+        "priority": "normal",
+        "thread_id": null,
+        "payload": "{\"taskId\":\"task_69df566d1da3\",\"dispatchId\":\"ctx_96924439d036\"}",
+        "created_at": "2026-10-10T17:47:54Z",
+        "delivered_at": null
+      },
+      {
+        "id": "msg_37cc748b2924",
+        "run_id": "run_567504a3704a",
+        "delivery_contract": "current_delivery",
+        "from_handle": "term_5708b852-4366-4851-91cd-d2e33b5eb29b",
+        "to_handle": "run:run_567504a3704a",
+        "subject": "B test corrections ready for central rebuild",
+        "body": "Corrected the owned workbench tests with native-only focus identity assertions, a real Body-editor CtrlK route, explicit GET fixture selection, explicit screenshot opt-in, and safe local capture timer/dialog cleanup. Isolated read-only GDB runs reproduced the screenshot crash inside the test on both offscreen and native Windows, and static source/whitespace checks passed while all route, geometry, epoch, mode, real-send, and zero-network assertions remain. The stable report records evidence and exact changes; central recompilation and patched offscreen/native runs remain for the coordinator after this settlement.",
+        "type": "worker_done",
+        "priority": "normal",
+        "thread_id": null,
+        "payload": "{\"taskId\":\"task_69df566d1da3\",\"dispatchId\":\"ctx_96924439d036\",\"outcome\":\"succeeded\",\"filesModified\":[\"tests/test_backend_api_updates.hpp\",\".pi/backend-api-workbench-runtime-fix-report.md\"],\"reportPath\":\".pi/backend-api-workbench-runtime-fix-report.md\"}",
+        "created_at": "2026-10-10T17:48:06Z",
+        "delivered_at": null
+      },
+      {
+        "id": "msg_91419f9afe2c",
+        "run_id": "run_567504a3704a",
+        "delivery_contract": "current_delivery",
+        "from_handle": "dispatch:ctx_76b39cb07fd6",
+        "to_handle": "run:run_567504a3704a",
+        "subject": "Question",
+        "body": "The real backend-focused/screenshot-focused failures are recorded and reported with likely harness causes, but read-only worker-list currently shows only this reviewer in progress. Is B being re-engaged for the focus/explicit-GET fixture correction and Body-editor Ctrl+K coverage, or is central diagnosis still in progress? This review remains blocked on actual compact/scaled native evidence and will not settle native acceptance from the failed run.",
+        "type": "question",
+        "priority": "normal",
+        "thread_id": "msg_91419f9afe2c",
+        "payload": "{\"taskId\":\"task_125e29783e0c\",\"dispatchId\":\"ctx_76b39cb07fd6\",\"question\":\"The real backend-focused/screenshot-focused failures are recorded and reported with likely harness causes, but read-only worker-list currently shows only this reviewer in progress. Is B being re-engaged for the focus/explicit-GET fixture correction and Body-editor Ctrl+K coverage, or is central diagnosis still in progress? This review remains blocked on actual compact/scaled native evidence and will not settle native acceptance from the failed run.\",\"options\":[]}",
+        "created_at": "2026-10-10T17:52:27Z",
+        "delivered_at": null
+      },
+      {
+        "id": "msg_610b6637a4b6",
+        "run_id": "run_567504a3704a",
+        "delivery_contract": "current_delivery",
+        "from_handle": "term_c0f0106b-9d8c-450f-8d64-7f12f5ef91ff",
+        "to_handle": "run:run_567504a3704a",
+        "subject": "alive",
+        "body": "",
+        "type": "heartbeat",
+        "priority": "normal",
+        "thread_id": null,
+        "payload": "{\"taskId\":\"task_5eb1f500327f\",\"dispatchId\":\"ctx_3d30667ec100\",\"phase\":\"investigating\"}",
+        "created_at": "2026-10-10T18:01:54Z",
+        "delivered_at": null
+      },
+      {
+        "id": "msg_e630f874c9e1",
+        "run_id": "run_567504a3704a",
+        "delivery_contract": "current_delivery",
+        "from_handle": "term_c0f0106b-9d8c-450f-8d64-7f12f5ef91ff",
+        "to_handle": "run:run_567504a3704a",
+        "subject": "Ctrl+K helper added; screenshot fixture lacks required query",
+        "body": "Added requested offscreen-only Ctrl+K helper using the exact sole registered MainWindow QAction; native remains key-only with focus assertions. Isolated current-binary native capture passes the old path-item crash but fails waiting for business traffic: GET /users/{id} has required q, and the test fills only id while imported example values intentionally remain empty. I am correcting test fixture inputs and preserving explicit capture/no-output skip behavior; no product/shared build changes.",
+        "type": "status",
+        "priority": "normal",
+        "thread_id": null,
+        "payload": "{\"taskId\":\"task_5eb1f500327f\",\"dispatchId\":\"ctx_3d30667ec100\"}",
+        "created_at": "2026-10-10T18:03:57Z",
+        "delivered_at": null
+      },
+      {
+        "id": "msg_bbb5221d4104",
+        "run_id": "run_567504a3704a",
+        "delivery_contract": "current_delivery",
+        "from_handle": "dispatch:ctx_3d30667ec100",
+        "to_handle": "run:run_567504a3704a",
+        "subject": "Question",
+        "body": "Ctrl+K fallback is implemented exactly as requested. The same offscreen null-focus condition will prevent the later MainWindow Ctrl+Return sends/cancel from dispatching; may I apply the same keyClick-then-exact-registered-QAction fallback for Ctrl+Return on offscreen only, preserving all native keys/focus and product mode/network assertions? Screenshot input fix also now explicitly fills the fixture's required q query and checks requestParameters before the existing real send.",
+        "type": "question",
+        "priority": "normal",
+        "thread_id": "msg_bbb5221d4104",
+        "payload": "{\"taskId\":\"task_5eb1f500327f\",\"dispatchId\":\"ctx_3d30667ec100\",\"question\":\"Ctrl+K fallback is implemented exactly as requested. The same offscreen null-focus condition will prevent the later MainWindow Ctrl+Return sends/cancel from dispatching; may I apply the same keyClick-then-exact-registered-QAction fallback for Ctrl+Return on offscreen only, preserving all native keys/focus and product mode/network assertions? Screenshot input fix also now explicitly fills the fixture's required q query and checks requestParameters before the existing real send.\",\"options\":[\"yes same Ctrl+Return fallback\",\"keep Ctrl+K only\"]}",
+        "created_at": "2026-10-10T18:04:29Z",
+        "delivered_at": null
+      }
+    ],
+    "count": 6,
+    "replayed": false,
+    "acknowledged": "delivery_2ef6f06b3fec",
+    "timedOut": false,
+    "cancelled": false,
+    "connectionLost": false,
+    "mutation": {
+      "requestId": "16a2126c-05c7-4302-ae2e-3f63a0174fb5",
+      "replayed": false
+    }
+  },
+  "_meta": {
+    "runtimeId": "275371c7-0724-40a7-8e1c-8d1af644b01c"
+  }
+}

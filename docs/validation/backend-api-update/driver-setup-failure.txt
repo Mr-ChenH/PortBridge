@@ -1,0 +1,4 @@
+Final-driver setup initially read the UTF-8 FastAPI fixture with Python's default Windows GBK decoder and failed:
+UnicodeDecodeError: 'gbk' codec can't decode byte 0xaf in position 664: illegal multibyte sequence
+
+No product execution or source verification was affected. The fixture copy was regenerated with read_text(encoding='utf-8'). This evidence is retained alongside the original build-01 type mismatch and focused-02 fixture/interaction failures.

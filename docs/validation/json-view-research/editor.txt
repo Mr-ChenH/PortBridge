@@ -1,0 +1,504 @@
+--- Result 1 ---
+Title: GitHub - josdejong/svelte-jsoneditor: A web-based tool to view, edit, format, repair, query, transform, and validate JSON · GitHub
+Link: https://github.com/josdejong/svelte-jsoneditor
+Snippet: It works quite similar to a Spreadsheet or text editor. <strong>Navigate and select using the Arrow and Shift+Arrow keys or by dragging with the mouse</strong>. Double-click (or press Enter) to start editing a key or value.
+Content:
+A web-based tool to view, edit, format, transform, and validate JSON.
+
+Try it out: [https://jsoneditoronline.org](https://jsoneditoronline.org/)
+
+The library is written with Svelte, but can be used in plain JavaScript too and in any framework (SolidJS, React, Vue, Angular, etc.). It requires a browser from March 2022 or newer.
+
+ 
+
+## Features
+
+* View and edit JSON
+* Has a low level text editor and high level tree view and table view
+* Format (beautify) and compact JSON
+* Sort, query, filter, and transform JSON
+* Repair JSON
+* JSON schema validation and pluggable custom validation
+* Color highlighting, undo/redo, search and replace
+* Utilities like a color picker and timestamp tag
+* Handles large JSON documents up to 512 MB
+
+## Install
+
+For usage in a Svelte project:
+
+```
+npm install svelte-jsoneditor
+```
+
+Note that `svelte-jsoneditor@3.x` requires Svelte 5. If you use Svelte 3 or 4, install `svelte-jsoneditor@2.x`.
+
+For usage in vanilla JavaScript or frameworks like SolidJS, React, Vue, Angular, etc:
+
+```
+npm install vanilla-jsoneditor
+```
+
+For details on individual releases, see the changelog at [https://github.com/josdejong/svelte-jsoneditor/releases](https://github.com/josdejong/svelte-jsoneditor/releases).
+
+## Use
+
+### Examples
+
+* Svelte:
+ * Playground: [https://stackblitz.com/edit/svelte-jsoneditor-basic-usage](https://stackblitz.com/edit/svelte-jsoneditor-basic-usage?file=src%2FApp.svelte&terminal=dev)
+ * Examples: [/src/routes/examples](https://github.com/josdejong/svelte-jsoneditor/blob/develop/src/routes/examples)
+* Plain JavaScript examples:
+ * Try it out: [https://stackblitz.com/edit/svelte-jsoneditor-plain-javascript](https://stackblitz.com/edit/svelte-jsoneditor-plain-javascript?file=index.html)
+ * Examples: [/examples/browser](https://github.com/josdejong/svelte-jsoneditor/blob/develop/examples/browser)
+* React example: [https://stackblitz.com/edit/svelte-jsoneditor-in-react](https://stackblitz.com/edit/svelte-jsoneditor-in-react?file=src%2FVanillaJSONEditor.tsx,src%2FApp.tsx&terminal=dev)
+* Vue example: [https://stackblitz.com/edit/svelte-jsoneditor-in-vue](https://stackblitz.com/edit/svelte-jsoneditor-in-vue?file=src%2Fcomponents%2FVueJSONEditor.vue,src%2FApp.vue&terminal=dev)
+
+### Svelte usage
+
+Create a JSONEditor with two-way binding `bind:json`:
+
+<script\>
+ import { JSONEditor } from 'svelte-jsoneditor'
+
+ let content \= {
+ text: undefined, // can be used to pass a stringified JSON document instead
+ json: {
+ array: \[1, 2, 3\],
+ boolean: true,
+ color: '#82b92c',
+ null: null,
+ number: 123,
+ object: { a: 'b', c: 'd' },
+ string: 'Hello World'
+ }
+ }
+</script\>
+
+<div\>
+ <JSONEditor bind:content />
+</div\>
+
+Or one-way binding:
+
+<script\>
+ import { JSONEditor } from 'svelte-jsoneditor'
+
+ let content \= {
+ text: undefined, // can be used to pass a stringified JSON document instead
+ json: {
+ greeting: 'Hello World'
+ }
+ }
+
+ function handleChange(updatedContent, previousContent, { contentErrors, patchResult }) {
+ // content is an object { json: unknown } | { text: string }
+ console.log('onChange: ', { updatedContent, previousContent, contentErrors, patchResult })
+ content \= updatedContent
+ }
+</script\>
+
+<div\>
+ <JSONEditor {content} onChange\="{handleChange}" />
+</div\>
+
+### Vanilla bundle (use in React, Vue, Angular, plain JavaScript,...)
+
+The library provides a vanilla bundle of the editor via the npm library `vanilla-jsoneditor` (instead of `svelte-jsoneditor`) which can be used in any browser environment and framework. In a framework like React, Vue, or Angular, you'll need to write some wrapper code around the class interface.
+
+If you have a setup for your project with a bundler (like Vite, Rollup, or Webpack), it is best to use the default ES import:
+
+// for use in a React, Vue, or Angular project
+import { JSONEditor } from 'vanilla-jsoneditor'
+
+If you want to use the library straight in the browser, use the provided standalone ES bundle:
+
+// for use directly in the browser
+import { createJSONEditor } from 'vanilla-jsoneditor/standalone.js'
+
+The standalone bundle contains all dependencies of `vanilla-jsoneditor`, for example `lodash-es` and `Ajv`. If you use some of these dependencies in your project too, it means that they will be bundled twice in your web application, leading to a needlessly large application size. In general, it is preferable to use the default `import { createJSONEditor } from 'vanilla-jsoneditor'` instead of the standalone bundle so dependencies can be reused.
+
+Browser example loading the standalone ES module:
+
+<!doctype html\>
+<html lang\="en"\>
+ <head\>
+ <title\>JSONEditor</title\>
+ </head\>
+ <body\>
+ <div id\="jsoneditor"\></div\>
+
+ <script type\="module"\>
+ import { createJSONEditor } from 'vanilla-jsoneditor/standalone.js'
+
+ // Or use it through a CDN (not recommended for use in production):
+ // import { createJSONEditor } from 'https://unpkg.com/vanilla-jsoneditor/standalone.js'
+ // import { createJSONEditor } from 'https://cdn.jsdelivr.net/npm/vanilla-jsoneditor/st
+
+--- Result 2 ---
+Title: GitHub - josdejong/svelte-jsoneditor at f6b2485c859595d0489cd448077e8418d80da114
+Link: https://github.com/josdejong/svelte-jsoneditor/tree/f6b2485c859595d0489cd448077e8418d80da114
+Snippet: It works quite similar to a Spreadsheet or text editor. <strong>Navigate and select using the Arrow and Shift+Arrow keys or by dragging with the mouse</strong>. Double-click (or press Enter) to start editing a key or value.
+Content:
+A web-based tool to view, edit, format, transform, and validate JSON.
+
+Try it out: [https://jsoneditoronline.org](https://jsoneditoronline.org/)
+
+The library is written with Svelte, but can be used in plain JavaScript too and in any framework (SolidJS, React, Vue, Angular, etc).
+
+ 
+
+## Features
+
+* View and edit JSON
+* Has a low level text editor and high level tree view and table view
+* Format (beautify) and compact JSON
+* Sort, query, filter, and transform JSON
+* Repair JSON
+* JSON schema validation and pluggable custom validation
+* Color highlighting, undo/redo, search and replace
+* Utilities like a color picker and timestamp tag
+* Handles large JSON documents up to 512 MB
+
+## Install
+
+For usage in a Svelte project:
+
+```
+npm install svelte-jsoneditor
+```
+
+For usage in vanilla JavaScript or frameworks like SolidJS, React, Vue, Angular, etc:
+
+```
+npm install vanilla-jsoneditor
+```
+
+## Use
+
+### Examples
+
+* Svelte:
+ * Playground: [https://www.sveltelab.dev/q1l38ztdys4at87](https://www.sveltelab.dev/q1l38ztdys4at87)
+ * Examples: [/src/routes/examples](https://github.com/josdejong/svelte-jsoneditor/blob/f6b2485c859595d0489cd448077e8418d80da114/src/routes/examples)
+* Plain JavaScript examples:
+ * Try it out: [https://jsbin.com/gatibux/edit?html,output](https://jsbin.com/gatibux/edit?html,output)
+ * Examples: [/examples/browser](https://github.com/josdejong/svelte-jsoneditor/blob/f6b2485c859595d0489cd448077e8418d80da114/examples/browser)
+* React example: [https://codesandbox.io/s/svelte-jsoneditor-react-59wxz](https://codesandbox.io/s/svelte-jsoneditor-react-59wxz)
+* Vue example: [https://codesandbox.io/s/svelte-jsoneditor-vue-toln3w](https://codesandbox.io/s/svelte-jsoneditor-vue-toln3w)
+
+### Svelte usage
+
+Create a JSONEditor with two-way binding `bind:json`:
+
+<script\>
+ import { JSONEditor } from 'svelte-jsoneditor'
+
+ let content \= {
+ text: undefined, // can be used to pass a stringified JSON document instead
+ json: {
+ array: \[1, 2, 3\],
+ boolean: true,
+ color: '#82b92c',
+ null: null,
+ number: 123,
+ object: { a: 'b', c: 'd' },
+ string: 'Hello World'
+ }
+ }
+</script\>
+
+<div\>
+ <JSONEditor bind:content />
+</div\>
+
+Or one-way binding:
+
+<script\>
+ import { JSONEditor } from 'svelte-jsoneditor'
+
+ let content \= {
+ text: undefined, // can be used to pass a stringified JSON document instead
+ json: {
+ greeting: 'Hello World'
+ }
+ }
+
+ function handleChange(updatedContent, previousContent, { contentErrors, patchResult }) {
+ // content is an object { json: JSONValue } | { text: string }
+ console.log('onChange: ', { updatedContent, previousContent, contentErrors, patchResult })
+ content \= updatedContent
+ }
+</script\>
+
+<div\>
+ <JSONEditor {content} onChange\="{handleChange}" />
+</div\>
+
+### Standalone bundle (use in React, Vue, Angular, plain JavaScript,...)
+
+The library provides a standalone bundle of the editor via the npm library `vanilla-jsoneditor` (instead of `svelte-jsoneditor`) which can be used in any browser environment and framework. In a framework like React, Vue, or Angular, you'll need to write some wrapper code around the class interface.
+
+Note that the `vanilla-jsoneditor` package contains all dependencies. These are purely needed for the TypeScript types that they export.
+
+Browser example loading the ES module:
+
+<!doctype html\>
+<html lang\="en"\>
+ <head\>
+ <title\>JSONEditor</title\>
+ </head\>
+ <body\>
+ <div id\="jsoneditor"\></div\>
+
+ <script type\="module"\>
+ import { JSONEditor } from 'vanilla-jsoneditor'
+
+ // Or use it through a CDN (not recommended for use in production):
+ // import { JSONEditor } from 'https://unpkg.com/vanilla-jsoneditor/index.js'
+ // import { JSONEditor } from 'https://cdn.jsdelivr.net/npm/vanilla-jsoneditor/index.js'
+
+ let content \= {
+ text: undefined,
+ json: {
+ greeting: 'Hello World'
+ }
+ }
+
+ const editor \= new JSONEditor({
+ target: document.getElementById('jsoneditor'),
+ props: {
+ content,
+ onChange: (updatedContent, previousContent, { contentErrors, patchResult }) \=> {
+ // content is an object { json: JSONValue } | { text: string }
+ console.log('onChange', { updatedContent, previousContent, contentErrors, patchResult })
+ content \= updatedContent
+ }
+ }
+ })
+
+ // use methods get, set, update, and onChange to get data in or out of the editor.
+ // Use updateProps to update properties.
+ </script\>
+ </body\>
+</html\>
+
+### Wrapper libraries for specific frameworks
+
+To make it easier to use the library in your framework of choice, you can use a wrapper library:
+
+* Vue:
+ * [json-editor-vue](https://github.com/cloydlau/json-editor-vue)
+ * [vue3-ts-jsoneditor](https://github.com/bestkolobok/vue3-jsoneditor)
+
+## API
+
+### constructor
+
+Svelte component:
+
+<script\>
+ import { JSONEditor } from 'svelte-jsoneditor'
+
+ let content \= { text: '\[1,2,3\]' }
+</script\>
+
+<div\>
+ <JSONEditor {content} />
+</div\>
+
+JavasScript class:
+
+import { JSONEditor } from 'vanilla-jsoneditor'
+
+const content \= { text: '\[1,2,3\]' }
+
+const editor \= new JSONEditor({
+ target: document.getElementById('jsoneditor')
+
+--- Result 3 ---
+Title: GitHub - josdejong/jsoneditor: A web-based tool to view, edit, format, and validate JSON · GitHub
+Link: https://github.com/josdejong/jsoneditor/
+Snippet: This library jsoneditor has a successor: svelte-jsoneditor. The new editor is not a one-to-one replacement, so there may be reasons to stick with jsoneditor. The main differences between the two are described here. JSONEditor has various modes, with the following features. Change, add, move, remove, and duplicate fields and values. Sort arrays and objects. Transform JSON using JMESPath queries. Colorized code. Color picker. Search &amp; highlight text in the tree view.
+Content:
+## JSON Editor
+
+ 
+
+JSON Editor is a web-based tool to view, edit, format, and validate JSON. It has various modes such as a tree editor, a code editor, and a plain text editor. The editor can be used as a component in your own web application. It can be loaded as CommonJS module, AMD module, or as a regular javascript file.
+
+The library was originally developed as core component of the popular web application [https://jsoneditoronline.org](https://jsoneditoronline.org/) and has been open sourced since then.
+
+Supported browsers: Chrome, Firefox, Safari, Edge.
+
+   
+
+Continuous integration tests are run on [GitHub Actions](https://github.com/josdejong/mathjs/actions), and [LambdaTest](https://www.lambdatest.com/) is used to test on all major browsers.
+
+Thanks, GitHub Actions and LambdaTest for the generous support for this open source project!
+
+## Successor: svelte-jsoneditor
+
+This library [`jsoneditor`](https://github.com/josdejong/jsoneditor) has a successor: [`svelte-jsoneditor`](https://github.com/josdejong/svelte-jsoneditor). The new editor is not a one-to-one replacement, so there may be reasons to stick with `jsoneditor`. The main differences between the two [are described here](https://github.com/josdejong/svelte-jsoneditor#differences-between-josdejongsvelte-jsoneditor-and-josdejongjsoneditor).
+
+## Features
+
+JSONEditor has various modes, with the following features.
+
+### Tree mode
+
+* Change, add, move, remove, and duplicate fields and values.
+* Sort arrays and objects.
+* Transform JSON using [JMESPath](http://jmespath.org/) queries.
+* Colorized code.
+* Color picker.
+* Search & highlight text in the tree view.
+* Undo and redo all actions.
+* JSON schema validation (powered by [ajv](https://github.com/epoberezkin/ajv)).
+
+### Code mode
+
+* Colorized code (powered by [Ace](https://ace.c9.io/)).
+* Inspect JSON (powered by [Ace](https://ace.c9.io/)).
+* Format and compact JSON.
+* Repair JSON.
+* JSON schema validation (powered by [ajv](https://github.com/epoberezkin/ajv)).
+
+### Text mode
+
+* Format and compact JSON.
+* Repair JSON.
+* JSON schema validation (powered by [ajv](https://github.com/epoberezkin/ajv)).
+
+### Preview mode
+
+* Handle large JSON documents up to 500 MiB.
+* Transform JSON using [JMESPath](http://jmespath.org/) queries.
+* Format and compact JSON.
+* Repair JSON.
+* JSON schema validation (powered by [ajv](https://github.com/epoberezkin/ajv)).
+
+## Documentation
+
+* Documentation:
+ * [API](https://github.com/josdejong/jsoneditor/tree/master/docs/api.md)
+ * [Usage](https://github.com/josdejong/jsoneditor/tree/master/docs/usage.md)
+ * [Shortcut keys](https://github.com/josdejong/jsoneditor/tree/master/docs/shortcut_keys.md)
+* [Examples](https://github.com/josdejong/jsoneditor/tree/master/examples)
+* [Source](https://github.com/josdejong/jsoneditor)
+* [History](https://github.com/josdejong/jsoneditor/blob/master/HISTORY.md)
+
+## Install
+
+with npm (recommended):
+
+```
+npm install jsoneditor
+```
+
+Alternatively, you can use another JavaScript package manager like [https://yarnpkg.com/](https://yarnpkg.com/), or a CDN such as [https://cdnjs.com/](https://cdnjs.com/) or [https://www.jsdelivr.com/](https://www.jsdelivr.com/).
+
+## Use
+
+> Note that in the following example, you'll have to change the urls `jsoneditor/dist/jsoneditor.min.js` and `jsoneditor/dist/jsoneditor.min.css` to match the place where you've downloaded the library, or fill in the URL of the CDN you're using.
+
+<!DOCTYPE HTML\>
+<html lang\="en"\>
+<head\>
+ <!-- when using the mode "code", it's important to specify charset utf-8 -->
+ <meta charset\="utf-8"\>
+
+ <link href\="jsoneditor/dist/jsoneditor.min.css" rel\="stylesheet" type\="text/css"\>
+ <script src\="jsoneditor/dist/jsoneditor.min.js"\></script\>
+</head\>
+<body\>
+ <div id\="jsoneditor" style\="width: 400px; height: 400px;"\></div\>
+
+ <script\>
+ // create the editor
+ const container \= document.getElementById("jsoneditor")
+ const options \= {}
+ const editor \= new JSONEditor(container, options)
+
+ // set json
+ const initialJson \= {
+ "Array": \[1, 2, 3\],
+ "Boolean": true,
+ "Null": null,
+ "Number": 123,
+ "Object": {"a": "b", "c": "d"},
+ "String": "Hello World"
+ }
+ editor.set(initialJson)
+
+ // get json
+ const updatedJson \= editor.get()
+ </script\>
+</body\>
+</html\>
+
+## Build
+
+The code of the JSON Editor is located in the folder `./src`. To build jsoneditor:
+
+* Install dependencies:
+ 
+ ```
+ npm install
+ ```
+ 
+* Build JSON Editor:
+ 
+ ```
+ npm run build
+ ```
+ 
+ This will generate the files `./jsoneditor.js`, `./jsoneditor.css`, and 
+ minified versions in the dist of the project.
+ 
+* To automatically build when a source file has changed:
+ 
+ ```
+ npm start
+ ```
+ 
+ This will update `./jsoneditor.js` and `./jsoneditor.css` in the dist folder on every change, but it will **NOT** update the minified versions as that's an expensive operation.
+ 
+
+## Test
+
+Run unit tests:
+
+```
+npm test
+```
+
+Run code linting ([JavaScript Standard Style](https://standardjs.com/)):
+
+```
+npm run lint
+```
+
+## License
+
+`json
+
+--- Result 4 ---
+Title: svelte-jsoneditor/CHANGELOG.md at main · josdejong/svelte-jsoneditor
+Link: https://github.com/josdejong/svelte-jsoneditor/blob/main/CHANGELOG.md
+Snippet: export one bundle with and one without external dependencies in vanilla-jsoneditor (#353) (9c1ad15) update dependencies codemirror, fontawesome, svelte-awesome, and dev dependencies (75596ae) ... rename &quot;whole document&quot; to &quot;document root&quot; and &quot;whole item&quot; to &quot;item root&quot; to prevent confusion (2699b71) ... regression since v0.18.17 not allowing to put the cursor halfway the value when editing a value (3e34e8d) #315 cannot paste text in the search box input field in tree mode (a9a2dc3)
+Content:
+2163 lines (1129 loc) · 132 KB
+
+## Breadcrumbs
+
+1. [svelte-jsoneditor](https://github.com/josdejong/svelte-jsoneditor/tree/main)
+
+## CHANGELOG.md
+
+## File metadata and controls
+
+2163 lines (1129 loc) · 132 KB
+
+[Raw](https://github.com/josdejong/svelte-jsoneditor/raw/refs/heads/main/CHANGELOG.md)
+

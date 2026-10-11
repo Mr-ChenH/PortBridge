@@ -1,0 +1,26 @@
+{
+  "auditFindingsFixed": true,
+  "checks": {
+    "F01": true,
+    "F02": true,
+    "F03": true,
+    "F04": true,
+    "F05": true,
+    "F06": true,
+    "F07": true,
+    "F08": true,
+    "F09": true,
+    "F10": true,
+    "F11": true
+  },
+  "syncPolicy": "Pause before editing interval; programmatic setValue on a disabled widget is not a user edit. Public controller API was accelerated to 1s for the audit probe.",
+  "productProbeExitCode": 0,
+  "driverDisplayEncodingErrorPreserved": "../probe-driver-display-encoding.json",
+  "sha256": {
+    "probe-build.txt": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "probe-driver-source.py": "291718815cd3c0a2a2ece3b012d5b2198a7509831097ab7e052fd5324cf4eba4",
+    "probe-driver.txt": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "probe-result.json": "54797c0ef18aa3b077830228c9cb71eb38c13f2e12475ae4d4f004eeae0642a0",
+    "probe-source.cpp": "7a4d05fc7b8100a6b2a8fed9e16001865754f9f923be41812ae39703c34f45cc"
+  }
+}

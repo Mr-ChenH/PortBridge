@@ -1,0 +1,135 @@
+********* Start testing of BackendApiTest *********
+Config: Using QtTest library 6.8.3, Qt 6.8.3 (x86_64-little_endian-llp64 shared (dynamic) release build; by GCC 13.1.0), windows 11
+PASS   : BackendApiTest::initTestCase()
+QINFO  : BackendApiTest::nativeDialogFlowAndScreenshots() backend API import stage checker-created elapsed ms 23
+QINFO  : BackendApiTest::nativeDialogFlowAndScreenshots() backend API import stage requests-validated elapsed ms 25
+QINFO  : BackendApiTest::nativeDialogFlowAndScreenshots() backend API import stage store-imported elapsed ms 28
+QINFO  : BackendApiTest::nativeDialogFlowAndScreenshots() backend API import stage draft-loaded elapsed ms 30
+QINFO  : BackendApiTest::nativeDialogFlowAndScreenshots() backend API import stage lists-refreshed elapsed ms 31
+QINFO  : BackendApiTest::nativeDialogFlowAndScreenshots() backend API import stage checker-created elapsed ms 23
+QINFO  : BackendApiTest::nativeDialogFlowAndScreenshots() backend API import stage requests-validated elapsed ms 24
+QINFO  : BackendApiTest::nativeDialogFlowAndScreenshots() backend API import stage store-imported elapsed ms 30
+QINFO  : BackendApiTest::nativeDialogFlowAndScreenshots() backend API import stage draft-loaded elapsed ms 34
+QINFO  : BackendApiTest::nativeDialogFlowAndScreenshots() backend API import stage lists-refreshed elapsed ms 35
+PASS   : BackendApiTest::nativeDialogFlowAndScreenshots()
+QINFO  : BackendApiTest::nativeMergeFlowAndScreenshots() backend API import stage checker-created elapsed ms 24
+QINFO  : BackendApiTest::nativeMergeFlowAndScreenshots() backend API import stage requests-validated elapsed ms 25
+QINFO  : BackendApiTest::nativeMergeFlowAndScreenshots() backend API import stage store-imported elapsed ms 29
+QINFO  : BackendApiTest::nativeMergeFlowAndScreenshots() backend API import stage draft-loaded elapsed ms 32
+QINFO  : BackendApiTest::nativeMergeFlowAndScreenshots() backend API import stage lists-refreshed elapsed ms 32
+QWARN  : BackendApiTest::nativeMergeFlowAndScreenshots() setGeometry: Unable to set geometry 1800x1250+8+31 (frame: 1816x1289+0+0) on QWidgetWindow/"mainWindowWindow" on "WinDisc". Resulting geometry: 1800x1061+8+31 (frame: 1816x1100+0+0) margins: 8, 31, 8, 8 minimum size: 1024x768 MINMAXINFO(maxSize=POINT(x=0, y=0), maxpos=POINT(x=0, y=0), maxtrack=POINT(x=0, y=0), mintrack=POINT(x=1296, y=999)))
+QINFO  : BackendApiTest::nativeMergeFlowAndScreenshots() Native merge capture: dark requested QSize(1440, 1000) actual QSize(1440, 1000) available QRect(0,0 1536x826) frame QRect(6,0 1440x1025) scale "1.25" devicePixelRatio 1.25
+QINFO  : BackendApiTest::nativeMergeFlowAndScreenshots() Native merge capture: dark requested QSize(1024, 768) actual QSize(1024, 768) available QRect(0,0 1536x826) frame QRect(6,0 1024x793) scale "1.25" devicePixelRatio 1.25
+QWARN  : BackendApiTest::nativeMergeFlowAndScreenshots() setGeometry: Unable to set geometry 1800x1250+8+31 (frame: 1816x1289+0+0) on QWidgetWindow/"mainWindowWindow" on "WinDisc". Resulting geometry: 1800x1061+8+31 (frame: 1816x1100+0+0) margins: 8, 31, 8, 8 minimum size: 1024x768 MINMAXINFO(maxSize=POINT(x=0, y=0), maxpos=POINT(x=0, y=0), maxtrack=POINT(x=0, y=0), mintrack=POINT(x=1296, y=999)))
+QWARN  : BackendApiTest::nativeMergeFlowAndScreenshots() setGeometry: Unable to set geometry 1800x1250+8+31 (frame: 1816x1289+0+0) on QWidgetWindow/"mainWindowWindow" on "WinDisc". Resulting geometry: 1800x1061+8+31 (frame: 1816x1100+0+0) margins: 8, 31, 8, 8 minimum size: 1024x768 MINMAXINFO(maxSize=POINT(x=0, y=0), maxpos=POINT(x=0, y=0), maxtrack=POINT(x=0, y=0), mintrack=POINT(x=1296, y=999)))
+QINFO  : BackendApiTest::nativeMergeFlowAndScreenshots() Native merge capture: light requested QSize(1440, 1000) actual QSize(1440, 1000) available QRect(0,0 1536x826) frame QRect(6,0 1440x1025) scale "1.25" devicePixelRatio 1.25
+QINFO  : BackendApiTest::nativeMergeFlowAndScreenshots() Native merge capture: light requested QSize(1024, 768) actual QSize(1024, 768) available QRect(0,0 1536x826) frame QRect(6,0 1024x793) scale "1.25" devicePixelRatio 1.25
+QWARN  : BackendApiTest::nativeMergeFlowAndScreenshots() setGeometry: Unable to set geometry 1800x1250+8+31 (frame: 1816x1289+0+0) on QWidgetWindow/"mainWindowWindow" on "WinDisc". Resulting geometry: 1800x1061+8+31 (frame: 1816x1100+0+0) margins: 8, 31, 8, 8 minimum size: 1024x768 MINMAXINFO(maxSize=POINT(x=0, y=0), maxpos=POINT(x=0, y=0), maxtrack=POINT(x=0, y=0), mintrack=POINT(x=1296, y=999)))
+PASS   : BackendApiTest::nativeMergeFlowAndScreenshots()
+QINFO  : BackendApiTest::importedFoldersAndGroupedLibrary() backend API import stage checker-created elapsed ms 21
+QINFO  : BackendApiTest::importedFoldersAndGroupedLibrary() backend API import stage requests-validated elapsed ms 23
+QINFO  : BackendApiTest::importedFoldersAndGroupedLibrary() backend API import stage store-imported elapsed ms 27
+QINFO  : BackendApiTest::importedFoldersAndGroupedLibrary() backend API import stage draft-loaded elapsed ms 28
+QINFO  : BackendApiTest::importedFoldersAndGroupedLibrary() backend API import stage lists-refreshed elapsed ms 28
+QINFO  : BackendApiTest::importedFoldersAndGroupedLibrary() backend API import stage checker-created elapsed ms 27
+QINFO  : BackendApiTest::importedFoldersAndGroupedLibrary() backend API import stage requests-validated elapsed ms 28
+QINFO  : BackendApiTest::importedFoldersAndGroupedLibrary() backend API import stage store-imported elapsed ms 35
+QINFO  : BackendApiTest::importedFoldersAndGroupedLibrary() backend API import stage draft-loaded elapsed ms 36
+QINFO  : BackendApiTest::importedFoldersAndGroupedLibrary() backend API import stage lists-refreshed elapsed ms 37
+QINFO  : BackendApiTest::importedFoldersAndGroupedLibrary() backend API import stage checker-created elapsed ms 35
+QINFO  : BackendApiTest::importedFoldersAndGroupedLibrary() backend API import stage requests-validated elapsed ms 36
+QINFO  : BackendApiTest::importedFoldersAndGroupedLibrary() backend API import stage store-imported elapsed ms 39
+QINFO  : BackendApiTest::importedFoldersAndGroupedLibrary() backend API import stage draft-loaded elapsed ms 41
+QINFO  : BackendApiTest::importedFoldersAndGroupedLibrary() backend API import stage lists-refreshed elapsed ms 41
+PASS   : BackendApiTest::importedFoldersAndGroupedLibrary()
+QINFO  : BackendApiTest::legacyCategoriesRepairIsAtomic() backend API import stage checker-created elapsed ms 29
+QINFO  : BackendApiTest::legacyCategoriesRepairIsAtomic() backend API import stage requests-validated elapsed ms 30
+QINFO  : BackendApiTest::legacyCategoriesRepairIsAtomic() backend API import stage store-imported elapsed ms 34
+QINFO  : BackendApiTest::legacyCategoriesRepairIsAtomic() backend API import stage draft-loaded elapsed ms 35
+QINFO  : BackendApiTest::legacyCategoriesRepairIsAtomic() backend API import stage lists-refreshed elapsed ms 36
+PASS   : BackendApiTest::legacyCategoriesRepairIsAtomic()
+PASS   : BackendApiTest::updateSnapshotReportsRetentionAccurately()
+QINFO  : BackendApiTest::directUpdatePreservesExecutionAndToken() backend API import stage checker-created elapsed ms 22
+QINFO  : BackendApiTest::directUpdatePreservesExecutionAndToken() backend API import stage requests-validated elapsed ms 24
+QINFO  : BackendApiTest::directUpdatePreservesExecutionAndToken() backend API import stage store-imported elapsed ms 28
+QINFO  : BackendApiTest::directUpdatePreservesExecutionAndToken() backend API import stage draft-loaded elapsed ms 29
+QINFO  : BackendApiTest::directUpdatePreservesExecutionAndToken() backend API import stage lists-refreshed elapsed ms 30
+PASS   : BackendApiTest::directUpdatePreservesExecutionAndToken()
+QINFO  : BackendApiTest::fileUpdateWithNoRemainingOperations() backend API import stage checker-created elapsed ms 21
+QINFO  : BackendApiTest::fileUpdateWithNoRemainingOperations() backend API import stage requests-validated elapsed ms 22
+QINFO  : BackendApiTest::fileUpdateWithNoRemainingOperations() backend API import stage store-imported elapsed ms 25
+QINFO  : BackendApiTest::fileUpdateWithNoRemainingOperations() backend API import stage draft-loaded elapsed ms 27
+QINFO  : BackendApiTest::fileUpdateWithNoRemainingOperations() backend API import stage lists-refreshed elapsed ms 27
+PASS   : BackendApiTest::fileUpdateWithNoRemainingOperations()
+QINFO  : BackendApiTest::largeDefinitionResponsiveImport() large stage fixture ready 5554794
+QINFO  : BackendApiTest::largeDefinitionResponsiveImport() large stage fetch
+QINFO  : BackendApiTest::largeDefinitionResponsiveImport() large stage preview
+QINFO  : BackendApiTest::largeDefinitionResponsiveImport() large stage selected 1
+QINFO  : BackendApiTest::largeDefinitionResponsiveImport() large stage preparing 4
+QINFO  : BackendApiTest::largeDefinitionResponsiveImport() large stage submit
+QINFO  : BackendApiTest::largeDefinitionResponsiveImport() backend API import stage checker-created elapsed ms 28
+QINFO  : BackendApiTest::largeDefinitionResponsiveImport() backend API import stage requests-validated elapsed ms 80
+QINFO  : BackendApiTest::largeDefinitionResponsiveImport() backend API import stage store-imported elapsed ms 206
+QINFO  : BackendApiTest::largeDefinitionResponsiveImport() backend API import stage draft-loaded elapsed ms 210
+QINFO  : BackendApiTest::largeDefinitionResponsiveImport() backend API import stage lists-refreshed elapsed ms 213
+QINFO  : BackendApiTest::largeDefinitionResponsiveImport() large stage submitted true "" submit ms 236
+QINFO  : BackendApiTest::largeDefinitionResponsiveImport() large import bytes 5554794 select ms 1 settings ms 4 max GUI heartbeat gap ms 243 stage "prepare-and-submit" submit ms 236 ticks 49
+QINFO  : BackendApiTest::largeDefinitionResponsiveImport() large update requests 512 max GUI heartbeat gap ms 267 stage "update-prepare-confirm-commit"
+PASS   : BackendApiTest::largeDefinitionResponsiveImport()
+QINFO  : BackendApiTest::plainImportValidationRemainsAtomic() backend API import stage checker-created elapsed ms 20
+QINFO  : BackendApiTest::plainImportValidationRemainsAtomic() backend API import stage checker-created elapsed ms 18
+QINFO  : BackendApiTest::plainImportValidationRemainsAtomic() backend API import stage checker-created elapsed ms 19
+QINFO  : BackendApiTest::plainImportValidationRemainsAtomic() backend API import stage checker-created elapsed ms 16
+QINFO  : BackendApiTest::plainImportValidationRemainsAtomic() backend API import stage checker-created elapsed ms 16
+QINFO  : BackendApiTest::plainImportValidationRemainsAtomic() backend API import stage checker-created elapsed ms 16
+QINFO  : BackendApiTest::plainImportValidationRemainsAtomic() backend API import stage requests-validated elapsed ms 17
+QINFO  : BackendApiTest::plainImportValidationRemainsAtomic() backend API import stage store-imported elapsed ms 20
+QINFO  : BackendApiTest::plainImportValidationRemainsAtomic() backend API import stage draft-loaded elapsed ms 22
+QINFO  : BackendApiTest::plainImportValidationRemainsAtomic() backend API import stage lists-refreshed elapsed ms 22
+PASS   : BackendApiTest::plainImportValidationRemainsAtomic()
+PASS   : BackendApiTest::asynchronousImportCancellationAndContext()
+PASS   : BackendApiTest::documentationTabsRenderOnDemand()
+PASS   : BackendApiTest::workbenchDocumentationHierarchyIsReadOnlyAndLazy()
+PASS   : BackendApiTest::workbenchMergePoliciesCollapseAndRefreshCurrentRow()
+PASS   : BackendApiTest::workbenchFileSourceWaitsForExplicitRead()
+PASS   : BackendApiTest::workbenchDocumentationFormExamplesRequireUsableText()
+QINFO  : BackendApiTest::workbenchNavigationDraftAndHistory() backend API import stage checker-created elapsed ms 19
+QINFO  : BackendApiTest::workbenchNavigationDraftAndHistory() backend API import stage requests-validated elapsed ms 22
+QINFO  : BackendApiTest::workbenchNavigationDraftAndHistory() backend API import stage store-imported elapsed ms 25
+QINFO  : BackendApiTest::workbenchNavigationDraftAndHistory() backend API import stage draft-loaded elapsed ms 26
+QINFO  : BackendApiTest::workbenchNavigationDraftAndHistory() backend API import stage lists-refreshed elapsed ms 27
+PASS   : BackendApiTest::workbenchNavigationDraftAndHistory()
+QINFO  : BackendApiTest::workbenchNativeScreenshots() backend API import stage checker-created elapsed ms 22
+QINFO  : BackendApiTest::workbenchNativeScreenshots() backend API import stage requests-validated elapsed ms 23
+QINFO  : BackendApiTest::workbenchNativeScreenshots() backend API import stage store-imported elapsed ms 28
+QINFO  : BackendApiTest::workbenchNativeScreenshots() backend API import stage draft-loaded elapsed ms 31
+QINFO  : BackendApiTest::workbenchNativeScreenshots() backend API import stage lists-refreshed elapsed ms 32
+QWARN  : BackendApiTest::workbenchNativeScreenshots() setGeometry: Unable to set geometry 1800x1250+8+31 (frame: 1816x1289+0+0) on QWidgetWindow/"mainWindowWindow" on "WinDisc". Resulting geometry: 1800x1061+8+31 (frame: 1816x1100+0+0) margins: 8, 31, 8, 8 minimum size: 1024x768 MINMAXINFO(maxSize=POINT(x=0, y=0), maxpos=POINT(x=0, y=0), maxtrack=POINT(x=0, y=0), mintrack=POINT(x=1296, y=999)))
+QINFO  : BackendApiTest::workbenchNativeScreenshots() Native workbench capture: dark requested QSize(1440, 1000) actual QSize(1440, 849) available QRect(0,0 1536x826) frame QRect(6,0 1440x874) scale "1.25" devicePixelRatio 1.25
+QINFO  : BackendApiTest::workbenchNativeScreenshots() Native workbench capture: dark requested QSize(1024, 768) actual QSize(1024, 768) available QRect(0,0 1536x826) frame QRect(6,0 1024x793) scale "1.25" devicePixelRatio 1.25
+QWARN  : BackendApiTest::workbenchNativeScreenshots() setGeometry: Unable to set geometry 1800x1250+8+31 (frame: 1816x1289+0+0) on QWidgetWindow/"mainWindowWindow" on "WinDisc". Resulting geometry: 1800x1061+8+31 (frame: 1816x1100+0+0) margins: 8, 31, 8, 8 minimum size: 1024x768 MINMAXINFO(maxSize=POINT(x=0, y=0), maxpos=POINT(x=0, y=0), maxtrack=POINT(x=0, y=0), mintrack=POINT(x=1296, y=999)))
+QINFO  : BackendApiTest::workbenchNativeScreenshots() Native workbench capture: light requested QSize(1440, 1000) actual QSize(1440, 849) available QRect(0,0 1536x826) frame QRect(6,0 1440x874) scale "1.25" devicePixelRatio 1.25
+QINFO  : BackendApiTest::workbenchNativeScreenshots() Native workbench capture: light requested QSize(1024, 768) actual QSize(1024, 768) available QRect(0,0 1536x826) frame QRect(6,0 1024x793) scale "1.25" devicePixelRatio 1.25
+PASS   : BackendApiTest::workbenchNativeScreenshots()
+QINFO  : BackendApiTest::workbenchMainWindowShortcutRouting() backend API import stage checker-created elapsed ms 28
+QINFO  : BackendApiTest::workbenchMainWindowShortcutRouting() backend API import stage requests-validated elapsed ms 29
+QINFO  : BackendApiTest::workbenchMainWindowShortcutRouting() backend API import stage store-imported elapsed ms 34
+QINFO  : BackendApiTest::workbenchMainWindowShortcutRouting() backend API import stage draft-loaded elapsed ms 36
+QINFO  : BackendApiTest::workbenchMainWindowShortcutRouting() backend API import stage lists-refreshed elapsed ms 37
+PASS   : BackendApiTest::workbenchMainWindowShortcutRouting()
+PASS   : BackendApiTest::workbenchRejectedLeafRestoresSelection()
+QINFO  : BackendApiTest::workbenchFileExamplesPreserveUploadSelection() backend API import stage checker-created elapsed ms 29
+QINFO  : BackendApiTest::workbenchFileExamplesPreserveUploadSelection() backend API import stage requests-validated elapsed ms 30
+QINFO  : BackendApiTest::workbenchFileExamplesPreserveUploadSelection() backend API import stage store-imported elapsed ms 33
+QINFO  : BackendApiTest::workbenchFileExamplesPreserveUploadSelection() backend API import stage draft-loaded elapsed ms 37
+QINFO  : BackendApiTest::workbenchFileExamplesPreserveUploadSelection() backend API import stage lists-refreshed elapsed ms 38
+QINFO  : BackendApiTest::workbenchFileExamplesPreserveUploadSelection() backend API import stage checker-created elapsed ms 27
+QINFO  : BackendApiTest::workbenchFileExamplesPreserveUploadSelection() backend API import stage requests-validated elapsed ms 28
+QINFO  : BackendApiTest::workbenchFileExamplesPreserveUploadSelection() backend API import stage store-imported elapsed ms 31
+QINFO  : BackendApiTest::workbenchFileExamplesPreserveUploadSelection() backend API import stage draft-loaded elapsed ms 33
+QINFO  : BackendApiTest::workbenchFileExamplesPreserveUploadSelection() backend API import stage lists-refreshed elapsed ms 34
+PASS   : BackendApiTest::workbenchFileExamplesPreserveUploadSelection()
+PASS   : BackendApiTest::workbenchSelectedFailureCancelAndOmittedStatus()
+PASS   : BackendApiTest::cleanupTestCase()
+Totals: 23 passed, 0 failed, 0 skipped, 0 blacklisted, 18852ms
+********* Finished testing of BackendApiTest *********

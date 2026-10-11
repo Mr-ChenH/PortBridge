@@ -1,0 +1,68 @@
+{
+  "id": "6934c399-1223-4e87-a32e-8ef8860a7805",
+  "ok": true,
+  "result": {
+    "runId": "run_567504a3704a",
+    "deliveryId": "delivery_1b580d8183c3",
+    "messages": [
+      {
+        "id": "msg_d8c332118184",
+        "run_id": "run_567504a3704a",
+        "delivery_contract": "current_delivery",
+        "from_handle": "term_378089b7-a37f-44bc-996d-3167f2e2ffab",
+        "to_handle": "run:run_567504a3704a",
+        "subject": "alive",
+        "body": "",
+        "type": "heartbeat",
+        "priority": "normal",
+        "thread_id": null,
+        "payload": "{\"taskId\":\"task_f75d51b28b78\",\"dispatchId\":\"ctx_160bf78551a7\",\"phase\":\"reviewing\"}",
+        "created_at": "2026-10-10T15:10:34Z",
+        "delivered_at": null
+      },
+      {
+        "id": "msg_6104723ac569",
+        "run_id": "run_567504a3704a",
+        "delivery_contract": "current_delivery",
+        "from_handle": "term_f5d45596-e449-4973-b117-d52f2a21a6f8",
+        "to_handle": "run:run_567504a3704a",
+        "subject": "alive",
+        "body": "",
+        "type": "heartbeat",
+        "priority": "normal",
+        "thread_id": null,
+        "payload": "{\"taskId\":\"task_e2a59f4a3c6a\",\"dispatchId\":\"ctx_9f682b6fb717\",\"phase\":\"implementing\"}",
+        "created_at": "2026-10-10T15:13:00Z",
+        "delivered_at": null
+      },
+      {
+        "id": "msg_ed346b151e25",
+        "run_id": "run_567504a3704a",
+        "delivery_contract": "current_delivery",
+        "from_handle": "term_378089b7-a37f-44bc-996d-3167f2e2ffab",
+        "to_handle": "run:run_567504a3704a",
+        "subject": "Definition-file source restored; revised test slot",
+        "body": "Applied the clarification: remembered local OpenAPI file URL again prefills backendApiFile and is read only by the explicit Fetch action. Renamed the third slot to workbenchFileSourceWaitsForExplicitRead; it writes a valid definition fixture, checks prefilled path with zero loaded operations/submissions, then clicks Fetch and checks preview loads while project requests remain unchanged. Other two slot names and BackendApiTest single-include instructions remain unchanged; preparing final static-review report now.",
+        "type": "status",
+        "priority": "normal",
+        "thread_id": null,
+        "payload": "{\"taskId\":\"task_f75d51b28b78\",\"dispatchId\":\"ctx_160bf78551a7\"}",
+        "created_at": "2026-10-10T15:13:15Z",
+        "delivered_at": null
+      }
+    ],
+    "count": 3,
+    "replayed": false,
+    "acknowledged": "delivery_2c840ead3084",
+    "timedOut": false,
+    "cancelled": false,
+    "connectionLost": false,
+    "mutation": {
+      "requestId": "1176844e-c2d9-4f29-9632-207ce2ce1924",
+      "replayed": false
+    }
+  },
+  "_meta": {
+    "runtimeId": "275371c7-0724-40a7-8e1c-8d1af644b01c"
+  }
+}

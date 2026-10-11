@@ -1,0 +1,169 @@
+{
+  "taskId": "task_2ad3c083a988",
+  "dispatchId": "ctx_2bf77e189ac0",
+  "reviewerExecutedQtBinaries": false,
+  "sourceInputs": 115,
+  "current115SourcesMatchFinal03": true,
+  "changedInputsFromFinal02": {
+    "src/ui/protocol_debug_page.cpp": {
+      "before": "c62cd332ccc03c8cfaf8300d558afef0b95d64a4bded81cb2723c6750833d8aa",
+      "after": "edd8a550e33f651589c66f6cddcb657bbfeef75c3a1ca61b9b566ae336e1d851",
+      "removingOnlyRecordedAdditionReconstructsExactBeforeHash": true
+    },
+    "tests/test_backend_api_updates.hpp": {
+      "before": "e6261fc81beac1b6d5f7c5c6d71afebdc5edfdc4e31460191cd5d10f6c1b8484",
+      "after": "38993da9e863cb885c699b3eab5da95c5e099dac80a7725d7f7a1368f6135822",
+      "removingOnlyRecordedAdditionReconstructsExactBeforeHash": true
+    }
+  },
+  "beforeApplicationSha256": "9a12e9c683ff08c4402996dc2805d4aa7399efad4f54fff2e790619327708380",
+  "afterApplicationSha256": "43e5306e0d5a029e39d0340c10983a547aed6a8ab444c0f5ce193981ba9fe4f5",
+  "canonicalFinalMatchesFinal03WithOneAddedFreshFrameworkCheck": true,
+  "historicalR13AndMergeImagesUnchanged": true,
+  "centralFinalReceipt": {
+    "complete": true,
+    "checks": [
+      {
+        "name": "ctest-all",
+        "exitCode": 0,
+        "seconds": 162.73
+      },
+      {
+        "name": "advanced-1",
+        "exitCode": 0,
+        "seconds": 1.39
+      },
+      {
+        "name": "import-refresh-1",
+        "exitCode": 0,
+        "seconds": 18.57
+      },
+      {
+        "name": "protocol-1",
+        "exitCode": 0,
+        "seconds": 2.24
+      },
+      {
+        "name": "projects-1",
+        "exitCode": 0,
+        "seconds": 0.9
+      },
+      {
+        "name": "tree-1",
+        "exitCode": 0,
+        "seconds": 0.32
+      },
+      {
+        "name": "advanced-1.25",
+        "exitCode": 0,
+        "seconds": 1.63
+      },
+      {
+        "name": "import-refresh-1.25",
+        "exitCode": 0,
+        "seconds": 20.96
+      },
+      {
+        "name": "protocol-1.25",
+        "exitCode": 0,
+        "seconds": 2.32
+      },
+      {
+        "name": "projects-1.25",
+        "exitCode": 0,
+        "seconds": 0.84
+      },
+      {
+        "name": "tree-1.25",
+        "exitCode": 0,
+        "seconds": 0.34
+      },
+      {
+        "name": "advanced-1.5",
+        "exitCode": 0,
+        "seconds": 1.71
+      },
+      {
+        "name": "import-refresh-1.5",
+        "exitCode": 0,
+        "seconds": 23.06
+      },
+      {
+        "name": "protocol-1.5",
+        "exitCode": 0,
+        "seconds": 2.2
+      },
+      {
+        "name": "projects-1.5",
+        "exitCode": 0,
+        "seconds": 0.88
+      },
+      {
+        "name": "tree-1.5",
+        "exitCode": 0,
+        "seconds": 0.3
+      }
+    ],
+    "scope": "native workbench refactor",
+    "historicalBaseline": "../../backend-api-update/final/result.json",
+    "applicationSha256": "43e5306e0d5a029e39d0340c10983a547aed6a8ab444c0f5ce193981ba9fe4f5",
+    "sourcesUnchanged": true,
+    "applicationUnchanged": true,
+    "passed": true
+  },
+  "freshFrameworkReceipt": {
+    "passed": true,
+    "exitCode": 0,
+    "applicationSha256": "43e5306e0d5a029e39d0340c10983a547aed6a8ab444c0f5ce193981ba9fe4f5",
+    "sourcesUnchanged": true,
+    "businessRequestOnlyAfterExplicitSend": true,
+    "wire": [
+      {
+        "method": "GET",
+        "path": "/openapi.json",
+        "status": 200
+      },
+      {
+        "method": "GET",
+        "path": "/openapi.json",
+        "status": 200
+      },
+      {
+        "method": "GET",
+        "path": "/api/users/42",
+        "status": 200
+      }
+    ]
+  },
+  "currentExecutableHashes": {
+    "build/workflow-product/PortBridge.exe": "43e5306e0d5a029e39d0340c10983a547aed6a8ab444c0f5ce193981ba9fe4f5",
+    "build/workflow-product/test_backend_api.exe": "03ad1a4c39798529c0deecec97eccfb6196f0875be0693e67f3e1285d08e1f17"
+  },
+  "receiptHashes": {
+    "docs/validation/backend-api-workbench/final-03/result.json": "75fd4b0bf59b351f310889d531b20b3d5e5abc7410668076a499318405861f8d",
+    "docs/validation/backend-api-workbench/final-03/source-hashes.json": "cf521d4f60966879038614578c4d1c7eb08603c2e78c1dec6a2b53ff7db5882d",
+    "docs/validation/backend-api-workbench/final-03/ctest-all-driver.txt": "79b185af45f4fbf538e58d6c18a1b21f473b2b5124e2dd90b7cdad19a213683f",
+    "docs/validation/backend-api-workbench/final-03/test-reports/backend_api.txt": "49248ee63e8cbd1ec12402c2708e55be2d2e13f080277b8175597ed294366d46",
+    "docs/validation/backend-api-workbench/final/result.json": "01d7b91f599c424be8480d1be026364fdc8d0701fc8bd67cf3f9c6afa2cf239c",
+    "docs/validation/backend-api-workbench/final-03/native-1/import-refresh-results.txt": "2ab748513f7bf65a8f3dfd720df48d02c001a91183891106ec0139928a02d32f",
+    "docs/validation/backend-api-workbench/final-03/native-1/protocol-results.txt": "41f051cb1b434fbe7b9eea84f474e7e98009b598c99a83d83f33670b6ba3cf65",
+    "docs/validation/backend-api-workbench/final-03/native-1/project-results.txt": "c9b340b351a5808f0677db54044ec8d708bd055af671f4862514ed2a39e7348f",
+    "docs/validation/backend-api-workbench/final-03/native-1/tree-results.txt": "d1be9abce654035f3fd2622ec0fd52599efd20a4c0800ba9d444fba8a83df7ad",
+    "docs/validation/backend-api-workbench/final-03/native-1/advanced-results.txt": "83c19eec7683a2ac221d0ff89b17921af50181a028c4b64ec4dc4c30812a01f1",
+    "docs/validation/backend-api-workbench/final-03/native-1.25/import-refresh-results.txt": "9af18d2d02e21ca3c0c1a58a5ed4b5e6c687a929932129d0f3241a0ff1d0c1f5",
+    "docs/validation/backend-api-workbench/final-03/native-1.25/protocol-results.txt": "faca2768a0e6d56ccd51f0019c66ce4365785d7ee2df8aded978f10d0cb11027",
+    "docs/validation/backend-api-workbench/final-03/native-1.25/project-results.txt": "6628f21e5f84962f06987bad20010f452b55cd40f7687e713bc4d64a7376c241",
+    "docs/validation/backend-api-workbench/final-03/native-1.25/tree-results.txt": "1118a796a525e978142ed04376c685a2d3bb612c057e0a65a476acbf12b9f890",
+    "docs/validation/backend-api-workbench/final-03/native-1.25/advanced-results.txt": "b3e90273563121b7db5ecb85490ccdd8a4557c99242a5fcafa183a10d3cfb939",
+    "docs/validation/backend-api-workbench/final-03/native-1.5/import-refresh-results.txt": "2d2da008cfd4e1c44aa6b49086cbb7ce70487bd90073bf6979f286e0a497f3f3",
+    "docs/validation/backend-api-workbench/final-03/native-1.5/protocol-results.txt": "6fc4efa94a710262f270429135f15dc855315ce99683408f38f9b67ae0657994",
+    "docs/validation/backend-api-workbench/final-03/native-1.5/project-results.txt": "11e0c16a0d1a983714aaf9069f971fe995c235669bd1f29d627733e083e4f505",
+    "docs/validation/backend-api-workbench/final-03/native-1.5/tree-results.txt": "190072af1e14d523442a09e511e4818663ae5879ba4a413d3b440d6e30ac1a5c",
+    "docs/validation/backend-api-workbench/final-03/native-1.5/advanced-results.txt": "4f79d67073163b65a3ab5406930ae7c4b58ec75fe3c63470bbec898ea58d1b26",
+    "docs/validation/backend-api-workbench/framework-fastapi/result.json": "faa2457bba1ef4f3a45e703acf118edeaac7cf4519edfec9295f6425dace7580",
+    "docs/validation/backend-api-workbench/framework-fastapi/results.txt": "bfd8f82d63d6a1793d34cbc970511afb939087c3dd2d9a26bd538ffeab4287e8",
+    "docs/validation/backend-api-workbench/framework-fastapi/wire-receipts.json": "dd21e8787eba4aa4097003603f522cd7e7e13870db5d09abb19366448e20a834",
+    "docs/validation/backend-api-workbench/build-10-result.json": "4a4ed148077fba87a388115f2a6d01d0f2e641267632128fdc31ac5423d3171f",
+    "docs/validation/backend-api-workbench/build-10-driver.txt": "4fa8ff6a344fcbd6d17f19647543022eb8ec73b0a2a0fa5ce5b90e43908028e8"
+  }
+}

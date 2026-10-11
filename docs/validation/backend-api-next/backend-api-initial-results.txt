@@ -1,0 +1,22 @@
+********* Start testing of BackendApiTest *********
+Config: Using QtTest library 6.8.3, Qt 6.8.3 (x86_64-little_endian-llp64 shared (dynamic) release build; by GCC 13.1.0), windows 11
+PASS   : BackendApiTest::initTestCase()
+PASS   : BackendApiTest::versionsReferencesAndSecretExamples()
+PASS   : BackendApiTest::swaggerAndServersAndOverrides()
+PASS   : BackendApiTest::importRoundtripAndRealSend()
+PASS   : BackendApiTest::discoveryGroupsCancellationAndContext()
+PASS   : BackendApiTest::fileDoesNotCancelOtherCommunication()
+PASS   : BackendApiTest::yamlMappingAndLimits()
+PASS   : BackendApiTest::mergePreservesLocalExecutionAndRuntime()
+PASS   : BackendApiTest::mergeConfirmationCancelAndContextFence()
+PASS   : BackendApiTest::requiredRequestBodyChecks()
+PASS   : BackendApiTest::recoverableFetchFailures()
+PASS   : BackendApiTest::credentialOriginIsolation()
+PASS   : BackendApiTest::realActivityOwnershipGuards()
+SKIP   : BackendApiTest::realFrameworkAcceptance() External framework URL not configured
+C:/Users/threeTeeth/workSpace/github/PortBridge/tests/test_backend_api.cpp(682) : failure location
+PASS   : BackendApiTest::nativeMergeFlowAndScreenshots()
+PASS   : BackendApiTest::nativeDialogFlowAndScreenshots()
+PASS   : BackendApiTest::cleanupTestCase()
+Totals: 16 passed, 0 failed, 1 skipped, 0 blacklisted, 5144ms
+********* Finished testing of BackendApiTest *********

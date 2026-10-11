@@ -1,0 +1,53 @@
+{
+  "id": "b75a30c1-b5c6-4ddd-af5a-254e8a97d2b0",
+  "ok": true,
+  "result": {
+    "runId": "run_567504a3704a",
+    "deliveryId": "delivery_faa16ccdcc5e",
+    "messages": [
+      {
+        "id": "msg_370394dd3719",
+        "run_id": "run_567504a3704a",
+        "delivery_contract": "current_delivery",
+        "from_handle": "term_dfa862c6-71dd-475b-948a-f8dd2066b08e",
+        "to_handle": "run:run_567504a3704a",
+        "subject": "Merge capture has same requested-size assertion outside ownership",
+        "body": "The owned workbench screenshot function now uses settled actual geometry with a 1024x768 minimum and distinct requested-context filenames. Read-only inspection also found nativeMergeFlowAndScreenshots in tests/test_backend_api.cpp:1062 still requires QCOMPARE(window.size(), size), so its scale1.5 expanded-policy capture may encounter the same Windows constraint. That file is outside this dispatch ownership; please route its analogous adaptation to its owner before central merge screenshot acceptance.",
+        "type": "escalation",
+        "priority": "normal",
+        "thread_id": null,
+        "payload": "{\"taskId\":\"task_98b4dfa90a1f\",\"dispatchId\":\"ctx_d807c4f16553\"}",
+        "created_at": "2026-10-10T18:37:41Z",
+        "delivered_at": null
+      },
+      {
+        "id": "msg_6dd18da42e5c",
+        "run_id": "run_567504a3704a",
+        "delivery_contract": "current_delivery",
+        "from_handle": "term_dfa862c6-71dd-475b-948a-f8dd2066b08e",
+        "to_handle": "run:run_567504a3704a",
+        "subject": "alive",
+        "body": "",
+        "type": "heartbeat",
+        "priority": "normal",
+        "thread_id": null,
+        "payload": "{\"taskId\":\"task_98b4dfa90a1f\",\"dispatchId\":\"ctx_d807c4f16553\",\"phase\":\"reviewing\"}",
+        "created_at": "2026-10-10T18:37:59Z",
+        "delivered_at": null
+      }
+    ],
+    "count": 2,
+    "replayed": false,
+    "acknowledged": "delivery_b3243f0a3e05",
+    "timedOut": false,
+    "cancelled": false,
+    "connectionLost": false,
+    "mutation": {
+      "requestId": "88cace8e-c20c-4699-a454-a0da95531e45",
+      "replayed": false
+    }
+  },
+  "_meta": {
+    "runtimeId": "275371c7-0724-40a7-8e1c-8d1af644b01c"
+  }
+}

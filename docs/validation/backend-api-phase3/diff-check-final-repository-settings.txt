@@ -1,0 +1,17 @@
+warning: in the working copy of 'CMakeLists.txt', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'README.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'THIRD_PARTY_NOTICES.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'cmake/RunQtTest.cmake', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'docs/project-factory/04-ui-design.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'scripts/deploy.ps1', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'src/protocol/workflow_protocol.cpp', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'src/session/recorder.cpp', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'src/ui/http_project_store.cpp', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'src/ui/http_project_store.hpp', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'src/ui/http_template_preview.hpp', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'src/ui/main_window.cpp', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'src/ui/protocol_debug_page.cpp', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'src/ui/protocol_debug_page.hpp', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'src/ui/protocol_debug_session.cpp', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'src/ui/protocol_debug_session.hpp', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'tests/test_session.cpp', LF will be replaced by CRLF the next time Git touches it

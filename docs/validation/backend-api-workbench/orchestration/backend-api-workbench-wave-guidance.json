@@ -1,0 +1,61 @@
+{
+  "id": "7b600230-89b8-4427-bf73-6f0e7fe03297",
+  "ok": true,
+  "result": {
+    "messages": [
+      {
+        "id": "msg_84c291f7a171",
+        "run_id": "run_567504a3704a",
+        "delivery_contract": "current_delivery",
+        "from_handle": "term_f0dbdbd3-b40f-4354-8f4b-054b076701c6",
+        "to_handle": "dispatch:ctx_160bf78551a7",
+        "subject": "Wave ownership and central build",
+        "body": "All three workers started in current checkout with disjoint ownership. Coordinator added http_request_library test target to CMake and owns central build/test; do not build shared targets concurrently. Native interface uses HttpRequestLibrary described in .pi/backend-api-workbench-coordination.md. Tree dispatch ctx_1a57eb82cb28; page ctx_9f682b6fb717; dialogs ctx_160bf78551a7. Send compile-ready/interface and needed test inclusion as status. Preserve user prior dirty sources and standalone WS behavior.",
+        "type": "status",
+        "priority": "normal",
+        "thread_id": "thread_1791644176987",
+        "payload": null,
+        "created_at": "2026-10-10T14:56:16Z",
+        "delivered_at": null
+      },
+      {
+        "id": "msg_76f1fd4da5af",
+        "run_id": "run_567504a3704a",
+        "delivery_contract": "current_delivery",
+        "from_handle": "term_f0dbdbd3-b40f-4354-8f4b-054b076701c6",
+        "to_handle": "dispatch:ctx_9f682b6fb717",
+        "subject": "Wave ownership and central build",
+        "body": "All three workers started in current checkout with disjoint ownership. Coordinator added http_request_library test target to CMake and owns central build/test; do not build shared targets concurrently. Native interface uses HttpRequestLibrary described in .pi/backend-api-workbench-coordination.md. Tree dispatch ctx_1a57eb82cb28; page ctx_9f682b6fb717; dialogs ctx_160bf78551a7. Send compile-ready/interface and needed test inclusion as status. Preserve user prior dirty sources and standalone WS behavior.",
+        "type": "status",
+        "priority": "normal",
+        "thread_id": "thread_1791644176987",
+        "payload": null,
+        "created_at": "2026-10-10T14:56:16Z",
+        "delivered_at": null
+      },
+      {
+        "id": "msg_eb964070766f",
+        "run_id": "run_567504a3704a",
+        "delivery_contract": "current_delivery",
+        "from_handle": "term_f0dbdbd3-b40f-4354-8f4b-054b076701c6",
+        "to_handle": "dispatch:ctx_1a57eb82cb28",
+        "subject": "Wave ownership and central build",
+        "body": "All three workers started in current checkout with disjoint ownership. Coordinator added http_request_library test target to CMake and owns central build/test; do not build shared targets concurrently. Native interface uses HttpRequestLibrary described in .pi/backend-api-workbench-coordination.md. Tree dispatch ctx_1a57eb82cb28; page ctx_9f682b6fb717; dialogs ctx_160bf78551a7. Send compile-ready/interface and needed test inclusion as status. Preserve user prior dirty sources and standalone WS behavior.",
+        "type": "status",
+        "priority": "normal",
+        "thread_id": "thread_1791644176987",
+        "payload": null,
+        "created_at": "2026-10-10T14:56:16Z",
+        "delivered_at": null
+      }
+    ],
+    "recipients": 3,
+    "mutation": {
+      "requestId": "7760e45d-70c2-46ae-a064-ea7a62baadf9",
+      "replayed": false
+    }
+  },
+  "_meta": {
+    "runtimeId": "275371c7-0724-40a7-8e1c-8d1af644b01c"
+  }
+}

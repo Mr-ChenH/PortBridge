@@ -1,0 +1,350 @@
+--- Result 1 ---
+Title: Network features reference | Chrome DevTools | Chrome for Developers
+Link: https://developer.chrome.com/docs/devtools/network/reference
+Age: July 16, 2024
+Snippet: Additionally, the panel also opens the Headers or Response tab and highlights the string that matched there, if any. To refresh search results, click refresh Refresh. To clear results, click block Clear. For more information on all the ways you can search in DevTools, see Search: Find text across all loaded resources.
+Content:
+![Kayce Basques](https://web.dev/images/authors/kaycebasques.jpg)
+
+![Sofia Emelianova](https://web.dev/images/authors/sofiayem.jpg)
+
+Sofia Emelianova
+
+Discover new ways to analyze how your page loads in this comprehensive reference of Chrome DevTools network analysis features.
+
+## Record network requests
+
+By default, DevTools records all network requests in the **Network** panel, so long as DevTools is open.
+
+![The Chrome DevTools Network panel interface.](https://developer.chrome.com/static/docs/devtools/network/reference/image/the-network-panel.png)
+
+### Stop recording network requests
+
+To stop recording requests:
+
+* Click **Stop recording network log** ![The button to stop recording the network log.](https://developer.chrome.com/static/docs/devtools/network/reference/image/stop-recording-network-af76ece09df03.png) on the **Network** panel. It turns grey to indicate that DevTools is no longer recording requests.
+* Press Command\> + E (Mac) or Control + E (Windows, Linux) while the **Network** panel is in focus.
+
+### Clear requests
+
+Click **Clear** ![The Clear network log button.](https://developer.chrome.com/static/docs/devtools/network/reference/image/clear-999a21260c1fe.svg) on the **Network** panel to clear all requests from the **Requests** table.
+
+![The location of the Clear button in the action bar.](https://developer.chrome.com/static/docs/devtools/network/reference/image/the-clear-button.png)
+
+### Save requests across page loads
+
+To save requests across page loads, check the **Preserve log** checkbox on the **Network** panel. DevTools saves all requests until you disable **Preserve log**.
+
+### Capture screenshots during page load
+
+Capture screenshots to analyze what users see as they wait for your page to load.
+
+To enable screenshots, open **Settings** ![The Network panel Settings gear icon.](https://developer.chrome.com/static/docs/devtools/network/reference/image/settings-33ea882ff7eba.svg) inside the **Network** panel and select **Capture screenshots**.
+
+Reload the page while the **Network** panel is in focus to capture screenshots.
+
+Once captured, you can interact with screenshots in the following ways:
+
+* Hover over a screenshot to view the point at which that screenshot was captured. A yellow line appears on the **Overview** timeline.
+* Click a screenshot's thumbnail to filter out any requests that occurred after the screenshot was captured.
+* Double-click a thumbnail to zoom in on it.
+
+![An example showing captured frames of the page loading.](https://developer.chrome.com/static/docs/devtools/network/reference/image/capture-screenshots-enabled.png)
+
+### Replay XHR request
+
+To replay an XHR request, do one of the following in the **Requests** table:
+
+* Select the request and press R.
+* Right-click the request and select **Replay XHR**.
+
+![Context menu option to replay an XHR request.](https://developer.chrome.com/static/docs/devtools/network/reference/image/selecting-replay-xhr.png)
+
+## Change loading behavior
+
+### Emulate a first-time visitor by disabling the browser cache
+
+To emulate how a first-time user experiences your site, check the **Disable cache** checkbox. DevTools disables the browser cache. This more accurately emulates a first-time user's experience, because requests are served from the browser cache on repeat visits.
+
+![The Disable Cache checkbox on the settings bar.](https://developer.chrome.com/static/docs/devtools/network/reference/image/the-disable-cache-checkbox.png)
+
+#### Disable the browser cache from the Network conditions drawer
+
+If you want to disable the cache while working in other DevTools panels, use the **Network conditions** drawer.
+
+1. Click the ![The Network conditions button in the drawer.](https://developer.chrome.com/static/docs/devtools/network/reference/image/network-conditions-6c77370194ed5.png) icon to open the **Network Conditions** drawer.
+2. Check or clear the **Disable cache** checkbox.
+
+### Manually clear the browser cache
+
+To manually clear the browser cache at any time, right-click anywhere in the **Requests** table and select **Clear browser cache**.
+
+![Context menu option to clear the browser cache.](https://developer.chrome.com/static/docs/devtools/network/reference/image/selecting-clear-browser-cache.png)
+
+### Emulate offline
+
+There's a new class of web apps, called [Progressive Web Apps](https://web.dev/progressive-web-apps), which can function offline with the help of [service workers](https://developers.google.com/web/fundamentals/getting-started/primers/service-workers). When you're building this type of app, it's useful to be able to quickly simulate a device that has no data connection.
+
+To simulate a completely offline network experience, select **Offline** from the **Network throttling** drop-down menu next to the **Disable cache** checkbox.
+
+![Offline selected from the drop-down menu.](https://developer.chrome.com/static/docs/devtools/network/reference/image/offline-selected-the-drop.png)
+
+DevTools displays a warning icon next to th
+
+--- Result 2 ---
+Title: Inspect network activity | Chrome DevTools | Chrome for Developers
+Link: https://developer.chrome.com/docs/devtools/network
+Age: October 14, 2024
+Snippet: <strong>Click the Preview tab to view a basic HTML rendering</strong>. This tab is helpful when an API returns an error code in HTML and it&#x27;s easier to read the rendered HTML than the HTML source code, or when inspecting images. Click the Response tab to view the HTML source code.
+Content:
+![Kayce Basques](https://web.dev/images/authors/kaycebasques.jpg?hl=pt-br)
+
+Este é um tutorial prático de alguns dos recursos do DevTools mais usados relacionados à inspeção da atividade de rede de uma página.
+
+Consulte [Referência de rede](https://developer.chrome.com/docs/devtools/network/reference?hl=pt-br) se preferir navegar pelos recursos.
+
+Leia ou assista a versão em vídeo deste tutorial:
+
+## Quando usar o painel Network
+
+Em geral, use o painel **Rede** quando precisar garantir que os recursos estão sendo baixados ou enviados conforme o esperado. Os casos de uso mais comuns do painel **Rede** são:
+
+* Verificar se os recursos estão sendo enviados ou baixados.
+* Inspeção das propriedades de um recurso individual, como cabeçalhos HTTP, conteúdo, tamanho e assim por diante.
+
+Se você estiver procurando maneiras de melhorar o desempenho de carregamento da página, _não_ comece com o painel **Rede**. Há muitos tipos de problemas de desempenho de carregamento que não estão relacionados à atividade de rede. Comece com o painel do Lighthouse, porque ele oferece sugestões específicas sobre como melhorar sua página. Consulte [Otimizar a velocidade do site](https://developer.chrome.com/docs/devtools/lighthouse?hl=pt-br).
+
+## Abra o painel Network
+
+Para aproveitar ao máximo este tutorial, abra a demonstração e teste os recursos na página.
+
+1. Abra a [demonstração de introdução](https://chrome.dev/devtools-network-activity/getstarted.html).
+ 
+ ![O site de demonstração.](https://developer.chrome.com/static/docs/devtools/network/image/the-demo.png?hl=pt-br)
+ 
+ Talvez você prefira mover a demonstração para uma janela separada.
+ 
+ ![A demonstração em uma janela e este tutorial em outra.](https://developer.chrome.com/static/docs/devtools/network/image/dual-windows.png?hl=pt-br)
+ 
+2. [Abra o DevTools](https://developer.chrome.com/docs/devtools/open?hl=pt-br) pressionando Control+Shift+J ou Command+Option+J (Mac). O painel **Console** é aberto.
+ 
+ ![O painel &quot;Console&quot; nas DevTools.](https://developer.chrome.com/static/docs/devtools/network/image/the-console.png?hl=pt-br)
+ 
+ Talvez você prefira [encaixar o DevTools na parte de baixo da janela](https://developer.chrome.com/docs/devtools/customize?hl=pt-br#placement).
+ 
+ ![DevTools ancorado na parte de baixo da janela.](https://developer.chrome.com/static/docs/devtools/network/image/console-docked-bottom.png?hl=pt-br)
+ 
+3. Clique na guia **Rede**. O painel **Rede** é aberto.
+ 
+ ![Painel Network das DevTools fixado na parte de baixo da janela.](https://developer.chrome.com/static/docs/devtools/network/image/network-docked-bottom.png?hl=pt-br)
+ 
+
+No momento, o painel **Rede** está vazio. Isso acontece porque o DevTools só registra a atividade de rede enquanto está aberto, e nenhuma atividade de rede ocorreu desde que você abriu o DevTools.
+
+## Registrar atividade de rede
+
+Para ver a atividade de rede causada por uma página:
+
+1. Atualize a página. O painel **Rede** registra toda a atividade de rede no **Registro de rede**.
+ 
+ ![O registro de rede com cinco solicitações.](https://developer.chrome.com/static/docs/devtools/network/image/the-network-log.png?hl=pt-br)
+ 
+ Cada linha do **Registro de rede** representa um recurso. Por padrão, os recursos são listados em ordem cronológica. O recurso principal geralmente é o documento HTML principal. O recurso na parte de baixo é o que foi solicitado por último.
+ 
+ Cada coluna representa informações sobre um recurso. As colunas padrão são:
+ 
+ * **Status**: o código de resposta HTTP.
+ * **Tipo**: o tipo de recurso.
+ * **Iniciador**: o que causou a solicitação de um recurso. Ao clicar em um link na coluna "Iniciador", você acessa o código-fonte que causou a solicitação.
+ * **Tamanho**: quantidade de recursos transferidos pela rede.
+ * **Tempo**: quanto tempo levou a solicitação.
+2. Enquanto o DevTools estiver aberto, ele vai registrar a atividade de rede no **Registro de rede**. Para demonstrar isso, primeiro observe a parte de baixo do **registro de rede** e anote a última atividade.
+ 
+3. Agora, clique no botão **Receber dados** na demonstração.
+ 
+4. Confira a parte de baixo do **Registro de rede** novamente. Há um novo recurso chamado `getstarted.json`. Clicar no botão **Receber dados** fez com que a página solicitasse esse arquivo.
+ 
+ ![Um novo recurso no registro de rede.](https://developer.chrome.com/static/docs/devtools/network/image/new-resource-in-log.png?hl=pt-br)
+ 
+
+## Mostrar mais informações
+
+As colunas do **Registro de rede** são configuráveis. Você pode ocultar as colunas que não está usando. Há também muitas colunas ocultas por padrão que podem ser úteis.
+
+1. Clique com o botão direito do mouse no cabeçalho da tabela **Registro de rede** e selecione **Domínio**. O domínio de cada recurso agora é mostrado.
+ 
+ ![Ativando a coluna &quot;Domínio&quot;.](https://developer.chrome.com/static/docs/devtools/network/image/enabling-domain-column.png?hl=pt-br)
+ 
+
+## Simular uma conexão de rede mais lenta
+
+A conexão de rede do c
+
+--- Result 3 ---
+Title: Network panel: Analyze network load and resources | Chrome DevTools | Chrome for Developers
+Link: https://developer.chrome.com/docs/devtools/network/overview
+Age: July 26, 2024
+Snippet: Preview: A basic rendering of the HTML. Response: The HTML source code of the request.
+Content:
+![Dale St. Marthe](https://web.dev/images/authors/dalestmarthe.jpg?hl=ja)
+
+Dale St. Marthe
+
+**ネットワーク** パネルを使用して、ページの読み込みを分析し、ネットワーク リソースを検証します。
+
+## 概要
+
+\[**ネットワーク**\] パネルでは、次の操作ができます。
+
+* [ネットワーク アクティビティを記録する](#activity)
+* [ネットワーク リクエストを調査する](#inspect)
+* [ネットワーク リクエストをフィルタリングして並べ替える](#filter)
+* [ネットワーク ヘッダーとレスポンスを検索する](#search)
+* [読み込み動作を変更](#loading)
+* [ネットワーク リクエストをブロックする](https://developer.chrome.com/docs/devtools/network-request-blocking?hl=ja)
+* [ネットワーク状態を変更する](https://developer.chrome.com/docs/devtools/device-mode/override-user-agent?hl=ja#open_the_network_conditions_panel)
+* [`prefetch` 投機ルールをデバッグする](https://developer.chrome.com/docs/devtools/application/debugging-speculation-rules?hl=ja#debug-prefetch-network)
+* [HTTP レスポンス ヘッダーをオーバーライドする](https://developer.chrome.com/docs/devtools/overrides?hl=ja#override-headers)
+* [ワイルドカード文字を使用して複数の URL のヘッダーをオーバーライドします。](https://developer.chrome.com/docs/devtools/overrides?hl=ja#edit-response-header-overrides)
+* [ネットワーク リクエスト データを保存してエクスポートする](#export)
+
+[ネットワーク アクティビティを検査する](https://developer.chrome.com/docs/devtools/network?hl=ja)では、**\[ネットワーク\]** パネルの最も一般的な機能について説明するチュートリアルをご覧いただけます。
+
+## \[ネットワーク\] パネルを開く
+
+\[**ネットワーク**\] パネルを開くには、[DevTools を開いて](https://developer.chrome.com/docs/devtools/open?hl=ja)、上部のアクションバーにある \[**ネットワーク**\] をクリックします。
+
+または、**コマンド メニュー**から \[**ネットワーク**\] パネルを開くには、次の手順を行います。
+
+1. [DevTools を開きます](https://developer.chrome.com/docs/devtools/open?hl=ja)。
+2. 次のいずれかのキーを押して、**コマンド メニュー**を開きます。
+3. macOS: Command+Shift+P
+4. Windows、Linux、ChromeOS: Control+Shift+P ![コマンド メニュー](https://developer.chrome.com/static/docs/devtools/network/overview/image/cmdm-network-panel.png?hl=ja)
+5. 「`Network`」と入力し、\[**ネットワーク パネルを表示**\] を選択して、Enter キーを押します。
+
+## ネットワーク アクティビティを記録する
+
+[DevTools を開く](https://developer.chrome.com/docs/devtools/open?hl=ja)と、DevTools が開いている限り、ネットワーク リクエストは \[**ネットワーク**\] パネルに自動的に記録されます。
+
+録画に加えて、次の操作を行うことができます。
+
+* [ネットワーク リクエストの記録を停止](https://developer.chrome.com/docs/devtools/network/reference?hl=ja#stop-recording)します。
+* \[**Requests**\] テーブルから[すべてのリクエストをクリア](https://developer.chrome.com/docs/devtools/network/reference?hl=ja#clear)します。
+* [ページ読み込み間でリクエストを保存します](https://developer.chrome.com/docs/devtools/network/reference?hl=ja#preserve-log)。
+* [オフライン エクスペリエンスをエミュレートする](https://developer.chrome.com/docs/devtools/network/reference?hl=ja#offline)。
+* [ネットワーク接続が遅い状態をシミュレートする](https://developer.chrome.com/docs/devtools/network?hl=ja#throttle)。
+
+## ネットワーク リクエストを調べる
+
+すべてのネットワーク リクエストは、パネルの中央にある \[**リクエスト**\] テーブルに記録されます。
+
+デフォルトで表示される列と追加できる列の詳細については、[リクエストのログを表示する](https://developer.chrome.com/docs/devtools/network/reference?hl=ja#requests)をご覧ください。
+
+リクエストの名前をクリックすると、リクエストに関する追加情報を含むタブが表示されます。
+
+* [**ヘッダー**](https://developer.chrome.com/docs/devtools/network/reference?hl=ja#headers): 選択したリクエストの HTTP ヘッダー。
+* [**ペイロード**](https://developer.chrome.com/docs/devtools/network/reference?hl=ja#payload): リクエストのクエリ文字列パラメータとフォームデータ。
+* [**プレビュー**](https://developer.chrome.com/docs/devtools/network/reference?hl=ja#preview): HTML の基本的なレンダリング。
+* [**Response**](https://developer.chrome.com/docs/devtools/network/reference?hl=ja#response): リクエストの HTML ソースコード。
+* [**Initiator**](https://developer.chrome.com/docs/devtools/network/reference?hl=ja#initiators-dependencies): リクエストの原因。
+* [**タイミング**](https://developer.chrome.com/docs/devtools/network/reference?hl=ja#timing): 選択したリクエストのネットワーク アクティビティの内訳。
+* [**Cookie**](https://developer.chrome.com/docs/devtools/network/reference?hl=ja#cookies): リクエストとそのレスポンスの Cookie。
+* [**デバイスにバインドされたセッション**](https://developer.chrome.com/docs/devtools/network/reference?hl=ja#dbsc): アクティブなデバイスにバインドされたセッションの遅延と更新のステータス。
+
+## ネットワーク リクエストをフィルタリングして並べ替える
+
+\[**ネットワーク**\] パネルでは、\[**リクエスト**\] テーブルのリクエストを次の 2 つの方法で並べ替えることができます。
+
+* [列で並べ替える](https://developer.chrome.com/docs/devtools/network/reference?hl=ja#sort-by-column)
+* \[[アクティビティのフェーズで並べ替え](https://developer.chrome.com/docs/devtools/network/reference?hl=ja#sort-by-activity)\] を選択します。
+
+\[**リクエスト**\] テーブルでリクエストをフィルタする方法はいくつかあります。
+
+* [プロパティでリクエストをフィルタする](https://developer.chrome.com/docs/devtools/network/reference?hl=ja#filter-by-property)
+* [リクエストを種類別にフィルタする](https://developer.chrome.com/docs/devtools/network/reference?hl=ja#filter-by-type)
+* [リクエストを時間でフィルタする](https://developer.chrome.com/docs/devtools/network/reference?hl=ja#filter-by-time)
+* [データの URL を非表示にする](https://developer.chrome.com/docs/devtools/network/reference?hl=ja#hide_data_urls)
+* [拡張機能の URL を表示しない](https://developer.chrome.com/docs/devtools/network/reference?hl=ja#hide-extension-urls)
+* [ブロックされたレスポンス Cookie が含まれるリクエストのみを表示する](https://developer.chrome.com/docs/devtools/network/reference?hl=ja#show-blocked-cookies)
+* [ブロック中のリクエストのみを表示する](https://developer.chrome.com/docs/devtools/network/reference?hl=ja#show-blocked)
+* [サードパーティのリクエストのみを表示する](https://developer.chrome.com/docs/devtools/network/reference?hl=ja#third-party)
+
+## ネットワーク ヘッダーとレスポンスを検索する
+
+すべてのリソースの HTTP ヘッダーとレスポンスで特定の文字列または正規表現を検索する方法については、[ネットワーク ヘッダーとレスポンスを検索する](https://developer.ch
+
+--- Result 4 ---
+Title: What's New In DevTools (Chrome 93) | Blog | Chrome for Developers
+Link: https://developer.chrome.com/blog/new-in-devtools-93
+Snippet: <strong>Open a JSON response in the Network panel, click on the {} icon to pretty-print it</strong>. ... Consider using the Chrome Canary, Dev, or Beta as your default development browser. These preview channels give you access to the latest DevTools features, let you test cutting-edge web platform APIs, and ...
+Content:
+![Jecelyn Yeen](https://web.dev/images/authors/jecelynyeen.jpg)
+
+## Editable CSS container queries in the Styles pane
+
+You can now view and edit [CSS container queries](https://web.dev/articles/new-responsive#responsive_to_the_container) in the **Styles** pane.
+
+Container queries provide a much more dynamic approach to responsive design. The `@container` at-rule works in a similar way to a media query with `@media`. However, instead of querying the viewport and user agent for information, `@container` queries the ancestor container that matches certain criteria.
+
+In the **Elements** panel, click on a DOM element with `@container` at-rule, DevTools now displays the `@container` information in the **Styles** pane. Click on it to edit the size. The **Styles** pane displays the corresponding container information too. Hover on it to highlight the container element on the page and check the container size. Click on it to select the container element.
+
+The container queries feature is experimental currently. Please turn on the `#enable-container-queries` flag under `chrome://flags` to test it.
+
+![Editable CSS container queries in the Styles pane](https://developer.chrome.com/static/blog/new-in-devtools-93/image/editable-css-container-qu-d41531fa762e6.png)
+
+Chromium issue: [1146422](https://crbug.com/1146422)
+
+## Web bundle preview in the Network panel
+
+[Web bundle](https://developer.chrome.com/docs/web-platform/web-bundles) is a file format for encapsulating one or more HTTP resources in a single file. You can now preview the web bundle content in the **Network** panel.
+
+The web bundle feature is experimental currently. Please enable `#enable-experimental-web-platform-features` flag under `chrome://flags` to test it.
+
+![web bundle preview](https://developer.chrome.com/static/blog/new-in-devtools-93/image/web-bundle-preview-ec618a9e0ee55.png)
+
+Chromium issue: [1182537](https://crbug.com/1182537)
+
+## Attribution Reporting API debugging
+
+Attribution Reporting API errors are now reported in the **Issues** tab.
+
+[Attribution Reporting](https://developer.chrome.com/docs/privacy-sandbox/attribution-reporting) is a new API to help you measure when a user action (such as an ad click or view) leads to a conversion, without using cross-site identifiers.
+
+![Attribution Reporting API errors in the Issues tab](https://developer.chrome.com/static/blog/new-in-devtools-93/image/attribution-reporting-api-5c7ad9d7f113d.png)
+
+Chromium issue: [1190735](https://crbug.com/1190735)
+
+## Better string handling in the Console
+
+New context menu in the **Console** allows you to copy any string in as content, JavaScript literal or JSON literal.
+
+![New context menu in the Console](https://developer.chrome.com/static/blog/new-in-devtools-93/image/new-context-menu-the-con-9fcfa8d6383fa.png)
+
+In Chrome 90, DevTools updated the **Console** to always [format string outputs as valid JSON literals](https://developer.chrome.com/blog/new-in-devtools-90#double-quotes). We received feedback from the developers that this change could be confusing, some feel that the amount of escaping is excessive and makes the output unreadable.
+
+The **Console** now formats string outputs as valid JavaScript literals, and furthermore provides you 3 copy string options. The **Copy as JavaScript literal** option will escape appropriate special characters and wrap the string in either single quotes, double quotes, or backticks depending on the string content. The **Copy string contents** instead copies the raw string contents (including new lines and other special characters) verbatim to the clipboard. Finally, **Copy as JSON literal** formats the string as a valid JSON literal and copies it to the clipboard.
+
+Chromium issue: [1208389](https://crbug.com/1208389)
+
+## Improved CORS debugging
+
+CORS-related TypeErrors in the **Console** are now linked to the Network panel and Issues tab.
+
+Click on the two new icons next to the CORS-related error message to view the network request, or understand the error message further and get potential solutions in the Issues tab.
+
+![Icons next to the CORS-related error message](https://developer.chrome.com/static/blog/new-in-devtools-93/image/icons-next-the-cors-rela-eb93d17e58b71.png)
+
+Chromium issue: [1213393](https://crbug.com/1213393)
+
+## Lighthouse 8.1
+
+The **Lighthouse** panel is now running Lighthouse 8.1.
+
+![Lighthouse](https://developer.chrome.com/static/blog/new-in-devtools-93/image/lighthouse-0ab28bf3caa7a.png)
+
+If your site exposes source maps to Lighthouse, look for the **View Treemap** button to see a breakdown of your shipped JavaScript, filterable by size and coverage on load.
+
+The report also includes a new metric filter (Refer to the **Show audits relevant to** filter in the screenshot). Pick a metric to focus on the opportunities and diagnostics most relevant to improving just that metric.
+
+The **Performance Category** had a number of scoring changes to align with other performance tools and to better reflect the state of
+

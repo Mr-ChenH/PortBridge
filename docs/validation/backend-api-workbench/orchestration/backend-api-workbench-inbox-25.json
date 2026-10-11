@@ -1,0 +1,38 @@
+{
+  "id": "662f0355-8d5f-46ff-a209-3d7b6b6c76e1",
+  "ok": true,
+  "result": {
+    "runId": "run_567504a3704a",
+    "deliveryId": "delivery_7def20ae522d",
+    "messages": [
+      {
+        "id": "msg_ab674cb1ad25",
+        "run_id": "run_567504a3704a",
+        "delivery_contract": "current_delivery",
+        "from_handle": "term_bfe729b1-3acb-42ae-b214-3d1ade7565e6",
+        "to_handle": "run:run_567504a3704a",
+        "subject": "Central receipts reviewed: R4 revalidated, tree/privacy pass",
+        "body": "Read build-independent-01 and raw tree-central-01, sequence-central-01, visibility-central-01 receipts/logs, all exit0 with no failures/skips. Sequence identity/original-environment regression directly revalidates R4; tree shared target reports13pass with2000-row populate/search/rebuild7/0/9ms and original1200ms checks, and both native privacy/clipboard regressions pass. Appended honest post-checkpoint revalidation to the review report while keeping original findings/evidence immutable; remaining backend-host and compact/scaled native evidence still pending, with no reviewer execution.",
+        "type": "status",
+        "priority": "normal",
+        "thread_id": null,
+        "payload": "{\"taskId\":\"task_125e29783e0c\",\"dispatchId\":\"ctx_76b39cb07fd6\"}",
+        "created_at": "2026-10-10T17:07:09Z",
+        "delivered_at": null
+      }
+    ],
+    "count": 1,
+    "replayed": false,
+    "acknowledged": null,
+    "timedOut": false,
+    "cancelled": false,
+    "connectionLost": false,
+    "mutation": {
+      "requestId": "2db5776f-b3ef-4e25-922e-ff1d610fbad9",
+      "replayed": false
+    }
+  },
+  "_meta": {
+    "runtimeId": "275371c7-0724-40a7-8e1c-8d1af644b01c"
+  }
+}

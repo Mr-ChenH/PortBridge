@@ -1,0 +1,10 @@
+{
+  "pid": 41696,
+  "command": [
+    "C:/Qt/Tools/Ninja/ninja.exe",
+    "-C",
+    "build/workflow-product",
+    "-j",
+    "4"
+  ]
+}

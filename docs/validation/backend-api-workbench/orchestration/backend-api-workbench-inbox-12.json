@@ -1,0 +1,98 @@
+{
+  "id": "754ed6c6-f58f-47c5-895a-5dccb4a237bf",
+  "ok": true,
+  "result": {
+    "runId": "run_567504a3704a",
+    "deliveryId": "delivery_8f2592229f98",
+    "messages": [
+      {
+        "id": "msg_1e6520bf1933",
+        "run_id": "run_567504a3704a",
+        "delivery_contract": "current_delivery",
+        "from_handle": "term_bfe729b1-3acb-42ae-b214-3d1ade7565e6",
+        "to_handle": "run:run_567504a3704a",
+        "subject": "Review validation needs central receipts",
+        "body": "Read design and all implementer reports; reviewing native sources now without compiling or executing shared targets. Central build-01 evidence exists but full native test/screenshot receipts are not yet visible; please send their paths when available and explicitly authorize any read-only focused executable run if wanted. I will distinguish source inspection from executed acceptance.",
+        "type": "escalation",
+        "priority": "normal",
+        "thread_id": null,
+        "payload": "{\"taskId\":\"task_125e29783e0c\",\"dispatchId\":\"ctx_76b39cb07fd6\"}",
+        "created_at": "2026-10-10T15:46:32Z",
+        "delivered_at": null
+      },
+      {
+        "id": "msg_511131d00ec8",
+        "run_id": "run_567504a3704a",
+        "delivery_contract": "current_delivery",
+        "from_handle": "term_bfe729b1-3acb-42ae-b214-3d1ade7565e6",
+        "to_handle": "run:run_567504a3704a",
+        "subject": "alive",
+        "body": "",
+        "type": "heartbeat",
+        "priority": "normal",
+        "thread_id": null,
+        "payload": "{\"taskId\":\"task_125e29783e0c\",\"dispatchId\":\"ctx_76b39cb07fd6\",\"phase\":\"reviewing\"}",
+        "created_at": "2026-10-10T15:47:54Z",
+        "delivered_at": null
+      },
+      {
+        "id": "msg_ceb70d59f96c",
+        "run_id": "run_567504a3704a",
+        "delivery_contract": "current_delivery",
+        "from_handle": "term_bfe729b1-3acb-42ae-b214-3d1ade7565e6",
+        "to_handle": "run:run_567504a3704a",
+        "subject": "Potential docs Ctrl+Enter bypass needs owner validation",
+        "body": "Source inspection found HTTP docs ShortcutOverride protection only applies when focused widget is a descendant of ProtocolDebugPage (protocol_debug_page.cpp:477-486), while MainWindow's shortcut route calls triggerSend() (main_window.cpp:1071) and triggerSend forcibly switches to debug (protocol_debug_page.cpp:3612-3615). Ctrl+Enter with focus on a MainWindow control outside the page while HTTP docs is displayed may therefore send the imported request; please route to owner B to validate/fix with a real MainWindow focused-navigation/theme regression. No product edits or runtime/build actions taken by reviewer; report will label this inferred until executable evidence exists.",
+        "type": "escalation",
+        "priority": "normal",
+        "thread_id": null,
+        "payload": "{\"taskId\":\"task_125e29783e0c\",\"dispatchId\":\"ctx_76b39cb07fd6\"}",
+        "created_at": "2026-10-10T15:48:12Z",
+        "delivered_at": null
+      },
+      {
+        "id": "msg_3dad06d7edf7",
+        "run_id": "run_567504a3704a",
+        "delivery_contract": "current_delivery",
+        "from_handle": "term_bfe729b1-3acb-42ae-b214-3d1ade7565e6",
+        "to_handle": "run:run_567504a3704a",
+        "subject": "Additional shortcut and sequence ownership gaps",
+        "body": "Source shows two Ctrl+K registrations with default WindowShortcut: MainWindow QAction at main_window.cpp:441 still focuses request URL, and new ProtocolDebugPage QShortcut at protocol_debug_page.cpp:892 focuses/restores the tree search; this is expected to cause ambiguous activation in the actual MainWindow and needs one owner/real-window regression. Sequence runs call the shared session through HttpSequenceRunner without populating operationContext, while Timeline::refresh includes every entry lacking a context (protocol_debug_page.cpp:324); consequently per-request history may show other requests' sequence responses and no original environment label. Please route these to owner B alongside the docs Ctrl+Enter bypass; I am continuing review and will separate inferred source traces from runtime facts.",
+        "type": "escalation",
+        "priority": "normal",
+        "thread_id": null,
+        "payload": "{\"taskId\":\"task_125e29783e0c\",\"dispatchId\":\"ctx_76b39cb07fd6\"}",
+        "created_at": "2026-10-10T15:48:51Z",
+        "delivered_at": null
+      },
+      {
+        "id": "msg_9d702bbb73de",
+        "run_id": "run_567504a3704a",
+        "delivery_contract": "current_delivery",
+        "from_handle": "term_da10c808-117e-4ba7-809a-940897838f3b",
+        "to_handle": "run:run_567504a3704a",
+        "subject": "alive",
+        "body": "",
+        "type": "heartbeat",
+        "priority": "normal",
+        "thread_id": null,
+        "payload": "{\"taskId\":\"task_40ccba5ea5ae\",\"dispatchId\":\"ctx_cda138e1ff13\",\"phase\":\"reviewing\"}",
+        "created_at": "2026-10-10T15:48:54Z",
+        "delivered_at": null
+      }
+    ],
+    "count": 5,
+    "replayed": false,
+    "acknowledged": null,
+    "timedOut": false,
+    "cancelled": false,
+    "connectionLost": false,
+    "mutation": {
+      "requestId": "72fb173f-86b8-4360-99c8-f68b9adb6b29",
+      "replayed": false
+    }
+  },
+  "_meta": {
+    "runtimeId": "275371c7-0724-40a7-8e1c-8d1af644b01c"
+  }
+}

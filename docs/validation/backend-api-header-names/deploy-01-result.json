@@ -1,0 +1,19 @@
+{
+  "state": "passed",
+  "label": "deploy-01",
+  "command": [
+    "powershell.exe",
+    "-NoProfile",
+    "-ExecutionPolicy",
+    "Bypass",
+    "-File",
+    "scripts/deploy.ps1",
+    "-BuildDirectory",
+    "build/workflow-product",
+    "-OutputDirectory",
+    "dist/PortBridge-backend-api-header-names-1"
+  ],
+  "log": "docs\\validation\\backend-api-header-names\\deploy-01-driver.txt",
+  "exitCode": 0,
+  "seconds": 41.64
+}

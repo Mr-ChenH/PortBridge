@@ -1,0 +1,30 @@
+********* Start testing of BackendApiTest *********
+Config: Using QtTest library 6.8.3, Qt 6.8.3 (x86_64-little_endian-llp64 shared (dynamic) release build; by GCC 13.1.0), windows 11
+PASS   : BackendApiTest::initTestCase()
+PASS   : BackendApiTest::versionsReferencesAndSecretExamples()
+PASS   : BackendApiTest::swaggerAndServersAndOverrides()
+PASS   : BackendApiTest::importRoundtripAndRealSend()
+PASS   : BackendApiTest::discoveryGroupsCancellationAndContext()
+PASS   : BackendApiTest::fileDoesNotCancelOtherCommunication()
+PASS   : BackendApiTest::externalRefsAndOpenapi32()
+PASS   : BackendApiTest::openapi32AndComplexSerialization()
+PASS   : BackendApiTest::yamlMappingAndLimits()
+PASS   : BackendApiTest::yamlFetchImportAndRealSend()
+QWARN  : BackendApiTest::mergePreservesLocalExecutionAndRuntime() This plugin does not support propagateSizeHints()
+PASS   : BackendApiTest::mergePreservesLocalExecutionAndRuntime()
+PASS   : BackendApiTest::mergeConfirmationCancelAndContextFence()
+PASS   : BackendApiTest::requiredRequestBodyChecks()
+PASS   : BackendApiTest::recoverableFetchFailures()
+PASS   : BackendApiTest::credentialOriginIsolation()
+QWARN  : BackendApiTest::realActivityOwnershipGuards() This plugin does not support propagateSizeHints()
+QWARN  : BackendApiTest::realActivityOwnershipGuards() This plugin does not support propagateSizeHints()
+PASS   : BackendApiTest::realActivityOwnershipGuards()
+SKIP   : BackendApiTest::realFrameworkAcceptance() External framework URL not configured
+C:/Users/threeTeeth/workSpace/github/PortBridge/tests/test_backend_api.cpp(865) : failure location
+QWARN  : BackendApiTest::nativeMergeFlowAndScreenshots() This plugin does not support propagateSizeHints()
+PASS   : BackendApiTest::nativeMergeFlowAndScreenshots()
+QWARN  : BackendApiTest::nativeDialogFlowAndScreenshots() This plugin does not support propagateSizeHints()
+PASS   : BackendApiTest::nativeDialogFlowAndScreenshots()
+PASS   : BackendApiTest::cleanupTestCase()
+Totals: 19 passed, 0 failed, 1 skipped, 0 blacklisted, 13689ms
+********* Finished testing of BackendApiTest *********

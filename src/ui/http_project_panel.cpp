@@ -2,6 +2,7 @@
 #include "http_auth_presentation.hpp"
 #include "http_browser_fingerprint.hpp"
 #include "http_configuration_dialog.hpp"
+#include <QAction>
 #include <QComboBox>
 #include <QHBoxLayout>
 #include <QInputDialog>
@@ -32,27 +33,64 @@ QLabel *label(const QString &text, const char *name = nullptr) {
 HttpProjectPanel::HttpProjectPanel(HttpProjectStore *store, QWidget *parent)
     : QWidget(parent), store_(store) {
     setObjectName("httpProjectPanel");
-    auto *layout = new QVBoxLayout(this);
+    auto *layout = new QHBoxLayout(this);
     layout->setContentsMargins(0, 0, 0, 0);
-    layout->setSpacing(7);
+    layout->setSpacing(8);
+    navigation_ = new QWidget(this);
+    navigation_->setObjectName("httpProjectNavigation");
+    auto *navigationLayout = new QVBoxLayout(navigation_);
+    navigationLayout->setContentsMargins(0, 0, 0, 0);
+    navigationLayout->setSpacing(6);
     auto *heading = new QHBoxLayout;
-    heading->addWidget(label(QStringLiteral("HTTP 项目")), 1);
+    projects_ = new QComboBox;
+    projects_->setObjectName("httpProjectChoice");
+    projects_->setAccessibleName(QStringLiteral("当前 HTTP 项目"));
+    heading->addWidget(projects_, 1);
     auto *management = new QToolButton;
-    management->setText(QStringLiteral("管理"));
+    management->setText(QStringLiteral("···"));
+    management->setAccessibleName(QStringLiteral("项目更多操作"));
+    management->setToolTip(QStringLiteral("项目来源、更新、设置、导入与导出"));
     management->setObjectName("httpProjectManage");
     management->setPopupMode(QToolButton::InstantPopup);
     auto *menu = new QMenu(management);
     management->setMenu(menu);
+    auto *categorize = menu->addAction(QStringLiteral("按后端标签整理分类…"));
+    categorize->setObjectName("httpBackendApiCategorize");
+    connect(categorize, &QAction::triggered, this, [this] {
+        if (categorizeRequested)
+            categorizeRequested();
+    });
+    menu->addSeparator();
     heading->addWidget(management);
-    layout->addLayout(heading);
-    auto *purpose = label(QStringLiteral("项目收纳接口请求，共享环境与认证。"), "httpProjectPurpose");
-    purpose->setProperty("muted", true);
-    layout->addWidget(purpose);
-    projects_ = new QComboBox;
-    projects_->setObjectName("httpProjectChoice");
-    layout->addWidget(projects_);
+    navigationLayout->addLayout(heading);
     auto *settings = button(QStringLiteral("项目设置"), "httpProjectSettings");
-    layout->addWidget(settings);
+    settings->setParent(navigation_);
+    settings->hide();
+    auto *settingsAction = menu->addAction(QStringLiteral("项目设置…"));
+    settingsAction->setObjectName("httpProjectSettingsAction");
+    connect(settingsAction, &QAction::triggered, settings, &QPushButton::click);
+    auto addDefinitionAction = [this, menu](const QString &title, const char *name,
+                                            std::function<void()> *callback) {
+        auto *action = menu->addAction(title);
+        action->setObjectName(name);
+        connect(action, &QAction::triggered, this, [callback] {
+            if (*callback)
+                (*callback)();
+        });
+    };
+    addDefinitionAction(QStringLiteral("导入接口定义…"), "httpBackendApiImportAction",
+                        &sourceRequested);
+    addDefinitionAction(QStringLiteral("更新接口定义…"), "httpBackendApiRefresh", &updateRequested);
+    addDefinitionAction(QStringLiteral("定义来源 / 自动检查…"), "httpBackendApiSyncAction",
+                        &syncRequested);
+    // Sync dialog updates this existing status anchor while its menu remains reachable.
+    auto *syncStatus = button(QStringLiteral("定义来源 / 自动检查…"), "httpBackendApiSync");
+    syncStatus->setParent(navigation_);
+    syncStatus->hide();
+    connect(syncStatus, &QPushButton::clicked, this, [this] {
+        if (syncRequested)
+            syncRequested();
+    });
     auto *folderRow = new QHBoxLayout;
     folders_ = new QComboBox;
     folders_->setObjectName("httpFolderFilter");
@@ -61,20 +99,19 @@ HttpProjectPanel::HttpProjectPanel(HttpProjectStore *store, QWidget *parent)
     folderAdd->setToolTip(QStringLiteral("新建请求分类"));
     folderAdd->setFixedWidth(28);
     folderRow->addWidget(folderAdd);
-    layout->addLayout(folderRow);
-    auto *envHeading = new QHBoxLayout;
-    envHeading->addWidget(label(QStringLiteral("当前环境")), 1);
+    navigationLayout->addLayout(folderRow);
+    layout->addWidget(label(QStringLiteral("当前环境")));
     auto *configure = button(QStringLiteral("配置环境"), "httpEnvironmentConfigure");
-    envHeading->addWidget(configure);
-    layout->addLayout(envHeading);
     environments_ = new QComboBox;
     environments_->setObjectName("httpEnvironmentChoice");
     environments_->setToolTip(
         QStringLiteral("选择变量上下文。请求用{{base_url}}引用服务地址；切换不会发送或自动登录。"));
-    layout->addWidget(environments_);
+    layout->addWidget(environments_, 1);
+    layout->addWidget(configure);
     tokenStatus_ = label({}, "httpRuntimeStatus");
     tokenStatus_->setProperty("muted", true);
-    layout->addWidget(tokenStatus_);
+    tokenStatus_->hide();
+    tokenStatus_->setParent(this);
     auto gate = [this](bool discard = false) {
         return !beforeContextChange || beforeContextChange(discard);
     };
@@ -116,8 +153,8 @@ HttpProjectPanel::HttpProjectPanel(HttpProjectStore *store, QWidget *parent)
     });
     auto prompt = [this](const QString &title, const QString &initial = QString()) {
         bool ok = false;
-        const auto value =
-            QInputDialog::getText(this, title, QStringLiteral("名称"), QLineEdit::Normal, initial, &ok);
+        const auto value = QInputDialog::getText(this, title, QStringLiteral("名称"),
+                                                 QLineEdit::Normal, initial, &ok);
         return ok ? value.trimmed() : QString();
     };
     connect(folderAdd, &QPushButton::clicked, this, [this, gate, prompt] {
@@ -142,8 +179,9 @@ HttpProjectPanel::HttpProjectPanel(HttpProjectStore *store, QWidget *parent)
         const auto name =
             QInputDialog::getText(
                 this, QStringLiteral("新建HTTP项目"),
-                QStringLiteral("项目收纳一组接口请求，并共享环境、变量和公共认证。\n例如：订单服务、设"
-                               "备管理API。创建后配置环境地址。\n\n项目名称"),
+                QStringLiteral(
+                    "项目收纳一组接口请求，并共享环境、变量和公共认证。\n例如：订单服务、设"
+                    "备管理API。创建后配置环境地址。\n\n项目名称"),
                 QLineEdit::Normal, {}, &confirmed)
                 .trimmed();
         if (!confirmed || name.isEmpty())
@@ -156,14 +194,16 @@ HttpProjectPanel::HttpProjectPanel(HttpProjectStore *store, QWidget *parent)
                 contextChanged();
             editConfiguration(
                 0, nullptr,
-                QStringLiteral("项目已创建。保存会应用环境配置；取消只放弃本次配置，不删除新项目。"));
+                QStringLiteral(
+                    "项目已创建。保存会应用环境配置；取消只放弃本次配置，不删除新项目。"));
         }
     });
     action(QStringLiteral("重命名项目"), "httpProjectRename", [this] { editConfiguration(1); });
     action(QStringLiteral("删除项目"), "httpProjectRemove", [this, gate] {
-        if (!gate(true) || QMessageBox::question(
-                               this, QStringLiteral("删除项目"), QStringLiteral("删除项目及其请求？"),
-                               QMessageBox::Yes | QMessageBox::No, QMessageBox::No) != QMessageBox::Yes)
+        if (!gate(true) || QMessageBox::question(this, QStringLiteral("删除项目"),
+                                                 QStringLiteral("删除项目及其请求？"),
+                                                 QMessageBox::Yes | QMessageBox::No,
+                                                 QMessageBox::No) != QMessageBox::Yes)
             return;
         const auto id = store_->projectId();
         QString e;
@@ -212,7 +252,8 @@ HttpProjectPanel::HttpProjectPanel(HttpProjectStore *store, QWidget *parent)
                    if (contextChanged)
                        contextChanged();
                    editConfiguration(
-                       0, nullptr, QStringLiteral("环境副本已创建。取消只放弃本次修改，不删除副本。"));
+                       0, nullptr,
+                       QStringLiteral("环境副本已创建。取消只放弃本次修改，不删除副本。"));
                }
            });
     action(QStringLiteral("配置 / 重命名当前环境"), "httpEnvironmentRename",
@@ -316,15 +357,22 @@ void HttpProjectPanel::refresh() {
                      .section(QStringLiteral("（"), 0, 0)));
     const auto fingerprint = store_->environment().value("browserFingerprint").toObject();
     if (!fingerprint.isEmpty())
-        tokenStatus_->setText(tokenStatus_->text() + QStringLiteral("\n浏览器：%1 %2 · %3")
-                                                         .arg(fingerprint.value("browser").toString())
-                                                         .arg(fingerprint.value("major").toInt())
-                                                         .arg(fingerprint.value("enabled").toBool()
-                                                                  ? QStringLiteral("自动请求头")
-                                                                  : QStringLiteral("仅变量")));
+        tokenStatus_->setText(tokenStatus_->text() +
+                              QStringLiteral("\n浏览器：%1 %2 · %3")
+                                  .arg(fingerprint.value("browser").toString())
+                                  .arg(fingerprint.value("major").toInt())
+                                  .arg(fingerprint.value("enabled").toBool()
+                                           ? QStringLiteral("自动请求头")
+                                           : QStringLiteral("仅变量")));
+    environments_->setToolTip(
+        QStringLiteral("当前环境：%1\n%2\n切换不会发送或自动登录。")
+            .arg(store_->environment().value("name").toString(), tokenStatus_->text()));
     updating_ = false;
 }
-void HttpProjectPanel::setActive(bool active) { setEnabled(!active); }
+void HttpProjectPanel::setActive(bool active) {
+    setEnabled(!active);
+    navigation_->setEnabled(!active);
+}
 QString HttpProjectPanel::folderFilter() const {
     return folders_ && folders_->count() ? folders_->currentData().toString() : "*";
 }

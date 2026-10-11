@@ -1,0 +1,28 @@
+********* Start testing of BackendApiTest *********
+Config: Using QtTest library 6.8.3, Qt 6.8.3 (x86_64-little_endian-llp64 shared (dynamic) release build; by GCC 13.1.0), windows 11
+PASS   : BackendApiTest::initTestCase()
+QWARN  : BackendApiTest::importedFoldersAndGroupedLibrary() This plugin does not support propagateSizeHints()
+QWARN  : BackendApiTest::importedFoldersAndGroupedLibrary() This plugin does not support propagateSizeHints()
+PASS   : BackendApiTest::importedFoldersAndGroupedLibrary()
+QWARN  : BackendApiTest::legacyCategoriesRepairIsAtomic() This plugin does not support propagateSizeHints()
+QWARN  : BackendApiTest::legacyCategoriesRepairIsAtomic() This plugin does not support propagateSizeHints()
+PASS   : BackendApiTest::legacyCategoriesRepairIsAtomic()
+PASS   : BackendApiTest::updateSnapshotReportsRetentionAccurately()
+PASS   : BackendApiTest::directUpdatePreservesExecutionAndToken()
+PASS   : BackendApiTest::fileUpdateWithNoRemainingOperations()
+QWARN  : BackendApiTest::nativeMergeFlowAndScreenshots() This plugin does not support propagateSizeHints()
+PASS   : BackendApiTest::nativeMergeFlowAndScreenshots()
+PASS   : BackendApiTest::plainImportValidationRemainsAtomic()
+QINFO  : BackendApiTest::largeDefinitionResponsiveImport() large stage fixture ready 5554794
+QINFO  : BackendApiTest::largeDefinitionResponsiveImport() large stage fetch
+QINFO  : BackendApiTest::largeDefinitionResponsiveImport() large stage preview
+QINFO  : BackendApiTest::largeDefinitionResponsiveImport() large stage selected 2
+QINFO  : BackendApiTest::largeDefinitionResponsiveImport() large stage preparing 4
+QINFO  : BackendApiTest::largeDefinitionResponsiveImport() large stage submit
+QINFO  : BackendApiTest::largeDefinitionResponsiveImport() large stage submitted true "" submit ms 325
+QINFO  : BackendApiTest::largeDefinitionResponsiveImport() large import bytes 5554794 select ms 2 settings ms 4 max GUI heartbeat gap ms 328 stage "prepare-and-submit" submit ms 325 ticks 50
+QINFO  : BackendApiTest::largeDefinitionResponsiveImport() large update requests 512 max GUI heartbeat gap ms 711 stage "update-prepare-confirm-commit"
+PASS   : BackendApiTest::largeDefinitionResponsiveImport()
+PASS   : BackendApiTest::cleanupTestCase()
+Totals: 10 passed, 0 failed, 0 skipped, 0 blacklisted, 7018ms
+********* Finished testing of BackendApiTest *********

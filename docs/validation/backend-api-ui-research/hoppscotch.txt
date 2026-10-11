@@ -1,0 +1,259 @@
+--- Result 1 ---
+Title: Response handling - Hoppscotch Documentation
+Link: https://docs.hoppscotch.io/documentation/getting-started/rest/response-handling
+Age: April 11, 2026
+Snippet: You can create multiple examples ... as an example in Hoppscotch, follow these steps: <strong>Navigate to the right-sidebar and select the collection with your request.</strong>...
+Content:
+1. Getting started
+2. RESTful API
+
+Inspect API responses in Hoppscotch including HTTP status codes, JSON/HTML/XML response bodies, headers, cookies, and response time metrics.
+
+A REST API response is the data returned by the API after an application makes an HTTP request. It typically includes an HTTP status code indicating the result of the request, a response body that contains the requested data, and headers that provide metadata. The response may also include cookies set by the server. Hoppscotch uplifts this experience by providing an intuitive interface for analyzing responses, making it easier for you to visualize and interact with API data effectively.
+
+## **Response Body**
+
+Depending on the content type of the response, Hoppscotch automatically presents the data in the appropriate format:
+
+* **JSON:** Formats the response in a structured JSON format for easy readability.
+* **HTML:** Renders the response as HTML for visual representation and structured content as a web page.
+* **XML:** Shows the response in XML format for compatibility with XML-based APIs.
+* **Image:** Displays image responses directly in the interface.
+
+* JSON
+ 
+* HTML
+ 
+* XML
+ 
+* Image
+ 
+
+### Raw Response
+
+The **Raw** response tab in Hoppscotch presents the unprocessed response body, allowing you to view the exact data returned by the API without any formatting which can be particularly used for debugging or when you need to inspect the original response directly.
+
+## Response Headers
+
+Response **Headers** give you important information about the API response that goes beyond just the data itself. They include information such as the content type, which indicates the format of the response (e.g., `application/json` or `text/html`), caching directives that control how the response can be stored and reused, security settings like CORS (Cross-Origin Resource Sharing) that help manage access, and various server-related information, like the server type and version.
+
+## Test Results
+
+The **Test Results** section displays the outcomes of any assertions made on the API response, allowing you to verify key aspects such as status codes, response times, and the presence of expected data.
+
+## Save a response as an Example
+
+In Hoppscotch, an example connects a specific request with its response, providing a complete view of how an API behaves. Each example includes the essential request details alongside the response information. You can create multiple examples for a single request, which is valuable for illustrating how the same endpoint might respond differently under various conditions. **To save a response as an example in Hoppscotch, follow these steps:**
+
+* Navigate to the right-sidebar and select the collection with your request.
+* Choose the request and hit **“Send.”**
+* In the response section, click the **“Save as Example”** icon.
+* The example will be stored in the request’s history in the collection for easy retrieval and reference later.
+* Click on the example and select **“Try”** to open it as a request in a new tab.
+
+You can easily `Edit` the response details using the menu icon, `Save` any changes made to the examples, and `Duplicate` them to generate various iterations. **Using examples for API mocking:** Saved examples can be used to create [mock servers](https://docs.hoppscotch.io/documentation/features/mock) in Hoppscotch. When you create a mock server from a collection, each saved example automatically becomes a mock route with the exact response you captured. This lets you quickly convert real API behavior into mock endpoints for testing, prototyping, or development without a backend.
+
+## Filter Response Body
+
+To extract specific data points from the response body, you can apply filters using [jq](https://jqlang.github.io/jq/) syntax. jq is a powerful and flexible command-line JSON processor that allows you to slice, filter, map, and transform JSON data with ease.
+
+## **Download Response**
+
+You can download the response in various formats (JSON, XML, etc.) for offline analysis or record-keeping. Click the **“Download”** button and choose the format you wish to save.
+
+## **Copy Response**
+
+To copy the entire response to the clipboard, simply click the **“Copy”** button.
+
+## **Generate Data Schema**
+
+Using the **“More”** menu, you can generate a structured representation of the response data tailored to specific programming languages. You can **download the file** or **copy the response** in languages like TypeScript, C#, Go, and others, making it simpler for you to incorporate API responses into your applications.
+
+--- Result 2 ---
+Title: Collections - Hoppscotch Documentation
+Link: https://docs.hoppscotch.io/documentation/features/collections
+Age: April 11, 2026
+Snippet: To edit a collection, click on the “Edit” button on the collection’s options. To add a request to a collection, click on the “New request” button on the collection’s options to save the current request to the collection.
+Content:
+1. Features
+
+Create, organize, and share API request collections in Hoppscotch. Import and export collections from Postman, OpenAPI, and other formats.
+
+Hoppscotch helps you to organize your API requests with collections. You can create collections and add requests to them to share with your team or to use later. You can also import and export collections from Hoppscotch, OpenAPI, and Postman. You can access the collections by clicking the “**Collections**” icon on the side panel.
+
+## Creating a new collection
+
+To create a new collection, click on the “**Add new**” button on the collections section and enter the name of the collection. You can also create a sub-collection by clicking on the “**Add new**” button on the desired collection and entering the name of the sub-collection.
+
+## Save requests to collections
+
+To add a new request to your collection, you can click on the “**Save**” button on the request page and select the collection you want to add it to. Click on the drop-down menu next to the save button and click on “**Save as**” to save the request to a new location.
+
+## Organizing collections
+
+You can organize your collections by dragging and dropping them to the desired location. You can also create sub-collections by dragging and dropping a collection into another collection.
+
+### Editing collections
+
+To edit a collection, click on the “**Edit**” button on the collection’s options.
+
+### Adding requests to collections
+
+To add a request to a collection, click on the “**New request**” button on the collection’s options to save the current request to the collection.
+
+## Duplicating collections
+
+To duplicate a collection, click on the **“Duplicate”** button on the collection’s options.
+
+## Deleting collections
+
+To delete a collection, click on the “**Delete**” button on the collection’s options.
+
+## Importing and exporting collections
+
+You can import and export collections from Hoppscotch, OpenAPI, and Postman.
+
+### Importing collections
+
+To import a collection, click on the “**Import**” button in the collections section and select the collection type you want to import.
+
+### Exporting collections
+
+To export a collection, click on the “**Export**” button on the collection’s options and select the collection type you want to export.
+
+## Collection Properties
+
+Collection properties enable you to define settings that universally apply to all requests within the collection. At the collection level, you can configure:
+
+* Authorization
+* Headers
+* Variables
+
+Subfolders and individual requests within the collection inherit these properties by default and can override them when needed. To set collection properties:
+
+1. Right-click on a collection or a subfolder within a collection to open its properties.
+2. Specify the authorization, headers, and variables that all nested requests or folders should adhere to.
+3. If a subfolder should inherit the properties of a parent collection, specify the authorization as “inherit” and leave headers unchanged. Variables inherit automatically—override by redefining the same variable in the child.
+
+--- Result 3 ---
+Title: API Documentation - Hoppscotch Documentation
+Link: https://docs.hoppscotch.io/documentation/features/documentation
+Age: June 1, 2026
+Snippet: Update: Republish to reflect collection changes. Unpublish: Remove public access at any time. Share: Copy the documentation URL to distribute. The published view includes a sidebar for navigating endpoints, a version selector, and the environment indicator showing the associated base URL and variables.
+Content:
+1. Features
+
+Generate API documentation from your Hoppscotch collections with code samples, Markdown descriptions, and shareable public URLs for your team.
+
+When you build a collection in Hoppscotch, documentation is generated for you out of the box. It covers every endpoint with ready-to-use code samples across popular languages. Request information like HTTP method, URL, headers, auth configuration, payload format, and response examples are all captured automatically. Want to provide more context? Use Markdown to write descriptions for collections, folders, or requests, they’ll appear directly in your published docs, helping developers get up to speed faster.
+
+## What you can do
+
+* Generate API documentation from your Collections
+* Collaborate with your team to edit and refine content
+* Support for Markdown descriptions
+* Share documentation with your team or the world
+* Publish documentation to a public URL
+* Organize endpoints with folders and subfolders
+* Include example requests and responses
+* Code snippets for various languages and frameworks
+* Version your documentation to maintain multiple releases
+* Allow users to switch environments dynamically
+
+## Create documentation
+
+Descriptions make your documentation more useful by providing context beyond the raw request details. You can add descriptions at multiple levels — collections, folders, and individual requests — using Markdown syntax for formatting, links, images, and code blocks.
+
+1. **Select a Collection**: Choose the collection you want to document.
+2. **Write Documentation**: Navigate to Menu > Documentation.
+3. **Publish**: Get a shareable link to your documentation by publishing it.
+
+### Adding a description to a request
+
+1. Select the request you want to document.
+2. Navigate to the request’s description field.
+3. Add details about the endpoint’s purpose, expected parameters, or usage notes.
+4. Save to include it in the generated documentation.
+
+## Collaborative Editing
+
+Invite team members to your workspace to collaborate on documentation. Changes made to the collection are reflected in the documentation, keeping everything in sync.
+
+## Features
+
+### Real-time Updates
+
+Documentation updates automatically as you modify your collection. You need to publish changes to redeploy the documentation.
+
+### Code Snippets
+
+Automatically generated code snippets for various languages and frameworks help developers integrate with your API quickly.
+
+### Example Responses
+
+Display example responses to help users understand what to expect from your API endpoints. You can add multiple examples for different scenarios (e.g., success, error).
+
+### Markdown Support
+
+Use Markdown to add rich text descriptions, images, and links to your documentation, making it easy to read and understand.
+
+### Versioning
+
+Maintain multiple versions of your API documentation to support different releases and API iterations.
+
+1. **Create a Version**: When publishing your documentation, you can create a new version with a label (e.g., `v1.0`, `v2.0`).
+2. **Switch Versions**: Users viewing your documentation can switch between available versions using the version selector dropdown.
+
+Versioning helps you maintain backward compatibility documentation while showcasing new features in the latest release.
+
+### Environment Selector
+
+Each documentation version can be associated with a specific environment (e.g., Production, Staging, Development), allowing you to provide accurate base URLs and variables for that release.
+
+1. **Configure Environments**: Set up environments with their respective base URLs and variables in your workspace.
+2. **Select Environment per Version**: When publishing a documentation version, choose the environment to associate with it. Each version supports one environment.
+3. **Dynamic Base URLs**: The documentation automatically displays the correct base URLs and code snippets based on the environment linked to the selected version.
+
+This feature is particularly useful when your API is deployed across multiple environments, allowing you to publish separate documentation versions for each environment (e.g., `v1.0-prod`, `v1.0-staging`).
+
+## Publishing
+
+Publishing your documentation makes it accessible to anyone with the link, enabling developers worldwide to understand and integrate with your API. Once published, your documentation serves as a comprehensive guide for your collection, helping users explore endpoints and learn how to interact with your API. Published documentation automatically includes details for each request in your collection, complete with sample code snippets in multiple programming languages. When auto-sync is enabled, any updates you make to your collection are reflected in the documentation instantly, no need to republish after every change.
+
+### First-time Publishing
+
+When you publish a collection for the first time, Hoppscotch automatically creates the initial version for you. The documentation will be auto-synced with your collection, me
+
+--- Result 4 ---
+Title: Organizing requests - Hoppscotch Documentation
+Link: https://docs.hoppscotch.io/documentation/getting-started/rest/organizing-requests
+Age: July 25, 2026
+Snippet: You can organize your requests categorically for future reference or collaboration with your team using collections. You can <strong>create a new collection on Hoppscotch by clicking the collections icon on the sidebar and clicking the ”+ New” button</strong>.
+Content:
+1. Getting started
+2. RESTful API
+
+Save and organize API requests into collections in Hoppscotch for easy reuse, team collaboration, and structured project management.
+
+It is always best practice to organize your requests when you test multiple API endpoints. You can organize your requests categorically for future reference or collaboration with your team using collections. You can create a new collection on Hoppscotch by clicking the collections icon on the sidebar and clicking the ”**\+ New**” button. Let’s try making a collection for our [Pokemon API](https://github.com/PokeAPI/pokeapi) called `Pokemon API`.
+
+## Adding requests to a collection
+
+Now, let’s save our current query as `GET three Pokemon` and save it in our `Pokemon API` Collection.
+
+1. Click on the “**Save**” button.
+2. Give your request a name.
+3. Add it to your collection.
+
+Was this page helpful?
+
+[
+
+Request headers
+
+](https://docs.hoppscotch.io/documentation/getting-started/rest/request-headers)[
+
+Environment variables
+
+](https://docs.hoppscotch.io/documentation/getting-started/rest/environment-variables)
+

@@ -1,0 +1,1105 @@
+# Generate OpenAPI documents
+
+The [`Microsoft.AspNetCore.OpenApi`](https://www.nuget.org/packages/Microsoft.AspNetCore.OpenApi) package provides built-in support for OpenAPI document generation in ASP.NET Core. The package provides the following features:
+
+* Support for generating [OpenAPI version 3.1](https://spec.openapis.org/oas/v3.1.1.html) documents starting with.NET 10, and [OpenAPI version 3.2](https://spec.openapis.org/oas/v3.2.0.html) documents starting with.NET 11.
+* Support for [JSON Schema draft 2020-12](https://json-schema.org/specification-links#2020-12).
+* Support for generating OpenAPI documents at run time and accessing them via an endpoint on the app.
+* Support for "transformer" APIs that allow modifying the generated document.
+* Support for generating multiple OpenAPI documents from a single app.
+* Takes advantage of JSON schema support provided by [System.Text.Json](https://learn.microsoft.com/en-us/dotnet/api/system.text.json).
+* Compatible with native AoT.
+
+Starting in.NET 11, the default OpenAPI version for generated documents is 3.2. In.NET 10, the default is 3.1. To change the version, explicitly set the [OpenApiVersion](https://learn.microsoft.com/en-us/dotnet/api/microsoft.aspnetcore.openapi.openapioptions.openapiversion) property of the [OpenApiOptions](https://learn.microsoft.com/en-us/dotnet/api/microsoft.aspnetcore.openapi.openapioptions) in the `configureOptions` delegate parameter of [AddOpenApi](https://learn.microsoft.com/en-us/dotnet/api/microsoft.extensions.dependencyinjection.openapiservicecollectionextensions.addopenapi):
+
+```
+builder.Services.AddOpenApi(options =>
+{
+ // Specify the OpenAPI version to use
+ options.OpenApiVersion = Microsoft.OpenApi.OpenApiSpecVersion.OpenApi3_0;
+});
+```
+
+When generating the OpenAPI document at build time, the OpenAPI version can be selected by setting the `--openapi-version` in the `OpenApiGenerateDocumentsOptions` MSBuild item.
+
+```
+<!-- Configure build-time OpenAPI generation to produce an OpenAPI 3.1 document -->
+<OpenApiGenerateDocumentsOptions>--openapi-version OpenApi3_1</OpenApiGenerateDocumentsOptions>
+```
+
+## Package installation
+
+Install the [`Microsoft.AspNetCore.OpenApi` package](https://www.nuget.org/packages/Microsoft.AspNetCore.OpenApi):
+
+* [Visual Studio](#tabpanel_1_visual-studio)
+* [.NET CLI](#tabpanel_1_net-cli)
+
+Run the following command from the **Package Manager Console**:
+
+```
+Install-Package Microsoft.AspNetCore.OpenApi
+```
+
+## Configure OpenAPI document generation
+
+The following code:
+
+* Adds OpenAPI services using the [AddOpenApi](https://learn.microsoft.com/en-us/dotnet/api/microsoft.extensions.dependencyinjection.openapiservicecollectionextensions.addopenapi) extension method on the app builder's service collection.
+* Maps an endpoint for viewing the OpenAPI document in JSON format with the [MapOpenApi](https://learn.microsoft.com/en-us/dotnet/api/microsoft.aspnetcore.builder.openapiendpointroutebuilderextensions.mapopenapi) extension method on the app.
+
+```
+var builder = WebApplication.CreateBuilder();
+
+builder.Services.AddOpenApi();
+
+var app = builder.Build();
+
+if (app.Environment.IsDevelopment())
+{
+ app.MapOpenApi();
+}
+
+app.MapGet("/", () => "Hello world!");
+
+app.Run();
+```
+
+Launch the app and navigate to `https://localhost:{PORT}/openapi/v1.json` to view the generated OpenAPI document, where the `{PORT}` placeholder is the port.
+
+OpenAPI document generation applies the following behaviors:
+
+* Unknown HTTP methods are excluded from the generated document. For example, the `QUERY` method is an HTTP method that isn't yet recognized by the OpenAPI specification, so it's gracefully excluded from the generated document.
+* Numbers and dates are formatted using the invariant culture, so the generated document is consistent regardless of the server's culture settings.
+
+## Options to Customize OpenAPI document generation
+
+The following sections demonstrate how to customize OpenAPI document generation.
+
+### Generate OpenAPI document in YAML format
+
+The OpenAPI document can be generated in either JSON or YAML format. By default, the OpenAPI document is generated in JSON format. To generate the OpenAPI document in YAML format, specify the endpoint in the [MapOpenApi](https://learn.microsoft.com/en-us/dotnet/api/microsoft.aspnetcore.builder.openapiendpointroutebuilderextensions.mapopenapi) call with a "`.yaml`" or "`.yml`" suffix, as shown in the following example, where the `{documentName}` placeholder is the document name:
+
+```
+app.MapOpenApi("/openapi/{documentName}.yaml");
+```
+
+Generating OpenAPI documents in YAML format at build time isn't supported but planned for a future preview.
+
+### Customize the OpenAPI document name
+
+Each OpenAPI document in an app has a unique name. The default document name that is registered is `v1`:
+
+```
+builder.Services.AddOpenApi(); // Document name is v1
+```
+
+The document name can be modified by passing the name as a parameter to the [AddOpenApi](https://learn.microsoft.com/en-us/dotnet/api/microsoft.extensions.dependencyinjection.openapiservicecollectionextensions.addopenapi) call:
+
+```
+builder.Services.AddOpenApi("internal"); // Document name is internal
+```
+
+The document name surfaces in several places in the OpenAPI implementation.
+
+When fetching the generated OpenAPI document, the document name is provided as the `documentName` parameter argument in the request. The following requests resolve the `v1` and `internal` documents.
+
+```
+GET http://localhost:5000/openapi/v1.json
+GET http://localhost:5000/openapi/internal.json
+```
+
+### Customize the OpenAPI version of a generated document
+
+By default, OpenAPI document generation creates a document that is compliant with the OpenAPI specification. The following code demonstrates how to modify the default version of the OpenAPI document:
+
+```
+builder.Services.AddOpenApi(options =>
+{
+ options.OpenApiVersion = OpenApiSpecVersion.OpenApi3_0;
+});
+```
+
+### Customize the OpenAPI endpoint route
+
+By default, the OpenAPI endpoint registered via a call to [MapOpenApi](https://learn.microsoft.com/en-us/dotnet/api/microsoft.aspnetcore.builder.openapiendpointroutebuilderextensions.mapopenapi) exposes the document at the `/openapi/{documentName}.json` endpoint. The following code demonstrates how to customize the route at which the OpenAPI document is registered:
+
+```
+app.MapOpenApi("/openapi/{documentName}/openapi.json");
+```
+
+It's possible, but not recommended, to remove the `documentName` route parameter from the endpoint route. When the `documentName` route parameter is removed from the endpoint route, the framework attempts to resolve the document name from the query parameter. Not providing the `documentName` in either the route or query can result in unexpected behavior.
+
+### Customize the OpenAPI endpoint
+
+Because the OpenAPI document is served via a route handler endpoint, any customization that is available to standard minimal endpoints is available to the OpenAPI endpoint.
+
+#### Limit OpenAPI document access to authorized users
+
+The OpenAPI endpoint doesn't enable authorization checks by default. However, authorization checks can be applied to the OpenAPI document. In the following code, access to the OpenAPI document is limited to users with the `tester` role:
+
+```
+using Microsoft.AspNetCore.Authentication;
+using Microsoft.AspNetCore.Builder;
+using Microsoft.AspNetCore.OpenApi;
+using Microsoft.Extensions.DependencyInjection;
+using Microsoft.OpenApi.Models;
+
+var builder = WebApplication.CreateBuilder();
+
+builder.Services.AddAuthentication().AddJwtBearer();
+builder.Services.AddAuthorization(o =>
+{
+ o.AddPolicy("ApiTesterPolicy", b => b.RequireRole("tester"));
+});
+builder.Services.AddOpenApi();
+
+var app = builder.Build();
+
+app.MapOpenApi().RequireAuthorization("ApiTesterPolicy");
+
+app.MapGet("/", () => "Hello world!");
+
+app.Run();
+```
+
+#### Cache generated OpenAPI document
+
+The OpenAPI document is regenerated every time a request to the OpenAPI endpoint is sent. Regeneration enables transformers to incorporate dynamic app state into their operation. For example, regenerating a request with details of the HTTP context. When applicable, the OpenAPI document can be cached to avoid executing the document generation pipeline on each HTTP request.
+
+```
+using Microsoft.AspNetCore.Builder;
+using Microsoft.AspNetCore.OpenApi;
+using Microsoft.Extensions.DependencyInjection;
+using Microsoft.OpenApi.Models;
+
+var builder = WebApplication.CreateBuilder();
+
+builder.Services.AddOutputCache(options =>
+{
+ options.AddBasePolicy(policy => policy.Expire(TimeSpan.FromMinutes(10)));
+});
+builder.Services.AddOpenApi();
+
+var app = builder.Build();
+
+app.UseOutputCache();
+
+if (app.Environment.IsDevelopment())
+{
+ app.MapOpenApi().CacheOutput();
+}
+
+app.MapGet("/", () => "Hello world!");
+
+app.Run();
+```
+
+## Generate multiple OpenAPI documents
+
+In some scenarios, it's helpful to generate multiple OpenAPI documents with different content from a single ASP.NET Core API app. These scenarios include generating OpenAPI documentation for different:
+
+* Audiences, such as public and internal APIs.
+* Versions of an API.
+* Parts of an app, such as a frontend and backend API.
+
+To generate multiple OpenAPI documents, call the [AddOpenApi](https://learn.microsoft.com/en-us/dotnet/api/microsoft.extensions.dependencyinjection.openapiservicecollectionextensions.addopenapi) extension method once for each document, specifying a different document name in the first parameter each time.
+
+```
+builder.Services.AddOpenApi("v1");
+builder.Services.AddOpenApi("v2");
+```
+
+Each invocation of [AddOpenApi](https://learn.microsoft.com/en-us/dotnet/api/microsoft.extensions.dependencyinjection.openapiservicecollectionextensions.addopenapi) can specify its own set of options, so you can choose to use the same or different customizations for each OpenAPI document.
+
+The framework uses the [ShouldInclude](https://learn.microsoft.com/en-us/dotnet/api/microsoft.aspnetcore.openapi.openapioptions.shouldinclude#microsoft-aspnetcore-openapi-openapioptions-shouldinclude) delegate method of [OpenApiOptions](https://learn.microsoft.com/en-us/dotnet/api/microsoft.aspnetcore.openapi.openapioptions) to determine which endpoints to include in each document.
+
+For each document, the [ShouldInclude](https://learn.microsoft.com/en-us/dotnet/api/microsoft.aspnetcore.openapi.openapioptions.shouldinclude#microsoft-aspnetcore-openapi-openapioptions-shouldinclude) delegate method is called for each endpoint in the app, passing the [ApiDescription](https://learn.microsoft.com/en-us/dotnet/api/microsoft.aspnetcore.mvc.apiexplorer.apidescription) object for the endpoint. The method returns a boolean value indicating whether the endpoint should be included in the document. The [ApiDescription](https://learn.microsoft.com/en-us/dotnet/api/microsoft.aspnetcore.mvc.apiexplorer.apidescription) object:
+
+* Contains information about the endpoint, such as the HTTP method, route, and response types.
+* Metadata attached to the endpoint via attributes or extension methods.
+
+The default implementation of this delegate uses the [GroupName](https://learn.microsoft.com/en-us/dotnet/api/microsoft.aspnetcore.mvc.apiexplorer.apidescription.groupname#microsoft-aspnetcore-mvc-apiexplorer-apidescription-groupname) field of [ApiDescription](https://learn.microsoft.com/en-us/dotnet/api/microsoft.aspnetcore.mvc.apiexplorer.apidescription). The delegate is set on an endpoint using either the [WithGroupName](https://learn.microsoft.com/en-us/dotnet/api/microsoft.aspnetcore.builder.routingendpointconventionbuilderextensions.withgroupname) extension method or the [EndpointGroupNameAttribute](https://learn.microsoft.com/en-us/dotnet/api/microsoft.aspnetcore.routing.endpointgroupnameattribute) attribute. `WithGroupName` or the `EndpointGroupName` attribute determines which endpoints to include in the document. Any endpoint that hasn't been assigned a group name is included in all OpenAPI documents.
+
+```
+// Include endpoints without a group name or with a group name
+// that matches the document name
+ShouldInclude = (description) => description.GroupName == null || 
+ description.GroupName == DocumentName; 
+```
+
+You can customize the [ShouldInclude](https://learn.microsoft.com/en-us/dotnet/api/microsoft.aspnetcore.openapi.openapioptions.shouldinclude#microsoft-aspnetcore-openapi-openapioptions-shouldinclude) delegate method to include or exclude endpoints based on any criteria.
+
+## Generate OpenAPI documents at build time
+
+In typical web apps, OpenAPI documents are generated at runtime and served via an HTTP request to the app server.
+
+In some scenarios, it's helpful to generate the OpenAPI document during the app's build step. These scenarios include generating OpenAPI documentation that is:
+
+* Committed into source control.
+* Used for spec-based integration testing.
+* Served statically from the web server.
+
+To add support for generating OpenAPI documents at build time, install the [`Microsoft.Extensions.ApiDescription.Server` package](https://www.nuget.org/packages/Microsoft.Extensions.ApiDescription.Server):
+
+* [Visual Studio](#tabpanel_2_visual-studio)
+* [.NET CLI](#tabpanel_2_net-cli)
+
+Run the following command from the **Package Manager Console**:
+
+```
+Install-Package Microsoft.Extensions.ApiDescription.Server
+```
+
+Upon installation, this package:
+
+* Automatically generates the Open API documents associated with the app during build.
+* Populates the Open API documents in the app's output directory.
+
+If multiple documents are registered _**and**_ the document name is _**not**_ `v1`, the project name is post-fixed with the document name. Example: `{ProjectName}_{DocumentName}.json`. The `{ProjectName}` placeholder is the project name, and the `{DocumentName}` placeholder is the document name.
+
+* [Visual Studio Code](#tabpanel_3_visual-studio-code)
+* [.NET CLI](#tabpanel_3_netcore-cli)
+
+```
+dotnet build
+type obj\{ProjectName}.json
+```
+
+### View build-time OpenAPI logs (Terminal Logger)
+
+When `Microsoft.Extensions.ApiDescription.Server` runs the **GetDocument** step during `dotnet build`, progress messages aren't visible with the.NET Terminal Logger at default verbosity in.NET 8 or later. To surface these messages while building, use either of the following options with the `dotnet build` command.
+
+Set the Terminal Logger's verbosity with the `-tlp` option set to `v=d` (verbosity = detailed):
+
+```
+dotnet build -tlp:v=d
+```
+
+Disable the Terminal Logger and use legacy-style logs with the [`--tl` option](https://learn.microsoft.com/en-us/dotnet/core/tools/dotnet-build#options) set to `off`:
+
+```
+dotnet build --tl:off
+```
+
+### Customize build-time document generation
+
+#### Modify the output directory of the generated Open API file
+
+By default, the generated OpenAPI document is emitted to the app's output directory. To modify the location of the emitted file, set the target path in the `OpenApiDocumentsDirectory` property:
+
+```
+<PropertyGroup>
+ <OpenApiDocumentsDirectory>.</OpenApiDocumentsDirectory>
+</PropertyGroup>
+```
+
+The value of `OpenApiDocumentsDirectory` is resolved relative to the project file. Using the `.` value, as seen in the preceding example, emits the OpenAPI document in the same directory as the project file.
+
+#### Modify the output file name
+
+By default, the generated OpenAPI document has the same name as the app's project file. To modify the name of the emitted file, set the `--file-name` argument in the `OpenApiGenerateDocumentsOptions` property:
+
+```
+<PropertyGroup>
+ <OpenApiGenerateDocumentsOptions>--file-name my-open-api</OpenApiGenerateDocumentsOptions>
+</PropertyGroup>
+```
+
+#### Select the OpenAPI document to generate
+
+Some apps may be configured to emit multiple OpenAPI documents. Multiple OpenAPI documents may be generated for different versions of an API or to distinguish between public and internal APIs. By default, the build-time document generator emits files for all documents that are configured in an app. To only emit for a single document name, set the `--document-name` argument in the `OpenApiGenerateDocumentsOptions` property:
+
+```
+<PropertyGroup>
+ <OpenApiGenerateDocumentsOptions>--document-name v2</OpenApiGenerateDocumentsOptions>
+</PropertyGroup>
+```
+
+#### Select the app environment
+
+Starting in.NET 11, set the `OpenApiGenerationEnvironment` property to select the app environment used during build-time OpenAPI document generation. The property sets the host's environment for the generation process, equivalent to setting the `ASPNETCORE_ENVIRONMENT` or `DOTNET_ENVIRONMENT` environment variable:
+
+```
+<PropertyGroup>
+ <OpenApiGenerationEnvironment>Development</OpenApiGenerationEnvironment>
+</PropertyGroup>
+```
+
+Selecting the environment enables environment-specific configuration, such as settings from `appsettings.Development.json`, and environment-dependent document transformations to affect the generated document. The property doesn't change the environment used when the app runs normally.
+
+### Customize runtime behavior during build-time document generation
+
+Build-time OpenAPI document generation functions by launching the apps entrypoint with a mock server implementation. A mock server is required to produce accurate OpenAPI documents because all information in the OpenAPI document can't be statically analyzed. Because the apps entrypoint is invoked, any logic in the apps startup is invoked. This includes code that injects services into the [DI container](https://learn.microsoft.com/en-us/aspnet/core/fundamentals/dependency-injection?view=aspnetcore-10.0) or reads from configuration. In some scenarios, it's necessary to restrict the code paths when the app's entry point is invoked from build-time document generation. These scenarios include:
+
+* Not reading from certain configuration strings.
+* Not registering database-related services.
+
+In order to restrict invoking these code paths by the build-time generation pipeline, they can be conditioned behind a check of the entry assembly:
+
+```
+using System.Reflection;
+
+var builder = WebApplication.CreateBuilder(args);
+
+if (Assembly.GetEntryAssembly()?.GetName().Name != "GetDocument.Insider")
+{
+ builder.AddServiceDefaults();
+}
+
+var app = builder.Build();
+
+if (!app.Environment.IsDevelopment())
+{
+ app.UseExceptionHandler("/Error", createScopeForErrors: true);
+ app.UseHsts();
+}
+
+var myKeyValue = app.Configuration["MyKey"];
+
+app.MapGet("/", () => {
+ return Results.Ok($"The value of MyKey is: {myKeyValue}");
+}).WithName("TestKey");
+
+app.Run();
+```
+
+[`AddServiceDefaults`](https://source.dot.net/#TestingAppHost1.ServiceDefaults/Extensions.cs,0f0d863053754768,references) adds common Aspire services such as service discovery, resilience, health checks, and OpenTelemetry.
+
+## Trimming and Native AOT
+
+OpenAPI in ASP.NET Core supports trimming and native AOT. The following steps create and publish an OpenAPI app with trimming and native AOT.
+
+Create a new ASP.NET Core Web API (Native AOT) project:
+
+```
+dotnet new webapiaot
+```
+
+Publish the app:
+
+```
+dotnet publish
+```
+
+Minimal APIs provide built-in support for generating information about endpoints in an app via the `Microsoft.AspNetCore.OpenApi` package. Exposing the generated OpenAPI definition via a visual UI requires a third-party package. For information about support for OpenAPI in controller-based APIs, see the [.NET 9 version of this article](https://learn.microsoft.com/en-us/aspnet/core/fundamentals/openapi/aspnetcore-openapi?view=aspnetcore-9.0&preserve-view=true).
+
+The following code is generated by the ASP.NET Core Web API template and uses OpenAPI:
+
+```
+using Microsoft.AspNetCore.OpenApi;
+
+var builder = WebApplication.CreateBuilder(args);
+
+builder.Services.AddEndpointsApiExplorer();
+builder.Services.AddSwaggerGen();
+
+var app = builder.Build();
+
+if (app.Environment.IsDevelopment())
+{
+ app.UseSwagger();
+ app.UseSwaggerUI();
+}
+
+app.UseHttpsRedirection();
+
+var summaries = new[]
+{
+ "Freezing", "Bracing", "Chilly", "Cool", "Mild", "Warm", "Balmy", "Hot", "Sweltering", "Scorching"
+};
+
+app.MapGet("/weatherforecast", () =>
+{
+ var forecast = Enumerable.Range(1, 5).Select(index =>
+ new WeatherForecast
+ (
+ DateTime.Now.AddDays(index),
+ Random.Shared.Next(-20, 55),
+ summaries[Random.Shared.Next(summaries.Length)]
+ )).ToArray();
+ return forecast;
+}).WithName("GetWeatherForecast").WithOpenApi();
+
+app.Run();
+
+internal record WeatherForecast(DateTime Date, int TemperatureC, string? Summary)
+{
+ public int TemperatureF => 32 + (int)(TemperatureC / 0.5556);
+}
+```
+
+In the preceding highlighted code:
+
+* `Microsoft.AspNetCore.OpenApi` is explained in the next section.
+* [AddEndpointsApiExplorer](https://learn.microsoft.com/en-us/dotnet/api/microsoft.extensions.dependencyinjection.endpointmetadataapiexplorerservicecollectionextensions.addendpointsapiexplorer) : Configures the app to use the API Explorer to discover and describe endpoints with default annotations. `WithOpenApi` overrides matching, default annotations generated by the API Explorer with those produced from the `Microsoft.AspNetCore.OpenApi` package.
+* `UseSwagger`adds the [Swagger middleware](https://learn.microsoft.com/en-us/aspnet/core/tutorials/getting-started-with-swashbuckle?view=aspnetcore-10.0#add-and-configure-swagger-middleware).
+* \`UseSwaggerUI\` enables an embedded version of the Swagger UI tool.
+* [WithName](https://learn.microsoft.com/en-us/dotnet/api/microsoft.aspnetcore.builder.routingendpointconventionbuilderextensions.withname): The [IEndpointNameMetadata](https://learn.microsoft.com/en-us/dotnet/api/microsoft.aspnetcore.routing.iendpointnamemetadata) on the endpoint is used for link generation and is treated as the operation ID in the given endpoint's OpenAPI specification.
+* [`WithOpenApi`](https://learn.microsoft.com/en-us/dotnet/api/microsoft.aspnetcore.builder.openapiendpointconventionbuilderextensions.withopenapi) is explained later in this article.
+
+## `Microsoft.AspNetCore.OpenApi` NuGet package
+
+ASP.NET Core provides the [`Microsoft.AspNetCore.OpenApi`](https://www.nuget.org/packages/Microsoft.AspNetCore.OpenApi/) package to interact with OpenAPI specifications for endpoints. The package acts as a link between the OpenAPI models that are defined in the `Microsoft.AspNetCore.OpenApi` package and the endpoints that are defined in Minimal APIs. The package provides an API that examines an endpoint's parameters, responses, and metadata to construct an OpenAPI annotation type that is used to describe an endpoint.
+
+`Microsoft.AspNetCore.OpenApi` is added as a PackageReference to a project file:
+
+```
+<Project Sdk="Microsoft.NET.Sdk.Web">
+
+ <PropertyGroup>
+ <TargetFramework>net7.0</TargetFramework>
+ <Nullable>enable</Nullable>
+ <ImplicitUsings>enable</ImplicitUsings>
+ </PropertyGroup>
+
+ <ItemGroup> 
+ <PackageReference Include="Microsoft.AspNetCore.OpenApi" Version="7.0.*-*" />
+ <PackageReference Include="Swashbuckle.AspNetCore" Version="6.4.0" />
+ </ItemGroup>
+
+</Project>
+```
+
+When using [`Swashbuckle.AspNetCore`](https://www.nuget.org/packages/Swashbuckle.AspNetCore/) with `Microsoft.AspNetCore.OpenApi`, `Swashbuckle.AspNetCore` 6.4.0 or later must be used. [`Microsoft.OpenApi`](https://www.nuget.org/packages/Microsoft.OpenApi/) 1.4.3 or later must be used to leverage copy constructors in `WithOpenApi` invocations.
+
+## Add OpenAPI annotations to endpoints via `WithOpenApi`
+
+Calling [`WithOpenApi`](https://learn.microsoft.com/en-us/dotnet/api/microsoft.aspnetcore.builder.openapiendpointconventionbuilderextensions.withopenapi) on the endpoint adds to the endpoint's metadata. This metadata can be:
+
+* Consumed in third-party packages like [Swashbuckle.AspNetCore](https://www.nuget.org/packages/Swashbuckle.AspNetCore/).
+* Displayed in the Swagger user interface or in YAML or JSON generated to define the API.
+
+```
+app.MapPost("/todoitems/{id}", async (int id, Todo todo, TodoDb db) =>
+{
+ todo.Id = id;
+ db.Todos.Add(todo);
+ await db.SaveChangesAsync();
+
+ return Results.Created($"/todoitems/{todo.Id}", todo);
+}).WithOpenApi();
+```
+
+### Modify the OpenAPI annotation in `WithOpenApi`
+
+The [`WithOpenApi`](https://learn.microsoft.com/en-us/dotnet/api/microsoft.aspnetcore.builder.openapiendpointconventionbuilderextensions.withopenapi) method accepts a function that can be used to modify the OpenAPI annotation. For example, in the following code, a description is added to the first parameter of the endpoint:
+
+```
+app.MapPost("/todo2/{id}", async (int id, Todo todo, TodoDb db) =>
+{
+ todo.Id = id;
+ db.Todos.Add(todo);
+ await db.SaveChangesAsync();
+
+ return Results.Created($"/todoitems/{todo.Id}", todo);
+}).WithOpenApi(generatedOperation =>
+{
+ var parameter = generatedOperation.Parameters[0];
+ parameter.Description = "The ID associated with the created Todo";
+ return generatedOperation;
+});
+```
+
+## Add operation IDs to OpenAPI
+
+Operation IDs are used to uniquely identify a given endpoint in OpenAPI. The [`WithName`](https://learn.microsoft.com/en-us/dotnet/api/microsoft.aspnetcore.builder.routingendpointconventionbuilderextensions.withname) extension method can be used to set the operation ID used for a method.
+
+```
+app.MapGet("/todoitems2", async (TodoDb db) =>
+ await db.Todos.ToListAsync()).WithName("GetToDoItems");
+```
+
+Alternatively, the `OperationId` property can be set directly on the OpenAPI annotation.
+
+```
+app.MapGet("/todos", async (TodoDb db) => await db.Todos.ToListAsync()).WithOpenApi(operation => new(operation)
+ {
+ OperationId = "GetTodos"
+ });
+```
+
+OpenAPI supports using [tag objects](https://swagger.io/docs/specification/grouping-operations-with-tags/) to categorize operations. These tags are typically used to group operations in the Swagger UI. These tags can be added to an operation by invoking the [WithTags](https://learn.microsoft.com/en-us/dotnet/api/microsoft.aspnetcore.http.openapiroutehandlerbuilderextensions.withtags) extension method on the endpoint with the desired tags.
+
+```
+app.MapGet("/todoitems", async (TodoDb db) =>
+ await db.Todos.ToListAsync()).WithTags("TodoGroup");
+```
+
+Alternatively, the list of `OpenApiTags` can be set on the OpenAPI annotation via the `WithOpenApi` extension method.
+
+```
+app.MapGet("/todos", async (TodoDb db) => await db.Todos.ToListAsync()).WithOpenApi(operation => new(operation)
+ {
+ Tags = new List<OpenApiTag> { new() { Name = "Todos" } }
+ });
+```
+
+## Add endpoint summary or description
+
+The endpoint summary and description can be added by invoking the `WithOpenApi` extension method. In the following code, the summaries are set directly on the OpenAPI annotation.
+
+```
+app.MapGet("/todoitems2", async (TodoDb db) => await db.Todos.ToListAsync()).WithOpenApi(operation => new(operation)
+ {
+ Summary = "This is a summary",
+ Description = "This is a description"
+ });
+```
+
+## Exclude OpenAPI description
+
+In the following sample, the `/skipme` endpoint is excluded from generating an OpenAPI description:
+
+```
+using Microsoft.AspNetCore.OpenApi;
+
+var builder = WebApplication.CreateBuilder(args);
+
+builder.Services.AddEndpointsApiExplorer();
+builder.Services.AddSwaggerGen();
+
+var app = builder.Build();
+
+if (app.Environment.IsDevelopment())
+{
+ app.UseSwagger();
+ app.UseSwaggerUI();
+}
+
+app.UseHttpsRedirection();
+
+app.MapGet("/swag", () => "Hello Swagger!").WithOpenApi();
+app.MapGet("/skipme", () => "Skipping Swagger.").ExcludeFromDescription();
+
+app.Run();
+```
+
+## Mark an API as obsolete
+
+To mark an endpoint as obsolete, set the `Deprecated` property on the OpenAPI annotation.
+
+```
+app.MapGet("/todos", async (TodoDb db) => await db.Todos.ToListAsync()).WithOpenApi(operation => new(operation)
+ {
+ Deprecated = true
+ });
+```
+
+## Describe response types
+
+OpenAPI supports providing a description of the responses returned from an API. Minimal APIs support three strategies for setting the response type of an endpoint:
+
+* Via the [`Produces`](https://learn.microsoft.com/en-us/dotnet/api/microsoft.aspnetcore.http.openapiroutehandlerbuilderextensions.produces) extension method on the endpoint
+* Via the [`ProducesResponseType`](https://learn.microsoft.com/en-us/dotnet/api/microsoft.aspnetcore.mvc.producesresponsetypeattribute) attribute on the route handler
+* By returning [`TypedResults`](https://learn.microsoft.com/en-us/dotnet/api/microsoft.aspnetcore.http.typedresults) from the route handler
+
+The `Produces` extension method can be used to add `Produces` metadata to an endpoint. When no parameters are provided, the extension method populates metadata for the targeted type under a `200` status code and an `application/json` content type.
+
+```
+app.MapGet("/todos", async (TodoDb db) => await db.Todos.ToListAsync()).Produces<IList<Todo>>();
+```
+
+Using [`TypedResults`](https://learn.microsoft.com/en-us/dotnet/api/microsoft.aspnetcore.http.typedresults) in the implementation of an endpoint's route handler automatically includes the response type metadata for the endpoint. For example, the following code automatically annotates the endpoint with a response under the `200` status code with an `application/json` content type.
+
+```
+app.MapGet("/todos", async (TodoDb db) =>
+{
+ var todos = await db.Todos.ToListAsync());
+ return TypedResults.Ok(todos);
+});
+```
+
+### Set responses for `ProblemDetails`
+
+When setting the response type for endpoints that may return a ProblemDetails response, the [ProducesProblem](https://learn.microsoft.com/en-us/dotnet/api/microsoft.aspnetcore.http.openapiroutehandlerbuilderextensions.producesproblem) extension method, [ProducesValidationProblem](https://learn.microsoft.com/en-us/dotnet/api/microsoft.aspnetcore.http.openapiroutehandlerbuilderextensions.producesvalidationproblem), or [`TypedResults.Problem`](https://learn.microsoft.com/en-us/dotnet/api/microsoft.aspnetcore.http.typedresults.problem?) can be used to add the appropriate annotation to the endpoint's metadata. Note that the `ProducesProblem` and `ProducesValidationProblem` extension methods can't be used with [route groups](https://learn.microsoft.com/en-us/aspnet/core/fundamentals/minimal-apis/route-handlers?view=aspnetcore-10.0#route-groups) in.NET 8 or earlier.
+
+When there are no explicit annotations provided by one of the strategies above, the framework attempts to determine a default response type by examining the signature of the response. This default response is populated under the `200` status code in the OpenAPI definition.
+
+### Multiple response types
+
+If an endpoint can return different response types in different scenarios, you can provide metadata in the following ways:
+
+* Call the [`Produces`](https://learn.microsoft.com/en-us/dotnet/api/microsoft.aspnetcore.http.openapiroutehandlerbuilderextensions.produces) extension method multiple times, as shown in the following example:
+ 
+ ```
+ app.MapGet("/api/todoitems/{id}", async (int id, TodoDb db) =>
+ await db.Todos.FindAsync(id) 
+ is Todo todo
+ ? Results.Ok(todo) 
+ : Results.NotFound()).Produces<Todo>(StatusCodes.Status200OK).Produces(StatusCodes.Status404NotFound);
+ ```
+ 
+* Use [`Results<TResult1,TResult2,TResultN>`](https://learn.microsoft.com/en-us/dotnet/api/microsoft.aspnetcore.http.httpresults.results-6) in the signature and [`TypedResults`](https://learn.microsoft.com/en-us/dotnet/api/microsoft.aspnetcore.http.typedresults) in the body of the handler, as shown in the following example:
+ 
+ ```
+ app.MapGet("/book/{id}", Results<Ok<Book>, NotFound> 
+ (int id, List<Book> bookList) =>
+ {
+ return bookList.FirstOrDefault((i) => i.Id == id) is Book book
+ ? TypedResults.Ok(book)
+ : TypedResults.NotFound();
+ });
+ ```
+ 
+ The `Results<TResult1,TResult2,TResultN>` [union types](https://en.wikipedia.org/wiki/Union_type) declare that a route handler returns multiple `IResult`\-implementing concrete types, and any of those types that implement `IEndpointMetadataProvider` will contribute to the endpoint's metadata.
+ 
+ The union types implement implicit cast operators. These operators enable the compiler to automatically convert the types specified in the generic arguments to an instance of the union type. This capability has the added benefit of providing compile-time checking that a route handler only returns the results that it declares it does. Attempting to return a type that isn't declared as one of the generic arguments to `Results<TResult1,TResult2,TResultN>` results in a compilation error.
+ 
+
+## Describe request body and parameters
+
+In addition to describing the types that are returned by an endpoint, OpenAPI also supports annotating the inputs that are consumed by an API. These inputs fall into two categories:
+
+* Parameters that appear in the path, query string, headers, or cookies
+* Data transmitted as part of the request body
+
+The framework infers the types for request parameters in the path, query, and header string automatically based on the signature of the route handler.
+
+To define the type of inputs transmitted as the request body, configure the properties by using the [`Accepts`](https://learn.microsoft.com/en-us/dotnet/api/microsoft.aspnetcore.http.openapiroutehandlerbuilderextensions.accepts) extension method to define the object type and content type that are expected by the request handler. In the following example, the endpoint accepts a `Todo` object in the request body with an expected content-type of `application/xml`.
+
+```
+app.MapPost("/todos/{id}", (int id, Todo todo) =>...).Accepts<Todo>("application/xml");
+```
+
+In addition to the [`Accepts`](https://learn.microsoft.com/en-us/dotnet/api/microsoft.aspnetcore.http.openapiroutehandlerbuilderextensions.accepts) extension method, A parameter type can describe its own annotation by implementing the [`IEndpointParameterMetadataProvider`](https://learn.microsoft.com/en-us/dotnet/api/microsoft.aspnetcore.http.metadata.iendpointparametermetadataprovider) interface. For example, the following `Todo` type adds an annotation that requires a request body with an `application/xml` content-type.
+
+```
+public class Todo : IEndpointParameterMetadataProvider
+{
+ public static void PopulateMetadata(ParameterInfo parameter, EndpointBuilder builder)
+ {
+ builder.Metadata.Add(new ConsumesAttribute(typeof(Todo), isOptional: false, "application/xml"));
+ }
+}
+```
+
+When no explicit annotation is provided, the framework attempts to determine the default request type if there's a request body parameter in the endpoint handler. The inference uses the following heuristics to produce the annotation:
+
+* Request body parameters that are read from a form via the [`[FromForm]`](https://learn.microsoft.com/en-us/dotnet/api/microsoft.aspnetcore.mvc.fromformattribute) attribute are described with the `multipart/form-data` content-type.
+* All other request body parameters are described with the `application/json` content-type.
+* The request body is treated as optional if it's nullable or if the [`AllowEmpty`](https://learn.microsoft.com/en-us/dotnet/api/microsoft.aspnetcore.mvc.frombodyattribute.microsoft-aspnetcore-http-metadata-ifrombodymetadata-allowempty) property is set on the [`FromBody`](https://learn.microsoft.com/en-us/dotnet/api/microsoft.aspnetcore.mvc.frombodyattribute) attribute.
+
+## Support API versioning
+
+Minimal APIs support API versioning via the [Asp.Versioning.Http package](https://www.nuget.org/packages/Asp.Versioning.Http). Examples of configuring versioning with Minimal APIs can be found in [the API versioning repo](https://github.com/dotnet/aspnet-api-versioning/tree/3857a332057d970ad11bac0edfdbff8a559a215d/examples/AspNetCore/WebApi).
+
+## ASP.NET Core OpenAPI source code on GitHub
+
+* [`WithOpenApi`](https://github.com/dotnet/aspnetcore/blob/8a4b4deb09c04134f22f8d39aae21d212282004f/src/OpenApi/src/OpenApiRouteHandlerBuilderExtensions.cs)
+* [`OpenApiGenerator`](https://github.com/dotnet/aspnetcore/blob/main/src/OpenApi/src/Services/OpenApiGenerator.cs)
+
+## Additional Resources
+
+* [Authentication and authorization in Minimal APIs](https://learn.microsoft.com/en-us/aspnet/core/fundamentals/minimal-apis/security?view=aspnetcore-10.0)
+
+A Minimal API app can describe the [OpenAPI specification](https://swagger.io/specification/) for route handlers using [Swashbuckle](https://www.nuget.org/packages/Swashbuckle.AspNetCore/).
+
+For information about support for OpenAPI in controller-based APIs, see the [.NET 9 version of this article](https://learn.microsoft.com/en-us/aspnet/core/fundamentals/openapi/aspnetcore-openapi?view=aspnetcore-9.0&preserve-view=true).
+
+The following code is a typical ASP.NET Core app with OpenAPI support:
+
+```
+var builder = WebApplication.CreateBuilder(args);
+
+builder.Services.AddEndpointsApiExplorer();
+builder.Services.AddSwaggerGen(c =>
+{
+ c.SwaggerDoc("v1", new() { Title = builder.Environment.ApplicationName,
+ Version = "v1" });
+});
+
+var app = builder.Build();
+
+if (app.Environment.IsDevelopment())
+{
+ app.UseSwagger(); // UseSwaggerUI Protected by if (env.IsDevelopment())
+ app.UseSwaggerUI(c => c.SwaggerEndpoint("/swagger/v1/swagger.json",
+ $"{builder.Environment.ApplicationName} v1"));
+}
+
+app.MapGet("/swag", () => "Hello Swagger!");
+
+app.Run();
+```
+
+## Exclude OpenAPI description
+
+In the following sample, the `/skipme` endpoint is excluded from generating an OpenAPI description:
+
+```
+var builder = WebApplication.CreateBuilder(args);
+builder.Services.AddEndpointsApiExplorer();
+builder.Services.AddSwaggerGen();
+
+var app = builder.Build();
+
+if (app.Environment.IsDevelopment())
+{
+ app.UseSwagger();
+ app.UseSwaggerUI(); // UseSwaggerUI Protected by if (env.IsDevelopment())
+}
+
+app.MapGet("/swag", () => "Hello Swagger!");
+app.MapGet("/skipme", () => "Skipping Swagger.").ExcludeFromDescription();
+
+app.Run();
+```
+
+## Describe response types
+
+The following example uses the built-in result types to customize the response:
+
+```
+app.MapGet("/api/todoitems/{id}", async (int id, TodoDb db) =>
+ await db.Todos.FindAsync(id) 
+ is Todo todo
+ ? Results.Ok(todo) 
+ : Results.NotFound()).Produces<Todo>(StatusCodes.Status200OK).Produces(StatusCodes.Status404NotFound);
+```
+
+## Add operation ids to OpenAPI
+
+```
+app.MapGet("/todoitems2", async (TodoDb db) =>
+ await db.Todos.ToListAsync()).WithName("GetToDoItems");
+```
+
+The following code uses an [OpenAPI grouping tag](https://swagger.io/docs/specification/grouping-operations-with-tags/):
+
+```
+app.MapGet("/todoitems", async (TodoDb db) =>
+ await db.Todos.ToListAsync()).WithTags("TodoGroup");
+```
+
+The [`Microsoft.AspNetCore.OpenApi`](https://www.nuget.org/packages/Microsoft.AspNetCore.OpenApi) package provides built-in support for OpenAPI document generation in ASP.NET Core. The package provides the following features:
+
+* Support for generating OpenAPI documents at run time and accessing them via an endpoint on the app.
+* Support for "transformer" APIs that allow modifying the generated document.
+* Support for generating multiple OpenAPI documents from a single app.
+* Takes advantage of JSON schema support provided by [`System.Text.Json`](https://learn.microsoft.com/en-us/dotnet/api/system.text.json).
+* Is compatible with native AoT.
+
+## Package installation
+
+Install the `Microsoft.AspNetCore.OpenApi` package:
+
+* [Visual Studio](#tabpanel_1_visual-studio)
+* [.NET CLI](#tabpanel_1_net-cli)
+
+Run the following command from the **Package Manager Console**:
+
+```
+Install-Package Microsoft.AspNetCore.OpenApi
+```
+
+## Configure OpenAPI document generation
+
+The following code:
+
+* Adds OpenAPI services using the [AddOpenApi](https://learn.microsoft.com/en-us/dotnet/api/microsoft.extensions.dependencyinjection.openapiservicecollectionextensions.addopenapi) extension method on the app builder's service collection.
+* Maps an endpoint for viewing the OpenAPI document in JSON format with the [MapOpenApi](https://learn.microsoft.com/en-us/dotnet/api/microsoft.aspnetcore.builder.openapiendpointroutebuilderextensions.mapopenapi) extension method on the app.
+
+```
+var builder = WebApplication.CreateBuilder();
+
+builder.Services.AddOpenApi();
+
+var app = builder.Build();
+
+if (app.Environment.IsDevelopment())
+{
+ app.MapOpenApi();
+}
+
+app.MapGet("/", () => "Hello world!");
+
+app.Run();
+```
+
+Launch the app and navigate to `https://localhost:<port>/openapi/v1.json` to view the generated OpenAPI document.
+
+## Options to Customize OpenAPI document generation
+
+The following sections demonstrate how to customize OpenAPI document generation.
+
+### Customize the OpenAPI document name
+
+Each OpenAPI document in an app has a unique name. The default document name that is registered is `v1`.
+
+```
+builder.Services.AddOpenApi(); // Document name is v1
+```
+
+The document name can be modified by passing the name as a parameter to the [AddOpenApi](https://learn.microsoft.com/en-us/dotnet/api/microsoft.extensions.dependencyinjection.openapiservicecollectionextensions.addopenapi) call.
+
+```
+builder.Services.AddOpenApi("internal"); // Document name is internal
+```
+
+The document name surfaces in several places in the OpenAPI implementation.
+
+When fetching the generated OpenAPI document, the document name is provided as the `documentName` parameter argument in the request. The following requests resolve the `v1` and `internal` documents.
+
+```
+GET http://localhost:5000/openapi/v1.json
+GET http://localhost:5000/openapi/internal.json
+```
+
+### Customize the OpenAPI version of a generated document
+
+By default, OpenAPI document generation creates a document that is compliant with [v3.0 of the OpenAPI specification](https://spec.openapis.org/oas/v3.0.0). The following code demonstrates how to modify the default version of the OpenAPI document:
+
+```
+builder.Services.AddOpenApi(options =>
+{
+ options.OpenApiVersion = OpenApiSpecVersion.OpenApi2_0;
+});
+```
+
+### Customize the OpenAPI endpoint route
+
+By default, the OpenAPI endpoint registered via a call to [MapOpenApi](https://learn.microsoft.com/en-us/dotnet/api/microsoft.aspnetcore.builder.openapiendpointroutebuilderextensions.mapopenapi) exposes the document at the `/openapi/{documentName}.json` endpoint. The following code demonstrates how to customize the route at which the OpenAPI document is registered:
+
+```
+app.MapOpenApi("/openapi/{documentName}/openapi.json");
+```
+
+It's possible, but not recommended, to remove the `documentName` route parameter from the endpoint route. When the `documentName` route parameter is removed from the endpoint route, the framework attempts to resolve the document name from the query parameter. Not providing the `documentName` in either the route or query can result in unexpected behavior.
+
+### Customize the OpenAPI endpoint
+
+Because the OpenAPI document is served via a route handler endpoint, any customization that is available to standard minimal endpoints is available to the OpenAPI endpoint.
+
+#### Limit OpenAPI document access to authorized users
+
+The OpenAPI endpoint doesn't enable any authorization checks by default. However, authorization checks can be applied to the OpenAPI document. In the following code, access to the OpenAPI document is limited to those with the `tester` role:
+
+```
+using Microsoft.AspNetCore.Authentication;
+using Microsoft.AspNetCore.Builder;
+using Microsoft.AspNetCore.OpenApi;
+using Microsoft.Extensions.DependencyInjection;
+using Microsoft.OpenApi.Models;
+
+var builder = WebApplication.CreateBuilder();
+
+builder.Services.AddAuthentication().AddJwtBearer();
+builder.Services.AddAuthorization(o =>
+{
+ o.AddPolicy("ApiTesterPolicy", b => b.RequireRole("tester"));
+});
+builder.Services.AddOpenApi();
+
+var app = builder.Build();
+
+app.MapOpenApi().RequireAuthorization("ApiTesterPolicy");
+
+app.MapGet("/", () => "Hello world!");
+
+app.Run();
+```
+
+#### Cache generated OpenAPI document
+
+The OpenAPI document is regenerated every time a request to the OpenAPI endpoint is sent. Regeneration enables transformers to incorporate dynamic app state into their operation. For example, regenerating a request with details of the HTTP context. When applicable, the OpenAPI document can be cached to avoid executing the document generation pipeline on each HTTP request.
+
+```
+using Microsoft.AspNetCore.Builder;
+using Microsoft.AspNetCore.OpenApi;
+using Microsoft.Extensions.DependencyInjection;
+using Microsoft.OpenApi.Models;
+
+var builder = WebApplication.CreateBuilder();
+
+builder.Services.AddOutputCache(options =>
+{
+ options.AddBasePolicy(policy => policy.Expire(TimeSpan.FromMinutes(10)));
+});
+builder.Services.AddOpenApi();
+
+var app = builder.Build();
+
+app.UseOutputCache();
+
+if (app.Environment.IsDevelopment())
+{
+ app.MapOpenApi().CacheOutput();
+}
+
+app.MapGet("/", () => "Hello world!");
+
+app.Run();
+```
+
+## Generate multiple OpenAPI documents
+
+In some scenarios, it's helpful to generate multiple OpenAPI documents with different content from a single ASP.NET Core API app. These scenarios include:
+
+* Generating OpenAPI documentation for different audiences, such as public and internal APIs.
+* Generating OpenAPI documentation for different versions of an API.
+* Generating OpenAPI documentation for different parts of an app, such as a frontend and backend API.
+
+To generate multiple OpenAPI documents, call the [AddOpenApi](https://learn.microsoft.com/en-us/dotnet/api/microsoft.extensions.dependencyinjection.openapiservicecollectionextensions.addopenapi) extension method once for each document, specifying a different document name in the first parameter each time.
+
+```
+builder.Services.AddOpenApi("v1");
+builder.Services.AddOpenApi("v2");
+```
+
+Each invocation of [AddOpenApi](https://learn.microsoft.com/en-us/dotnet/api/microsoft.extensions.dependencyinjection.openapiservicecollectionextensions.addopenapi) can specify its own set of options, so that you can choose to use the same or different customizations for each OpenAPI document.
+
+The framework uses the [ShouldInclude](https://learn.microsoft.com/en-us/dotnet/api/microsoft.aspnetcore.openapi.openapioptions.shouldinclude#microsoft-aspnetcore-openapi-openapioptions-shouldinclude) delegate method of [OpenApiOptions](https://learn.microsoft.com/en-us/dotnet/api/microsoft.aspnetcore.openapi.openapioptions) to determine which endpoints to include in each document.
+
+For each document, the [ShouldInclude](https://learn.microsoft.com/en-us/dotnet/api/microsoft.aspnetcore.openapi.openapioptions.shouldinclude#microsoft-aspnetcore-openapi-openapioptions-shouldinclude) delegate method is called for each endpoint in the app, passing the [ApiDescription](https://learn.microsoft.com/en-us/dotnet/api/microsoft.aspnetcore.mvc.apiexplorer.apidescription) object for the endpoint. The method returns a boolean value indicating whether the endpoint should be included in the document. The [ApiDescription](https://learn.microsoft.com/en-us/dotnet/api/microsoft.aspnetcore.mvc.apiexplorer.apidescription) object:
+
+* contains information about the endpoint, such as the HTTP method, route, and response types
+* Metadata attached to the endpoint via attributes or extension methods.
+
+The default implementation of this delegate uses the [GroupName](https://learn.microsoft.com/en-us/dotnet/api/microsoft.aspnetcore.mvc.apiexplorer.apidescription.groupname#microsoft-aspnetcore-mvc-apiexplorer-apidescription-groupname) field of [ApiDescription](https://learn.microsoft.com/en-us/dotnet/api/microsoft.aspnetcore.mvc.apiexplorer.apidescription). The delegate is set on an endpoint using either the [WithGroupName](https://learn.microsoft.com/en-us/dotnet/api/microsoft.aspnetcore.builder.routingendpointconventionbuilderextensions.withgroupname) extension method or the [EndpointGroupNameAttribute](https://learn.microsoft.com/en-us/dotnet/api/microsoft.aspnetcore.routing.endpointgroupnameattribute) attribute. `WithGroupName` or the `EndpointGroupName` attribute determines which endpoints to include in the document. Any endpoint that has not been assigned a group name is included all OpenAPI documents.
+
+```
+ // Include endpoints without a group name or with a group name that matches the document name
+ ShouldInclude = (description) => description.GroupName == null || description.GroupName == DocumentName; 
+```
+
+You can customize the [ShouldInclude](https://learn.microsoft.com/en-us/dotnet/api/microsoft.aspnetcore.openapi.openapioptions.shouldinclude#microsoft-aspnetcore-openapi-openapioptions-shouldinclude) delegate method to include or exclude endpoints based on any criteria you choose.
+
+## Generate OpenAPI documents at build-time
+
+In typical web apps, OpenAPI documents are generated at run-time and served via an HTTP request to the app server.
+
+In some scenarios, it's helpful to generate the OpenAPI document during the app's build step. These scenarios include:
+
+* Generating OpenAPI documentation that is committed into source control.
+* Generating OpenAPI documentation that is used for spec-based integration testing.
+* Generating OpenAPI documentation that is served statically from the web server.
+
+To add support for generating OpenAPI documents at build time, install the `Microsoft.Extensions.ApiDescription.Server` package:
+
+* [Visual Studio](#tabpanel_2_visual-studio)
+* [.NET CLI](#tabpanel_2_net-cli)
+
+Run the following command from the **Package Manager Console**:
+
+```
+Install-Package Microsoft.Extensions.ApiDescription.Server
+```
+
+Upon installation, this package:
+
+* Automatically generates the Open API documents associated with the app during build.
+* Populates the Open API documents in the app's output directory.
+
+If multiple documents are registered, _**and**_ document name is _**not**_ `v1`, it's post-fixed with the document name. E.g., `{ProjectName}_{DocumentName}.json`.
+
+* [Visual Studio Code](#tabpanel_3_visual-studio-code)
+* [.NET CLI](#tabpanel_3_netcore-cli)
+
+```
+dotnet build
+type obj\{ProjectName}.json
+```
+
+### Customizing build-time document generation
+
+#### Modifying the output directory of the generated Open API file
+
+By default, the generated OpenAPI document will be emitted to the app's output directory. To modify the location of the emitted file, set the target path in the `OpenApiDocumentsDirectory` property.
+
+```
+<PropertyGroup>
+ <OpenApiDocumentsDirectory>.</OpenApiDocumentsDirectory>
+</PropertyGroup>
+```
+
+The value of `OpenApiDocumentsDirectory` is resolved relative to the project file. Using the `.` value above will emit the OpenAPI document in the same directory as the project file.
+
+#### Modifying the output file name
+
+By default, the generated OpenAPI document will have the same name as the app's project file. To modify the name of the emitted file, set the `--file-name` argument in the `OpenApiGenerateDocumentsOptions` property.
+
+```
+<PropertyGroup>
+ <OpenApiGenerateDocumentsOptions>--file-name my-open-api</OpenApiGenerateDocumentsOptions>
+</PropertyGroup>
+```
+
+#### Selecting the OpenAPI document to generate
+
+Some apps may be configured to emit multiple OpenAPI documents. Multiple OpenAPI documents may be generated for different versions of an API or to distinguish between public and internal APIs. By default, the build-time document generator emits files for all documents that are configured in an app. To only emit for a single document name, set the `--document-name` argument in the `OpenApiGenerateDocumentsOptions` property.
+
+```
+<PropertyGroup>
+ <OpenApiGenerateDocumentsOptions>--document-name v2</OpenApiGenerateDocumentsOptions>
+</PropertyGroup>
+```
+
+### Customizing run-time behavior during build-time document generation
+
+Build-time OpenAPI document generation functions by launching the apps entrypoint with a mock server implementation. A mock server is required to produce accurate OpenAPI documents because all information in the OpenAPI document can't be statically analyzed. Because the apps entrypoint is invoked, any logic in the apps startup is invoked. This includes code that injects services into the [DI container](https://learn.microsoft.com/en-us/aspnet/core/fundamentals/dependency-injection?view=aspnetcore-10.0) or reads from configuration. In some scenarios, it's necessary to restrict the code paths that will run when the apps entry point is being invoked from build-time document generation. These scenarios include:
+
+* Not reading from certain configuration strings.
+* Not registering database-related services.
+
+In order to restrict these code paths from being invoked by the build-time generation pipeline, they can be conditioned behind a check of the entry assembly:
+
+```
+using System.Reflection;
+
+var builder = WebApplication.CreateBuilder(args);
+
+if (Assembly.GetEntryAssembly()?.GetName().Name != "GetDocument.Insider")
+{
+ builder.AddServiceDefaults();
+}
+
+var app = builder.Build();
+
+if (!app.Environment.IsDevelopment())
+{
+ app.UseExceptionHandler("/Error", createScopeForErrors: true);
+ app.UseHsts();
+}
+
+var myKeyValue = app.Configuration["MyKey"];
+
+app.MapGet("/", () => {
+ return Results.Ok($"The value of MyKey is: {myKeyValue}");
+}).WithName("TestKey");
+
+app.Run();
+```
+
+[AddServiceDefaults](https://source.dot.net/#TestingAppHost1.ServiceDefaults/Extensions.cs,0f0d863053754768,references) adds common Aspire services such as service discovery, resilience, health checks, and OpenTelemetry.
+
+## Trimming and Native AOT
+
+OpenAPI in ASP.NET Core supports trimming and native AOT. The following steps create and publish an OpenAPI app with trimming and native AOT:
+
+Create a new ASP.NET Core Web API (Native AOT) project.
+
+```
+dotnet new webapiaot
+```
+
+Add the Microsoft.AspNetCore.OpenAPI package.
+
+```
+dotnet add package Microsoft.AspNetCore.OpenApi
+```
+
+Update `Program.cs` to enable generating OpenAPI documents.
+
+```
++ builder.Services.AddOpenApi();
+
+var app = builder.Build();
+
++ app.MapOpenApi();
+```
+
+Publish the app.
+
+```
+dotnet publish
+```

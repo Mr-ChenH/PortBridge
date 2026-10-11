@@ -1,0 +1,16 @@
+********* Start testing of BackendApiTest *********
+Config: Using QtTest library 6.8.3, Qt 6.8.3 (x86_64-little_endian-llp64 shared (dynamic) release build; by GCC 13.1.0), windows 11
+PASS   : BackendApiTest::initTestCase()
+QINFO  : BackendApiTest::largeDefinitionResponsiveImport() large stage fixture ready 5554794
+QINFO  : BackendApiTest::largeDefinitionResponsiveImport() large stage fetch
+QINFO  : BackendApiTest::largeDefinitionResponsiveImport() large stage preview
+QINFO  : BackendApiTest::largeDefinitionResponsiveImport() large stage selected 4
+QINFO  : BackendApiTest::largeDefinitionResponsiveImport() large stage preparing 10
+QINFO  : BackendApiTest::largeDefinitionResponsiveImport() large stage submit
+QINFO  : BackendApiTest::largeDefinitionResponsiveImport() large stage submitted true ""
+QINFO  : BackendApiTest::largeDefinitionResponsiveImport() large import bytes 5554794 select ms 4 settings ms 10 max GUI heartbeat gap ms 39222 ticks 766
+FAIL!  : BackendApiTest::largeDefinitionResponsiveImport() 'maxGap < 1200' returned FALSE. (GUI stalled 39222 ms)
+C:/Users/threeTeeth/workSpace/github/PortBridge/tests/test_backend_api_responsive.hpp(132) : failure location
+PASS   : BackendApiTest::cleanupTestCase()
+Totals: 2 passed, 1 failed, 0 skipped, 0 blacklisted, 50050ms
+********* Finished testing of BackendApiTest *********

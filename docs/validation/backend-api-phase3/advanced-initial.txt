@@ -1,0 +1,13 @@
+********* Start testing of BackendApiAdvancedTest *********
+Config: Using QtTest library 6.8.3, Qt 6.8.3 (x86_64-little_endian-llp64 shared (dynamic) release build; by GCC 13.1.0), windows 11
+PASS   : BackendApiAdvancedTest::initTestCase()
+PASS   : BackendApiAdvancedTest::nestedFileRefsAndCancellation()
+FAIL!  : BackendApiAdvancedTest::networkLimitsRedirectsAndCancel() 'done.last()[0].toString().isEmpty()' returned FALSE. (外部引用重定向被来源或次数限制拒绝。)
+C:/Users/threeTeeth/workSpace/github/PortBridge/tests/test_backend_api_advanced.cpp(185) : failure location
+PASS   : BackendApiAdvancedTest::oauthCallbackExchangeRefreshAndOidc()
+PASS   : BackendApiAdvancedTest::multipartBinaryRoundtrip()
+PASS   : BackendApiAdvancedTest::syncBackoffStopAndNotify()
+PASS   : BackendApiAdvancedTest::mergeRenameMoveAndConflicts()
+PASS   : BackendApiAdvancedTest::cleanupTestCase()
+Totals: 7 passed, 1 failed, 0 skipped, 0 blacklisted, 4483ms
+********* Finished testing of BackendApiAdvancedTest *********

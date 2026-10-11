@@ -1,0 +1,70 @@
+{
+  "state": "passed",
+  "revision": "backend-api-2",
+  "checks": [
+    {
+      "name": "build",
+      "exitCode": 0,
+      "seconds": 14.18
+    },
+    {
+      "name": "backend-api",
+      "exitCode": 0,
+      "seconds": 9.78
+    },
+    {
+      "name": "native-1",
+      "exitCode": 0,
+      "seconds": 2.76
+    },
+    {
+      "name": "native-1.25",
+      "exitCode": 0,
+      "seconds": 2.93
+    },
+    {
+      "name": "native-1.5",
+      "exitCode": 0,
+      "seconds": 3.06
+    },
+    {
+      "name": "framework-fastapi",
+      "exitCode": 0,
+      "seconds": 0.26
+    },
+    {
+      "name": "framework-springdoc",
+      "exitCode": 0,
+      "seconds": 0.52
+    },
+    {
+      "name": "ctest-all",
+      "exitCode": 0,
+      "seconds": 162.81
+    }
+  ],
+  "sourceUnchanged": true,
+  "sourceInputs": 121,
+  "applicationSha256": "0fc79b3952f91af7adabd84a89dce748921195643e904f135177523ec70941b5",
+  "testExecutables": {
+    "test_backend_api.exe": "9cd7df94c53d6b74c35e14970350dbbee9d2a01d21ec53325a1b47b96921a8f1",
+    "test_http_projects.exe": "f1a82b03ab6122a3daf56464986e64992769d3b50949e2749ebfb5a87a2dc199",
+    "test_network.exe": "6c163a48a5170627da904bfe9f33f4968842115b973df52f0b133536f6cab330",
+    "test_protocol_debug.exe": "517285b9b3a36cb352f042a2745f75118cbafbb3940216706f838accf3abfd14",
+    "test_session.exe": "0cd0f5d55603436032acdb04f4419c48b39c0f88ce09653c3b73b83564f66aa1",
+    "test_ui.exe": "756ed3028b720b76f295be4db174c36081c2b63f770e2db7075acde31ba17205",
+    "test_workflow.exe": "c717d4bc912ae7a42b8f609cf772565bd6c6aba61abd560f8afa5d18850bed27",
+    "test_workflow_e2e.exe": "7249669bb8ddb37de38822c78f29e3a64465650f9d955713b79eddc591ab7c2b",
+    "test_workflow_integration.exe": "67c931e6bdbe72011c8cbac881660301c277df9f1dd3eb21528a18f82a070f8e",
+    "test_workflow_protocol.exe": "62f3c5dbe2187d9064598e9933ac1fc2b4e98f43cf4f63d591b99e817420b5d7",
+    "test_workflow_ui.exe": "8ceaaf67296a113fd8f8f965781b2586fe881fd7dd8f45068ecee2dbb6c7c2fd"
+  },
+  "fullSuiteClean": true,
+  "softwareScaleFactors": [
+    1,
+    1.25,
+    1.5
+  ],
+  "physicalDpiCertified": false,
+  "priorFailuresPreserved": true
+}

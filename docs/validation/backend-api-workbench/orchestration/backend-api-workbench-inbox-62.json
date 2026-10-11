@@ -1,0 +1,21 @@
+{
+  "id": "746e20dd-a96d-4ace-a0b8-d419649cc3a0",
+  "ok": true,
+  "result": {
+    "runId": "run_567504a3704a",
+    "deliveryId": null,
+    "messages": [],
+    "count": 0,
+    "acknowledged": null,
+    "timedOut": true,
+    "cancelled": false,
+    "connectionLost": false,
+    "mutation": {
+      "requestId": "eefc3ec6-31b6-4419-b6d5-30d43f7a3000",
+      "replayed": false
+    }
+  },
+  "_meta": {
+    "runtimeId": "275371c7-0724-40a7-8e1c-8d1af644b01c"
+  }
+}

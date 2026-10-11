@@ -1,0 +1,38 @@
+{
+  "id": "07049b90-6ba8-4165-815d-27ba3ce95677",
+  "ok": true,
+  "result": {
+    "runId": "run_567504a3704a",
+    "deliveryId": "delivery_1e0667a4068b",
+    "messages": [
+      {
+        "id": "msg_f019fc706612",
+        "run_id": "run_567504a3704a",
+        "delivery_contract": "current_delivery",
+        "from_handle": "term_f5d45596-e449-4973-b117-d52f2a21a6f8",
+        "to_handle": "run:run_567504a3704a",
+        "subject": "B compile-ready: native workbench plus regression slots",
+        "body": "Owned sources/tests are compile-ready for central build: true tree integration, HTTP-only QSplitter sidebar persistence/collapse, workspace environment, project/request menus, metadata dialog, docs/debug stack and docs CtrlEnter guard, request-scoped bounded history identities and original environment labels. New slots are BackendApiTest::workbenchNavigationDraftAndHistory and workbenchNativeScreenshots; screenshots use PORTBRIDGE_WORKBENCH_SCREENSHOT_DIR with fallback existing env and capture actual MainWindow docs/debug/history at1440/1024 plus real native menu/source overlays and separate panel pixels at each scale. Existing HTTP list tests now use real HttpRequestLibrary leaf counts/IDs; WS stays QListWidget, C test fragment is included, 2000/512 performance thresholds unchanged; no build or test executed by B yet.",
+        "type": "status",
+        "priority": "normal",
+        "thread_id": null,
+        "payload": "{\"taskId\":\"task_e2a59f4a3c6a\",\"dispatchId\":\"ctx_9f682b6fb717\"}",
+        "created_at": "2026-10-10T15:33:41Z",
+        "delivered_at": null
+      }
+    ],
+    "count": 1,
+    "replayed": false,
+    "acknowledged": null,
+    "timedOut": false,
+    "cancelled": false,
+    "connectionLost": false,
+    "mutation": {
+      "requestId": "ca5b7325-6e08-42a9-8b46-1cbfb1847fba",
+      "replayed": false
+    }
+  },
+  "_meta": {
+    "runtimeId": "275371c7-0724-40a7-8e1c-8d1af644b01c"
+  }
+}

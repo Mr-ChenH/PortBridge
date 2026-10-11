@@ -1,0 +1,13 @@
+{
+  "state": "passed",
+  "label": "legacy-protocol-focused-01",
+  "command": [
+    "build/workflow-product/test_protocol_debug.exe",
+    "noFloatingControlsCoverTheEditor",
+    "-o",
+    "docs/validation/backend-api-workbench/legacy-protocol-focused-01-results.txt,txt"
+  ],
+  "log": "docs\\validation\\backend-api-workbench\\legacy-protocol-focused-01-driver.txt",
+  "exitCode": 0,
+  "seconds": 0.32
+}

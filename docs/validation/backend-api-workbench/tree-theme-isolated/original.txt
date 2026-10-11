@@ -1,0 +1,10 @@
+********* Start testing of HttpRequestLibraryTest *********
+Config: Using QtTest library 6.8.3, Qt 6.8.3 (x86_64-little_endian-llp64 shared (dynamic) release build; by GCC 13.1.0), windows 11
+PASS   : HttpRequestLibraryTest::initTestCase()
+FAIL!  : HttpRequestLibraryTest::themeRendersThroughParentStylesheet(platform-native) 'dark ? qGray(background.rgb()) < 55 : qGray(background.rgb()) > 235' returned FALSE. (viewport background: #ffffff, dark=1, style=)
+C:\Users\threeTeeth\workSpace\github\PortBridge\tests\test_http_request_library.cpp(394) : failure location
+FAIL!  : HttpRequestLibraryTest::themeRendersThroughParentStylesheet(fusion) 'dark ? qGray(background.rgb()) < 55 : qGray(background.rgb()) > 235' returned FALSE. (viewport background: #ffffff, dark=1, style=Fusion)
+C:\Users\threeTeeth\workSpace\github\PortBridge\tests\test_http_request_library.cpp(394) : failure location
+PASS   : HttpRequestLibraryTest::cleanupTestCase()
+Totals: 2 passed, 2 failed, 0 skipped, 0 blacklisted, 52ms
+********* Finished testing of HttpRequestLibraryTest *********

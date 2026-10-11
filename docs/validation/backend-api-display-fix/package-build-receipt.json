@@ -1,0 +1,18 @@
+{
+  "revision": "backend-api-display-fix-1",
+  "applicationSha256": "37e6da1f885cd5dc95b1857449b88593d1cb31745d0bcf49e8b8bdceaa63472f",
+  "sourceManifestSha256": "2a3e99b2d7104bef8118259030bb09dbd43a1cf603f09ff0ec00df553ce79ecd",
+  "priorReleaseFiles": 13836,
+  "notPresentBeforePackaging": [
+    "dist/PortBridge-backend-api-3-audit-fix/PortBridge.exe",
+    "dist/PortBridge-backend-api-3-audit-fix-windows-x64.zip",
+    "dist/PortBridge-backend-api-3-windows-x64.zip",
+    "dist/PortBridge-backend-api-responsive-1/PortBridge.exe",
+    "dist/PortBridge-backend-api-responsive-1-windows-x64.zip",
+    "dist/PortBridge-backend-api-3/PortBridge.exe",
+    "dist/PortBridge-backend-api-2/PortBridge.exe",
+    "dist/PortBridge-backend-api-1/PortBridge.exe",
+    "dist/PortBridge-ui-readability-1/PortBridge.exe",
+    "dist/PortBridge-0.1.0-windows-x64.zip"
+  ]
+}

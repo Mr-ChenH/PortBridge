@@ -1,0 +1,16 @@
+ninja: Entering directory `build/workflow-product'
+[0/2] Re-checking globbed directories...
+[1/27] Automatic MOC for target portbridge_ui
+[2/26] Building CXX object CMakeFiles/portbridge_ui.dir/src/ui/backend_api_discovery.cpp.obj
+[3/26] Building CXX object CMakeFiles/portbridge_ui.dir/src/ui/backend_api_merge.cpp.obj
+[4/26] Building CXX object CMakeFiles/portbridge_ui.dir/src/ui/http_project_store.cpp.obj
+[5/26] Building CXX object CMakeFiles/portbridge_ui.dir/src/ui/backend_api_import_dialog.cpp.obj
+[6/26] Building CXX object CMakeFiles/portbridge_ui.dir/src/ui/http_request_resolver.cpp.obj
+[7/26] Building CXX object CMakeFiles/portbridge_ui.dir/src/ui/openapi_document.cpp.obj
+[8/26] Building CXX object CMakeFiles/portbridge_ui.dir/src/ui/protocol_debug_page.cpp.obj
+[9/26] Building CXX object CMakeFiles/portbridge_ui.dir/src/ui/workflow_page.cpp.obj
+[10/26] Linking CXX static library libportbridge_ui.a
+[11/26] Automatic MOC for target test_backend_api_advanced
+[12/25] Automatic MOC for target test_protocol_debug
+[13/24] Linking CXX executable PortBridge.exe
+[14/24] Linking CXX executable test_ui.exe

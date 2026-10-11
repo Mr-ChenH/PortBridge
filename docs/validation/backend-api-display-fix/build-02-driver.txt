@@ -1,0 +1,36 @@
+ninja: Entering directory `build/workflow-product'
+[0/2] Re-checking globbed directories...
+[1/16] Automatic MOC for target test_http_projects
+[2/15] Building CXX object CMakeFiles/test_backend_api_advanced.dir/tests/test_backend_api_advanced.cpp.obj
+[3/15] Building CXX object CMakeFiles/test_backend_api.dir/tests/test_backend_api.cpp.obj
+In file included from C:/Users/threeTeeth/workSpace/github/PortBridge/tests/test_backend_api.cpp:178:
+C:/Users/threeTeeth/workSpace/github/PortBridge/tests/test_backend_api_updates.hpp: In member function 'void BackendApiTest::workbenchRejectedLeafRestoresSelection()':
+C:/Users/threeTeeth/workSpace/github/PortBridge/tests/test_backend_api_updates.hpp:38:28: warning: 'BackendApiTest::workbenchRejectedLeafRestoresSelection()::<lambda()>' has a field '{anonymous}::Server& BackendApiTest::workbenchRejectedLeafRestoresSelection()::<lambda()>::<server capture>' whose type uses the anonymous namespace [-Wsubobject-linkage]
+   38 |   auto verifyPreserved = [&] {
+      |                            ^
+C:/Users/threeTeeth/workSpace/github/PortBridge/tests/test_backend_api_updates.hpp: In member function 'void BackendApiTest::workbenchSelectedFailureCancelAndOmittedStatus()':
+C:/Users/threeTeeth/workSpace/github/PortBridge/tests/test_backend_api_updates.hpp:278:29: warning: 'BackendApiTest::workbenchSelectedFailureCancelAndOmittedStatus()::<lambda()>' has a field '{anonymous}::Server& BackendApiTest::workbenchSelectedFailureCancelAndOmittedStatus()::<lambda()>::<server capture>' whose type uses the anonymous namespace [-Wsubobject-linkage]
+  278 |     auto verifySelected = [&] {
+      |                             ^
+C:/Users/threeTeeth/workSpace/github/PortBridge/tests/test_backend_api_updates.hpp: In member function 'void BackendApiTest::workbenchNavigationDraftAndHistory()':
+C:/Users/threeTeeth/workSpace/github/PortBridge/tests/test_backend_api_updates.hpp:578:28: warning: 'BackendApiTest::workbenchNavigationDraftAndHistory()::<lambda(int)>' has a field '{anonymous}::Server& BackendApiTest::workbenchNavigationDraftAndHistory()::<lambda(int)>::<server capture>' whose type uses the anonymous namespace [-Wsubobject-linkage]
+  578 |   auto reopenDirectory = [&](int matchingLeaves) {
+      |                            ^
+C:/Users/threeTeeth/workSpace/github/PortBridge/tests/test_backend_api_updates.hpp: In member function 'void BackendApiTest::workbenchNativeScreenshots()':
+C:/Users/threeTeeth/workSpace/github/PortBridge/tests/test_backend_api_updates.hpp:944:31: warning: 'BackendApiTest::workbenchNativeScreenshots()::<lambda(int, const QString&)>' has a field '{anonymous}::Server& BackendApiTest::workbenchNativeScreenshots()::<lambda(int, const QString&)>::<server capture>' whose type uses the anonymous namespace [-Wsubobject-linkage]
+  944 |   auto exerciseParameters = [&](int expectedRequests, const QString &suffix) {
+      |                               ^
+C:/Users/threeTeeth/workSpace/github/PortBridge/tests/test_backend_api_updates.hpp:1178:65: warning: 'BackendApiTest::workbenchNativeScreenshots()::<lambda()>' has a field '{anonymous}::Server& BackendApiTest::workbenchNativeScreenshots()::<lambda()>::<server capture>' whose type uses the anonymous namespace [-Wsubobject-linkage]
+ 1178 |       connect(&captureTimer, &QTimer::timeout, &captureTimer, [&] {
+      |                                                                 ^
+[4/15] Linking CXX executable PortBridge.exe
+[5/15] Linking CXX executable test_ui.exe
+[6/15] Building CXX object CMakeFiles/test_http_projects.dir/tests/test_http_projects.cpp.obj
+[7/15] Linking CXX executable test_workflow_ui.exe
+[8/15] Linking CXX executable test_workflow_integration.exe
+[9/15] Linking CXX executable test_workflow_e2e.exe
+[10/15] Linking CXX executable test_protocol_debug.exe
+[11/15] Linking CXX executable test_http_projects.exe
+[12/15] Linking CXX executable test_backend_api.exe
+[13/15] Linking CXX executable test_backend_api_advanced.exe
+[14/15] Linking CXX executable test_http_request_library.exe

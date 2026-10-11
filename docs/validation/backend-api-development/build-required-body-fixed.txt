@@ -1,0 +1,129 @@
+[0/2] Re-checking globbed directories...
+[1/16] Automatic MOC for target portbridge_ui
+[2/15] Building CXX object CMakeFiles/portbridge_ui.dir/src/ui/http_request_resolver.cpp.obj
+[3/15] Linking CXX static library libportbridge_ui.a
+[4/15] Automatic MOC for target test_backend_api
+[5/14] Linking CXX executable test_ui.exe
+[6/14] Linking CXX executable PortBridge.exe
+[7/14] Linking CXX executable test_workflow_ui.exe
+[8/14] Building CXX object CMakeFiles/test_backend_api.dir/tests/test_backend_api.cpp.obj
+FAILED: CMakeFiles/test_backend_api.dir/tests/test_backend_api.cpp.obj 
+C:\Qt\Tools\mingw1310_64\bin\g++.exe -DMINGW_HAS_SECURE_API=1 -DNODE_EDITOR_STATIC -DPORTBRIDGE_TEST_SOURCE_DIR=\"C:/Users/threeTeeth/workSpace/github/PortBridge\" -DQT_CORE_LIB -DQT_GUI_LIB -DQT_NETWORK_LIB -DQT_NO_DEBUG -DQT_OPENGL_LIB -DQT_SERIALPORT_LIB -DQT_TESTCASE_BUILDDIR=\"C:/Users/threeTeeth/workSpace/github/PortBridge/build/workflow-product\" -DQT_TESTCASE_SOURCEDIR=\"C:/Users/threeTeeth/workSpace/github/PortBridge\" -DQT_TESTLIB_LIB -DQT_WIDGETS_LIB -DUNICODE -DWIN32 -DWIN64 -D_ENABLE_EXTENDED_ALIGNED_STORAGE -D_UNICODE -D_WIN64 -IC:/Users/threeTeeth/workSpace/github/PortBridge/build/workflow-product/test_backend_api_autogen/include -IC:/Users/threeTeeth/workSpace/github/PortBridge/include -IC:/Users/threeTeeth/workSpace/github/PortBridge/src -IC:/Users/threeTeeth/workSpace/github/PortBridge/.deps/workflow-research/nodeeditor-7c6341a66a8e46b8988140b9e60d892b6a3560b3/include -isystem C:/Qt/6.8.3/mingw_64/include/QtCore -isystem C:/Qt/6.8.3/mingw_64/include -isystem C:/Qt/6.8.3/mingw_64/mkspecs/win32-g++ -isystem C:/Users/threeTeeth/workSpace/github/PortBridge/.deps/qtserialport-install/include/QtSerialPort -isystem C:/Users/threeTeeth/workSpace/github/PortBridge/.deps/qtserialport-install/include -isystem C:/Qt/6.8.3/mingw_64/include/QtWidgets -isystem C:/Qt/6.8.3/mingw_64/include/QtGui -isystem C:/Qt/6.8.3/mingw_64/include/QtOpenGL -isystem C:/Qt/6.8.3/mingw_64/include/QtNetwork -isystem C:/Qt/6.8.3/mingw_64/include/QtTest -O3 -DNDEBUG -std=c++17 -MD -MT CMakeFiles/test_backend_api.dir/tests/test_backend_api.cpp.obj -MF CMakeFiles\test_backend_api.dir\tests\test_backend_api.cpp.obj.d -o CMakeFiles/test_backend_api.dir/tests/test_backend_api.cpp.obj -c C:/Users/threeTeeth/workSpace/github/PortBridge/tests/test_backend_api.cpp
+In file included from C:/Qt/6.8.3/mingw_64/include/QtTest/qtesteventloop.h:8,
+                 from C:/Qt/6.8.3/mingw_64/include/QtTest/qsignalspy.h:10,
+                 from C:/Qt/6.8.3/mingw_64/include/QtTest/QSignalSpy:1,
+                 from C:/Users/threeTeeth/workSpace/github/PortBridge/tests/test_backend_api.cpp:22:
+C:/Users/threeTeeth/workSpace/github/PortBridge/tests/test_backend_api.cpp: In member function 'void BackendApiTest::credentialOriginIsolation()':
+C:/Users/threeTeeth/workSpace/github/PortBridge/tests/test_backend_api.cpp:425:13: error: 'QStackedWidget' was not declared in this scope; did you mean 'QTableWidget'?
+  425 |         get<QStackedWidget>(dialog, "backendApiSteps")->currentIndex(), 1,
+      |             ^~~~~~~~~~~~~~
+C:/Users/threeTeeth/workSpace/github/PortBridge/tests/test_backend_api.cpp:425:28: error: no matching function for call to 'get<<expression error> >(portbridge::BackendApiImportDialog&, const char [16])'
+  425 |         get<QStackedWidget>(dialog, "backendApiSteps")->currentIndex(), 1,
+      |         ~~~~~~~~~~~~~~~~~~~^~~~~~~~~~~~~~~~~~~~~~~~~~~
+In file included from C:/Qt/6.8.3/mingw_64/include/QtCore/qtcoreexports.h:7,
+                 from C:/Qt/6.8.3/mingw_64/include/QtCore/qglobal.h:26,
+                 from C:/Qt/6.8.3/mingw_64/include/QtCore/qnamespace.h:12,
+                 from C:/Qt/6.8.3/mingw_64/include/QtCore/qobjectdefs.h:12,
+                 from C:/Qt/6.8.3/mingw_64/include/QtCore/qobject.h:10,
+                 from C:/Qt/6.8.3/mingw_64/include/QtCore/QObject:1,
+                 from C:/Users/threeTeeth/workSpace/github/PortBridge/include/portbridge/session_controller.hpp:3,
+                 from C:/Users/threeTeeth/workSpace/github/PortBridge/tests/test_backend_api.cpp:1:
+C:/Qt/6.8.3/mingw_64/include/QtCore/qvariant.h:32:1: note: candidate: 'template<class T> void get(QT_CLASS_JUST_FOR_P0846_SIMULATION*)'
+   32 | QT_ENABLE_P0846_SEMANTICS_FOR(get)
+      | ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+C:/Qt/6.8.3/mingw_64/include/QtCore/qvariant.h:32:1: note:   candidate expects 1 argument, 2 provided
+C:/Users/threeTeeth/workSpace/github/PortBridge/tests/test_backend_api.cpp:35:23: note: candidate: 'template<class T> T* {anonymous}::get(QObject&, const char*)'
+   35 | template <class T> T *get(QObject &root, const char *id) {
+      |                       ^~~
+C:/Users/threeTeeth/workSpace/github/PortBridge/tests/test_backend_api.cpp:35:23: note:   template argument deduction/substitution failed:
+C:/Users/threeTeeth/workSpace/github/PortBridge/tests/test_backend_api.cpp:425:28: error: template argument 1 is invalid
+  425 |         get<QStackedWidget>(dialog, "backendApiSteps")->currentIndex(), 1,
+      |         ~~~~~~~~~~~~~~~~~~~^~~~~~~~~~~~~~~~~~~~~~~~~~~
+C:/Users/threeTeeth/workSpace/github/PortBridge/tests/test_backend_api.cpp:425:13: error: 'QStackedWidget' was not declared in this scope; did you mean 'QTableWidget'?
+  425 |         get<QStackedWidget>(dialog, "backendApiSteps")->currentIndex(), 1,
+      |             ^~~~~~~~~~~~~~
+C:/Users/threeTeeth/workSpace/github/PortBridge/tests/test_backend_api.cpp:425:28: error: no matching function for call to 'get<<expression error> >(portbridge::BackendApiImportDialog&, const char [16])'
+  425 |         get<QStackedWidget>(dialog, "backendApiSteps")->currentIndex(), 1,
+      |         ~~~~~~~~~~~~~~~~~~~^~~~~~~~~~~~~~~~~~~~~~~~~~~
+C:/Qt/6.8.3/mingw_64/include/QtCore/qvariant.h:32:1: note: candidate: 'template<class T> void get(QT_CLASS_JUST_FOR_P0846_SIMULATION*)'
+   32 | QT_ENABLE_P0846_SEMANTICS_FOR(get)
+      | ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+C:/Qt/6.8.3/mingw_64/include/QtCore/qvariant.h:32:1: note:   candidate expects 1 argument, 2 provided
+C:/Users/threeTeeth/workSpace/github/PortBridge/tests/test_backend_api.cpp:35:23: note: candidate: 'template<class T> T* {anonymous}::get(QObject&, const char*)'
+   35 | template <class T> T *get(QObject &root, const char *id) {
+      |                       ^~~
+C:/Users/threeTeeth/workSpace/github/PortBridge/tests/test_backend_api.cpp:35:23: note:   template argument deduction/substitution failed:
+C:/Users/threeTeeth/workSpace/github/PortBridge/tests/test_backend_api.cpp:425:28: error: template argument 1 is invalid
+  425 |         get<QStackedWidget>(dialog, "backendApiSteps")->currentIndex(), 1,
+      |         ~~~~~~~~~~~~~~~~~~~^~~~~~~~~~~~~~~~~~~~~~~~~~~
+C:/Users/threeTeeth/workSpace/github/PortBridge/tests/test_backend_api.cpp:425:13: error: 'QStackedWidget' was not declared in this scope; did you mean 'QTableWidget'?
+  425 |         get<QStackedWidget>(dialog, "backendApiSteps")->currentIndex(), 1,
+      |             ^~~~~~~~~~~~~~
+C:/Users/threeTeeth/workSpace/github/PortBridge/tests/test_backend_api.cpp:425:28: error: no matching function for call to 'get<<expression error> >(portbridge::BackendApiImportDialog&, const char [16])'
+  425 |         get<QStackedWidget>(dialog, "backendApiSteps")->currentIndex(), 1,
+      |         ~~~~~~~~~~~~~~~~~~~^~~~~~~~~~~~~~~~~~~~~~~~~~~
+C:/Qt/6.8.3/mingw_64/include/QtCore/qvariant.h:32:1: note: candidate: 'template<class T> void get(QT_CLASS_JUST_FOR_P0846_SIMULATION*)'
+   32 | QT_ENABLE_P0846_SEMANTICS_FOR(get)
+      | ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+C:/Qt/6.8.3/mingw_64/include/QtCore/qvariant.h:32:1: note:   candidate expects 1 argument, 2 provided
+C:/Users/threeTeeth/workSpace/github/PortBridge/tests/test_backend_api.cpp:35:23: note: candidate: 'template<class T> T* {anonymous}::get(QObject&, const char*)'
+   35 | template <class T> T *get(QObject &root, const char *id) {
+      |                       ^~~
+C:/Users/threeTeeth/workSpace/github/PortBridge/tests/test_backend_api.cpp:35:23: note:   template argument deduction/substitution failed:
+C:/Users/threeTeeth/workSpace/github/PortBridge/tests/test_backend_api.cpp:425:28: error: template argument 1 is invalid
+  425 |         get<QStackedWidget>(dialog, "backendApiSteps")->currentIndex(), 1,
+      |         ~~~~~~~~~~~~~~~~~~~^~~~~~~~~~~~~~~~~~~~~~~~~~~
+C:/Users/threeTeeth/workSpace/github/PortBridge/tests/test_backend_api.cpp:425:28: error: no matching function for call to 'get<QStackedWidget>(portbridge::BackendApiImportDialog&, const char [16])'
+  425 |         get<QStackedWidget>(dialog, "backendApiSteps")->currentIndex(), 1,
+      |         ~~~~~~~~~~~~~~~~~~~^~~~~~~~~~~~~~~~~~~~~~~~~~~
+C:/Qt/6.8.3/mingw_64/include/QtCore/qvariant.h:32:1: note: candidate: 'template<class T> void get(QT_CLASS_JUST_FOR_P0846_SIMULATION*)'
+   32 | QT_ENABLE_P0846_SEMANTICS_FOR(get)
+      | ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+C:/Qt/6.8.3/mingw_64/include/QtCore/qvariant.h:32:1: note:   candidate expects 1 argument, 2 provided
+C:/Users/threeTeeth/workSpace/github/PortBridge/tests/test_backend_api.cpp:35:23: note: candidate: 'template<class T> T* {anonymous}::get(QObject&, const char*)'
+   35 | template <class T> T *get(QObject &root, const char *id) {
+      |                       ^~~
+C:/Users/threeTeeth/workSpace/github/PortBridge/tests/test_backend_api.cpp:35:23: note:   template argument deduction/substitution failed:
+C:/Users/threeTeeth/workSpace/github/PortBridge/tests/test_backend_api.cpp:425:28: error: no matching function for call to 'get<QStackedWidget>(portbridge::BackendApiImportDialog&, const char [16])'
+  425 |         get<QStackedWidget>(dialog, "backendApiSteps")->currentIndex(), 1,
+      |         ~~~~~~~~~~~~~~~~~~~^~~~~~~~~~~~~~~~~~~~~~~~~~~
+C:/Qt/6.8.3/mingw_64/include/QtCore/qvariant.h:32:1: note: candidate: 'template<class T> void get(QT_CLASS_JUST_FOR_P0846_SIMULATION*)'
+   32 | QT_ENABLE_P0846_SEMANTICS_FOR(get)
+      | ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+C:/Qt/6.8.3/mingw_64/include/QtCore/qvariant.h:32:1: note:   candidate expects 1 argument, 2 provided
+C:/Users/threeTeeth/workSpace/github/PortBridge/tests/test_backend_api.cpp:35:23: note: candidate: 'template<class T> T* {anonymous}::get(QObject&, const char*)'
+   35 | template <class T> T *get(QObject &root, const char *id) {
+      |                       ^~~
+C:/Users/threeTeeth/workSpace/github/PortBridge/tests/test_backend_api.cpp:35:23: note:   template argument deduction/substitution failed:
+C:/Users/threeTeeth/workSpace/github/PortBridge/tests/test_backend_api.cpp:425:28: error: no matching function for call to 'get<QStackedWidget>(portbridge::BackendApiImportDialog&, const char [16])'
+  425 |         get<QStackedWidget>(dialog, "backendApiSteps")->currentIndex(), 1,
+      |         ~~~~~~~~~~~~~~~~~~~^~~~~~~~~~~~~~~~~~~~~~~~~~~
+C:/Qt/6.8.3/mingw_64/include/QtCore/qvariant.h:32:1: note: candidate: 'template<class T> void get(QT_CLASS_JUST_FOR_P0846_SIMULATION*)'
+   32 | QT_ENABLE_P0846_SEMANTICS_FOR(get)
+      | ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+C:/Qt/6.8.3/mingw_64/include/QtCore/qvariant.h:32:1: note:   candidate expects 1 argument, 2 provided
+C:/Users/threeTeeth/workSpace/github/PortBridge/tests/test_backend_api.cpp:35:23: note: candidate: 'template<class T> T* {anonymous}::get(QObject&, const char*)'
+   35 | template <class T> T *get(QObject &root, const char *id) {
+      |                       ^~~
+C:/Users/threeTeeth/workSpace/github/PortBridge/tests/test_backend_api.cpp:35:23: note:   template argument deduction/substitution failed:
+C:/Users/threeTeeth/workSpace/github/PortBridge/tests/test_backend_api.cpp:425:13: error: 'QStackedWidget' was not declared in this scope; did you mean 'QTableWidget'?
+  425 |         get<QStackedWidget>(dialog, "backendApiSteps")->currentIndex(), 1,
+      |             ^~~~~~~~~~~~~~
+C:/Users/threeTeeth/workSpace/github/PortBridge/tests/test_backend_api.cpp:425:28: error: no matching function for call to 'get<<expression error> >(portbridge::BackendApiImportDialog&, const char [16])'
+  425 |         get<QStackedWidget>(dialog, "backendApiSteps")->currentIndex(), 1,
+      |         ~~~~~~~~~~~~~~~~~~~^~~~~~~~~~~~~~~~~~~~~~~~~~~
+C:/Qt/6.8.3/mingw_64/include/QtCore/qvariant.h:32:1: note: candidate: 'template<class T> void get(QT_CLASS_JUST_FOR_P0846_SIMULATION*)'
+   32 | QT_ENABLE_P0846_SEMANTICS_FOR(get)
+      | ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+C:/Qt/6.8.3/mingw_64/include/QtCore/qvariant.h:32:1: note:   candidate expects 1 argument, 2 provided
+C:/Users/threeTeeth/workSpace/github/PortBridge/tests/test_backend_api.cpp:35:23: note: candidate: 'template<class T> T* {anonymous}::get(QObject&, const char*)'
+   35 | template <class T> T *get(QObject &root, const char *id) {
+      |                       ^~~
+C:/Users/threeTeeth/workSpace/github/PortBridge/tests/test_backend_api.cpp:35:23: note:   template argument deduction/substitution failed:
+C:/Users/threeTeeth/workSpace/github/PortBridge/tests/test_backend_api.cpp:425:28: error: template argument 1 is invalid
+  425 |         get<QStackedWidget>(dialog, "backendApiSteps")->currentIndex(), 1,
+      |         ~~~~~~~~~~~~~~~~~~~^~~~~~~~~~~~~~~~~~~~~~~~~~~
+[9/14] Linking CXX executable test_workflow_integration.exe
+[10/14] Linking CXX executable test_protocol_debug.exe
+[11/14] Linking CXX executable test_workflow_e2e.exe
+ninja: build stopped: subcommand failed.

@@ -1,0 +1,53 @@
+{
+  "id": "6aac4e47-76bb-4ab1-9ba7-791a41bdc64d",
+  "ok": true,
+  "result": {
+    "runId": "run_567504a3704a",
+    "deliveryId": "delivery_192924580dca",
+    "messages": [
+      {
+        "id": "msg_a5ce625bfd85",
+        "run_id": "run_567504a3704a",
+        "delivery_contract": "current_delivery",
+        "from_handle": "term_378089b7-a37f-44bc-996d-3167f2e2ffab",
+        "to_handle": "run:run_567504a3704a",
+        "subject": "Dialog/docs workbench implementation ready for central validation",
+        "body": "Implemented coherent source-selection-impact-confirmation presentation, persistent project/source context, collapsed merge policies with visible local impacts, neutral shared styling, and lazy read-only documentation headers, parameter models and example status labels. Preserved the existing dialog objects/signals, six keep defaults, operationId opt-in, immediate current-row differences, atomic/context/cancel guards, explicit example confirmation and remembered definition-file prefill with explicit read, and provided three meaningful test fragments to B. Static review and formatting/whitespace checks passed; central compilation, Qt tests including the unchanged 1200ms fixture, screenshots and release evidence remain for the coordinator, with exact changes and limitations recorded in the durable report.",
+        "type": "worker_done",
+        "priority": "normal",
+        "thread_id": null,
+        "payload": "{\"taskId\":\"task_f75d51b28b78\",\"dispatchId\":\"ctx_160bf78551a7\",\"outcome\":\"succeeded\",\"filesModified\":[\"src/ui/backend_api_import_dialog.cpp\",\"src/ui/backend_api_merge_dialog.cpp\",\"src/ui/backend_api_dialog_style.hpp\",\"src/ui/http_documentation_view.cpp\",\"src/ui/http_documentation_view.hpp\",\"tests/test_backend_api_workbench_dialogs.hpp\",\".pi/backend-api-workbench-dialog-report.md\"],\"reportPath\":\".pi/backend-api-workbench-dialog-report.md\"}",
+        "created_at": "2026-10-10T15:17:21Z",
+        "delivered_at": null
+      },
+      {
+        "id": "msg_04938b1b5da6",
+        "run_id": "run_567504a3704a",
+        "delivery_contract": "current_delivery",
+        "from_handle": "term_f5d45596-e449-4973-b117-d52f2a21a6f8",
+        "to_handle": "run:run_567504a3704a",
+        "subject": "B page integrated; adding native guards/history tests",
+        "body": "Tree is integrated through agreed API; HTTP now has adjustable/collapsible sidebar, project actions in menu, workspace environment context, explicit docs/debug QStackedWidget, metadata dialog, full-width response and closed history. Preserving explicit public triggerSend contract by entering debug before the explicit call; application ShortcutOverride filter blocks CtrlEnter while viewing docs. Adding native regressions/screenshots and adapting old HTTP QListWidget tests now; not compile-ready yet and no build started.",
+        "type": "status",
+        "priority": "normal",
+        "thread_id": null,
+        "payload": "{\"taskId\":\"task_e2a59f4a3c6a\",\"dispatchId\":\"ctx_9f682b6fb717\"}",
+        "created_at": "2026-10-10T15:21:31Z",
+        "delivered_at": null
+      }
+    ],
+    "count": 2,
+    "replayed": false,
+    "acknowledged": "delivery_1b580d8183c3",
+    "timedOut": false,
+    "cancelled": false,
+    "connectionLost": false,
+    "mutation": {
+      "requestId": "f3b63a98-b11d-4f1a-a3b0-de1ddaee0a30",
+      "replayed": false
+    }
+  },
+  "_meta": {
+    "runtimeId": "275371c7-0724-40a7-8e1c-8d1af644b01c"
+  }
+}

@@ -1,0 +1,11 @@
+[0/2] Re-checking globbed directories...
+[1/12] Automatic MOC for target test_session
+[2/11] Linking CXX executable test_workflow_integration.exe
+[3/11] Linking CXX executable test_workflow_ui.exe
+[4/11] Linking CXX executable test_workflow_e2e.exe
+[5/11] Linking CXX executable test_protocol_debug.exe
+[6/11] Linking CXX executable test_backend_api.exe
+[7/11] Linking CXX executable test_http_projects.exe
+[8/11] Linking CXX executable test_backend_api_advanced.exe
+[9/11] Building CXX object CMakeFiles/test_session.dir/tests/test_session.cpp.obj
+[10/11] Linking CXX executable test_session.exe

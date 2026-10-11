@@ -1,0 +1,9 @@
+{
+  "state": "passed",
+  "checks": [
+    "5 scenes x 2 theme choices render existing screenshots",
+    "caption explains limited-theme scenes",
+    "no JavaScript errors"
+  ],
+  "errors": []
+}

@@ -1,0 +1,1 @@
+{"stage":"driver display after successful probe execution","productProbeExitCode":0,"driverError":"UnicodeDecodeError: default Windows GBK decoding failed while printing the UTF-8 result","resultPreserved":"probe-after/probe-result.json","resolution":"Driver now reads the result explicitly as UTF-8; existing successful result validated without repeating the product probe."}

@@ -1,0 +1,47 @@
+{
+  "dispatch": "ctx_b940d315d179",
+  "capturedAt": "2026-10-10T19:11:31.523179+00:00",
+  "scope": "Directly inspected native widget captures; snapshots preserve observed defects before owner reruns",
+  "images": [
+    {
+      "finding": "R9",
+      "source": "docs/validation/backend-api-workbench/native-1/workbench-dark-1024x768-docs-scale-1.png",
+      "snapshot": "docs/validation/backend-api-workbench/independent-review/retry-02/dark-tree-100.png",
+      "sha256": "e840aacdfa05e8029f9b3904490d61b9f2dc4a0978cee55dd2f6940b7f6e2466",
+      "physicalDimensions": [
+        1024,
+        768
+      ]
+    },
+    {
+      "finding": "R10/R11",
+      "source": "docs/validation/backend-api-workbench/native-1/workbench-light-1024x768-debug-scale-1.png",
+      "snapshot": "docs/validation/backend-api-workbench/independent-review/retry-02/compact-debug-100.png",
+      "sha256": "057b5585bacd4797013a41f51116f7bc366d79d7e2776e08064930344d93c523",
+      "physicalDimensions": [
+        1024,
+        768
+      ]
+    },
+    {
+      "finding": "R9/R11",
+      "source": "docs/validation/backend-api-workbench/native-1.5/workbench-history-dark-1024x768-scale-1.5.png",
+      "snapshot": "docs/validation/backend-api-workbench/independent-review/retry-02/compact-dark-history-150.png",
+      "sha256": "88e821b27a4320ec83cde04994f867a3d7a00a1722ca969ec279c6530a885a37",
+      "physicalDimensions": [
+        1536,
+        1152
+      ]
+    },
+    {
+      "finding": "R12",
+      "source": "docs/validation/backend-api-workbench/native-1.5/merge-advanced-expanded-panel-dark-1024x768-bottom-scale-1.5.png",
+      "snapshot": "docs/validation/backend-api-workbench/independent-review/retry-02/compact-advanced-merge-150.png",
+      "sha256": "14db9adfd1883bf4e60d1454ad697e9292e205c8ccc488d4a666c0550296571d",
+      "physicalDimensions": [
+        1446,
+        881
+      ]
+    }
+  ]
+}

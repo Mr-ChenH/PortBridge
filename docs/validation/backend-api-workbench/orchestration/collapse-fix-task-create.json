@@ -1,0 +1,30 @@
+{
+  "id": "5a3ab554-2269-461a-8ac0-c2e8313558e3",
+  "ok": true,
+  "result": {
+    "task": {
+      "id": "task_ba0bddb74a59",
+      "run_id": "run_567504a3704a",
+      "parent_id": null,
+      "created_by_terminal_handle": "term_f0dbdbd3-b40f-4354-8f4b-054b076701c6",
+      "created_by_pane_key": "3c4df1f7-949f-4491-af4c-6117b5ae7a03:33d56e6d-ad0f-43bf-b3e3-f08d3cda4f9b",
+      "created_by_process_incarnation": "68036b85-4e71-4964-8440-676b5b794876::C:\\Users\\threeTeeth\\workSpace\\github\\PortBridge@@39a3165d:26cd6f00-4183-49d6-9d0b-94bb64e16b16",
+      "created_by_run_generation": 1,
+      "task_title": "Narrow native product geometry fix in PortBridge current checkout. Read docs/...",
+      "display_name": "Narrow native product geometry fix in PortBridge current checkout. Read docs/...",
+      "spec": "Narrow native product geometry fix in PortBridge current checkout. Read docs/validation/backend-api-workbench/native-1/workbench-results.txt and native-1.5/workbench-results.txt: actual Windows screenshots show workbenchNativeScreenshots failure `reopen->width() >= reopen->minimumSizeHint().width()` after collapse. Source protocol_debug_page.cpp collapse handler at ~1588 sets libraryPanel min80/max100 but horizontal splitter setSizes collapsed `{52, ...}`; this clips/reduces panel below its own minimum, hiding/cropping reopen button. User research requires collapsed directory remain readable/reopenable. Ownership ONLY src/ui/protocol_debug_page.cpp and .pi/backend-api-workbench-collapse-fix-report.md. No tests/CMake/other product edits; preserve extensive existing changes, no reset/stash/commit/push.\nFix smallest product issue: use the actual collapsed panel minimum width (80 or libraryPanel->minimumSizeHint().width(), with bounded available width) in splitter setSizes and restore path; ensure panel width >= minimum and reopen control remains accessible at1024x768 native/software scales. Do not change unrelated min width or fake test. Static inspect both collapse lambda and show restore. No shared build/test; coordinator runs central after worker_done. Write report and send worker_done once. If source reveals additional geometry issue, report rather than broad redesign. Follow live Orca lifecycle.",
+      "status": "ready",
+      "deps": "[]",
+      "result": null,
+      "created_at": "2026-10-10 18:22:16",
+      "completed_at": null
+    },
+    "mutation": {
+      "requestId": "844f85f2-5d43-4efb-a5bf-1202361057f2",
+      "replayed": false
+    }
+  },
+  "_meta": {
+    "runtimeId": "275371c7-0724-40a7-8e1c-8d1af644b01c"
+  }
+}

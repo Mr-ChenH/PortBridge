@@ -1,0 +1,5 @@
+[0/2] Re-checking globbed directories...
+[1/6] Automatic MOC for target portbridge_session
+[2/5] Building CXX object CMakeFiles/portbridge_session.dir/src/session/recorder.cpp.obj
+[3/5] Linking CXX static library libportbridge_session.a
+[4/5] Linking CXX executable test_session.exe

@@ -1,0 +1,31 @@
+********* Start testing of HttpRequestLibraryTest *********
+Config: Using QtTest library 6.8.3, Qt 6.8.3 (x86_64-little_endian-llp64 shared (dynamic) release build; by GCC 13.1.0), windows 11
+INFO   : HttpRequestLibraryTest::initTestCase() entering
+PASS   : HttpRequestLibraryTest::initTestCase()
+INFO   : HttpRequestLibraryTest::independentFoldersCountsAndIdentity() entering
+PASS   : HttpRequestLibraryTest::independentFoldersCountsAndIdentity()
+INFO   : HttpRequestLibraryTest::categoryToggleAndArrowNavigationAreSilent() entering
+PASS   : HttpRequestLibraryTest::categoryToggleAndArrowNavigationAreSilent()
+INFO   : HttpRequestLibraryTest::clickEnterAndDoubleClickActivateOnlyOnce() entering
+PASS   : HttpRequestLibraryTest::clickEnterAndDoubleClickActivateOnlyOnce()
+INFO   : HttpRequestLibraryTest::programmaticSelectionAndCancelledNavigation() entering
+PASS   : HttpRequestLibraryTest::programmaticSelectionAndCancelledNavigation()
+INFO   : HttpRequestLibraryTest::searchableFieldsAndHiddenSelection() entering
+PASS   : HttpRequestLibraryTest::searchableFieldsAndHiddenSelection()
+INFO   : HttpRequestLibraryTest::expansionRestoresAcrossSearchRebuildAndProjects() entering
+PASS   : HttpRequestLibraryTest::expansionRestoresAcrossSearchRebuildAndProjects()
+INFO   : HttpRequestLibraryTest::blankAndLiteralUnclassifiedShareOneFolder() entering
+PASS   : HttpRequestLibraryTest::blankAndLiteralUnclassifiedShareOneFolder()
+INFO   : HttpRequestLibraryTest::malformedRowsAndSelectionDeletion() entering
+PASS   : HttpRequestLibraryTest::malformedRowsAndSelectionDeletion()
+INFO   : HttpRequestLibraryTest::logicalGeometryThemeAndAccessibility() entering
+PASS   : HttpRequestLibraryTest::logicalGeometryThemeAndAccessibility()
+INFO   : HttpRequestLibraryTest::boundedRows() entering
+QINFO  : HttpRequestLibraryTest::boundedRows(512-request-library) 512 rows: populate 2 ms, search 0 ms, restore/rebuild 5 ms
+PASS   : HttpRequestLibraryTest::boundedRows(512-request-library)
+QINFO  : HttpRequestLibraryTest::boundedRows(2000-operation-directory) 2000 rows: populate 10 ms, search 0 ms, restore/rebuild 10 ms
+PASS   : HttpRequestLibraryTest::boundedRows(2000-operation-directory)
+INFO   : HttpRequestLibraryTest::cleanupTestCase() entering
+PASS   : HttpRequestLibraryTest::cleanupTestCase()
+Totals: 13 passed, 0 failed, 0 skipped, 0 blacklisted, 120ms
+********* Finished testing of HttpRequestLibraryTest *********

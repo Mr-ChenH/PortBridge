@@ -1,0 +1,13 @@
+[0/2] Re-checking globbed directories...
+[1/17] Automatic MOC for target portbridge_ui
+[2/16] Building CXX object CMakeFiles/portbridge_ui.dir/src/ui/openapi_document.cpp.obj
+[3/16] Linking CXX static library libportbridge_ui.a
+[4/16] Linking CXX executable test_workflow_ui.exe
+FAILED: test_workflow_ui.exe 
+C:\WINDOWS\system32\cmd.exe /C "cd . && C:\Qt\Tools\mingw1310_64\bin\g++.exe -O3 -DNDEBUG  CMakeFiles/test_workflow_ui.dir/test_workflow_ui_autogen/mocs_compilation.cpp.obj CMakeFiles/test_workflow_ui.dir/tests/test_workflow_ui.cpp.obj -o test_workflow_ui.exe -Wl,--out-implib,libtest_workflow_ui.dll.a -Wl,--major-image-version,0,--minor-image-version,0  libportbridge_ui.a  C:/Qt/6.8.3/mingw_64/lib/libQt6Test.a  C:/Qt/6.8.3/mingw_64/lib/libQt6WebSockets.a  libportbridge_workflow.a  libportbridge_session.a  libportbridge_network.a  C:/Users/threeTeeth/workSpace/github/PortBridge/.deps/qtserialport-install/lib/libQt6SerialPort.a  libportbridge_workflow_protocol.a  -lmswsock  workflow-deps/cpr/cpr/libcpr.a  workflow-deps/curl/lib/libcurl.a  workflow-deps/cares/src/lib/libcares.a  -ladvapi32  -liphlpapi  C:/Users/threeTeeth/workSpace/github/PortBridge/.deps/workflow/openssl-install/lib64/libssl.a  C:/Users/threeTeeth/workSpace/github/PortBridge/.deps/workflow/openssl-install/lib64/libcrypto.a  -lcrypt32  -lbcrypt  lib/libQtNodes.a  C:/Qt/6.8.3/mingw_64/lib/libQt6OpenGL.a  C:/Qt/6.8.3/mingw_64/lib/libQt6Widgets.a  C:/Qt/6.8.3/mingw_64/lib/libQt6Gui.a  -ld3d11  -ldxgi  -ldxguid  -ld3d12  third-party/yaml-cpp/libyaml-cpp.a  C:/Qt/6.8.3/mingw_64/lib/libQt6Network.a  -lws2_32  C:/Qt/6.8.3/mingw_64/lib/libQt6Core.a  -lmpr  -luserenv  -lkernel32 -luser32 -lgdi32 -lwinspool -lshell32 -lole32 -loleaut32 -luuid -lcomdlg32 -ladvapi32 && cd ."
+C:/Qt/Tools/mingw1310_64/bin/../lib/gcc/x86_64-w64-mingw32/13.1.0/../../../../x86_64-w64-mingw32/bin/ld.exe: cannot open output file test_workflow_ui.exe: Permission denied
+collect2.exe: error: ld returned 1 exit status
+[5/16] Automatic MOC for target test_backend_api_advanced
+[6/15] Linking CXX executable PortBridge.exe
+[7/15] Linking CXX executable test_ui.exe
+ninja: build stopped: subcommand failed.

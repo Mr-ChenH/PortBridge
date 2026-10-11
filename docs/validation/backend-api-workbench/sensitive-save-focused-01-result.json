@@ -1,0 +1,14 @@
+{
+  "state": "passed",
+  "label": "sensitive-save-focused-01",
+  "command": [
+    "build/workflow-product/test_http_projects.exe",
+    "configurationSensitiveVisibilityAuthorizesRuntimeSave",
+    "configurationDialogCancelSaveAndSensitiveDefinitions",
+    "-o",
+    "docs/validation/backend-api-workbench/sensitive-save-focused-01-results.txt,txt"
+  ],
+  "log": "docs\\validation\\backend-api-workbench\\sensitive-save-focused-01-driver.txt",
+  "exitCode": 0,
+  "seconds": 0.48
+}

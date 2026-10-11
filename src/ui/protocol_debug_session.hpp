@@ -26,6 +26,7 @@ class ProtocolDebugSession final : public QObject {
     void close(int code = 1000, const QString &reason = {});
     void cancel();
     bool active() const { return phase_ != Phase::Idle || !sequenceId_.isEmpty(); }
+    bool acquireActivity(const QString &id, const QJsonObject &context, QString *error = nullptr);
     bool acquireSequence(const QString &id, QString *error = nullptr);
     void releaseSequence(const QString &id);
     QString sequenceId() const { return sequenceId_; }
@@ -42,9 +43,14 @@ class ProtocolDebugSession final : public QObject {
     QString lastError() const { return error_; }
     QString endpoint() const { return endpoint_; }
     const QJsonObject &requestSnapshot() const { return snapshot_; }
+    QString requestOperation() const { return snapshotId_; }
     quint64 receivedBytes() const { return received_; }
     quint64 transmittedBytes() const { return transmitted_; }
     void clearHistory();
+    void clearIdleRequest();
+    QString contextError(const QJsonObject &parameters) const {
+        return contextValidator_ ? contextValidator_(parameters) : QString();
+    }
     void setStartGuard(std::function<bool(QString *)> guard) { guard_ = std::move(guard); }
     void setContextValidator(std::function<QString(const QJsonObject &)> validator) {
         contextValidator_ = std::move(validator);
@@ -63,7 +69,7 @@ class ProtocolDebugSession final : public QObject {
     WorkflowProtocolClient *client_;
     Mode mode_;
     Phase phase_ = Phase::Idle;
-    QString activeId_, sendId_, closeId_, latestId_, error_, endpoint_, sequenceId_;
+    QString activeId_, sendId_, closeId_, latestId_, snapshotId_, error_, endpoint_, sequenceId_;
     QJsonObject pendingParameters_;
     QJsonObject latest_, snapshot_;
     QVector<ProtocolDebugEntry> entries_;

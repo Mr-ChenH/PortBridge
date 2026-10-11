@@ -1,0 +1,103 @@
+{
+  "file": "docs/validation/backend-api-workbench/independent-review/third-pass/r13-dark-debug-100.png",
+  "regionPhysicalPixels": [
+    365,
+    341,
+    790,
+    363
+  ],
+  "mostCommonColors": [
+    {
+      "rgb": [
+        240,
+        240,
+        240
+      ],
+      "pixels": 6949
+    },
+    {
+      "rgb": [
+        229,
+        237,
+        238
+      ],
+      "pixels": 698
+    },
+    {
+      "rgb": [
+        233,
+        239,
+        240
+      ],
+      "pixels": 180
+    },
+    {
+      "rgb": [
+        238,
+        238,
+        238
+      ],
+      "pixels": 162
+    },
+    {
+      "rgb": [
+        240,
+        239,
+        239
+      ],
+      "pixels": 154
+    },
+    {
+      "rgb": [
+        229,
+        237,
+        239
+      ],
+      "pixels": 153
+    },
+    {
+      "rgb": [
+        234,
+        237,
+        238
+      ],
+      "pixels": 134
+    },
+    {
+      "rgb": [
+        229,
+        238,
+        239
+      ],
+      "pixels": 126
+    },
+    {
+      "rgb": [
+        231,
+        238,
+        240
+      ],
+      "pixels": 107
+    },
+    {
+      "rgb": [
+        233,
+        237,
+        238
+      ],
+      "pixels": 104
+    }
+  ],
+  "referenceTextRGB": [
+    229,
+    237,
+    238
+  ],
+  "backgroundRGB": [
+    240,
+    240,
+    240
+  ],
+  "contrastReferenceTextToBackground": 1.042,
+  "method": "Region histogram from preserved actual native screenshot; reference foreground from rendered near-white text/source theme, not a complete accessibility audit."
+}

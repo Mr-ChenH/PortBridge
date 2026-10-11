@@ -1,0 +1,14 @@
+[0/2] Re-checking globbed directories...
+[1/19] Automatic MOC for target portbridge_ui
+[2/19] Building CXX object CMakeFiles/portbridge_ui.dir/portbridge_ui_autogen/mocs_compilation.cpp.obj
+[3/19] Building CXX object CMakeFiles/portbridge_ui.dir/src/ui/http_documentation_view.cpp.obj
+[4/19] Building CXX object CMakeFiles/portbridge_ui.dir/src/ui/backend_api_import_dialog.cpp.obj
+FAILED: CMakeFiles/portbridge_ui.dir/src/ui/backend_api_import_dialog.cpp.obj 
+C:\Qt\Tools\mingw1310_64\bin\g++.exe -DMINGW_HAS_SECURE_API=1 -DNODE_EDITOR_STATIC -DQT_CORE_LIB -DQT_GUI_LIB -DQT_NETWORK_LIB -DQT_NO_DEBUG -DQT_OPENGL_LIB -DQT_SERIALPORT_LIB -DQT_WIDGETS_LIB -DUNICODE -DWIN32 -DWIN64 -D_ENABLE_EXTENDED_ALIGNED_STORAGE -D_UNICODE -D_WIN64 -IC:/Users/threeTeeth/workSpace/github/PortBridge/build/workflow-product/portbridge_ui_autogen/include -IC:/Users/threeTeeth/workSpace/github/PortBridge/include -IC:/Users/threeTeeth/workSpace/github/PortBridge/src -IC:/Users/threeTeeth/workSpace/github/PortBridge/.deps/workflow-research/nodeeditor-7c6341a66a8e46b8988140b9e60d892b6a3560b3/include -isystem C:/Qt/6.8.3/mingw_64/include/QtCore -isystem C:/Qt/6.8.3/mingw_64/include -isystem C:/Qt/6.8.3/mingw_64/mkspecs/win32-g++ -isystem C:/Users/threeTeeth/workSpace/github/PortBridge/.deps/qtserialport-install/include/QtSerialPort -isystem C:/Users/threeTeeth/workSpace/github/PortBridge/.deps/qtserialport-install/include -isystem C:/Qt/6.8.3/mingw_64/include/QtWidgets -isystem C:/Qt/6.8.3/mingw_64/include/QtGui -isystem C:/Qt/6.8.3/mingw_64/include/QtOpenGL -isystem C:/Qt/6.8.3/mingw_64/include/QtNetwork -O3 -DNDEBUG -std=c++17 -Wall -Wextra -Wpedantic -finput-charset=UTF-8 -MD -MT CMakeFiles/portbridge_ui.dir/src/ui/backend_api_import_dialog.cpp.obj -MF CMakeFiles\portbridge_ui.dir\src\ui\backend_api_import_dialog.cpp.obj.d -o CMakeFiles/portbridge_ui.dir/src/ui/backend_api_import_dialog.cpp.obj -c C:/Users/threeTeeth/workSpace/github/PortBridge/src/ui/backend_api_import_dialog.cpp
+C:/Users/threeTeeth/workSpace/github/PortBridge/src/ui/backend_api_import_dialog.cpp: In member function 'void portbridge::BackendApiImportDialog::Impl::buildPreview()':
+C:/Users/threeTeeth/workSpace/github/PortBridge/src/ui/backend_api_import_dialog.cpp:581:27: error: 'dark' was not declared in this scope
+  581 |     details->setDarkTheme(dark);
+      |                           ^~~~
+[5/19] Building CXX object CMakeFiles/portbridge_ui.dir/src/ui/protocol_debug_page.cpp.obj
+[6/19] Building CXX object CMakeFiles/portbridge_ui.dir/src/ui/main_window.cpp.obj
+ninja: build stopped: subcommand failed.

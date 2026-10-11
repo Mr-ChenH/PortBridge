@@ -1,0 +1,11 @@
+{
+  "source": "C:\\Users\\threeTeeth\\AppData\\Local\\Temp\\portbridge-http-library-41k3hhl3",
+  "files": [
+    "results-fixed.txt",
+    "results-scale-1.25.txt",
+    "results-scale-1.5.txt",
+    "results-scale-1.txt",
+    "results.txt"
+  ],
+  "scope": "isolated component; full app validation pending"
+}

@@ -1,0 +1,111 @@
+[0/2] Re-checking globbed directories...
+[1/2] Re-running CMake...
+-- Could NOT find WrapVulkanHeaders (missing: Vulkan_INCLUDE_DIR) 
+-- Could NOT find WrapVulkanHeaders (missing: Vulkan_INCLUDE_DIR) 
+-- Found OpenSSL: C:/Users/threeTeeth/workSpace/github/PortBridge/.deps/workflow/openssl-install/lib64/libcrypto.a (found suitable exact version "3.5.4")
+-- Looking for if_nametoindex
+-- Looking for if_nametoindex - found
+-- Using CMake version 4.1.2
+-- curl version=[8.16.0]
+-- CMake platform flags: WIN32 GCC MINGW
+-- Performing Test HAVE_WIN32_WINNT
+-- Performing Test HAVE_WIN32_WINNT - Success
+-- Found _WIN32_WINNT=0x0a00
+-- Performing Test MINGW64_VERSION
+-- Performing Test MINGW64_VERSION - Success
+-- Found MINGW64_VERSION=11.0
+-- Picky compiler options: -Werror-implicit-function-declaration -W -Wall -pedantic -Wbad-function-cast -Wconversion -Wmissing-declarations -Wmissing-prototypes -Wnested-externs -Wno-long-long -Wno-multichar -Wpointer-arith -Wshadow -Wsign-compare -Wundef -Wunused -Wwrite-strings -Waddress -Wattributes -Wcast-align -Wcast-qual -Wdeclaration-after-statement -Wdiv-by-zero -Wempty-body -Wendif-labels -Wfloat-equal -Wformat-security -Wignored-qualifiers -Wmissing-field-initializers -Wmissing-noreturn -Wno-format-nonliteral -Wno-sign-conversion -Wno-system-headers -Wold-style-definition -Wredundant-decls -Wstrict-prototypes -Wtype-limits -Wunreachable-code -Wunused-parameter -Wvla -Wclobbered -Wmissing-parameter-type -Wold-style-declaration -Wpragmas -Wstrict-aliasing=3 -ftree-vrp -Wjump-misses-init -Wno-pedantic-ms-format -Wdouble-promotion -Wformat=2 -Wtrampolines -Warray-bounds=2 -Wduplicated-cond -Wnull-dereference -fdelete-null-pointer-checks -Wshift-negative-value -Wshift-overflow=2 -Wunused-const-variable -Walloc-zero -Wduplicated-branches -Wformat-truncation=2 -Wimplicit-fallthrough -Wrestrict -Warith-conversion -Wenum-conversion -Warray-compare -Wenum-int-mismatch -Wxor-used-as-pow
+-- Found Cares (via pkg-config):  (found version "")
+-- Found OpenSSL: C:/Users/threeTeeth/workSpace/github/PortBridge/.deps/workflow/openssl-install/lib64/libcrypto.a (found version "3.5.4")
+-- Protocols: http https
+-- Features: alt-svc AsynchDNS HSTS HTTPS-proxy IPv6 Largefile NTLM SSL threadsafe TLS-SRP UnixSockets
+-- Enabled SSL backends: OpenSSL v3+
+-- CXX standard of parent project: 17
+-- CXX standard: 17
+-- C++ Requests CMake Options
+-- =======================================================
+--   CPR_GENERATE_COVERAGE: OFF
+--   CPR_CURL_NOSIGNAL: ON
+--   CURL_VERBOSE_LOGGING: OFF
+--   CPR_USE_SYSTEM_GTEST: OFF
+--   CPR_USE_SYSTEM_CURL: OFF
+--   CPR_USE_EXISTING_CURL_TARGET: ON
+--   CPR_CURL_USE_LIBPSL: OFF
+--   CPR_USE_SYSTEM_LIB_PSL: OFF
+--   CPR_ENABLE_CURL_HTTP_ONLY: ON
+--   CPR_ENABLE_SSL: ON
+--   CPR_FORCE_OPENSSL_BACKEND: ON
+--   CPR_FORCE_WINSSL_BACKEND: OFF
+--   CPR_FORCE_DARWINSSL_BACKEND: OFF
+--   CPR_FORCE_MBEDTLS_BACKEND: OFF
+--   CPR_ENABLE_LINTING: OFF
+--   CPR_ENABLE_CPPCHECK: OFF
+--   CPR_BUILD_TESTS: OFF
+--   CPR_BUILD_TESTS_SSL: OFF
+--   CPR_BUILD_TESTS_PROXY: OFF
+--   CPR_BUILD_VERSION_OUTPUT_ONLY: OFF
+--   CPR_SKIP_CA_BUNDLE_SEARCH: OFF
+--   CPR_USE_BOOST_FILESYSTEM: OFF
+--   CPR_DEBUG_SANITIZER_FLAG_THREAD: OFF
+--   CPR_DEBUG_SANITIZER_FLAG_ADDR: OFF
+--   CPR_DEBUG_SANITIZER_FLAG_LEAK: OFF
+--   CPR_DEBUG_SANITIZER_FLAG_UB: OFF
+--   CPR_DEBUG_SANITIZER_FLAG_ALL: OFF
+-- =======================================================
+-- Disabled SSL backend auto detect since either CPR_FORCE_OPENSSL_BACKEND, CPR_FORCE_DARWINSSL_BACKEND, CPR_FORCE_MBEDTLS_BACKEND, or CPR_FORCE_WINSSL_BACKEND is enabled.
+-- Using OpenSSL.
+-- cpr skipping management of curl dependency (CPR_USE_EXISTING_CURL_TARGET is set to ON).
+-- QT_VERSION: 6.8.3, QT_DIR: C:/Qt/6.8.3/mingw_64/lib/cmake/Qt6
+-- Configuring done (5.9s)
+-- Generating done (0.8s)
+-- Build files have been written to: C:/Users/threeTeeth/workSpace/github/PortBridge/build/workflow-product
+[0/4] Re-checking globbed directories...
+[1/49] Automatic MOC for target portbridge_session
+[2/47] Automatic MOC for target test_session
+[3/45] Automatic MOC for target portbridge_workflow_protocol
+[4/43] Automatic MOC for target portbridge_workflow
+[5/41] Automatic MOC for target test_workflow_protocol
+[6/39] Automatic MOC for target portbridge_ui
+[7/37] Automatic MOC for target test_workflow
+[8/35] Automatic MOC for target PortBridge
+[9/33] Automatic MOC for target test_ui
+[10/31] Automatic MOC for target test_protocol_debug
+[11/29] Automatic MOC for target test_workflow_integration
+[12/27] Automatic MOC for target test_workflow_ui
+[13/25] Automatic MOC for target test_http_projects
+[14/23] Automatic MOC for target test_workflow_e2e
+[15/21] Automatic MOC for target test_backend_api
+AutoMoc: C:/Users/threeTeeth/workSpace/github/PortBridge/tests/test_backend_api.cpp: note: No relevant classes found. No output generated.
+[16/21] Building CXX object CMakeFiles/test_backend_api.dir/test_backend_api_autogen/mocs_compilation.cpp.obj
+[17/21] Building CXX object CMakeFiles/test_backend_api.dir/tests/test_backend_api.cpp.obj
+FAILED: CMakeFiles/test_backend_api.dir/tests/test_backend_api.cpp.obj 
+C:\Qt\Tools\mingw1310_64\bin\g++.exe -DMINGW_HAS_SECURE_API=1 -DNODE_EDITOR_STATIC -DQT_CORE_LIB -DQT_GUI_LIB -DQT_NETWORK_LIB -DQT_NO_DEBUG -DQT_OPENGL_LIB -DQT_SERIALPORT_LIB -DQT_TESTCASE_BUILDDIR=\"C:/Users/threeTeeth/workSpace/github/PortBridge/build/workflow-product\" -DQT_TESTCASE_SOURCEDIR=\"C:/Users/threeTeeth/workSpace/github/PortBridge\" -DQT_TESTLIB_LIB -DQT_WIDGETS_LIB -DUNICODE -DWIN32 -DWIN64 -D_ENABLE_EXTENDED_ALIGNED_STORAGE -D_UNICODE -D_WIN64 -IC:/Users/threeTeeth/workSpace/github/PortBridge/build/workflow-product/test_backend_api_autogen/include -IC:/Users/threeTeeth/workSpace/github/PortBridge/include -IC:/Users/threeTeeth/workSpace/github/PortBridge/src -IC:/Users/threeTeeth/workSpace/github/PortBridge/.deps/workflow-research/nodeeditor-7c6341a66a8e46b8988140b9e60d892b6a3560b3/include -isystem C:/Qt/6.8.3/mingw_64/include/QtCore -isystem C:/Qt/6.8.3/mingw_64/include -isystem C:/Qt/6.8.3/mingw_64/mkspecs/win32-g++ -isystem C:/Users/threeTeeth/workSpace/github/PortBridge/.deps/qtserialport-install/include/QtSerialPort -isystem C:/Users/threeTeeth/workSpace/github/PortBridge/.deps/qtserialport-install/include -isystem C:/Qt/6.8.3/mingw_64/include/QtWidgets -isystem C:/Qt/6.8.3/mingw_64/include/QtGui -isystem C:/Qt/6.8.3/mingw_64/include/QtOpenGL -isystem C:/Qt/6.8.3/mingw_64/include/QtNetwork -isystem C:/Qt/6.8.3/mingw_64/include/QtTest -O3 -DNDEBUG -std=c++17 -MD -MT CMakeFiles/test_backend_api.dir/tests/test_backend_api.cpp.obj -MF CMakeFiles\test_backend_api.dir\tests\test_backend_api.cpp.obj.d -o CMakeFiles/test_backend_api.dir/tests/test_backend_api.cpp.obj -c C:/Users/threeTeeth/workSpace/github/PortBridge/tests/test_backend_api.cpp
+In file included from C:/Qt/6.8.3/mingw_64/include/QtTest/QtTest:11,
+                 from C:/Users/threeTeeth/workSpace/github/PortBridge/tests/test_backend_api.cpp:25:
+C:/Users/threeTeeth/workSpace/github/PortBridge/tests/test_backend_api.cpp:380:3: error: expected '}' at end of input
+  380 |   QTEST_MAIN(BackendApiTest)
+      |   ^~~~~~~~~~
+C:/Users/threeTeeth/workSpace/github/PortBridge/tests/test_backend_api.cpp:123:45: note: to match this '{'
+  123 | class BackendApiTest final : public QObject {
+      |                                             ^
+C:/Users/threeTeeth/workSpace/github/PortBridge/tests/test_backend_api.cpp: In member function 'void BackendApiTest::swaggerAndServersAndOverrides()':
+C:/Users/threeTeeth/workSpace/github/PortBridge/tests/test_backend_api.cpp:181:45: error: expected primary-expression before '{' token
+  181 |     o.documentation["servers"] = QJsonArray {
+      |                                             ^
+C:/Users/threeTeeth/workSpace/github/PortBridge/tests/test_backend_api.cpp:196:39: error: a function-definition is not allowed here before '{' token
+  196 |     void importRoundtripAndRealSend() {
+      |                                       ^
+C:/Users/threeTeeth/workSpace/github/PortBridge/tests/test_backend_api.cpp:246:50: error: a function-definition is not allowed here before '{' token
+  246 |     void discoveryGroupsCancellationAndContext() {
+      |                                                  ^
+C:/Users/threeTeeth/workSpace/github/PortBridge/tests/test_backend_api.cpp:289:48: error: a function-definition is not allowed here before '{' token
+  289 |     void fileDoesNotCancelOtherCommunication() {
+      |                                                ^
+C:/Users/threeTeeth/workSpace/github/PortBridge/tests/test_backend_api.cpp:310:43: error: a function-definition is not allowed here before '{' token
+  310 |     void nativeDialogFlowAndScreenshots() {
+      |                                           ^
+C:/Users/threeTeeth/workSpace/github/PortBridge/tests/test_backend_api.cpp: At global scope:
+C:/Users/threeTeeth/workSpace/github/PortBridge/tests/test_backend_api.cpp:380:3: error: expected unqualified-id at end of input
+  380 |   QTEST_MAIN(BackendApiTest)
+      |   ^~~~~~~~~~
+ninja: build stopped: subcommand failed.

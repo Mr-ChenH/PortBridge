@@ -1,0 +1,15 @@
+{
+  "complete": true,
+  "checks": [
+    {
+      "name": "build-03",
+      "exitCode": 0,
+      "seconds": 27.88869390002219
+    },
+    {
+      "name": "focused-02",
+      "exitCode": "timeout",
+      "seconds": 45.22035620000679
+    }
+  ]
+}

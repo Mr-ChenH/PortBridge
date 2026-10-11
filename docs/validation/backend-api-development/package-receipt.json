@@ -1,0 +1,24 @@
+{
+  "state": "passed",
+  "revision": "backend-api-1",
+  "archive": "PortBridge-backend-api-1-windows-x64.zip",
+  "sha256": "43d62cc4dbd312a7da2f3d26d54a02cc23c567de429f417e9fb5b26ef5a11416",
+  "archive_bytes": 175706927,
+  "files_hashed": 3692,
+  "source_inputs_verified": 111,
+  "application_sha256": "94d5175d0a39083b4675e65ed176b9f51b247645ddaaef12dea75a3fa72b227b",
+  "zip_integrity": true,
+  "all_extracted_hashes_match": true,
+  "application_matches_build": true,
+  "extracted_startup_exit": {
+    "http": 0,
+    "websocket": 0,
+    "workspace": 0,
+    "workflow": 0
+  },
+  "udp_completed_received": 500,
+  "tcp_completed_received": 500,
+  "previous_release_and_default_zip_preserved": true,
+  "environment": "Windows system PATH only; QT* removed; extracted cwd",
+  "clean_windows_validated": false
+}

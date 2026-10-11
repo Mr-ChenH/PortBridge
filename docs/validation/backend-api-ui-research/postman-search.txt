@@ -1,0 +1,279 @@
+--- Result 1 ---
+Title: Navigating Postman | Postman Docs
+Link: https://learning.postman.com/docs/getting-started/basics/navigating-postman
+Snippet: <strong>In the General tab under User interface, turn on or off the Always open sidebar item in new tab setting</strong>. If a tab has unsaved changes, Postman displays a dot next to the tab name.
+Content:
+Postman has a variety of tools, views, and controls to help you manage your API projects. This guide is a high-level overview of Postman’s primary interface areas:
+
+![Postman app](https://assets.postman.com/postman-docs/v12/workspace-diagram-02-28-26-v2.png)
+
+The header enables you to create workspaces, explore the Postman API Network, search in Postman, view sync status and notifications, and access your settings, account, and [Postman plan](https://learning.postman.com/docs/billing/buying/).
+
+* ![Back Small icon](https://assets.postman.com/postman-docs/aether-icons/v12/icon-direction-back-small.svg#icon) **Go back** or ![Forward Small icon](https://assets.postman.com/postman-docs/aether-icons/v12/icon-direction-forward-small.svg#icon) **Go forward** — _(Available on the [Postman desktop app](https://learning.postman.com/docs/getting-started/installation/install-app/))_ Navigate backward and forward through pages you’ve visited within Postman.
+ 
+* ![Home icon](https://assets.postman.com/postman-docs/aether-icons/v12/icon-descriptive-home-stroke-small.svg#icon) **Home** — Open a menu to navigate Postman, including your personal [home page](https://learning.postman.com/docs/getting-started/basics/navigating-postman#home-page), Workspaces, [Application Inventory](https://learning.postman.com/docs/tests-and-scripts/test-applications/overview/), [API Catalog](https://learning.postman.com/docs/api-catalog/overview/), [Private API Network](https://learning.postman.com/docs/collaborating-in-postman/private-api-network/overview/), [Public API Network](https://learning.postman.com/docs/postman-api-network/explore/overview/), [Integrations](https://learning.postman.com/docs/integrations/available-integrations/postman-integrations), and [Reports](https://learning.postman.com/docs/reports/reports-overview/). Your home page includes your recently visited workspaces, resources for [your team](https://learning.postman.com/docs/administration/managing-your-team/manage-team-workspaces/) (if applicable), and links to explore the Public API Network.
+ 
+* **Workspaces** — Search for workspaces, view your recently visited workspaces, or [create a new workspace](https://learning.postman.com/docs/collaborating-in-postman/using-workspaces/create-workspaces/).
+ 
+* ![Search icon](https://assets.postman.com/postman-docs/aether-icons/action-search-stroke.svg#icon) **Search Postman** — Search all workspaces, collections, requests, APIs, flows, and teams in Postman. For more details on searching in Postman, see [Search Postman](https://learning.postman.com/docs/getting-started/basics/navigating-postman#search-postman).
+ 
+* **People in the Workspace** — Collaborators who are currently or have recently been in the workspace.
+ 
+* **Invite** — If you have an [Admin role](https://learning.postman.com/docs/administration/roles-and-permissions/#workspace-roles) on a workspace, you can invite other users to collaborate.
+ 
+* ![Notification icon](https://assets.postman.com/postman-docs/aether-icons/descriptive-notification-stroke.svg#icon) **Notifications** — View recent activity from your team, get notifications about Postman updates, and see pull requests, comment activity, and other important information.
+ 
+* ![Setting icon](https://assets.postman.com/postman-docs/aether-icons/descriptive-setting-stroke.svg#icon) **Settings** — Access [Postman settings](https://learning.postman.com/docs/getting-started/installation/settings/settings-overview/) and other Postman resources.
+ 
+* **Your avatar** — Access your [personal](https://learning.postman.com/docs/getting-started/installation/account/settings/) and [team settings](https://learning.postman.com/docs/administration/managing-your-team/team-settings/), such as active sessions for your account, your resource usage, billing, and other account management tools.
+ 
+
+### Home page
+
+The home page helps you get started, discover relevant content, and stay on top of important updates.
+
+* **Agent Mode** (if enabled) — Type or select a prompt from the recommendations. Clicking **Let’s Go** takes you to the latest visited workspace where you have edit access. Agent Mode opens and the prompt runs.
+ 
+* **Pick up where you left off** — View your most recently visited elements and starred workspaces.
+ 
+* **Needs your attention** — View the pending actions depending on your role:
+ 
+ * Team join requests — Open requests to join your team (or organization, if enabled).
+ * Requests for access — Open request for access to your collections and workspaces.
+ * Request to edit — Open requests to edit your collections and workspaces.
+ * PRs waiting for your review — Open pull requests that are waiting for your review.
+ * PRs opened by you — Your pull requests that are under review.
+* **Add Widgets** (Admin users only) — Add widgets to your home page to orient your team members and display important information.
+ 
+ * **ReadMe** — Help your teammates get started the right way. Add notes, links, and guidance to important work
+
+--- Result 2 ---
+Title: Navigating Postman
+Link: https://elispostman.github.io/docs/v5/postman/launching_postman/navigating_postman
+Snippet: <strong>Postman provides a multi-window and multi-tab interface for you to work on APIs</strong>. This interface design gives you as much space as possible for your APIs. The Postman sidebar lets you find and manage requests and collections.
+Content:
+Postman provides a multi-window and multi-tab interface for you to work on APIs.
+
+This interface design gives you as much space as possible for your APIs.
+
+The Postman sidebar lets you find and manage requests and collections. The sidebar has two main tabs: **[History](https://elispostman.github.io/docs/postman/sending_api_requests/history)** and **[Collections](https://elispostman.github.io/docs/postman/collections/creating_collections)**.
+
+You can drag the right edge to resize the width of the sidebar. You can also minimize the sidebar for smaller screens, and show or hide the sidebar in the Status bar.
+
+### History tab
+
+The Postman app saves every request you send in the [History](https://elispostman.github.io/docs/postman/sending_api_requests/history) tab in the sidebar.
+
+### Collections tab
+
+This tab creates and manages collections from the **Collections** tab in the sidebar.
+
+Learn more about [collections](https://elispostman.github.io/docs/postman/collections/creating_collections) and how they accelerate the speed of your APIs.
+
+The header toolbar contains these options:
+
+* **New** button: Creates requests, collections, environments, documentation, mock servers, and monitors.
+* **Import** button - Imports Postman collections, environments, WADL, Swagger, RAML, or cURL into Postman using files, links, or raw text.
+* **Runner** button - Opens the [collection runner.](https://elispostman.github.io/docs/postman/collection_runs/starting_a_collection_run)
+* **New window** icon - Opens a new “Tab”, “Postman Window” or a “Runner Window”.
+* **Workspaces** menu - Opens the Workspaces menu where you can view [personal and team Workspaces](https://elispostman.github.io/docs/postman/workspaces/intro_to_workspaces), and create and manage Workspaces.
+* **Interceptor/Proxy** icon - Manages proxy or Interceptor settings.
+* **IN SYNC status** icon - Updates the status of your Postman account.
+* **Public API Library** - Displays the Public API network.
+* **Settings** icon - Manages Postman app settings and finds other support resources.
+* **Notifications** icon - Receives notifications or broadcasts.
+* **Heart** - Love Postman? Click on this button to share the love!
+* **User** dropdown - Displays current user and provides these options: “Profile”, “Account Settings”, “Notification Preferences”, “Active Sessions”, and “Add a new account”.
+
+### Console
+
+Two consoles are available in Postman to see what’s going on behind the scenes.
+
+* Postman console - Contains a running log of HTTP requests and responses. You can log messages from scripts. For example you could log messages in the console.log. 
+ **Note**: This feature is only available in Postman’s native apps.
+* DevTools console - Provides diagnostic information during development. To learn how to access DevTools console logs, see [Debugging and logs](https://elispostman.github.io/docs/postman/sending_api_requests/debugging_and_logs).
+
+Learn more about [troubleshooting with console logs](https://elispostman.github.io/docs/postman/sending_api_requests/debugging_and_logs).
+
+### Status bar
+
+The status bar at the bottom of the Postman interface gives you a convenient way to:
+
+* Show or hide the sidebar.
+* Search in collections, environments, and globals.
+* Open the Postman [console.](https://www.getpostman.com/docs/postman/launching_postman/navigating_postman#console)
+* Select either a single or two pane layout.
+* Open the keyboard [shortcuts.](https://www.getpostman.com/docs/postman/launching_postman/navigating_postman#keyboard-shortcuts)
+* Get help or provide feedback.
+
+When you click the **Help & Feedback** icon, you can summon a menu that provides access to the latest release notes, [documentation](https://elispostman.github.io/docs), [security,](https://www.getpostman.com/security) [support,](https://www.getpostman.com/support) and [social media.](https://twitter.com/postmanclient)
+
+### Tabs and Windows
+
+Postman lets you use multi-tab and multi-window configurations to work on multiple requests or even multiple collections together and simultaneously.
+
+To open a new tab in Postman, press the **+** icon in the builder or use the **CMD/CTRL + T** shortcut. From the menu bar, you can also select “New Tab” from the **File** menu to create a new tab.
+
+When you right click a tab name, the menu allows you to duplicate or close tabs.  If any tab has unsaved changes as you attempt to close the tab, Postman prompts you to save your changes.
+
+**Busy tabs**
+
+Busy tabs ensure you don’t lose your current request, even if it isn’t in a collection. When you’re in a busy tab and open a new request from the sidebar, Postman opens the request in a new tab and doesn’t replace or interfere with the request in the previous busy tab.
+
+What makes a tab busy? When you work in a tab it becomes busy. For example, when you receive a response or make a change that’s not yet saved (reflected by an orange dot on the tab), the tab is busy.
+
+**Tab and sidebar behavior**
+
+By default, Postman assumes 
+
+--- Result 3 ---
+Title: Postman Navigation
+Link: https://toolsqa.com/postman/postman-navigation/
+Snippet: The sidebar is a very important part of the Postman. The sidebar has two main parts or tabs which are <strong>History and Collections</strong>. Postman records a history of your API request just like any other web browser automatically.
+Content:
+## Postman Navigation
+
+Now that we have installed Postman on our system, we will navigate through the UI of Postman in this Chapter. We will become familiar with the terminologies and features that Postman offers.
+
+You may also go through the recording of the Postman Tutorial where our experts have explained the concepts in depth.
+
+Postman navigation can be divided into four UI structures as shown below.
+
+![Postman Navigation](https://toolsqa.com/gallery/Postman/1.Postman%20Navigation.png)
+
+1. _**Sidebar section**_
+
+* _**History**_
+* _**Collections**_
+
+2. _**Header section**_
+
+* _**New**_
+* _**Import**_
+* _**Interceptor**_
+* _**Sync**_
+
+3. _**Builder section:** These items will help users to create a new Request. We will learn about these items in detail in the coming chapters_
+
+* _**Tabs**_
+* _**HTTP Method type**_
+* _**URL bar**_
+* _**Header's list**_
+
+4. _**Response section:** It is filled only when invoking a REST request. This section will be populated with the details of the received Response. We will learn more about it in the coming chapters. Now let us see individual sections in detail._
+
+## PostMan - Left Sidebar Section
+
+The sidebar is a very important part of the Postman. The sidebar has two main parts or tabs which are _**History**_ and _**Collections**_.
+
+### _**History Tab**_
+
+Postman records a history of your API request just like any other web browser automatically. As soon as you invoke a REST request, it is saved in the history and can be seen below the _**History Tab.**_ It comes in handy when you have to search for some particular request that you entered in the past without entering again.
+
+![History](https://toolsqa.com/gallery/Postman/2.History.png)
+
+### _**Collections**_
+
+The concept of grouping requests is called _**Collections**_ and each **Collection** is displayed under the **Collection** Tab. As shown in the image below. A collection in Postman can be imagined similar to a folder in your system. You create a folder, for example, movies, and keep movies in it so that you know where all your movies are. Similarly in Postman, we save the similar kind of requests under some collection name (_that we define_) and when we open any collection we get all the Requests under that heading, As shown in the below image
+
+![Collections](https://toolsqa.com/gallery/Postman/3.Collections.png)
+
+## Postman - Header Section
+
+The below image shows just the Header of the Postman application.
+
+![header](https://toolsqa.com/gallery/Postman/4.header.png)
+
+The header has the following items
+
+### _**New**_
+
+Choosing this option will let you choose what _**"new"**_ you want to start. For example, a collection would open the panel where you can enter a new collection to start and its corresponding requests. Selecting "_**request**_" in _**New**_ will open the request panel where you can enter and save the requests into the collection of your choice. A new option lets you create the following:
+
+* _**Request**_
+* _**Collection**_
+* _**Environment**_
+* _**Documentation**_
+* _**Mock Server**_
+* _**Monitor**_
+
+### _**Import**_
+
+Import option lets you import files of different formats. Importing means choosing the files located in your system or through a link and running it through Postman. As can be seen from the image it allows you to import a _**Postman Collection**_, _**Environment, Curl command**_, etc. Importing a collection is the most common among all.
+
+![import panel](https://toolsqa.com/gallery/Postman/5.import%20panel.png)
+
+### _**Interceptor**_
+
+Recall we learned that if you are installing the application from chrome then a separate interceptor is required for the proxy server. This interceptor is inbuilt in the native app. You can set a proxy server here to capture all the API requests that you send through your browser. A proxy server can be used to capture all the requests that you send through your browser or from your phone or any other system.
+
+![interceptor](https://toolsqa.com/gallery/Postman/6.interceptor.png)
+
+### _**Sync**_
+
+Sync option is for synchronizing the API requests that you have sent on any machine to the Postman cloud. When you are working in Postman and making changes or sending requests, if you _**Sync**_ is on, it will automatically be saved in your _**Postman's cloud storage**_. This way you can have them saved and whenever you sign in on a different machine to use _**Postman**_, they will automatically appear. This feature requires you to sign in  (_If you did not during the installation part_).
+
+![Sync](https://toolsqa.com/gallery/Postman/7.Sync.png)
+
+## Postman - Builder Section
+
+A builder part of the _**Postman**_ is basically what a CPU is to a computer. It is the main part that controls all the functionalities and methods to be incorporated inside the API.
+
+![Builder](https://toolsqa.com/gallery/Postman/8.Builder.png)
+
+A builder part has the following main parts:
+
+* _**Request Type:**_
+* _**Endpoint Address Bar:**_
+* _**Params**_: This option let the user define differ
+
+--- Result 4 ---
+Title: How to view the collection of a given request tab - Help Hub - Postman Community
+Link: https://community.postman.com/t/how-to-view-the-collection-of-a-given-request-tab/5775
+Age: June 5, 2019
+Snippet: Hi guys, Given this scenario. Postman UI, with a lot of collections created and listed on the left-hand menu, and lots of requests tabs from different collections open. Now, say you want to close some of those open request tabs. Is there a simple way to see to which collection the request tab to be closed, belongs to ?
+Content:
+(Could not extract content)
+
+--- Result 5 ---
+Title: Introducing Postman Desktop App’s New User Interface | Postman Blog
+Link: https://blog.postman.com/introducing-postman-desktop-app/
+Age: May 10, 2023
+Snippet: The sidebar lets you access your ... interfaces to author and run them: <strong>You can now access environments, mocks, monitors, pull requests, and documentation as tabs within your workspace</strong>....
+Content:
+![User Avatar](https://blog.postman.com/wp-content/uploads/2021/11/avatars-05.png)
+
+January 22, 2021
+
+Despite all its challenges, last year was a remarkable one for Postman. We, just like many of you, faced adversity, but we prevailed to make some massive strides in [2020](https://blog.postman.com/postman-highlights-of-2020/): We recently launched [Postman on the web](https://blog.postman.com/announcing-postman-for-the-web-now-in-open-beta/), going back to our roots starting out as a web-based utility (a Chrome extension); we launched the [private API Network](https://blog.postman.com/postman-api-network-intro/), in addition to the [Public API Network](https://www.postman.com/explore), to enable the search and discovery of APIs both from within and outside your teams and organizations; last but not least, we beta-launched Postman [public workspaces](https://blog.postman.com/public-workspaces-why-we-created-them-what-you-can-do/), which are changing the way collaboration happens on APIs. All in all, it was a very momentous year for our [API platform](https://www.postman.com/api-platform/).
+
+One of the principles that drives us here at Postman is the continuous enhancement of our product for a better end-user experience. Today, we are excited to share that we are taking another big step in this direction with our desktop app’s latest release, [Postman v8](https://www.postman.com/downloads/).
+
+This newest version of our desktop app gives you a consistent, better user experience. It has universal search across all of Postman, including the public and private API networks, plus you can work on public workspaces (currently in beta) directly through the desktop app. This means that the Postman desktop app and Postman on the web are now equally empowering—which one you use is a matter of preference for your workflows.
+
+## What’s new in the Postman v8 desktop app?
+
+Here are a few notable things about the new user interface in the Postman desktop app.
+
+* **Home tab provides an overview of everything in Postman:** Postman v8 introduces a new **Home** tab on the top navigation bar that lets you know all the things you can do and also see all that things that are happening in your Postman instance. It is designed to enable better collaboration on your APIs and help you get your job done faster.
+
+![Postman v8 desktop app's new Home screen](https://blog.postman.com/wp-content/uploads/2021/01/Postman-Desktop-app-home-screen.png)
+
+The Postman v8 desktop app Home screen
+
+* **Workspace Overview page is where you can navigate to everything in your workspace:** Workspace in Postman is where you and your teams can work collaboratively in real time. We have introduced the Workspace Overview page, which gives the current state of the workspace and the ability to navigate to all the things in the workspace. With the workspace activity feed, you can also see all the work that you and your teammates are doing in that workspace. It also lets you manage the visibility and members of the workspace in a single place. You can choose to make the workspace public for public collaboration or even share your personal workspace with your team in a single view.
+
+![Workspace Overview page in Postman desktop app](https://blog.postman.com/wp-content/uploads/2021/01/Postman-v8-user-interface-desktop.gif)
+
+Navigating from the new Workspace Overview page
+
+* **Postman’s full suite of products is now under a more consistent universal navigation:** One of the things that we hear often from our customers is, “Oh, this feature is incredibly useful. I didn’t know you could get this done in Postman.” While this is extremely satisfying to hear, it also points to the fact that there were opportunities to drive self-discovery within the product. The latest version of the Postman desktop app brings a consistent universal navigation that matches the web experience and also makes it incredibly easy to discover different product features.
+
+![The new Postman desktop app has universal navigation that makes it easy to discover features](https://blog.postman.com/wp-content/uploads/2021/01/1-postman-v8.gif)
+
+The new Postman desktop app has universal navigation that makes it easy to discover features
+
+* **Panes enable you to customize the Postman interface to match your preferred work environment:** Components of Postman’s product interface have been designed to keep the requirement of concurrency in mind. You should be able to set up your workspace in the way that’s most efficient for you. Hence, the working area in the interface is now divided into what we call “[panes](https://blog.postman.com/building-developer-interfaces-that-scale-growing-panes/).” These panes can be expanded and adjusted according to your unique preference, helping you focus on what’s important to you. You don’t have to fit a mold and neither does how you use Postman.
+
+![Adjust panes in Postman v8 desktop app according to your work style and preferences](https://blog.postman.com/wp-content/upload
+

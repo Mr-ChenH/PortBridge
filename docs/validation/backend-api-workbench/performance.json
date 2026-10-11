@@ -1,0 +1,26 @@
+{
+  "offscreen": {
+    "bytes": 5554794,
+    "importMaxGapMs": 200,
+    "requests": 512,
+    "updateMaxGapMs": 249
+  },
+  "1": {
+    "bytes": 5554794,
+    "importMaxGapMs": 253,
+    "requests": 512,
+    "updateMaxGapMs": 290
+  },
+  "1.25": {
+    "bytes": 5554794,
+    "importMaxGapMs": 279,
+    "requests": 512,
+    "updateMaxGapMs": 359
+  },
+  "1.5": {
+    "bytes": 5554794,
+    "importMaxGapMs": 310,
+    "requests": 512,
+    "updateMaxGapMs": 301
+  }
+}

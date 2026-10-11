@@ -1,0 +1,70 @@
+{
+  "state": "passed",
+  "revision": "backend-api-2",
+  "checks": [
+    {
+      "name": "build",
+      "exitCode": 0,
+      "seconds": 13.14
+    },
+    {
+      "name": "backend-api",
+      "exitCode": 0,
+      "seconds": 9.78
+    },
+    {
+      "name": "native-1",
+      "exitCode": 0,
+      "seconds": 2.77
+    },
+    {
+      "name": "native-1.25",
+      "exitCode": 0,
+      "seconds": 2.94
+    },
+    {
+      "name": "native-1.5",
+      "exitCode": 0,
+      "seconds": 3.1
+    },
+    {
+      "name": "framework-fastapi",
+      "exitCode": 0,
+      "seconds": 0.27
+    },
+    {
+      "name": "framework-springdoc",
+      "exitCode": 0,
+      "seconds": 0.38
+    },
+    {
+      "name": "ctest-all",
+      "exitCode": 0,
+      "seconds": 161.2
+    }
+  ],
+  "sourceUnchanged": true,
+  "sourceInputs": 121,
+  "applicationSha256": "7091d79560bb917a57126c2a40b2f149af3eda46298c3357c2700fdf0f40dc6c",
+  "testExecutables": {
+    "test_backend_api.exe": "a6a147ca8851fe869a21879229e0ccbf89a11c56e1afec922ead61d497c5c699",
+    "test_http_projects.exe": "92069995c666f752e6e080d51341e787171febe377171723d2c2972967488095",
+    "test_network.exe": "6c163a48a5170627da904bfe9f33f4968842115b973df52f0b133536f6cab330",
+    "test_protocol_debug.exe": "82fe481d6121237c3a9319d4ce6ee22deafd9f587bdfcee1644b5179d6efd744",
+    "test_session.exe": "0cd0f5d55603436032acdb04f4419c48b39c0f88ce09653c3b73b83564f66aa1",
+    "test_ui.exe": "f7549b4f3cecf456c01e1d1c579257307336374347e04361c4e70e89ccff4fcc",
+    "test_workflow.exe": "c717d4bc912ae7a42b8f609cf772565bd6c6aba61abd560f8afa5d18850bed27",
+    "test_workflow_e2e.exe": "9cdfdd4464a9e4411882a73be2af2acc5e79a8c9155cd25ff10aa3537d3285a0",
+    "test_workflow_integration.exe": "0eb9c6f1e590a3547b6b2c7592877c1606135e61c542447a99b7611568ae0b38",
+    "test_workflow_protocol.exe": "62f3c5dbe2187d9064598e9933ac1fc2b4e98f43cf4f63d591b99e817420b5d7",
+    "test_workflow_ui.exe": "47357f60931f30c57a3a9a4f5ddaa89c2bb23c78473c5a30c50b336af1021148"
+  },
+  "fullSuiteClean": true,
+  "softwareScaleFactors": [
+    1,
+    1.25,
+    1.5
+  ],
+  "physicalDpiCertified": false,
+  "priorFailuresPreserved": true
+}

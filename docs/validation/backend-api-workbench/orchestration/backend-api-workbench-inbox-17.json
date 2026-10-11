@@ -1,0 +1,98 @@
+{
+  "id": "91b830f1-7cd3-4207-8776-7af0397807aa",
+  "ok": true,
+  "result": {
+    "runId": "run_567504a3704a",
+    "deliveryId": "delivery_56eed3d2e09f",
+    "messages": [
+      {
+        "id": "msg_fabede9b8d81",
+        "run_id": "run_567504a3704a",
+        "delivery_contract": "current_delivery",
+        "from_handle": "term_da10c808-117e-4ba7-809a-940897838f3b",
+        "to_handle": "run:run_567504a3704a",
+        "subject": "alive",
+        "body": "",
+        "type": "heartbeat",
+        "priority": "normal",
+        "thread_id": null,
+        "payload": "{\"taskId\":\"task_5deafbab6f20\",\"dispatchId\":\"ctx_39cac50ce4ed\",\"phase\":\"reviewing\"}",
+        "created_at": "2026-10-10T16:23:34Z",
+        "delivered_at": null
+      },
+      {
+        "id": "msg_82bd861cceaf",
+        "run_id": "run_567504a3704a",
+        "delivery_contract": "current_delivery",
+        "from_handle": "term_bfe729b1-3acb-42ae-b214-3d1ade7565e6",
+        "to_handle": "run:run_567504a3704a",
+        "subject": "Compact native visual coverage checkpoint",
+        "body": "Source review of the owner corrections and new regressions is complete pending stable receipts. For native usability, please also capture the collapsed sidebar in compact context: collapsed panel max width100 with24 total layout margins leaves76px for the 展开目录 button, so readability/reopen access should be directly observed rather than inferred from isVisible(). This is a visual validation request, not a confirmed product finding; original eight findings/report remain preserved.",
+        "type": "status",
+        "priority": "normal",
+        "thread_id": null,
+        "payload": "{\"taskId\":\"task_125e29783e0c\",\"dispatchId\":\"ctx_76b39cb07fd6\"}",
+        "created_at": "2026-10-10T16:25:37Z",
+        "delivered_at": null
+      },
+      {
+        "id": "msg_1b4273ceaf6a",
+        "run_id": "run_567504a3704a",
+        "delivery_contract": "current_delivery",
+        "from_handle": "term_bfe729b1-3acb-42ae-b214-3d1ade7565e6",
+        "to_handle": "run:run_567504a3704a",
+        "subject": "alive",
+        "body": "",
+        "type": "heartbeat",
+        "priority": "normal",
+        "thread_id": null,
+        "payload": "{\"taskId\":\"task_125e29783e0c\",\"dispatchId\":\"ctx_76b39cb07fd6\",\"phase\":\"waiting\"}",
+        "created_at": "2026-10-10T16:26:08Z",
+        "delivered_at": null
+      },
+      {
+        "id": "msg_6f978730d693",
+        "run_id": "run_567504a3704a",
+        "delivery_contract": "current_delivery",
+        "from_handle": "term_da10c808-117e-4ba7-809a-940897838f3b",
+        "to_handle": "run:run_567504a3704a",
+        "subject": "R7 source stable; isolated header compiler passes",
+        "body": "R7 product change and workbenchDocumentationFormExamplesRequireUsableText are stable, and the full owned QtTest fragment passed an isolated MinGW C++17 -fsyntax-only compile with real Qt/product headers. A separate standalone moc probe using a synthetic QObject class plus the fragment reports Parse error at the private-slots colon even though preprocessing emits all four expected declarations; I am treating that probe as inconclusive rather than product compilation evidence. The fragment remains in its established host inclusion and own Q_MOC_RUN branch, so please include new slot registration and central moc/build in acceptance.",
+        "type": "status",
+        "priority": "normal",
+        "thread_id": null,
+        "payload": "{\"taskId\":\"task_5deafbab6f20\",\"dispatchId\":\"ctx_39cac50ce4ed\"}",
+        "created_at": "2026-10-10T16:27:04Z",
+        "delivered_at": null
+      },
+      {
+        "id": "msg_0d4e93983334",
+        "run_id": "run_567504a3704a",
+        "delivery_contract": "current_delivery",
+        "from_handle": "term_2fb8d6a6-3fdf-4ccf-8e5f-a40bd7fa602b",
+        "to_handle": "run:run_567504a3704a",
+        "subject": "Stable compile-ready: B R1-R6/R8 corrections",
+        "body": "B source and regressions are stable and ready for central compilation: R1/R3/R4 plus assigned R2/R5/R6/R8 are implemented, with report at .pi/backend-api-workbench-page-fix-report.md. Sequence execution files have zero final diff, R7 predicate is aligned with C, and all existing 1200ms thresholds are preserved. Targeted formatting/whitespace and static fixture checks passed; no shared build or tests were executed here, so central native validation remains required.",
+        "type": "status",
+        "priority": "normal",
+        "thread_id": null,
+        "payload": "{\"taskId\":\"task_a10fc77537da\",\"dispatchId\":\"ctx_1dc9fe727357\"}",
+        "created_at": "2026-10-10T16:27:28Z",
+        "delivered_at": null
+      }
+    ],
+    "count": 5,
+    "replayed": false,
+    "acknowledged": "delivery_9f17a0fc0461",
+    "timedOut": false,
+    "cancelled": false,
+    "connectionLost": false,
+    "mutation": {
+      "requestId": "ea12e491-43f2-4306-8ba1-63570aef6c43",
+      "replayed": false
+    }
+  },
+  "_meta": {
+    "runtimeId": "275371c7-0724-40a7-8e1c-8d1af644b01c"
+  }
+}

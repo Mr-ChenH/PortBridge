@@ -1,0 +1,68 @@
+{
+    "authorizeAError": "",
+    "authorizeAStarted": true,
+    "declaredRefreshEndpointIgnored": true,
+    "discoveryBFinished": true,
+    "discoveryBStarted": true,
+    "exchangeAFinished": true,
+    "foreignProviderRefreshTokenSent": true,
+    "hasRefreshA": true,
+    "jsonSchemaRejectsMissingField": true,
+    "maskedSensitiveSchema": {
+        "properties": {
+            "password": {
+                "const": "AUDIT_FAKE_CONST_PASSWORD",
+                "default": "[已遮蔽]",
+                "enum": [
+                    "AUDIT_FAKE_ENUM_PASSWORD"
+                ],
+                "type": "string"
+            }
+        },
+        "type": "object"
+    },
+    "mergeInvalidPolicyBaseUrl": "http://localhost:8000/old",
+    "mergeInvalidPolicyError": "",
+    "mergeInvalidPolicyUrl": "http://localhost:8000/new",
+    "mergeUiAccepted": true,
+    "mergeUiActualUrl": "http://localhost:8000/new",
+    "mergeUiDisplayedKeep": true,
+    "mergeUiError": "",
+    "mergeUiFixtureSaved": true,
+    "multipartCredentialSamples": {
+    },
+    "multipartEchoPasswordVisible": true,
+    "multipartMaskedPasswordAccepted": true,
+    "multipartPreviewPasswordVisible": true,
+    "multipartResolved": true,
+    "multipleOfNonMultipleAccepted": true,
+    "newTokenEndpoint": "http://127.0.0.1:51887/token",
+    "oauthDuplicateChallengeCount": 2,
+    "oauthDuplicateRedirectCount": 2,
+    "oauthDuplicateStateCount": 2,
+    "oauthFirstStateIsForeign": true,
+    "oauthLastError": "",
+    "refreshAFinished": true,
+    "refreshAStarted": true,
+    "refreshAfterProviderSwitchStarted": true,
+    "refreshBFinished": true,
+    "swaggerCsvActualUrl": "http://127.0.0.1:9/query?ids=1&ids=2",
+    "swaggerCsvResolutionError": "",
+    "swaggerCsvSerialization": {
+        "explode": true,
+        "schema": {
+            "collectionFormat": "csv",
+            "in": "query",
+            "items": {
+                "type": "integer"
+            },
+            "name": "ids",
+            "type": "array"
+        },
+        "style": "form",
+        "type": "array"
+    },
+    "swaggerParseError": "",
+    "undeclaredJsonMediaBypassesSchema": true,
+    "undeclaredJsonMediaError": ""
+}

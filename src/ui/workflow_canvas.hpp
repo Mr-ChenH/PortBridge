@@ -39,9 +39,10 @@ inline QString portLabel(const QString &port) {
     return port;
 }
 inline bool sensitive(const QString &key) {
-    return key.contains(
-        QRegularExpression("token|password|passwd|secret|authorization|credential|cookie|api.?key",
-                           QRegularExpression::CaseInsensitiveOption));
+    static const QRegularExpression expression(
+        "token|password|passwd|secret|authorization|credential|cookie|api.?key",
+        QRegularExpression::CaseInsensitiveOption);
+    return key.contains(expression);
 }
 struct SecretSample {
     QString text;
@@ -121,7 +122,7 @@ inline QString redactText(QString text, const SecretSamples &secrets) {
         if (!secret.text.isEmpty())
             text.replace(secret.text, QStringLiteral("[已遮蔽]"));
     }
-    const QRegularExpression auth("((?:authorization|cookie|set-cookie|x-api-key)\\s*:\\s*)([^\\r\\n]+)",
+    static const QRegularExpression auth("((?:authorization|cookie|set-cookie|x-api-key)\\s*:\\s*)([^\\r\\n]+)",
                                   QRegularExpression::CaseInsensitiveOption);
     auto matches = auth.globalMatch(text);
     QVector<QPair<int, QPair<int, QString>>> replacements;
@@ -133,17 +134,14 @@ inline QString redactText(QString text, const SecretSamples &secrets) {
     }
     for (auto it = replacements.crbegin(); it != replacements.crend(); ++it)
         text.replace(it->first, it->second.first, it->second.second);
-    text.replace(QRegularExpression("Bearer\\s+(?!\\$\\{)[A-Za-z0-9._~+/-]+=*",
-                                    QRegularExpression::CaseInsensitiveOption),
-                 QStringLiteral("Bearer [已遮蔽]"));
-    text.replace(QRegularExpression("((?:token|password|secret|api_key)=)[^&\\s]+",
-                                    QRegularExpression::CaseInsensitiveOption),
-                 QStringLiteral("\\1[已遮蔽]"));
-    text.replace(
-        QRegularExpression(
-            R"pb(("(?:[^"\\]*token[^"\\]*|password|secret|authorization|cookie|api.?key)"\s*:\s*)"(?:\\.|[^"\\])*(?:"|$))pb",
-            QRegularExpression::CaseInsensitiveOption),
-        QStringLiteral("\\1\"[已遮蔽]\""));
+    static const QRegularExpression bearer("Bearer\\s+(?!\\$\\{)[A-Za-z0-9._~+/-]+=*", QRegularExpression::CaseInsensitiveOption);
+    static const QRegularExpression querySecret("((?:token|password|secret|api_key)=)[^&\\s]+", QRegularExpression::CaseInsensitiveOption);
+    static const QRegularExpression quotedSecret(
+        R"pb(("(?:[^"\\]*token[^"\\]*|password|secret|authorization|cookie|api.?key)"\s*:\s*)"(?:\\.|[^"\\])*(?:"|$))pb",
+        QRegularExpression::CaseInsensitiveOption);
+    text.replace(bearer, QStringLiteral("Bearer [已遮蔽]"));
+    text.replace(querySecret, QStringLiteral("\\1[已遮蔽]"));
+    text.replace(quotedSecret, QStringLiteral("\\1\"[已遮蔽]\""));
     return text;
 }
 inline void collectSecrets(const QJsonValue &value, SecretSamples &secrets, const QString &key = {},

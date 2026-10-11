@@ -1,0 +1,113 @@
+{
+  "id": "cb6df882-e7b4-47fc-8cda-e22fb78d597a",
+  "ok": true,
+  "result": {
+    "runId": "run_567504a3704a",
+    "deliveryId": "delivery_2c840ead3084",
+    "messages": [
+      {
+        "id": "msg_23c80bbeba6a",
+        "run_id": "run_567504a3704a",
+        "delivery_contract": "current_delivery",
+        "from_handle": "term_8e5815e3-715b-4272-a689-e97d4c9560e1",
+        "to_handle": "run:run_567504a3704a",
+        "subject": "Tree implementation compile-ready",
+        "body": "Header and implementation now compile in an isolated native Qt6.8.3/MinGW13.1 C++17 build; tests/test_http_request_library.cpp is available for your wired target. Initial isolated QtTest run passed 12 cases including 512/2000 performance, but caught duplicate activation on a double-click release; I fixed that and am rerunning before final validation. No shared target build or existing-file edits performed.",
+        "type": "status",
+        "priority": "normal",
+        "thread_id": null,
+        "payload": "{\"taskId\":\"task_3ec926f091a7\",\"dispatchId\":\"ctx_1a57eb82cb28\"}",
+        "created_at": "2026-10-10T15:04:23Z",
+        "delivered_at": null
+      },
+      {
+        "id": "msg_0069f2d92848",
+        "run_id": "run_567504a3704a",
+        "delivery_contract": "current_delivery",
+        "from_handle": "term_378089b7-a37f-44bc-996d-3167f2e2ffab",
+        "to_handle": "run:run_567504a3704a",
+        "subject": "alive",
+        "body": "",
+        "type": "heartbeat",
+        "priority": "normal",
+        "thread_id": null,
+        "payload": "{\"taskId\":\"task_f75d51b28b78\",\"dispatchId\":\"ctx_160bf78551a7\",\"phase\":\"reviewing\"}",
+        "created_at": "2026-10-10T15:04:37Z",
+        "delivered_at": null
+      },
+      {
+        "id": "msg_83f9b679a850",
+        "run_id": "run_567504a3704a",
+        "delivery_contract": "current_delivery",
+        "from_handle": "term_378089b7-a37f-44bc-996d-3167f2e2ffab",
+        "to_handle": "run:run_567504a3704a",
+        "subject": "B test inclusion request and unchanged docs API",
+        "body": "New tests/test_backend_api_workbench_dialogs.hpp is ready for B to include once inside BackendApiTest private slots outside its existing Q_MOC_RUN branch; fragment supplies its own Q_MOC_RUN declarations and uses existing test_backend_api.cpp includes/helpers. Slots cover read-only/lazy docs header and parameter table/example empty labels; collapsed merge policy toggle, immediate same-row keep/remote difference refresh and cancel atomicity/action geometry; current-project file source displayed read-only but file input left empty requiring explicit selection. HttpDocumentationView public API/signals/objectNames remain compatible; new objects httpDocumentationHeading/Endpoint/Metadata/Parameters/SectionHeading/ExampleStatus and backendApiMergeAdvancedPolicies/PolicyContent/LocalImpact/WorkflowContext available.",
+        "type": "status",
+        "priority": "normal",
+        "thread_id": null,
+        "payload": "{\"taskId\":\"task_f75d51b28b78\",\"dispatchId\":\"ctx_160bf78551a7\"}",
+        "created_at": "2026-10-10T15:04:37Z",
+        "delivered_at": null
+      },
+      {
+        "id": "msg_7476268738ea",
+        "run_id": "run_567504a3704a",
+        "delivery_contract": "current_delivery",
+        "from_handle": "term_378089b7-a37f-44bc-996d-3167f2e2ffab",
+        "to_handle": "run:run_567504a3704a",
+        "subject": "Exact test inclusion: BackendApiTest not advanced",
+        "body": "Please route the fragment to tests/test_backend_api.cpp BackendApiTest, not advanced: it uses get(), definition() QJsonObject, operation(), projectDoc() and context() helpers there. Include #include \"test_backend_api_workbench_dialogs.hpp\" once directly after private slots: outside the existing #ifdef Q_MOC_RUN branch, with no extra slot declarations because fragment has its own Q_MOC_RUN declarations. Exact slots: workbenchDocumentationHierarchyIsReadOnlyAndLazy, workbenchMergePoliciesCollapseAndRefreshCurrentRow, workbenchFileSourceRequiresExplicitSelection. No new CMake needed.",
+        "type": "status",
+        "priority": "normal",
+        "thread_id": null,
+        "payload": "{\"taskId\":\"task_f75d51b28b78\",\"dispatchId\":\"ctx_160bf78551a7\"}",
+        "created_at": "2026-10-10T15:05:19Z",
+        "delivered_at": null
+      },
+      {
+        "id": "msg_f66869aae693",
+        "run_id": "run_567504a3704a",
+        "delivery_contract": "current_delivery",
+        "from_handle": "term_8e5815e3-715b-4272-a689-e97d4c9560e1",
+        "to_handle": "run:run_567504a3704a",
+        "subject": "Tree validation passed; files stable",
+        "body": "Owned tree/header/test files are stable and link-ready: isolated native Qt6.8.3/MinGW13.1 C++17 compilation with -O2 -Wall -Wextra succeeded without diagnostics. All 13 QtTest entries pass at QT_SCALE_FACTOR 1, 1.25 and 1.5, including model invariants, branch/category/keyboard interactions, cancelled selection restore and strict 1200ms bounds (2000-row populate 8-10ms and rebuild 10-11ms). Writing the report now; no shared targets were built and integration/full-app acceptance remains with your central run.",
+        "type": "status",
+        "priority": "normal",
+        "thread_id": null,
+        "payload": "{\"taskId\":\"task_3ec926f091a7\",\"dispatchId\":\"ctx_1a57eb82cb28\"}",
+        "created_at": "2026-10-10T15:06:31Z",
+        "delivered_at": null
+      },
+      {
+        "id": "msg_633b4c6c6110",
+        "run_id": "run_567504a3704a",
+        "delivery_contract": "current_delivery",
+        "from_handle": "term_8e5815e3-715b-4272-a689-e97d4c9560e1",
+        "to_handle": "run:run_567504a3704a",
+        "subject": "Request tree implemented and isolated QtTests passed",
+        "body": "Created the contracted model-backed HttpRequestLibrary and standalone QtTest coverage for independent collapsible folders, stable IDs, searchable cached metadata, silent selection restoration, per-project expansion, accessible keyboard navigation and light/dark presentation. Isolated native Qt6.8.3/MinGW13.1 C++17 builds passed without diagnostics and all 13 test entries passed at 100/125/150 percent software scales, including exact 512/2000 leaf counts and unchanged 1200ms bounds; a real double-click release duplication was found and fixed. The durable report records files, edge cases and validation evidence, while CMake-wired testing and integrated page/guard/WS acceptance remain for the coordinator's central run.",
+        "type": "worker_done",
+        "priority": "normal",
+        "thread_id": null,
+        "payload": "{\"taskId\":\"task_3ec926f091a7\",\"dispatchId\":\"ctx_1a57eb82cb28\",\"outcome\":\"succeeded\",\"filesModified\":[\"src/ui/http_request_library.hpp\",\"src/ui/http_request_library.cpp\",\"tests/test_http_request_library.cpp\",\".pi/backend-api-workbench-tree-report.md\"],\"reportPath\":\"C:/Users/threeTeeth/workSpace/github/PortBridge/.pi/backend-api-workbench-tree-report.md\"}",
+        "created_at": "2026-10-10T15:08:34Z",
+        "delivered_at": null
+      }
+    ],
+    "count": 6,
+    "replayed": false,
+    "acknowledged": "delivery_f69c186c7af1",
+    "timedOut": false,
+    "cancelled": false,
+    "connectionLost": false,
+    "mutation": {
+      "requestId": "53b6f355-30b7-478b-96d4-41efc37e594d",
+      "replayed": false
+    }
+  },
+  "_meta": {
+    "runtimeId": "275371c7-0724-40a7-8e1c-8d1af644b01c"
+  }
+}

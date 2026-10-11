@@ -1,0 +1,5 @@
+Traceback (most recent call last):
+  File "C:\Users\threeTeeth\workSpace\github\PortBridge\.pi\package-backend-api-workbench.py", line 14, in <module>
+    assert preserved['dist/PortBridge-backend-api-3-audit-fix/PortBridge.exe']=='9bd4c5fb9d5f7dafb506f2d167f78cd6584e9291347c7b9ac753bf91369bf816'
+           ~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+KeyError: 'dist/PortBridge-backend-api-3-audit-fix/PortBridge.exe'

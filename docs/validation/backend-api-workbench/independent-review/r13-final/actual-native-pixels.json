@@ -1,0 +1,1951 @@
+{
+  "method": "Actual PNG RGB pixels; dominant hint background and most frequent non-background solid glyph color; WCAG sRGB relative luminance. ClearType/antialias edge pixels are retained in histograms, not treated as solid glyph color. Surround sampled from a text-free content strip; Qt capture separately checks actual content/viewport equality.",
+  "reviewerExecutedQtBinaries": false,
+  "acceptedRuntime": "Qt 6.8.3 Windows native",
+  "images": [
+    {
+      "source": "docs/validation/backend-api-workbench/final-03/native-1/workbench/workbench-dark-1024x768-debug-scale-1.png",
+      "preservedImage": "docs/validation/backend-api-workbench/independent-review/r13-final/images/workbench-dark-1024x768-debug-scale-1.png",
+      "sha256": "434d454cbb427beb0e3fc7a289bdf7a4af8ae78eb8a27b45c17b65e49c8883e9",
+      "imagePhysicalPixels": [
+        1024,
+        768
+      ],
+      "softwareScale": 1.0,
+      "theme": "dark",
+      "context": "debug",
+      "hintCropPhysicalPixels": [
+        364,
+        340,
+        747,
+        366
+      ],
+      "marginCropPhysicalPixels": [
+        355,
+        334,
+        361,
+        492
+      ],
+      "backgroundRGB": [
+        23,
+        28,
+        31
+      ],
+      "backgroundPixelCount": 7436,
+      "solidGlyphRGB": [
+        229,
+        237,
+        238
+      ],
+      "solidGlyphPixelCount": 673,
+      "contrastRatio": 14.4642,
+      "marginPixelsAllEqualToBackground": true,
+      "marginPixelCount": 948,
+      "hintHistogramTopFive": [
+        {
+          "rgb": [
+            23,
+            28,
+            31
+          ],
+          "count": 7436
+        },
+        {
+          "rgb": [
+            229,
+            237,
+            238
+          ],
+          "count": 673
+        },
+        {
+          "rgb": [
+            168,
+            107,
+            31
+          ],
+          "count": 174
+        },
+        {
+          "rgb": [
+            65,
+            142,
+            208
+          ],
+          "count": 162
+        },
+        {
+          "rgb": [
+            136,
+            207,
+            238
+          ],
+          "count": 131
+        }
+      ]
+    },
+    {
+      "source": "docs/validation/backend-api-workbench/final-03/native-1/workbench/workbench-dark-1440x1000-debug-scale-1.png",
+      "preservedImage": "docs/validation/backend-api-workbench/independent-review/r13-final/images/workbench-dark-1440x1000-debug-scale-1.png",
+      "sha256": "b43b630901d3953089530a48904676adecc7df8bd2983672e35c5884e4105d25",
+      "imagePhysicalPixels": [
+        1440,
+        1000
+      ],
+      "softwareScale": 1.0,
+      "theme": "dark",
+      "context": "debug",
+      "hintCropPhysicalPixels": [
+        364,
+        346,
+        747,
+        372
+      ],
+      "marginCropPhysicalPixels": [
+        355,
+        340,
+        361,
+        372
+      ],
+      "backgroundRGB": [
+        23,
+        28,
+        31
+      ],
+      "backgroundPixelCount": 7436,
+      "solidGlyphRGB": [
+        229,
+        237,
+        238
+      ],
+      "solidGlyphPixelCount": 673,
+      "contrastRatio": 14.4642,
+      "marginPixelsAllEqualToBackground": true,
+      "marginPixelCount": 192,
+      "hintHistogramTopFive": [
+        {
+          "rgb": [
+            23,
+            28,
+            31
+          ],
+          "count": 7436
+        },
+        {
+          "rgb": [
+            229,
+            237,
+            238
+          ],
+          "count": 673
+        },
+        {
+          "rgb": [
+            168,
+            107,
+            31
+          ],
+          "count": 174
+        },
+        {
+          "rgb": [
+            65,
+            142,
+            208
+          ],
+          "count": 162
+        },
+        {
+          "rgb": [
+            136,
+            207,
+            238
+          ],
+          "count": 131
+        }
+      ]
+    },
+    {
+      "source": "docs/validation/backend-api-workbench/final-03/native-1/workbench/workbench-history-dark-1024x768-scale-1.png",
+      "preservedImage": "docs/validation/backend-api-workbench/independent-review/r13-final/images/workbench-history-dark-1024x768-scale-1.png",
+      "sha256": "7d0ddc09dd45232841c0bf946d4a6c9a8306a13cae333c8315c2b0827aedd6c4",
+      "imagePhysicalPixels": [
+        1024,
+        768
+      ],
+      "softwareScale": 1.0,
+      "theme": "dark",
+      "context": "history",
+      "hintCropPhysicalPixels": [
+        364,
+        339,
+        747,
+        365
+      ],
+      "marginCropPhysicalPixels": [
+        355,
+        333,
+        361,
+        491
+      ],
+      "backgroundRGB": [
+        23,
+        28,
+        31
+      ],
+      "backgroundPixelCount": 7436,
+      "solidGlyphRGB": [
+        229,
+        237,
+        238
+      ],
+      "solidGlyphPixelCount": 673,
+      "contrastRatio": 14.4642,
+      "marginPixelsAllEqualToBackground": true,
+      "marginPixelCount": 948,
+      "hintHistogramTopFive": [
+        {
+          "rgb": [
+            23,
+            28,
+            31
+          ],
+          "count": 7436
+        },
+        {
+          "rgb": [
+            229,
+            237,
+            238
+          ],
+          "count": 673
+        },
+        {
+          "rgb": [
+            168,
+            107,
+            31
+          ],
+          "count": 174
+        },
+        {
+          "rgb": [
+            65,
+            142,
+            208
+          ],
+          "count": 162
+        },
+        {
+          "rgb": [
+            136,
+            207,
+            238
+          ],
+          "count": 131
+        }
+      ]
+    },
+    {
+      "source": "docs/validation/backend-api-workbench/final-03/native-1/workbench/workbench-history-light-1024x768-scale-1.png",
+      "preservedImage": "docs/validation/backend-api-workbench/independent-review/r13-final/images/workbench-history-light-1024x768-scale-1.png",
+      "sha256": "51160e38d7abb4360b5b936b5b1f35aa92b83a1b6c5658ffa272b8d1e3bcfd8a",
+      "imagePhysicalPixels": [
+        1024,
+        768
+      ],
+      "softwareScale": 1.0,
+      "theme": "light",
+      "context": "history",
+      "hintCropPhysicalPixels": [
+        364,
+        339,
+        747,
+        365
+      ],
+      "marginCropPhysicalPixels": [
+        355,
+        333,
+        361,
+        491
+      ],
+      "backgroundRGB": [
+        255,
+        255,
+        255
+      ],
+      "backgroundPixelCount": 7436,
+      "solidGlyphRGB": [
+        33,
+        51,
+        54
+      ],
+      "solidGlyphPixelCount": 673,
+      "contrastRatio": 13.1954,
+      "marginPixelsAllEqualToBackground": true,
+      "marginPixelCount": 948,
+      "hintHistogramTopFive": [
+        {
+          "rgb": [
+            255,
+            255,
+            255
+          ],
+          "count": 7436
+        },
+        {
+          "rgb": [
+            33,
+            51,
+            54
+          ],
+          "count": 673
+        },
+        {
+          "rgb": [
+            116,
+            193,
+            255
+          ],
+          "count": 174
+        },
+        {
+          "rgb": [
+            222,
+            160,
+            92
+          ],
+          "count": 162
+        },
+        {
+          "rgb": [
+            153,
+            90,
+            54
+          ],
+          "count": 131
+        }
+      ]
+    },
+    {
+      "source": "docs/validation/backend-api-workbench/final-03/native-1/workbench/workbench-light-1024x768-debug-scale-1.png",
+      "preservedImage": "docs/validation/backend-api-workbench/independent-review/r13-final/images/workbench-light-1024x768-debug-scale-1.png",
+      "sha256": "a5b81b53b494f7d10b0a14d9e0199579396f36abcec7b05fa67cc2e4aa3b06d4",
+      "imagePhysicalPixels": [
+        1024,
+        768
+      ],
+      "softwareScale": 1.0,
+      "theme": "light",
+      "context": "debug",
+      "hintCropPhysicalPixels": [
+        364,
+        340,
+        747,
+        366
+      ],
+      "marginCropPhysicalPixels": [
+        355,
+        334,
+        361,
+        492
+      ],
+      "backgroundRGB": [
+        255,
+        255,
+        255
+      ],
+      "backgroundPixelCount": 7436,
+      "solidGlyphRGB": [
+        33,
+        51,
+        54
+      ],
+      "solidGlyphPixelCount": 673,
+      "contrastRatio": 13.1954,
+      "marginPixelsAllEqualToBackground": true,
+      "marginPixelCount": 948,
+      "hintHistogramTopFive": [
+        {
+          "rgb": [
+            255,
+            255,
+            255
+          ],
+          "count": 7436
+        },
+        {
+          "rgb": [
+            33,
+            51,
+            54
+          ],
+          "count": 673
+        },
+        {
+          "rgb": [
+            116,
+            193,
+            255
+          ],
+          "count": 174
+        },
+        {
+          "rgb": [
+            222,
+            160,
+            92
+          ],
+          "count": 162
+        },
+        {
+          "rgb": [
+            153,
+            90,
+            54
+          ],
+          "count": 131
+        }
+      ]
+    },
+    {
+      "source": "docs/validation/backend-api-workbench/final-03/native-1/workbench/workbench-light-1440x1000-debug-scale-1.png",
+      "preservedImage": "docs/validation/backend-api-workbench/independent-review/r13-final/images/workbench-light-1440x1000-debug-scale-1.png",
+      "sha256": "5914c29e752e9c592b7f8c128e0bda115009a8e9da7d33debd0633509874b74b",
+      "imagePhysicalPixels": [
+        1440,
+        1000
+      ],
+      "softwareScale": 1.0,
+      "theme": "light",
+      "context": "debug",
+      "hintCropPhysicalPixels": [
+        364,
+        346,
+        747,
+        372
+      ],
+      "marginCropPhysicalPixels": [
+        355,
+        340,
+        361,
+        372
+      ],
+      "backgroundRGB": [
+        255,
+        255,
+        255
+      ],
+      "backgroundPixelCount": 7436,
+      "solidGlyphRGB": [
+        33,
+        51,
+        54
+      ],
+      "solidGlyphPixelCount": 673,
+      "contrastRatio": 13.1954,
+      "marginPixelsAllEqualToBackground": true,
+      "marginPixelCount": 192,
+      "hintHistogramTopFive": [
+        {
+          "rgb": [
+            255,
+            255,
+            255
+          ],
+          "count": 7436
+        },
+        {
+          "rgb": [
+            33,
+            51,
+            54
+          ],
+          "count": 673
+        },
+        {
+          "rgb": [
+            116,
+            193,
+            255
+          ],
+          "count": 174
+        },
+        {
+          "rgb": [
+            222,
+            160,
+            92
+          ],
+          "count": 162
+        },
+        {
+          "rgb": [
+            153,
+            90,
+            54
+          ],
+          "count": 131
+        }
+      ]
+    },
+    {
+      "source": "docs/validation/backend-api-workbench/final-03/native-1/workbench/workbench-sidebar-collapsed-dark-1024x768-scale-1.png",
+      "preservedImage": "docs/validation/backend-api-workbench/independent-review/r13-final/images/workbench-sidebar-collapsed-dark-1024x768-scale-1.png",
+      "sha256": "e058d05209643cece66495b754da85d99abca6db7ac0080c51e0157a1e51be4d",
+      "imagePhysicalPixels": [
+        1024,
+        768
+      ],
+      "softwareScale": 1.0,
+      "theme": "dark",
+      "context": "collapsed",
+      "hintCropPhysicalPixels": [
+        207,
+        340,
+        590,
+        366
+      ],
+      "marginCropPhysicalPixels": [
+        198,
+        334,
+        204,
+        492
+      ],
+      "backgroundRGB": [
+        23,
+        28,
+        31
+      ],
+      "backgroundPixelCount": 7436,
+      "solidGlyphRGB": [
+        229,
+        237,
+        238
+      ],
+      "solidGlyphPixelCount": 673,
+      "contrastRatio": 14.4642,
+      "marginPixelsAllEqualToBackground": true,
+      "marginPixelCount": 948,
+      "hintHistogramTopFive": [
+        {
+          "rgb": [
+            23,
+            28,
+            31
+          ],
+          "count": 7436
+        },
+        {
+          "rgb": [
+            229,
+            237,
+            238
+          ],
+          "count": 673
+        },
+        {
+          "rgb": [
+            168,
+            107,
+            31
+          ],
+          "count": 174
+        },
+        {
+          "rgb": [
+            65,
+            142,
+            208
+          ],
+          "count": 162
+        },
+        {
+          "rgb": [
+            136,
+            207,
+            238
+          ],
+          "count": 131
+        }
+      ]
+    },
+    {
+      "source": "docs/validation/backend-api-workbench/final-03/native-1/workbench/workbench-sidebar-collapsed-light-1024x768-scale-1.png",
+      "preservedImage": "docs/validation/backend-api-workbench/independent-review/r13-final/images/workbench-sidebar-collapsed-light-1024x768-scale-1.png",
+      "sha256": "a57009d7d037972ea83c9bd11c0d70f4874f55595a81066bce69b7557bcb01fb",
+      "imagePhysicalPixels": [
+        1024,
+        768
+      ],
+      "softwareScale": 1.0,
+      "theme": "light",
+      "context": "collapsed",
+      "hintCropPhysicalPixels": [
+        207,
+        340,
+        590,
+        366
+      ],
+      "marginCropPhysicalPixels": [
+        198,
+        334,
+        204,
+        492
+      ],
+      "backgroundRGB": [
+        255,
+        255,
+        255
+      ],
+      "backgroundPixelCount": 7436,
+      "solidGlyphRGB": [
+        33,
+        51,
+        54
+      ],
+      "solidGlyphPixelCount": 673,
+      "contrastRatio": 13.1954,
+      "marginPixelsAllEqualToBackground": true,
+      "marginPixelCount": 948,
+      "hintHistogramTopFive": [
+        {
+          "rgb": [
+            255,
+            255,
+            255
+          ],
+          "count": 7436
+        },
+        {
+          "rgb": [
+            33,
+            51,
+            54
+          ],
+          "count": 673
+        },
+        {
+          "rgb": [
+            116,
+            193,
+            255
+          ],
+          "count": 174
+        },
+        {
+          "rgb": [
+            222,
+            160,
+            92
+          ],
+          "count": 162
+        },
+        {
+          "rgb": [
+            153,
+            90,
+            54
+          ],
+          "count": 131
+        }
+      ]
+    },
+    {
+      "source": "docs/validation/backend-api-workbench/final-03/native-1.25/workbench/workbench-dark-1024x768-debug-scale-1.25.png",
+      "preservedImage": "docs/validation/backend-api-workbench/independent-review/r13-final/images/workbench-dark-1024x768-debug-scale-1.25.png",
+      "sha256": "64787992339bfa2de943183c328ceceddd892c40871240739c9b1a4cfd7727b0",
+      "imagePhysicalPixels": [
+        1280,
+        960
+      ],
+      "softwareScale": 1.25,
+      "theme": "dark",
+      "context": "debug",
+      "hintCropPhysicalPixels": [
+        455,
+        428,
+        934,
+        460
+      ],
+      "marginCropPhysicalPixels": [
+        444,
+        420,
+        451,
+        618
+      ],
+      "backgroundRGB": [
+        23,
+        28,
+        31
+      ],
+      "backgroundPixelCount": 11800,
+      "solidGlyphRGB": [
+        229,
+        237,
+        238
+      ],
+      "solidGlyphPixelCount": 1003,
+      "contrastRatio": 14.4642,
+      "marginPixelsAllEqualToBackground": true,
+      "marginPixelCount": 1386,
+      "hintHistogramTopFive": [
+        {
+          "rgb": [
+            23,
+            28,
+            31
+          ],
+          "count": 11800
+        },
+        {
+          "rgb": [
+            229,
+            237,
+            238
+          ],
+          "count": 1003
+        },
+        {
+          "rgb": [
+            65,
+            142,
+            208
+          ],
+          "count": 179
+        },
+        {
+          "rgb": [
+            136,
+            207,
+            238
+          ],
+          "count": 169
+        },
+        {
+          "rgb": [
+            23,
+            28,
+            73
+          ],
+          "count": 168
+        }
+      ]
+    },
+    {
+      "source": "docs/validation/backend-api-workbench/final-03/native-1.25/workbench/workbench-dark-1440x849-requested-1440x1000-debug-scale-1.25.png",
+      "preservedImage": "docs/validation/backend-api-workbench/independent-review/r13-final/images/workbench-dark-1440x849-requested-1440x1000-debug-scale-1.25.png",
+      "sha256": "45fd05f5d58bd9e9cecdc4d8277e56b815af7b97f06f823f83b570ab713277e2",
+      "imagePhysicalPixels": [
+        1800,
+        1061
+      ],
+      "softwareScale": 1.25,
+      "theme": "dark",
+      "context": "debug",
+      "hintCropPhysicalPixels": [
+        455,
+        439,
+        934,
+        471
+      ],
+      "marginCropPhysicalPixels": [
+        444,
+        431,
+        451,
+        471
+      ],
+      "backgroundRGB": [
+        23,
+        28,
+        31
+      ],
+      "backgroundPixelCount": 11800,
+      "solidGlyphRGB": [
+        229,
+        237,
+        238
+      ],
+      "solidGlyphPixelCount": 1003,
+      "contrastRatio": 14.4642,
+      "marginPixelsAllEqualToBackground": true,
+      "marginPixelCount": 280,
+      "hintHistogramTopFive": [
+        {
+          "rgb": [
+            23,
+            28,
+            31
+          ],
+          "count": 11800
+        },
+        {
+          "rgb": [
+            229,
+            237,
+            238
+          ],
+          "count": 1003
+        },
+        {
+          "rgb": [
+            65,
+            142,
+            208
+          ],
+          "count": 179
+        },
+        {
+          "rgb": [
+            136,
+            207,
+            238
+          ],
+          "count": 169
+        },
+        {
+          "rgb": [
+            23,
+            28,
+            73
+          ],
+          "count": 168
+        }
+      ]
+    },
+    {
+      "source": "docs/validation/backend-api-workbench/final-03/native-1.25/workbench/workbench-history-dark-1024x768-scale-1.25.png",
+      "preservedImage": "docs/validation/backend-api-workbench/independent-review/r13-final/images/workbench-history-dark-1024x768-scale-1.25.png",
+      "sha256": "7455bda1c4b1e60c025c4bcd4c306d6c1966c6f9dba23a225dd59fa09906bf22",
+      "imagePhysicalPixels": [
+        1280,
+        960
+      ],
+      "softwareScale": 1.25,
+      "theme": "dark",
+      "context": "history",
+      "hintCropPhysicalPixels": [
+        455,
+        428,
+        934,
+        460
+      ],
+      "marginCropPhysicalPixels": [
+        444,
+        420,
+        451,
+        618
+      ],
+      "backgroundRGB": [
+        23,
+        28,
+        31
+      ],
+      "backgroundPixelCount": 11800,
+      "solidGlyphRGB": [
+        229,
+        237,
+        238
+      ],
+      "solidGlyphPixelCount": 1003,
+      "contrastRatio": 14.4642,
+      "marginPixelsAllEqualToBackground": true,
+      "marginPixelCount": 1386,
+      "hintHistogramTopFive": [
+        {
+          "rgb": [
+            23,
+            28,
+            31
+          ],
+          "count": 11800
+        },
+        {
+          "rgb": [
+            229,
+            237,
+            238
+          ],
+          "count": 1003
+        },
+        {
+          "rgb": [
+            65,
+            142,
+            208
+          ],
+          "count": 179
+        },
+        {
+          "rgb": [
+            136,
+            207,
+            238
+          ],
+          "count": 169
+        },
+        {
+          "rgb": [
+            23,
+            28,
+            73
+          ],
+          "count": 168
+        }
+      ]
+    },
+    {
+      "source": "docs/validation/backend-api-workbench/final-03/native-1.25/workbench/workbench-history-light-1024x768-scale-1.25.png",
+      "preservedImage": "docs/validation/backend-api-workbench/independent-review/r13-final/images/workbench-history-light-1024x768-scale-1.25.png",
+      "sha256": "863357c021bac74511b7bf64bccb8b15ffc067005f987ff052622732c61a57ba",
+      "imagePhysicalPixels": [
+        1280,
+        960
+      ],
+      "softwareScale": 1.25,
+      "theme": "light",
+      "context": "history",
+      "hintCropPhysicalPixels": [
+        455,
+        428,
+        934,
+        460
+      ],
+      "marginCropPhysicalPixels": [
+        444,
+        420,
+        451,
+        618
+      ],
+      "backgroundRGB": [
+        255,
+        255,
+        255
+      ],
+      "backgroundPixelCount": 11800,
+      "solidGlyphRGB": [
+        33,
+        51,
+        54
+      ],
+      "solidGlyphPixelCount": 1003,
+      "contrastRatio": 13.1954,
+      "marginPixelsAllEqualToBackground": true,
+      "marginPixelCount": 1386,
+      "hintHistogramTopFive": [
+        {
+          "rgb": [
+            255,
+            255,
+            255
+          ],
+          "count": 11800
+        },
+        {
+          "rgb": [
+            33,
+            51,
+            54
+          ],
+          "count": 1003
+        },
+        {
+          "rgb": [
+            222,
+            160,
+            92
+          ],
+          "count": 179
+        },
+        {
+          "rgb": [
+            153,
+            90,
+            54
+          ],
+          "count": 169
+        },
+        {
+          "rgb": [
+            255,
+            255,
+            224
+          ],
+          "count": 168
+        }
+      ]
+    },
+    {
+      "source": "docs/validation/backend-api-workbench/final-03/native-1.25/workbench/workbench-light-1024x768-debug-scale-1.25.png",
+      "preservedImage": "docs/validation/backend-api-workbench/independent-review/r13-final/images/workbench-light-1024x768-debug-scale-1.25.png",
+      "sha256": "3f587b05bf3376502739776b9582208340bfb97d485614d20de7e85d0e9c8360",
+      "imagePhysicalPixels": [
+        1280,
+        960
+      ],
+      "softwareScale": 1.25,
+      "theme": "light",
+      "context": "debug",
+      "hintCropPhysicalPixels": [
+        455,
+        428,
+        934,
+        460
+      ],
+      "marginCropPhysicalPixels": [
+        444,
+        420,
+        451,
+        618
+      ],
+      "backgroundRGB": [
+        255,
+        255,
+        255
+      ],
+      "backgroundPixelCount": 11800,
+      "solidGlyphRGB": [
+        33,
+        51,
+        54
+      ],
+      "solidGlyphPixelCount": 1003,
+      "contrastRatio": 13.1954,
+      "marginPixelsAllEqualToBackground": true,
+      "marginPixelCount": 1386,
+      "hintHistogramTopFive": [
+        {
+          "rgb": [
+            255,
+            255,
+            255
+          ],
+          "count": 11800
+        },
+        {
+          "rgb": [
+            33,
+            51,
+            54
+          ],
+          "count": 1003
+        },
+        {
+          "rgb": [
+            222,
+            160,
+            92
+          ],
+          "count": 179
+        },
+        {
+          "rgb": [
+            153,
+            90,
+            54
+          ],
+          "count": 169
+        },
+        {
+          "rgb": [
+            255,
+            255,
+            224
+          ],
+          "count": 168
+        }
+      ]
+    },
+    {
+      "source": "docs/validation/backend-api-workbench/final-03/native-1.25/workbench/workbench-light-1440x849-requested-1440x1000-debug-scale-1.25.png",
+      "preservedImage": "docs/validation/backend-api-workbench/independent-review/r13-final/images/workbench-light-1440x849-requested-1440x1000-debug-scale-1.25.png",
+      "sha256": "863a608628b04f47eb78406c9363be4787b466c75371c3f7b96ac74f8f964685",
+      "imagePhysicalPixels": [
+        1800,
+        1061
+      ],
+      "softwareScale": 1.25,
+      "theme": "light",
+      "context": "debug",
+      "hintCropPhysicalPixels": [
+        455,
+        439,
+        934,
+        471
+      ],
+      "marginCropPhysicalPixels": [
+        444,
+        431,
+        451,
+        471
+      ],
+      "backgroundRGB": [
+        255,
+        255,
+        255
+      ],
+      "backgroundPixelCount": 11800,
+      "solidGlyphRGB": [
+        33,
+        51,
+        54
+      ],
+      "solidGlyphPixelCount": 1003,
+      "contrastRatio": 13.1954,
+      "marginPixelsAllEqualToBackground": true,
+      "marginPixelCount": 280,
+      "hintHistogramTopFive": [
+        {
+          "rgb": [
+            255,
+            255,
+            255
+          ],
+          "count": 11800
+        },
+        {
+          "rgb": [
+            33,
+            51,
+            54
+          ],
+          "count": 1003
+        },
+        {
+          "rgb": [
+            222,
+            160,
+            92
+          ],
+          "count": 179
+        },
+        {
+          "rgb": [
+            153,
+            90,
+            54
+          ],
+          "count": 169
+        },
+        {
+          "rgb": [
+            255,
+            255,
+            224
+          ],
+          "count": 168
+        }
+      ]
+    },
+    {
+      "source": "docs/validation/backend-api-workbench/final-03/native-1.25/workbench/workbench-sidebar-collapsed-dark-1024x768-scale-1.25.png",
+      "preservedImage": "docs/validation/backend-api-workbench/independent-review/r13-final/images/workbench-sidebar-collapsed-dark-1024x768-scale-1.25.png",
+      "sha256": "1f5055b2c90e75b40be289eeeab4317b8d2fdaa0ae93a4caed6454f9e52f8e0f",
+      "imagePhysicalPixels": [
+        1280,
+        960
+      ],
+      "softwareScale": 1.25,
+      "theme": "dark",
+      "context": "collapsed",
+      "hintCropPhysicalPixels": [
+        259,
+        428,
+        738,
+        460
+      ],
+      "marginCropPhysicalPixels": [
+        248,
+        420,
+        255,
+        618
+      ],
+      "backgroundRGB": [
+        23,
+        28,
+        31
+      ],
+      "backgroundPixelCount": 11829,
+      "solidGlyphRGB": [
+        229,
+        237,
+        238
+      ],
+      "solidGlyphPixelCount": 964,
+      "contrastRatio": 14.4642,
+      "marginPixelsAllEqualToBackground": true,
+      "marginPixelCount": 1386,
+      "hintHistogramTopFive": [
+        {
+          "rgb": [
+            23,
+            28,
+            31
+          ],
+          "count": 11829
+        },
+        {
+          "rgb": [
+            229,
+            237,
+            238
+          ],
+          "count": 964
+        },
+        {
+          "rgb": [
+            229,
+            174,
+            109
+          ],
+          "count": 175
+        },
+        {
+          "rgb": [
+            168,
+            107,
+            31
+          ],
+          "count": 160
+        },
+        {
+          "rgb": [
+            23,
+            28,
+            109
+          ],
+          "count": 156
+        }
+      ]
+    },
+    {
+      "source": "docs/validation/backend-api-workbench/final-03/native-1.25/workbench/workbench-sidebar-collapsed-light-1024x768-scale-1.25.png",
+      "preservedImage": "docs/validation/backend-api-workbench/independent-review/r13-final/images/workbench-sidebar-collapsed-light-1024x768-scale-1.25.png",
+      "sha256": "dbd28bbfc64059317e23e9afe37bb2b7fa68c66042bf72743426793ce068de1c",
+      "imagePhysicalPixels": [
+        1280,
+        960
+      ],
+      "softwareScale": 1.25,
+      "theme": "light",
+      "context": "collapsed",
+      "hintCropPhysicalPixels": [
+        259,
+        428,
+        738,
+        460
+      ],
+      "marginCropPhysicalPixels": [
+        248,
+        420,
+        255,
+        618
+      ],
+      "backgroundRGB": [
+        255,
+        255,
+        255
+      ],
+      "backgroundPixelCount": 11829,
+      "solidGlyphRGB": [
+        33,
+        51,
+        54
+      ],
+      "solidGlyphPixelCount": 964,
+      "contrastRatio": 13.1954,
+      "marginPixelsAllEqualToBackground": true,
+      "marginPixelCount": 1386,
+      "hintHistogramTopFive": [
+        {
+          "rgb": [
+            255,
+            255,
+            255
+          ],
+          "count": 11829
+        },
+        {
+          "rgb": [
+            33,
+            51,
+            54
+          ],
+          "count": 964
+        },
+        {
+          "rgb": [
+            33,
+            126,
+            194
+          ],
+          "count": 175
+        },
+        {
+          "rgb": [
+            116,
+            193,
+            255
+          ],
+          "count": 160
+        },
+        {
+          "rgb": [
+            255,
+            255,
+            194
+          ],
+          "count": 156
+        }
+      ]
+    },
+    {
+      "source": "docs/validation/backend-api-workbench/final-03/native-1.5/workbench/workbench-dark-1024x768-debug-scale-1.5.png",
+      "preservedImage": "docs/validation/backend-api-workbench/independent-review/r13-final/images/workbench-dark-1024x768-debug-scale-1.5.png",
+      "sha256": "9ade514d748b85911491f7414035c894c27ce5ca38cde95f0dc5e2458056d012",
+      "imagePhysicalPixels": [
+        1536,
+        1152
+      ],
+      "softwareScale": 1.5,
+      "theme": "dark",
+      "context": "debug",
+      "hintCropPhysicalPixels": [
+        546,
+        513,
+        1120,
+        552
+      ],
+      "marginCropPhysicalPixels": [
+        532,
+        504,
+        542,
+        741
+      ],
+      "backgroundRGB": [
+        23,
+        28,
+        31
+      ],
+      "backgroundPixelCount": 16959,
+      "solidGlyphRGB": [
+        229,
+        237,
+        238
+      ],
+      "solidGlyphPixelCount": 2280,
+      "contrastRatio": 14.4642,
+      "marginPixelsAllEqualToBackground": true,
+      "marginPixelCount": 2370,
+      "hintHistogramTopFive": [
+        {
+          "rgb": [
+            23,
+            28,
+            31
+          ],
+          "count": 16959
+        },
+        {
+          "rgb": [
+            229,
+            237,
+            238
+          ],
+          "count": 2280
+        },
+        {
+          "rgb": [
+            23,
+            28,
+            73
+          ],
+          "count": 203
+        },
+        {
+          "rgb": [
+            136,
+            207,
+            238
+          ],
+          "count": 197
+        },
+        {
+          "rgb": [
+            229,
+            237,
+            208
+          ],
+          "count": 187
+        }
+      ]
+    },
+    {
+      "source": "docs/validation/backend-api-workbench/final-03/native-1.5/workbench/workbench-dark-1283x768-requested-1440x1000-debug-scale-1.5.png",
+      "preservedImage": "docs/validation/backend-api-workbench/independent-review/r13-final/images/workbench-dark-1283x768-requested-1440x1000-debug-scale-1.5.png",
+      "sha256": "f6cc621eb997c9eb1a7868b9bbf7753e4f45aa8b1f2b28a3ae3f08e3a5a68792",
+      "imagePhysicalPixels": [
+        1925,
+        1152
+      ],
+      "softwareScale": 1.5,
+      "theme": "dark",
+      "context": "debug",
+      "hintCropPhysicalPixels": [
+        546,
+        513,
+        1120,
+        552
+      ],
+      "marginCropPhysicalPixels": [
+        532,
+        504,
+        542,
+        552
+      ],
+      "backgroundRGB": [
+        23,
+        28,
+        31
+      ],
+      "backgroundPixelCount": 16959,
+      "solidGlyphRGB": [
+        229,
+        237,
+        238
+      ],
+      "solidGlyphPixelCount": 2280,
+      "contrastRatio": 14.4642,
+      "marginPixelsAllEqualToBackground": true,
+      "marginPixelCount": 480,
+      "hintHistogramTopFive": [
+        {
+          "rgb": [
+            23,
+            28,
+            31
+          ],
+          "count": 16959
+        },
+        {
+          "rgb": [
+            229,
+            237,
+            238
+          ],
+          "count": 2280
+        },
+        {
+          "rgb": [
+            23,
+            28,
+            73
+          ],
+          "count": 203
+        },
+        {
+          "rgb": [
+            136,
+            207,
+            238
+          ],
+          "count": 197
+        },
+        {
+          "rgb": [
+            229,
+            237,
+            208
+          ],
+          "count": 187
+        }
+      ]
+    },
+    {
+      "source": "docs/validation/backend-api-workbench/final-03/native-1.5/workbench/workbench-history-dark-1024x768-scale-1.5.png",
+      "preservedImage": "docs/validation/backend-api-workbench/independent-review/r13-final/images/workbench-history-dark-1024x768-scale-1.5.png",
+      "sha256": "32a4b91ead288b7d309dde8cb6da22c9e5d116fb21a6e67285ca54ea2e62b455",
+      "imagePhysicalPixels": [
+        1536,
+        1152
+      ],
+      "softwareScale": 1.5,
+      "theme": "dark",
+      "context": "history",
+      "hintCropPhysicalPixels": [
+        546,
+        513,
+        1120,
+        552
+      ],
+      "marginCropPhysicalPixels": [
+        532,
+        504,
+        542,
+        741
+      ],
+      "backgroundRGB": [
+        23,
+        28,
+        31
+      ],
+      "backgroundPixelCount": 16959,
+      "solidGlyphRGB": [
+        229,
+        237,
+        238
+      ],
+      "solidGlyphPixelCount": 2280,
+      "contrastRatio": 14.4642,
+      "marginPixelsAllEqualToBackground": true,
+      "marginPixelCount": 2370,
+      "hintHistogramTopFive": [
+        {
+          "rgb": [
+            23,
+            28,
+            31
+          ],
+          "count": 16959
+        },
+        {
+          "rgb": [
+            229,
+            237,
+            238
+          ],
+          "count": 2280
+        },
+        {
+          "rgb": [
+            23,
+            28,
+            73
+          ],
+          "count": 203
+        },
+        {
+          "rgb": [
+            136,
+            207,
+            238
+          ],
+          "count": 197
+        },
+        {
+          "rgb": [
+            229,
+            237,
+            208
+          ],
+          "count": 187
+        }
+      ]
+    },
+    {
+      "source": "docs/validation/backend-api-workbench/final-03/native-1.5/workbench/workbench-history-light-1024x768-scale-1.5.png",
+      "preservedImage": "docs/validation/backend-api-workbench/independent-review/r13-final/images/workbench-history-light-1024x768-scale-1.5.png",
+      "sha256": "869bfd9a124ff26e2c67d6d23c55af3b74a89bad661008cb8645ff8920e7f818",
+      "imagePhysicalPixels": [
+        1536,
+        1152
+      ],
+      "softwareScale": 1.5,
+      "theme": "light",
+      "context": "history",
+      "hintCropPhysicalPixels": [
+        546,
+        513,
+        1120,
+        552
+      ],
+      "marginCropPhysicalPixels": [
+        532,
+        504,
+        542,
+        741
+      ],
+      "backgroundRGB": [
+        255,
+        255,
+        255
+      ],
+      "backgroundPixelCount": 16959,
+      "solidGlyphRGB": [
+        33,
+        51,
+        54
+      ],
+      "solidGlyphPixelCount": 2280,
+      "contrastRatio": 13.1954,
+      "marginPixelsAllEqualToBackground": true,
+      "marginPixelCount": 2370,
+      "hintHistogramTopFive": [
+        {
+          "rgb": [
+            255,
+            255,
+            255
+          ],
+          "count": 16959
+        },
+        {
+          "rgb": [
+            33,
+            51,
+            54
+          ],
+          "count": 2280
+        },
+        {
+          "rgb": [
+            255,
+            255,
+            224
+          ],
+          "count": 203
+        },
+        {
+          "rgb": [
+            153,
+            90,
+            54
+          ],
+          "count": 197
+        },
+        {
+          "rgb": [
+            33,
+            51,
+            92
+          ],
+          "count": 187
+        }
+      ]
+    },
+    {
+      "source": "docs/validation/backend-api-workbench/final-03/native-1.5/workbench/workbench-light-1024x768-debug-scale-1.5.png",
+      "preservedImage": "docs/validation/backend-api-workbench/independent-review/r13-final/images/workbench-light-1024x768-debug-scale-1.5.png",
+      "sha256": "27a38f0d28e53f74e8a824e6ff2e0484e609b4d501116325abd6151c2f6bdf18",
+      "imagePhysicalPixels": [
+        1536,
+        1152
+      ],
+      "softwareScale": 1.5,
+      "theme": "light",
+      "context": "debug",
+      "hintCropPhysicalPixels": [
+        546,
+        513,
+        1120,
+        552
+      ],
+      "marginCropPhysicalPixels": [
+        532,
+        504,
+        542,
+        741
+      ],
+      "backgroundRGB": [
+        255,
+        255,
+        255
+      ],
+      "backgroundPixelCount": 16959,
+      "solidGlyphRGB": [
+        33,
+        51,
+        54
+      ],
+      "solidGlyphPixelCount": 2280,
+      "contrastRatio": 13.1954,
+      "marginPixelsAllEqualToBackground": true,
+      "marginPixelCount": 2370,
+      "hintHistogramTopFive": [
+        {
+          "rgb": [
+            255,
+            255,
+            255
+          ],
+          "count": 16959
+        },
+        {
+          "rgb": [
+            33,
+            51,
+            54
+          ],
+          "count": 2280
+        },
+        {
+          "rgb": [
+            255,
+            255,
+            224
+          ],
+          "count": 203
+        },
+        {
+          "rgb": [
+            153,
+            90,
+            54
+          ],
+          "count": 197
+        },
+        {
+          "rgb": [
+            33,
+            51,
+            92
+          ],
+          "count": 187
+        }
+      ]
+    },
+    {
+      "source": "docs/validation/backend-api-workbench/final-03/native-1.5/workbench/workbench-light-1283x768-requested-1440x1000-debug-scale-1.5.png",
+      "preservedImage": "docs/validation/backend-api-workbench/independent-review/r13-final/images/workbench-light-1283x768-requested-1440x1000-debug-scale-1.5.png",
+      "sha256": "427a4ae60679fbf2eb9c9912ab711e3a6cd25de910bc89e524b9b6bcd02a5ac9",
+      "imagePhysicalPixels": [
+        1925,
+        1152
+      ],
+      "softwareScale": 1.5,
+      "theme": "light",
+      "context": "debug",
+      "hintCropPhysicalPixels": [
+        546,
+        513,
+        1120,
+        552
+      ],
+      "marginCropPhysicalPixels": [
+        532,
+        504,
+        542,
+        552
+      ],
+      "backgroundRGB": [
+        255,
+        255,
+        255
+      ],
+      "backgroundPixelCount": 16959,
+      "solidGlyphRGB": [
+        33,
+        51,
+        54
+      ],
+      "solidGlyphPixelCount": 2280,
+      "contrastRatio": 13.1954,
+      "marginPixelsAllEqualToBackground": true,
+      "marginPixelCount": 480,
+      "hintHistogramTopFive": [
+        {
+          "rgb": [
+            255,
+            255,
+            255
+          ],
+          "count": 16959
+        },
+        {
+          "rgb": [
+            33,
+            51,
+            54
+          ],
+          "count": 2280
+        },
+        {
+          "rgb": [
+            255,
+            255,
+            224
+          ],
+          "count": 203
+        },
+        {
+          "rgb": [
+            153,
+            90,
+            54
+          ],
+          "count": 197
+        },
+        {
+          "rgb": [
+            33,
+            51,
+            92
+          ],
+          "count": 187
+        }
+      ]
+    },
+    {
+      "source": "docs/validation/backend-api-workbench/final-03/native-1.5/workbench/workbench-sidebar-collapsed-dark-1024x768-scale-1.5.png",
+      "preservedImage": "docs/validation/backend-api-workbench/independent-review/r13-final/images/workbench-sidebar-collapsed-dark-1024x768-scale-1.5.png",
+      "sha256": "0acf3e3b7385d84fccb9867f8cf0a0389e7e1305dc211db45250242ff242f471",
+      "imagePhysicalPixels": [
+        1536,
+        1152
+      ],
+      "softwareScale": 1.5,
+      "theme": "dark",
+      "context": "collapsed",
+      "hintCropPhysicalPixels": [
+        310,
+        513,
+        885,
+        552
+      ],
+      "marginCropPhysicalPixels": [
+        297,
+        504,
+        306,
+        741
+      ],
+      "backgroundRGB": [
+        23,
+        28,
+        31
+      ],
+      "backgroundPixelCount": 17011,
+      "solidGlyphRGB": [
+        229,
+        237,
+        238
+      ],
+      "solidGlyphPixelCount": 2278,
+      "contrastRatio": 14.4642,
+      "marginPixelsAllEqualToBackground": true,
+      "marginPixelCount": 2133,
+      "hintHistogramTopFive": [
+        {
+          "rgb": [
+            23,
+            28,
+            31
+          ],
+          "count": 17011
+        },
+        {
+          "rgb": [
+            229,
+            237,
+            238
+          ],
+          "count": 2278
+        },
+        {
+          "rgb": [
+            23,
+            107,
+            176
+          ],
+          "count": 198
+        },
+        {
+          "rgb": [
+            199,
+            237,
+            238
+          ],
+          "count": 188
+        },
+        {
+          "rgb": [
+            65,
+            28,
+            31
+          ],
+          "count": 184
+        }
+      ]
+    },
+    {
+      "source": "docs/validation/backend-api-workbench/final-03/native-1.5/workbench/workbench-sidebar-collapsed-light-1024x768-scale-1.5.png",
+      "preservedImage": "docs/validation/backend-api-workbench/independent-review/r13-final/images/workbench-sidebar-collapsed-light-1024x768-scale-1.5.png",
+      "sha256": "f41c3e1c6a6f7401c3c77969c023b585474d6b256cc05de471e24910c6c5aff9",
+      "imagePhysicalPixels": [
+        1536,
+        1152
+      ],
+      "softwareScale": 1.5,
+      "theme": "light",
+      "context": "collapsed",
+      "hintCropPhysicalPixels": [
+        310,
+        513,
+        885,
+        552
+      ],
+      "marginCropPhysicalPixels": [
+        297,
+        504,
+        306,
+        741
+      ],
+      "backgroundRGB": [
+        255,
+        255,
+        255
+      ],
+      "backgroundPixelCount": 17011,
+      "solidGlyphRGB": [
+        33,
+        51,
+        54
+      ],
+      "solidGlyphPixelCount": 2278,
+      "contrastRatio": 13.1954,
+      "marginPixelsAllEqualToBackground": true,
+      "marginPixelCount": 2133,
+      "hintHistogramTopFive": [
+        {
+          "rgb": [
+            255,
+            255,
+            255
+          ],
+          "count": 17011
+        },
+        {
+          "rgb": [
+            33,
+            51,
+            54
+          ],
+          "count": 2278
+        },
+        {
+          "rgb": [
+            255,
+            193,
+            128
+          ],
+          "count": 198
+        },
+        {
+          "rgb": [
+            77,
+            51,
+            54
+          ],
+          "count": 188
+        },
+        {
+          "rgb": [
+            222,
+            255,
+            255
+          ],
+          "count": 184
+        }
+      ]
+    }
+  ]
+}

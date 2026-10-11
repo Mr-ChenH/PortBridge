@@ -1,0 +1,38 @@
+{
+  "id": "a41cc844-8d0b-4a19-ac14-e9f2631ca818",
+  "ok": true,
+  "result": {
+    "runId": "run_567504a3704a",
+    "deliveryId": "delivery_d9d9ac690f32",
+    "messages": [
+      {
+        "id": "msg_67c7435f50ac",
+        "run_id": "run_567504a3704a",
+        "delivery_contract": "current_delivery",
+        "from_handle": "term_c0f0106b-9d8c-450f-8d64-7f12f5ef91ff",
+        "to_handle": "run:run_567504a3704a",
+        "subject": "Stable offscreen action fallback and screenshot fixture correction",
+        "body": "Updated only the owned backend test and report with exact registered Ctrl+K and coordinator-approved Ctrl+Return QAction fallbacks on offscreen, preserved native key/focus checks and capture cleanup, and filled required screenshot query q with request validation before sending. Isolated existing-binary runs reproduced the offscreen collapse failure, passed native shortcut routing, confirmed a clean no-output skip despite stale legacy env, and passed the old screenshot crash point before exposing the empty required query; source/static formatting and whitespace checks passed. The source is stable for central rebuild and corrected-source offscreen/native verification, with successful explicit native captures at scales 1 and 1.5 still to be produced by the coordinator.",
+        "type": "worker_done",
+        "priority": "normal",
+        "thread_id": null,
+        "payload": "{\"taskId\":\"task_5eb1f500327f\",\"dispatchId\":\"ctx_3d30667ec100\",\"outcome\":\"succeeded\",\"filesModified\":[\"tests/test_backend_api_updates.hpp\",\".pi/backend-api-workbench-runtime-fix-report.md\"],\"reportPath\":\".pi/backend-api-workbench-runtime-fix-report.md\"}",
+        "created_at": "2026-10-10T18:09:43Z",
+        "delivered_at": null
+      }
+    ],
+    "count": 1,
+    "replayed": true,
+    "acknowledged": null,
+    "timedOut": false,
+    "cancelled": false,
+    "connectionLost": false,
+    "mutation": {
+      "requestId": "80ef7f04-eb89-4a87-969a-df0c30cea9c3",
+      "replayed": false
+    }
+  },
+  "_meta": {
+    "runtimeId": "275371c7-0724-40a7-8e1c-8d1af644b01c"
+  }
+}

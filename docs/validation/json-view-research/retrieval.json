@@ -1,0 +1,34 @@
+[
+  {
+    "file": "postman-search.png",
+    "url": "https://assets.postman.com/postman-docs/v12/response-pane-search-v12-10.png",
+    "retrievedAt": "2026-10-11T12:11:07.939582+00:00",
+    "exitCode": 0,
+    "bytes": 101081,
+    "sha256": "4334201397bd34e5b2897e870d7e8916513de4a2a963b67c0daa5142e19f9681"
+  },
+  {
+    "file": "jsoneditor-tree.png",
+    "url": "https://raw.githubusercontent.com/josdejong/svelte-jsoneditor/main/misc/jsoneditor_tree_mode_screenshot.png",
+    "retrievedAt": "2026-10-11T12:11:12.497272+00:00",
+    "exitCode": 0,
+    "bytes": 27038,
+    "sha256": "27d15b1e7f7e4d272a08dc187d1d53b96e16a4325f1563da6aa84d219dbd711c"
+  },
+  {
+    "file": "jsoneditor-text.png",
+    "url": "https://raw.githubusercontent.com/josdejong/svelte-jsoneditor/main/misc/jsoneditor_text_mode_screenshot.png",
+    "retrievedAt": "2026-10-11T12:11:12.501522+00:00",
+    "exitCode": 0,
+    "bytes": 16555,
+    "sha256": "fe43f7c388c443047270a499c9727c10c3bee61a49eb8f07e955e44a03e067eb"
+  },
+  {
+    "file": "jsoneditor-table.png",
+    "url": "https://raw.githubusercontent.com/josdejong/svelte-jsoneditor/main/misc/jsoneditor_table_mode_screenshot.png",
+    "retrievedAt": "2026-10-11T12:11:11.803155+00:00",
+    "exitCode": 0,
+    "bytes": 20841,
+    "sha256": "cee7f99a6df9ee047e6b5790a7b90f2c85b44db682b05c14a9c551b7b7f8e2f9"
+  }
+]

@@ -1,0 +1,15 @@
+Excess command line arguments ignored. (off ...)
+pagination: No such file or directory.
+[New Thread 41136.0x9c44]
+[New Thread 41136.0x3ef4]
+[New Thread 41136.0x2a8c]
+[New Thread 41136.0x7038]
+[New Thread 41136.0x3424]
+[New Thread 41136.0xa0b8]
+[New Thread 41136.0x4b6c]
+[New Thread 41136.0xddc]
+[New Thread 41136.0x2068]
+[New Thread 41136.0x351c]
+Argument required (expression to compute).
+[Current thread is 11 (Thread 41136.0x351c)]
+[Inferior 1 (process 41136) detached]

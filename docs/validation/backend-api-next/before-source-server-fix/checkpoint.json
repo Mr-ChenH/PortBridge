@@ -1,0 +1,42 @@
+[
+  {
+    "name": "build",
+    "exitCode": 0,
+    "seconds": 14.18
+  },
+  {
+    "name": "backend-api",
+    "exitCode": 0,
+    "seconds": 9.78
+  },
+  {
+    "name": "native-1",
+    "exitCode": 0,
+    "seconds": 2.76
+  },
+  {
+    "name": "native-1.25",
+    "exitCode": 0,
+    "seconds": 2.93
+  },
+  {
+    "name": "native-1.5",
+    "exitCode": 0,
+    "seconds": 3.06
+  },
+  {
+    "name": "framework-fastapi",
+    "exitCode": 0,
+    "seconds": 0.26
+  },
+  {
+    "name": "framework-springdoc",
+    "exitCode": 0,
+    "seconds": 0.52
+  },
+  {
+    "name": "ctest-all",
+    "exitCode": 0,
+    "seconds": 162.81
+  }
+]

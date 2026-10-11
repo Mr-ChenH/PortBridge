@@ -1,0 +1,53 @@
+openapi: 3.1.0
+info:
+  title: 用户服务 YAML
+  version: '1'
+servers:
+  - url: /app
+paths:
+  /users/{id}:
+    get:
+      summary: 查询用户
+      description: |
+        可从 YAML 定义导入。
+        参数值在发送时按路径片段编码。
+      tags: [用户]
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+          example: '42'
+        - name: q
+          in: query
+          required: false
+          schema:
+            type: string
+            enum: ['false', '007']
+          example: '007'
+      responses:
+        200:
+          description: 用户
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  id: {type: integer}
+                  name: {type: string}
+                  access_token: {type: string, example: PRIVATE_YAML_TOKEN}
+  /users:
+    post:
+      summary: 创建用户
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [name]
+              properties:
+                name: {type: string, example: Example}
+      responses:
+        201: {description: Created}

@@ -1,0 +1,73 @@
+[0/2] Re-checking globbed directories...
+[1/77] Building CXX object CMakeFiles/portbridge_workflow_protocol.dir/src/protocol/ws_tls.cpp.obj
+[2/77] Linking CXX static library libportbridge_workflow_protocol.a
+[3/77] Automatic MOC for target portbridge_workflow
+[4/77] Automatic MOC for target test_workflow_protocol
+[5/77] Building CXX object CMakeFiles/test_workflow_protocol.dir/test_workflow_protocol_autogen/mocs_compilation.cpp.obj
+[6/77] Building CXX object CMakeFiles/portbridge_workflow.dir/portbridge_workflow_autogen/mocs_compilation.cpp.obj
+[7/77] Building CXX object CMakeFiles/portbridge_workflow.dir/src/workflow/workflow_runner.cpp.obj
+[8/77] Building CXX object CMakeFiles/test_workflow_protocol.dir/tests/test_workflow_protocol.cpp.obj
+[9/77] Building CXX object CMakeFiles/portbridge_workflow.dir/src/workflow/workflow_document.cpp.obj
+[10/77] Linking CXX static library libportbridge_workflow.a
+[11/77] Automatic MOC for target portbridge_ui
+[12/77] Automatic MOC for target test_workflow
+[13/77] Linking CXX executable test_workflow_protocol.exe
+[14/77] Building CXX object CMakeFiles/portbridge_ui.dir/portbridge_ui_autogen/mocs_compilation.cpp.obj
+[15/77] Building CXX object CMakeFiles/portbridge_ui.dir/src/ui/backend_api_external_refs.cpp.obj
+[16/77] Building CXX object CMakeFiles/portbridge_ui.dir/src/ui/backend_api_merge.cpp.obj
+[17/77] Building CXX object CMakeFiles/portbridge_ui.dir/src/ui/backend_api_discovery.cpp.obj
+[18/77] Building CXX object CMakeFiles/portbridge_ui.dir/src/ui/backend_api_merge_dialog.cpp.obj
+[19/77] Building CXX object CMakeFiles/portbridge_ui.dir/src/ui/http_assertions.cpp.obj
+[20/77] Building CXX object CMakeFiles/portbridge_ui.dir/src/ui/http_assertions_editor.cpp.obj
+[21/77] Building CXX object CMakeFiles/portbridge_ui.dir/src/ui/http_browser_fingerprint.cpp.obj
+[22/77] Building CXX object CMakeFiles/portbridge_ui.dir/src/ui/backend_api_import_dialog.cpp.obj
+[23/77] Building CXX object CMakeFiles/portbridge_ui.dir/src/ui/http_documentation_view.cpp.obj
+[24/77] Building CXX object CMakeFiles/portbridge_ui.dir/src/ui/http_project_panel.cpp.obj
+[25/77] Building CXX object CMakeFiles/portbridge_ui.dir/src/ui/http_configuration_dialog.cpp.obj
+[26/77] Building CXX object CMakeFiles/portbridge_ui.dir/src/ui/http_sequence_runner.cpp.obj
+[27/77] Building CXX object CMakeFiles/portbridge_ui.dir/src/ui/oauth_flow.cpp.obj
+C:/Users/threeTeeth/workSpace/github/PortBridge/src/ui/oauth_flow.cpp: In function 'portbridge::oauth::Flow portbridge::oauth::fromScheme(const QJsonObject&, bool)':
+C:/Users/threeTeeth/workSpace/github/PortBridge/src/ui/oauth_flow.cpp:49:23: warning: loop variable 'scope' creates a copy from type 'const QString' [-Wrange-loop-construct]
+   49 |       for (const auto scope : item.value("scopes").toObject().keys())
+      |                       ^~~~~
+C:/Users/threeTeeth/workSpace/github/PortBridge/src/ui/oauth_flow.cpp:49:23: note: use reference type to prevent copying
+   49 |       for (const auto scope : item.value("scopes").toObject().keys())
+      |                       ^~~~~
+      |                       &
+[28/77] Building CXX object CMakeFiles/portbridge_ui.dir/src/ui/http_request_resolver.cpp.obj
+[29/77] Building CXX object CMakeFiles/portbridge_ui.dir/src/ui/http_project_store.cpp.obj
+[30/77] Building CXX object CMakeFiles/portbridge_ui.dir/src/ui/openapi_yaml.cpp.obj
+[31/77] Building CXX object CMakeFiles/portbridge_ui.dir/src/ui/protocol_debug_session.cpp.obj
+[32/77] Building CXX object CMakeFiles/portbridge_ui.dir/src/ui/openapi_document.cpp.obj
+[33/77] Building CXX object CMakeFiles/portbridge_ui.dir/src/ui/record_model.cpp.obj
+[34/77] Building CXX object CMakeFiles/portbridge_ui.dir/src/ui/workflow_graph_model.cpp.obj
+[35/77] Building CXX object CMakeFiles/test_workflow.dir/test_workflow_autogen/mocs_compilation.cpp.obj
+[36/77] Building CXX object CMakeFiles/portbridge_ui.dir/src/ui/main_window.cpp.obj
+[37/77] Building CXX object CMakeFiles/portbridge_ui.dir/src/ui/protocol_debug_page.cpp.obj
+[38/77] Building CXX object CMakeFiles/test_workflow.dir/tests/test_workflow.cpp.obj
+[39/77] Building CXX object CMakeFiles/portbridge_ui.dir/src/ui/workflow_page.cpp.obj
+[40/77] Linking CXX static library libportbridge_ui.a
+[41/77] Linking CXX executable test_workflow.exe
+[42/77] Automatic MOC for target PortBridge
+[43/77] Automatic MOC for target test_workflow_integration
+[44/77] Automatic MOC for target test_workflow_ui
+[45/77] Automatic MOC for target test_workflow_e2e
+[46/77] Automatic MOC for target test_ui
+[47/77] Automatic RCC for assets/app-icon/app-icon.qrc
+[48/77] Building CXX object CMakeFiles/PortBridge.dir/PortBridge_autogen/mocs_compilation.cpp.obj
+[49/77] Automatic MOC for target test_backend_api
+[50/77] Automatic MOC for target test_http_projects
+[51/77] Building RC object CMakeFiles/PortBridge.dir/portbridge-icon.rc.obj
+[52/77] Building CXX object CMakeFiles/test_ui.dir/test_ui_autogen/mocs_compilation.cpp.obj
+[53/77] Automatic MOC for target test_protocol_debug
+[54/77] Building CXX object CMakeFiles/PortBridge.dir/PortBridge_autogen/AA254MUKJ2/qrc_app-icon.cpp.obj
+[55/77] Building CXX object CMakeFiles/test_workflow_ui.dir/test_workflow_ui_autogen/mocs_compilation.cpp.obj
+[56/77] Building CXX object CMakeFiles/test_workflow_integration.dir/test_workflow_integration_autogen/mocs_compilation.cpp.obj
+[57/77] Building CXX object CMakeFiles/PortBridge.dir/src/main.cpp.obj
+[58/77] Building CXX object CMakeFiles/test_workflow_e2e.dir/test_workflow_e2e_autogen/mocs_compilation.cpp.obj
+[59/77] Building CXX object CMakeFiles/test_workflow_integration.dir/tests/test_workflow_integration.cpp.obj
+[60/77] Building CXX object CMakeFiles/test_protocol_debug.dir/test_protocol_debug_autogen/mocs_compilation.cpp.obj
+[61/77] Building CXX object CMakeFiles/test_workflow_ui.dir/tests/test_workflow_ui.cpp.obj
+[62/77] Building CXX object CMakeFiles/test_http_projects.dir/test_http_projects_autogen/mocs_compilation.cpp.obj
+[63/77] Building CXX object CMakeFiles/test_workflow_e2e.dir/tests/test_workflow_e2e.cpp.obj
+[64/77] Building CXX object CMakeFiles/test_backend_api.dir/test_backend_api_autogen/mocs_compilation.cpp.obj

@@ -1,0 +1,21 @@
+{
+  "baseline": "backend-api-update-1",
+  "changedExistingSourceInputs": [
+    "CMakeLists.txt",
+    "src/ui/backend_api_dialog_style.hpp",
+    "src/ui/backend_api_import_dialog.cpp",
+    "src/ui/backend_api_merge_dialog.cpp",
+    "src/ui/http_documentation_view.cpp",
+    "src/ui/http_documentation_view.hpp",
+    "src/ui/http_project_panel.cpp",
+    "src/ui/http_project_panel.hpp",
+    "src/ui/main_window.cpp",
+    "src/ui/protocol_debug_page.cpp",
+    "src/ui/protocol_debug_page.hpp",
+    "tests/test_backend_api.cpp",
+    "tests/test_backend_api_updates.hpp",
+    "tests/test_http_projects.cpp",
+    "tests/test_protocol_debug.cpp"
+  ],
+  "sequenceRunnerUnchanged": true
+}

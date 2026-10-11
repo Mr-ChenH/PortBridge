@@ -1,0 +1,18 @@
+{
+  "state": "passed",
+  "label": "build-independent-01",
+  "command": [
+    "C:/Qt/Tools/Ninja/ninja.exe",
+    "-C",
+    "build/workflow-product",
+    "-j",
+    "2",
+    "PortBridge",
+    "test_http_request_library",
+    "test_http_projects",
+    "test_protocol_debug"
+  ],
+  "log": "docs\\validation\\backend-api-workbench\\build-independent-01-driver.txt",
+  "exitCode": 0,
+  "seconds": 15.89
+}

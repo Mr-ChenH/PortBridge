@@ -1,0 +1,15 @@
+{
+  "state": "passed",
+  "label": "build-03",
+  "command": [
+    "C:/Qt/Tools/Ninja/ninja.exe",
+    "-C",
+    "build/workflow-product",
+    "-j",
+    "2",
+    "test_protocol_debug"
+  ],
+  "log": "docs\\validation\\backend-api-live-values\\build-03-driver.txt",
+  "exitCode": 0,
+  "seconds": 32.44
+}

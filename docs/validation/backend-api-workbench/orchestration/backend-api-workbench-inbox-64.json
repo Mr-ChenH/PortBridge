@@ -1,0 +1,38 @@
+{
+  "id": "9de26403-1f8a-4365-9588-176ab82f3e66",
+  "ok": true,
+  "result": {
+    "runId": "run_567504a3704a",
+    "deliveryId": "delivery_054992cc8c34",
+    "messages": [
+      {
+        "id": "msg_581e945f567a",
+        "run_id": "run_567504a3704a",
+        "delivery_contract": "current_delivery",
+        "from_handle": "term_697cdd7b-9b40-4459-ac30-0d4bb67b6c0d",
+        "to_handle": "run:run_567504a3704a",
+        "subject": "Legacy hierarchy and action-scope tests adapted",
+        "body": "Updated the two owned legacy tests so HTTP validates its single visible root splitter and two visible panes while WebSocket keeps its two direct children, and changed the new-project action lookup to page scope with a QVERIFY guard. Source review and isolated frozen-executable runs confirmed the final-01 hierarchy failure and the panel-scoped action access violation; all substantive project, dialog, template, server, no-traffic, and WebSocket assertions remain intact. The exact validation limits are recorded in the report, and coordinator-owned rebuild plus CTest remain pending after settlement.",
+        "type": "worker_done",
+        "priority": "normal",
+        "thread_id": null,
+        "payload": "{\"taskId\":\"task_f42c8347a086\",\"dispatchId\":\"ctx_03e1d4c3c996\",\"outcome\":\"succeeded\",\"filesModified\":[\"tests/test_protocol_debug.cpp\",\"tests/test_http_projects.cpp\",\".pi/backend-api-workbench-legacy-tests-report.md\"],\"reportPath\":\"C:/Users/threeTeeth/workSpace/github/PortBridge/.pi/backend-api-workbench-legacy-tests-report.md\"}",
+        "created_at": "2026-10-10T20:18:17Z",
+        "delivered_at": null
+      }
+    ],
+    "count": 1,
+    "replayed": false,
+    "acknowledged": null,
+    "timedOut": false,
+    "cancelled": false,
+    "connectionLost": false,
+    "mutation": {
+      "requestId": "6410b496-327d-4e7c-9085-76c33e11320b",
+      "replayed": false
+    }
+  },
+  "_meta": {
+    "runtimeId": "275371c7-0724-40a7-8e1c-8d1af644b01c"
+  }
+}

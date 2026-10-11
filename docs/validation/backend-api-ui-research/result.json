@@ -1,0 +1,81 @@
+{
+  "state": "passed",
+  "scope": "Official-document/screenshot/source research and proposed offline interaction design; shipped native Qt implementation unchanged",
+  "completedAt": "2026-10-10T14:24:43.971920+00:00",
+  "productsResearched": [
+    "Apifox",
+    "Bruno",
+    "Postman",
+    "Scalar",
+    "Hoppscotch"
+  ],
+  "primarySources": [
+    {
+      "product": "Apifox",
+      "url": "https://docs.apifox.com/page-layout",
+      "evidence": "apifox-layout.txt"
+    },
+    {
+      "product": "Apifox",
+      "url": "https://docs.apifox.com/design-and-request-mode",
+      "evidence": "apifox-modes.txt"
+    },
+    {
+      "product": "Bruno",
+      "url": "https://docs.usebruno.com/open-api/openapi-sync",
+      "evidence": "bruno-sync-current.txt"
+    },
+    {
+      "product": "Bruno",
+      "url": "https://docs.usebruno.com/get-started/import-export-data/import-collections",
+      "evidence": "bruno-search.txt"
+    },
+    {
+      "product": "Postman",
+      "url": "https://learning.postman.com/docs/getting-started/basics/navigating-postman",
+      "evidence": "postman-navigation.txt"
+    },
+    {
+      "product": "Scalar",
+      "url": "https://scalar.com/products/api-references/configuration",
+      "evidence": "scalar-configuration.txt"
+    },
+    {
+      "product": "Hoppscotch",
+      "url": "https://docs.hoppscotch.io/documentation/features/collections",
+      "evidence": "hoppscotch-collections-current.txt"
+    },
+    {
+      "product": "Hoppscotch",
+      "url": "https://docs.hoppscotch.io/documentation/getting-started/rest/response-handling",
+      "evidence": "hoppscotch.txt"
+    }
+  ],
+  "officialImages": "retrieval.json",
+  "sourceCodeSnapshots": "source-retrieval.json",
+  "openSourceSnapshotsFetched": 3,
+  "githubTreeApiFailuresPreserved": true,
+  "prototypeChecks": 38,
+  "prototypeScreenshots": 10,
+  "prototypeRemoteRequests": [],
+  "prototypeBrowserErrors": [],
+  "prototypeImportCreationImplemented": false,
+  "nativeImplementationChanged": false,
+  "priorSourceInputsVerifiedUnchanged": 111,
+  "prototypeReceipt": "prototype/result.json",
+  "localHtmlLinksVerified": 22,
+  "galleryReceipt": "gallery-result.json",
+  "sha256": {
+    "docs/project-factory/30-backend-api-ui-research.md": "0647ce67e9e3e3df018b9b8216ce2ed1d8f33b5f9649c0e18d08d561af8143f8",
+    "docs/project-factory/31-backend-api-workbench-interaction.md": "009119cdd41e17c58d325de950dcec151aeb5b9fcbf62f61b6ab9f1a09c12f5d",
+    "docs/project-factory/backend-api-workbench-prototype/index.html": "063d5bcae1529df6f4264f7eef9b52315acca4151378e299ad223a3c094b1d92",
+    "docs/project-factory/backend-api-workbench-prototype/styles.css": "e3565cc0c946688df577ffeb3de9166fa01cb4e5326389456811b29d0b96ff3b",
+    "docs/project-factory/backend-api-workbench-prototype/app.js": "3586521d60316959f40006047de00457adf05234e23fdf39dcd154680ed996ed"
+  },
+  "limitations": [
+    "Competitor docs/images and retrieved source reviewed; no authenticated client installation or live competitor synchronization acceptance",
+    "Source snapshots fetched from main; hashed contents, no pinned commit claimed",
+    "Offline HTML prototype: simulated in-memory send/update; import preview stops before project creation; settings read-only; advanced update policies shown but not applied",
+    "Browser 1440x1000 and 1024x768 checks do not validate native Qt geometry, large-interface performance or transport behavior"
+  ]
+}

@@ -1,0 +1,6 @@
+Post-package report append initially embedded Markdown backticks inside a double-quoted bash python -c command. Bash interpreted them as substitutions and emitted:
+/usr/bin/bash: line 1: dist/+p[archive]+: No such file or directory
+/usr/bin/bash: line 1: +p[sha256]+: command not found
+/usr/bin/bash: line 1: +p[application_sha256]+: command not found
+
+The report tail consequently omitted the file name and two hashes. It was repaired using an exact functions.edit replacement. Package bytes, package receipts, source inputs, and prior releases were not modified by this report-only error. This file is appended after ZIP generation; the original verified ZIP is not rewritten.

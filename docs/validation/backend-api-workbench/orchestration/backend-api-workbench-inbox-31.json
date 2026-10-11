@@ -1,0 +1,53 @@
+{
+  "id": "450bc6a4-7c3a-4548-a375-724f249c110e",
+  "ok": true,
+  "result": {
+    "runId": "run_567504a3704a",
+    "deliveryId": "delivery_4126281a405b",
+    "messages": [
+      {
+        "id": "msg_dcc6e59a504b",
+        "run_id": "run_567504a3704a",
+        "delivery_contract": "current_delivery",
+        "from_handle": "term_bfe729b1-3acb-42ae-b214-3d1ade7565e6",
+        "to_handle": "run:run_567504a3704a",
+        "subject": "Focused-01 real failures: focus prerequisite and screenshot null row",
+        "body": "Read build-03 pass and backend-focused-01 raw log: process exits0xC0000005 after shortcut test fails (focusWidget null, expected themeButton at test_backend_api_updates.hpp:375) and screenshot slot begins. Source trace likely explains screenshot crash: workbenchNativeScreenshots imports operation(GET) plus first operation(POST); fixture POST /upload sorts before GET /users/{id}, so import opens upload with zero path rows, then unconditionally dereferences httpPathParametersTable->item(0,1) at lines728-730. Route B to explicitly load the intended GET by stable ID before asserting/non-null path edit; separately establish/verify actual MainWindow activation after import for the focus test, preserving real key/focus and ambiguity assertions rather than calling actions directly or skipping. These are observed failed native-test execution with inferred harness causes, not proven product crashes; earlier docs/merge/file/example/rejected-leaf/error-history functions did pass before the failed process.",
+        "type": "escalation",
+        "priority": "normal",
+        "thread_id": null,
+        "payload": "{\"taskId\":\"task_125e29783e0c\",\"dispatchId\":\"ctx_76b39cb07fd6\"}",
+        "created_at": "2026-10-10T17:29:27Z",
+        "delivered_at": null
+      },
+      {
+        "id": "msg_e0cbbc98d7f2",
+        "run_id": "run_567504a3704a",
+        "delivery_contract": "current_delivery",
+        "from_handle": "term_bfe729b1-3acb-42ae-b214-3d1ade7565e6",
+        "to_handle": "run:run_567504a3704a",
+        "subject": "R3 rerun coverage: Ctrl+K from actual Body editor",
+        "body": "When repairing/rerunning the real-focus shortcut regression, please include Ctrl+K with focus in the visible QPlainTextEdit Body editor (and documentation description if practical), preserving its text/dirty state and focusing search. Current R3 source fix removes duplicate registration, but actual Qt text widgets may handle Ctrl+K as an editing command through ShortcutOverride; the existing slot covers theme/search/URL only. This is a required keyboard-interaction coverage request, not a confirmed additional finding; validate real keys rather than direct QAction invocation.",
+        "type": "status",
+        "priority": "normal",
+        "thread_id": null,
+        "payload": "{\"taskId\":\"task_125e29783e0c\",\"dispatchId\":\"ctx_76b39cb07fd6\"}",
+        "created_at": "2026-10-10T17:40:47Z",
+        "delivered_at": null
+      }
+    ],
+    "count": 2,
+    "replayed": false,
+    "acknowledged": null,
+    "timedOut": false,
+    "cancelled": false,
+    "connectionLost": false,
+    "mutation": {
+      "requestId": "6566c36e-7c2c-4f4b-841d-a9797dce8904",
+      "replayed": false
+    }
+  },
+  "_meta": {
+    "runtimeId": "275371c7-0724-40a7-8e1c-8d1af644b01c"
+  }
+}

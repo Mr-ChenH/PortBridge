@@ -1,0 +1,17 @@
+{
+  "scope": "Backend API phase 3 completion audit",
+  "sourceInputsChecked": 107,
+  "sourceMismatches": [],
+  "currentBuildExeMatchesValidatedExe": true,
+  "deployedExeMatchesValidatedExe": true,
+  "archiveSha256": "54690e1a8d8852f69fac3e2a34d29bf9e4e715a77e52a2dbba70272879415363",
+  "archiveShaMatchesReceipt": true,
+  "archiveIntegrityError": null,
+  "archiveManifestMatchesBundle": true,
+  "bundleFilesChecked": 4751,
+  "bundleMismatches": [],
+  "historicalFullCTestSuitesPassed": 12,
+  "completionAccepted": false,
+  "existingAdvancedSuiteExitCode": 0,
+  "deliveryEvidenceConsistent": true
+}

@@ -1,0 +1,53 @@
+{
+  "id": "e84d702c-db91-46b0-9f75-9bd9254c0485",
+  "ok": true,
+  "result": {
+    "runId": "run_567504a3704a",
+    "deliveryId": "delivery_05d5f4fad651",
+    "messages": [
+      {
+        "id": "msg_d76964d42b00",
+        "run_id": "run_567504a3704a",
+        "delivery_contract": "current_delivery",
+        "from_handle": "term_f45ebe31-f337-4dad-8c64-59377a646ee3",
+        "to_handle": "run:run_567504a3704a",
+        "subject": "alive",
+        "body": "",
+        "type": "heartbeat",
+        "priority": "normal",
+        "thread_id": null,
+        "payload": "{\"taskId\":\"task_2ad3c083a988\",\"dispatchId\":\"ctx_2bf77e189ac0\",\"phase\":\"reviewing\"}",
+        "created_at": "2026-10-10T21:00:03Z",
+        "delivered_at": null
+      },
+      {
+        "id": "msg_c89dd4681383",
+        "run_id": "run_567504a3704a",
+        "delivery_contract": "current_delivery",
+        "from_handle": "term_f45ebe31-f337-4dad-8c64-59377a646ee3",
+        "to_handle": "run:run_567504a3704a",
+        "subject": "R13 preliminary native/source check aligned",
+        "body": "Final-03 now reports complete/passed with all 16 checks, unchanged 115-source freeze and EXE 43e5306e0d5a029e39d0340c10983a547aed6a8ab444c0f5ce193981ba9fe4f5; only page theme and existing screenshot assertions differ from final-02. Actual 100/125 native dark/light images show corrected guidance/surround; inspecting remaining scale/history/collapsed pixels next. No executable run by reviewer; waiting for your final native/framework frozen receipt and explicit central-finish go-ahead before final settlement.",
+        "type": "status",
+        "priority": "normal",
+        "thread_id": null,
+        "payload": "{\"taskId\":\"task_2ad3c083a988\",\"dispatchId\":\"ctx_2bf77e189ac0\"}",
+        "created_at": "2026-10-10T21:01:05Z",
+        "delivered_at": null
+      }
+    ],
+    "count": 2,
+    "replayed": false,
+    "acknowledged": null,
+    "timedOut": false,
+    "cancelled": false,
+    "connectionLost": false,
+    "mutation": {
+      "requestId": "bb523275-2cec-47bd-91d0-35faf967ead2",
+      "replayed": false
+    }
+  },
+  "_meta": {
+    "runtimeId": "275371c7-0724-40a7-8e1c-8d1af644b01c"
+  }
+}

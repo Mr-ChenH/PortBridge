@@ -1,0 +1,161 @@
+{
+  "root": "C:\\Users\\threeTeeth\\workSpace\\github\\PortBridge",
+  "temp": "C:\\Users\\THREET~1\\AppData\\Local\\Temp\\portbridge-real-host-moc-u2pgreln",
+  "logged_command": "C:/Qt/6.8.3/mingw_64/bin/moc.exe -DMINGW_HAS_SECURE_API=1 -DNODE_EDITOR_STATIC \"-DPORTBRIDGE_TEST_SOURCE_DIR=\\\"C:/Users/threeTeeth/workSpace/github/PortBridge\\\"\" -DQT_CORE_LIB -DQT_GUI_LIB -DQT_NETWORK_LIB -DQT_NO_DEBUG -DQT_OPENGL_LIB -DQT_SERIALPORT_LIB \"-DQT_TESTCASE_BUILDDIR=\\\"C:/Users/threeTeeth/workSpace/github/PortBridge/build/workflow-product\\\"\" \"-DQT_TESTCASE_SOURCEDIR=\\\"C:/Users/threeTeeth/workSpace/github/PortBridge\\\"\" -DQT_TESTLIB_LIB -DQT_WIDGETS_LIB -DUNICODE -DWIN32 -DWIN64 -D_ENABLE_EXTENDED_ALIGNED_STORAGE -D_UNICODE -D_WIN64 -IC:/Users/threeTeeth/workSpace/github/PortBridge/include -IC:/Users/threeTeeth/workSpace/github/PortBridge/src -IC:/Users/threeTeeth/workSpace/github/PortBridge/.deps/workflow-research/nodeeditor-7c6341a66a8e46b8988140b9e60d892b6a3560b3/include -IC:/Qt/6.8.3/mingw_64/include/QtCore -IC:/Qt/6.8.3/mingw_64/include -IC:/Qt/6.8.3/mingw_64/mkspecs/win32-g++ -IC:/Users/threeTeeth/workSpace/github/PortBridge/.deps/qtserialport-install/include/QtSerialPort -IC:/Users/threeTeeth/workSpace/github/PortBridge/.deps/qtserialport-install/include -IC:/Qt/6.8.3/mingw_64/include/QtWidgets -IC:/Qt/6.8.3/mingw_64/include/QtGui -IC:/Qt/6.8.3/mingw_64/include/QtOpenGL -IC:/Qt/6.8.3/mingw_64/include/QtNetwork -IC:/Qt/6.8.3/mingw_64/include/QtTest -IC:/Qt/Tools/mingw1310_64/lib/gcc/x86_64-w64-mingw32/13.1.0/include/c++ -IC:/Qt/Tools/mingw1310_64/lib/gcc/x86_64-w64-mingw32/13.1.0/include/c++/x86_64-w64-mingw32 -IC:/Qt/Tools/mingw1310_64/lib/gcc/x86_64-w64-mingw32/13.1.0/include/c++/backward -IC:/Qt/Tools/mingw1310_64/lib/gcc/x86_64-w64-mingw32/13.1.0/include -IC:/Qt/Tools/mingw1310_64/lib/gcc/x86_64-w64-mingw32/13.1.0/include-fixed -IC:/Qt/Tools/mingw1310_64/x86_64-w64-mingw32/include --include C:/Users/threeTeeth/workSpace/github/PortBridge/build/workflow-product/test_backend_api_autogen/moc_predefs.h --output-dep-file -o C:/Users/threeTeeth/workSpace/github/PortBridge/build/workflow-product/test_backend_api_autogen/include/test_backend_api.moc C:/Users/threeTeeth/workSpace/github/PortBridge/tests/test_backend_api.cpp",
+  "moc_argv": [
+    "C:/Qt/6.8.3/mingw_64/bin/moc.exe",
+    "-DMINGW_HAS_SECURE_API=1",
+    "-DNODE_EDITOR_STATIC",
+    "-DPORTBRIDGE_TEST_SOURCE_DIR=\"C:/Users/threeTeeth/workSpace/github/PortBridge\"",
+    "-DQT_CORE_LIB",
+    "-DQT_GUI_LIB",
+    "-DQT_NETWORK_LIB",
+    "-DQT_NO_DEBUG",
+    "-DQT_OPENGL_LIB",
+    "-DQT_SERIALPORT_LIB",
+    "-DQT_TESTCASE_BUILDDIR=\"C:/Users/threeTeeth/workSpace/github/PortBridge/build/workflow-product\"",
+    "-DQT_TESTCASE_SOURCEDIR=\"C:/Users/threeTeeth/workSpace/github/PortBridge\"",
+    "-DQT_TESTLIB_LIB",
+    "-DQT_WIDGETS_LIB",
+    "-DUNICODE",
+    "-DWIN32",
+    "-DWIN64",
+    "-D_ENABLE_EXTENDED_ALIGNED_STORAGE",
+    "-D_UNICODE",
+    "-D_WIN64",
+    "-IC:/Users/threeTeeth/workSpace/github/PortBridge/include",
+    "-IC:/Users/threeTeeth/workSpace/github/PortBridge/src",
+    "-IC:/Users/threeTeeth/workSpace/github/PortBridge/.deps/workflow-research/nodeeditor-7c6341a66a8e46b8988140b9e60d892b6a3560b3/include",
+    "-IC:/Qt/6.8.3/mingw_64/include/QtCore",
+    "-IC:/Qt/6.8.3/mingw_64/include",
+    "-IC:/Qt/6.8.3/mingw_64/mkspecs/win32-g++",
+    "-IC:/Users/threeTeeth/workSpace/github/PortBridge/.deps/qtserialport-install/include/QtSerialPort",
+    "-IC:/Users/threeTeeth/workSpace/github/PortBridge/.deps/qtserialport-install/include",
+    "-IC:/Qt/6.8.3/mingw_64/include/QtWidgets",
+    "-IC:/Qt/6.8.3/mingw_64/include/QtGui",
+    "-IC:/Qt/6.8.3/mingw_64/include/QtOpenGL",
+    "-IC:/Qt/6.8.3/mingw_64/include/QtNetwork",
+    "-IC:/Qt/6.8.3/mingw_64/include/QtTest",
+    "-IC:/Qt/Tools/mingw1310_64/lib/gcc/x86_64-w64-mingw32/13.1.0/include/c++",
+    "-IC:/Qt/Tools/mingw1310_64/lib/gcc/x86_64-w64-mingw32/13.1.0/include/c++/x86_64-w64-mingw32",
+    "-IC:/Qt/Tools/mingw1310_64/lib/gcc/x86_64-w64-mingw32/13.1.0/include/c++/backward",
+    "-IC:/Qt/Tools/mingw1310_64/lib/gcc/x86_64-w64-mingw32/13.1.0/include",
+    "-IC:/Qt/Tools/mingw1310_64/lib/gcc/x86_64-w64-mingw32/13.1.0/include-fixed",
+    "-IC:/Qt/Tools/mingw1310_64/x86_64-w64-mingw32/include",
+    "--include",
+    "C:/Users/threeTeeth/workSpace/github/PortBridge/build/workflow-product/test_backend_api_autogen/moc_predefs.h",
+    "--output-dep-file",
+    "-o",
+    "C:\\Users\\THREET~1\\AppData\\Local\\Temp\\portbridge-real-host-moc-u2pgreln\\test_backend_api.moc",
+    "C:/Users/threeTeeth/workSpace/github/PortBridge/tests/test_backend_api.cpp"
+  ],
+  "baseline_exit": 1,
+  "baseline_stdout": "",
+  "baseline_stderr": "C:/Users/threeTeeth/workSpace/github/PortBridge/tests/test_backend_api.cpp:154:1: error: Parse error at \":\"\n",
+  "protected_hashes": {
+    "C:\\Users\\threeTeeth\\workSpace\\github\\PortBridge\\tests\\test_backend_api_workbench_dialogs.hpp": "c31109b1e13588db9d40aad992293f823f29ebbb1347ceb985e796335e8d1df8",
+    "C:\\Users\\threeTeeth\\workSpace\\github\\PortBridge\\tests\\test_backend_api_responsive.hpp": "07ea7c54b2e8cb028fcb0212eea3eb0a9757003681625b4f6440b93d6318601e",
+    "C:\\Users\\threeTeeth\\workSpace\\github\\PortBridge\\tests\\test_backend_api_updates.hpp": "1c2f0fdd7f1972fc6a5344044dafccbf5acefbe6626bf0f2fc063b219bcc31ca",
+    "C:\\Users\\threeTeeth\\workSpace\\github\\PortBridge\\docs\\validation\\backend-api-workbench\\build-02-driver.txt": "e23e24f9abae5d80932b456e91324e7fd1cd9a20926b21b63d0b11d9317ac3d4",
+    "C:\\Users\\threeTeeth\\workSpace\\github\\PortBridge\\docs\\validation\\backend-api-workbench\\build-01-driver.txt": "566f45f85379d9c8367021ed8c3a32e29dde4ae1a766a46800e7de920ba1cdb2"
+  },
+  "final_moc_argv": [
+    "C:/Qt/6.8.3/mingw_64/bin/moc.exe",
+    "-DMINGW_HAS_SECURE_API=1",
+    "-DNODE_EDITOR_STATIC",
+    "-DPORTBRIDGE_TEST_SOURCE_DIR=\"C:/Users/threeTeeth/workSpace/github/PortBridge\"",
+    "-DQT_CORE_LIB",
+    "-DQT_GUI_LIB",
+    "-DQT_NETWORK_LIB",
+    "-DQT_NO_DEBUG",
+    "-DQT_OPENGL_LIB",
+    "-DQT_SERIALPORT_LIB",
+    "-DQT_TESTCASE_BUILDDIR=\"C:/Users/threeTeeth/workSpace/github/PortBridge/build/workflow-product\"",
+    "-DQT_TESTCASE_SOURCEDIR=\"C:/Users/threeTeeth/workSpace/github/PortBridge\"",
+    "-DQT_TESTLIB_LIB",
+    "-DQT_WIDGETS_LIB",
+    "-DUNICODE",
+    "-DWIN32",
+    "-DWIN64",
+    "-D_ENABLE_EXTENDED_ALIGNED_STORAGE",
+    "-D_UNICODE",
+    "-D_WIN64",
+    "-IC:/Users/threeTeeth/workSpace/github/PortBridge/include",
+    "-IC:/Users/threeTeeth/workSpace/github/PortBridge/src",
+    "-IC:/Users/threeTeeth/workSpace/github/PortBridge/.deps/workflow-research/nodeeditor-7c6341a66a8e46b8988140b9e60d892b6a3560b3/include",
+    "-IC:/Qt/6.8.3/mingw_64/include/QtCore",
+    "-IC:/Qt/6.8.3/mingw_64/include",
+    "-IC:/Qt/6.8.3/mingw_64/mkspecs/win32-g++",
+    "-IC:/Users/threeTeeth/workSpace/github/PortBridge/.deps/qtserialport-install/include/QtSerialPort",
+    "-IC:/Users/threeTeeth/workSpace/github/PortBridge/.deps/qtserialport-install/include",
+    "-IC:/Qt/6.8.3/mingw_64/include/QtWidgets",
+    "-IC:/Qt/6.8.3/mingw_64/include/QtGui",
+    "-IC:/Qt/6.8.3/mingw_64/include/QtOpenGL",
+    "-IC:/Qt/6.8.3/mingw_64/include/QtNetwork",
+    "-IC:/Qt/6.8.3/mingw_64/include/QtTest",
+    "-IC:/Qt/Tools/mingw1310_64/lib/gcc/x86_64-w64-mingw32/13.1.0/include/c++",
+    "-IC:/Qt/Tools/mingw1310_64/lib/gcc/x86_64-w64-mingw32/13.1.0/include/c++/x86_64-w64-mingw32",
+    "-IC:/Qt/Tools/mingw1310_64/lib/gcc/x86_64-w64-mingw32/13.1.0/include/c++/backward",
+    "-IC:/Qt/Tools/mingw1310_64/lib/gcc/x86_64-w64-mingw32/13.1.0/include",
+    "-IC:/Qt/Tools/mingw1310_64/lib/gcc/x86_64-w64-mingw32/13.1.0/include-fixed",
+    "-IC:/Qt/Tools/mingw1310_64/x86_64-w64-mingw32/include",
+    "--include",
+    "C:/Users/threeTeeth/workSpace/github/PortBridge/build/workflow-product/test_backend_api_autogen/moc_predefs.h",
+    "--output-dep-file",
+    "-o",
+    "C:\\Users\\THREET~1\\AppData\\Local\\Temp\\portbridge-real-host-moc-u2pgreln\\test_backend_api.moc",
+    "C:/Users/threeTeeth/workSpace/github/PortBridge/tests/test_backend_api.cpp"
+  ],
+  "final_moc_exit": 0,
+  "final_moc_stdout": "",
+  "final_moc_stderr": "",
+  "workbench_slot_checks": {
+    "workbenchDocumentationHierarchyIsReadOnlyAndLazy": {
+      "metadata_string": true,
+      "invocation": true
+    },
+    "workbenchMergePoliciesCollapseAndRefreshCurrentRow": {
+      "metadata_string": true,
+      "invocation": true
+    },
+    "workbenchFileSourceWaitsForExplicitRead": {
+      "metadata_string": true,
+      "invocation": true
+    },
+    "workbenchDocumentationFormExamplesRequireUsableText": {
+      "metadata_string": true,
+      "invocation": true
+    },
+    "workbenchRejectedLeafRestoresSelection": {
+      "metadata_string": true,
+      "invocation": true
+    },
+    "workbenchFileExamplesPreserveUploadSelection": {
+      "metadata_string": true,
+      "invocation": true
+    },
+    "workbenchSelectedFailureCancelAndOmittedStatus": {
+      "metadata_string": true,
+      "invocation": true
+    },
+    "workbenchMainWindowShortcutRouting": {
+      "metadata_string": true,
+      "invocation": true
+    },
+    "workbenchNavigationDraftAndHistory": {
+      "metadata_string": true,
+      "invocation": true
+    },
+    "workbenchNativeScreenshots": {
+      "metadata_string": true,
+      "invocation": true
+    }
+  },
+  "protected_files_unchanged": {
+    "C:\\Users\\threeTeeth\\workSpace\\github\\PortBridge\\tests\\test_backend_api_workbench_dialogs.hpp": true,
+    "C:\\Users\\threeTeeth\\workSpace\\github\\PortBridge\\tests\\test_backend_api_responsive.hpp": true,
+    "C:\\Users\\threeTeeth\\workSpace\\github\\PortBridge\\tests\\test_backend_api_updates.hpp": true,
+    "C:\\Users\\threeTeeth\\workSpace\\github\\PortBridge\\docs\\validation\\backend-api-workbench\\build-02-driver.txt": true,
+    "C:\\Users\\threeTeeth\\workSpace\\github\\PortBridge\\docs\\validation\\backend-api-workbench\\build-01-driver.txt": true
+  }
+}

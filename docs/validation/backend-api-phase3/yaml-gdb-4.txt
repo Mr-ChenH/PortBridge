@@ -1,0 +1,56 @@
+[New Thread 16488.0x5938]
+[New Thread 16488.0x365c]
+[New Thread 16488.0x3270]
+warning: ********* Start testing of BackendApiTest *********
+Config: Using QtTest library 6.8.3, Qt 6.8.3 (x86_64-little_endian-llp64 shared (dynamic) release build; by GCC 13.1.0), windows 11
+warning: PASS   : BackendApiTest::initTestCase()
+
+Thread 1 received signal SIGSEGV, Segmentation fault.
+0x00007ff6324c3a62 in portbridge::openapi::structuredDocument(QByteArray const&, QString*) ()
+#0  0x00007ff6324c3a62 in portbridge::openapi::structuredDocument(QByteArray const&, QString*) ()
+#1  0x00007ff6323e6ce6 in BackendApiTest::yamlMappingAndLimits() [clone .isra.0] ()
+#2  0x00007ffac7dd7ebf in QMetaMethodInvoker::invokeImpl(QMetaMethod, void*, Qt::ConnectionType, long long, void const* const*, char const* const*, QtPrivate::QMetaTypeInterface const* const*) () from C:\Qt\6.8.3\mingw_64\bin\Qt6Core.dll
+#3  0x00007ffac7dd9387 in QMetaMethod::invokeImpl(QMetaMethod, void*, Qt::ConnectionType, long long, void const* const*, char const* const*, QtPrivate::QMetaTypeInterface const* const*) () from C:\Qt\6.8.3\mingw_64\bin\Qt6Core.dll
+#4  0x00007ffbcefae274 in QTestPrivate::parseBlackList() () from C:\Qt\6.8.3\mingw_64\bin\Qt6Test.dll
+#5  0x00007ffbcefb61d5 in QTest::qInit(QObject*, int, char**) () from C:\Qt\6.8.3\mingw_64\bin\Qt6Test.dll
+#6  0x00007ffbcefb6feb in QTest::qInit(QObject*, int, char**) () from C:\Qt\6.8.3\mingw_64\bin\Qt6Test.dll
+#7  0x00007ffbcefb7837 in QTest::qInit(QObject*, int, char**) () from C:\Qt\6.8.3\mingw_64\bin\Qt6Test.dll
+#8  0x00007ffbcefb83d1 in QTest::qRun() () from C:\Qt\6.8.3\mingw_64\bin\Qt6Test.dll
+#9  0x00007ffbcefb8635 in QTest::qExec(QObject*, int, char**) () from C:\Qt\6.8.3\mingw_64\bin\Qt6Test.dll
+#10 0x00007ff632da3a29 in main ()
+   0x7ff6324c3a4a <_ZN10portbridge7openapi18structuredDocumentERK10QByteArrayP7QString+3146>:	mov    %r13,%rax
+   0x7ff6324c3a4d <_ZN10portbridge7openapi18structuredDocumentERK10QByteArrayP7QString+3149>:	sub    $0x1,%rax
+   0x7ff6324c3a51 <_ZN10portbridge7openapi18structuredDocumentERK10QByteArrayP7QString+3153>:	jne    0x7ff6324c3d13 <_ZN10portbridge7openapi18structuredDocumentERK10QByteArrayP7QString+3859>
+   0x7ff6324c3a57 <_ZN10portbridge7openapi18structuredDocumentERK10QByteArrayP7QString+3159>:	call   0x7ff632b151c8 <__cxa_begin_catch>
+   0x7ff6324c3a5c <_ZN10portbridge7openapi18structuredDocumentERK10QByteArrayP7QString+3164>:	mov    %rax,%rcx
+   0x7ff6324c3a5f <_ZN10portbridge7openapi18structuredDocumentERK10QByteArrayP7QString+3167>:	mov    (%rax),%rax
+=> 0x7ff6324c3a62 <_ZN10portbridge7openapi18structuredDocumentERK10QByteArrayP7QString+3170>:	call   *0x10(%rax)
+   0x7ff6324c3a65 <_ZN10portbridge7openapi18structuredDocumentERK10QByteArrayP7QString+3173>:	test   %rax,%rax
+   0x7ff6324c3a68 <_ZN10portbridge7openapi18structuredDocumentERK10QByteArrayP7QString+3176>:	mov    %rax,%r13
+   0x7ff6324c3a6b <_ZN10portbridge7openapi18structuredDocumentERK10QByteArrayP7QString+3179>:	jne    0x7ff6324c3e0a <_ZN10portbridge7openapi18structuredDocumentERK10QByteArrayP7QString+4106>
+   0x7ff6324c3a71 <_ZN10portbridge7openapi18structuredDocumentERK10QByteArrayP7QString+3185>:	mov    0x70(%rsp),%rax
+   0x7ff6324c3a76 <_ZN10portbridge7openapi18structuredDocumentERK10QByteArrayP7QString+3190>:	mov    %r13,0x88(%rsp)
+rax            0x7ffac8b5cd9f      140715085909407
+rbx            0x852d7fed40        571994008896
+rcx            0x238456a1980       2440706005376
+rdx            0x1                 1
+rsi            0x7ffac7e4d9d0      140715072215504
+rdi            0x852d7fedc0        571994009024
+rbp            0x852d7fe930        0x852d7fe930
+rsp            0x852d7fe8a0        0x852d7fe8a0
+r8             0x238456a18f0       2440706005232
+r9             0x1                 1
+r10            0x0                 0
+r11            0x852d7fe750        571994007376
+r12            0x852d7fea30        571994008112
+r13            0x1                 1
+r14            0x238456a1940       2440706005312
+r15            0x852d7fe9e0        571994008032
+rip            0x7ff6324c3a62      0x7ff6324c3a62 <portbridge::openapi::structuredDocument(QByteArray const&, QString*)+3170>
+eflags         0x10206             [ PF IF RF ]
+cs             0x33                51
+ss             0x2b                43
+ds             0x2b                43
+es             0x2b                43
+fs             0x53                83
+gs             0x2b                43

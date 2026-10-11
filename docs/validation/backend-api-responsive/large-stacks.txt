@@ -1,0 +1,252 @@
+[New Thread 12636.0x7b4]
+[New Thread 12636.0x3994]
+[New Thread 12636.0x918]
+[New Thread 12636.0x2bc4]
+[New Thread 12636.0xfb4]
+[New Thread 12636.0x6acc]
+[New Thread 12636.0x7a00]
+[New Thread 12636.0xf2c]
+[New Thread 12636.0x4d70]
+[New Thread 12636.0x3e3c]
+[New Thread 12636.0x4104]
+[New Thread 12636.0x35c]
+[New Thread 12636.0x78f0]
+[New Thread 12636.0x2fe4]
+[New Thread 12636.0x9c04]
+[New Thread 12636.0x4b98]
+[New Thread 12636.0x5264]
+[New Thread 12636.0x3ba0]
+[New Thread 12636.0x5470]
+
+Thread 20 (Thread 12636.0x5470):
+#0  0x00007ffc24263ab1 in ntdll!DbgBreakPoint () from C:\WINDOWS\SYSTEM32\ntdll.dll
+#1  0x00007ffc24275bde in ntdll!DbgUiRemoteBreakin () from C:\WINDOWS\SYSTEM32\ntdll.dll
+#2  0x00007ffc231bcd87 in KERNEL32!BaseThreadInitThunk () from C:\WINDOWS\System32\kernel32.dll
+#3  0x00007ffc241ecaec in ntdll!RtlUserThreadStart () from C:\WINDOWS\SYSTEM32\ntdll.dll
+#4  0x0000000000000000 in ?? ()
+Backtrace stopped: previous frame inner to this frame (corrupt stack?)
+
+Thread 19 (Thread 12636.0x3ba0):
+#0  0x00007ffc242a1914 in ntdll!ZwWaitForMultipleObjects () from C:\WINDOWS\SYSTEM32\ntdll.dll
+#1  0x00007ffc214c2773 in WaitForMultipleObjectsEx () from C:\WINDOWS\System32\KernelBase.dll
+#2  0x00007ffc214c2641 in WaitForMultipleObjects () from C:\WINDOWS\System32\KernelBase.dll
+#3  0x00007ffbf53b1d8b in pthread_cond_init () from C:\Qt\Tools\mingw1310_64\bin\libwinpthread-1.dll
+#4  0x00007ffbf53b2026 in pthread_cond_init () from C:\Qt\Tools\mingw1310_64\bin\libwinpthread-1.dll
+#5  0x00007ffbf53b264b in pthread_cond_wait () from C:\Qt\Tools\mingw1310_64\bin\libwinpthread-1.dll
+#6  0x00007ff6436a438b in std::thread::_State_impl<std::thread::_Invoker<std::tuple<portbridge::detail::BackgroundWorker::submit(std::function<void ()>)::{lambda()#1}> > >::_M_run() ()
+#7  0x00007ffba317fc7f in libstdc++-6!atomic_flag_test_and_set_explicit () from C:\Qt\Tools\mingw1310_64\bin\libstdc++-6.dll
+#8  0x00007ffbf53b4b4b in pthread_create_wrapper () from C:\Qt\Tools\mingw1310_64\bin\libwinpthread-1.dll
+#9  0x00007ffc2281f0ad in msvcrt!_beginthreadex () from C:\WINDOWS\System32\msvcrt.dll
+#10 0x00007ffc2281f17c in msvcrt!_endthreadex () from C:\WINDOWS\System32\msvcrt.dll
+#11 0x00007ffc231bcd87 in KERNEL32!BaseThreadInitThunk () from C:\WINDOWS\System32\kernel32.dll
+#12 0x00007ffc241ecaec in ntdll!RtlUserThreadStart () from C:\WINDOWS\SYSTEM32\ntdll.dll
+#13 0x0000000000000000 in ?? ()
+Backtrace stopped: previous frame inner to this frame (corrupt stack?)
+
+Thread 18 (Thread 12636.0x5264):
+#0  0x00007ffc242a1914 in ntdll!ZwWaitForMultipleObjects () from C:\WINDOWS\SYSTEM32\ntdll.dll
+#1  0x00007ffc214c2773 in WaitForMultipleObjectsEx () from C:\WINDOWS\System32\KernelBase.dll
+#2  0x00007ffc214c2641 in WaitForMultipleObjects () from C:\WINDOWS\System32\KernelBase.dll
+#3  0x00007ffbf53b1d8b in pthread_cond_init () from C:\Qt\Tools\mingw1310_64\bin\libwinpthread-1.dll
+#4  0x00007ffbf53b2026 in pthread_cond_init () from C:\Qt\Tools\mingw1310_64\bin\libwinpthread-1.dll
+#5  0x00007ffbf53b264b in pthread_cond_wait () from C:\Qt\Tools\mingw1310_64\bin\libwinpthread-1.dll
+#6  0x00007ff6436a438b in std::thread::_State_impl<std::thread::_Invoker<std::tuple<portbridge::detail::BackgroundWorker::submit(std::function<void ()>)::{lambda()#1}> > >::_M_run() ()
+#7  0x00007ffba317fc7f in libstdc++-6!atomic_flag_test_and_set_explicit () from C:\Qt\Tools\mingw1310_64\bin\libstdc++-6.dll
+#8  0x00007ffbf53b4b4b in pthread_create_wrapper () from C:\Qt\Tools\mingw1310_64\bin\libwinpthread-1.dll
+#9  0x00007ffc2281f0ad in msvcrt!_beginthreadex () from C:\WINDOWS\System32\msvcrt.dll
+#10 0x00007ffc2281f17c in msvcrt!_endthreadex () from C:\WINDOWS\System32\msvcrt.dll
+#11 0x00007ffc231bcd87 in KERNEL32!BaseThreadInitThunk () from C:\WINDOWS\System32\kernel32.dll
+#12 0x00007ffc241ecaec in ntdll!RtlUserThreadStart () from C:\WINDOWS\SYSTEM32\ntdll.dll
+#13 0x0000000000000000 in ?? ()
+Backtrace stopped: previous frame inner to this frame (corrupt stack?)
+
+Thread 17 (Thread 12636.0x4b98):
+#0  0x00007ffc242a0e44 in ntdll!ZwWaitForSingleObject () from C:\WINDOWS\SYSTEM32\ntdll.dll
+#1  0x00007ffc214bbe9f in WaitForSingleObjectEx () from C:\WINDOWS\System32\KernelBase.dll
+#2  0x00007ffbb2956d37 in QWaitCondition::wait(QMutex*, QDeadlineTimer) () from C:\Qt\6.8.3\mingw_64\bin\Qt6Core.dll
+#3  0x00007ffbb29865c8 in QThreadPool::startOnReservedThread(QRunnable*) () from C:\Qt\6.8.3\mingw_64\bin\Qt6Core.dll
+#4  0x00007ffbb297f409 in QThread::setTerminationEnabled(bool) () from C:\Qt\6.8.3\mingw_64\bin\Qt6Core.dll
+#5  0x00007ffc231bcd87 in KERNEL32!BaseThreadInitThunk () from C:\WINDOWS\System32\kernel32.dll
+#6  0x00007ffc241ecaec in ntdll!RtlUserThreadStart () from C:\WINDOWS\SYSTEM32\ntdll.dll
+#7  0x0000000000000000 in ?? ()
+Backtrace stopped: previous frame inner to this frame (corrupt stack?)
+
+Thread 16 (Thread 12636.0x9c04):
+#0  0x00007ffc242a0e44 in ntdll!ZwWaitForSingleObject () from C:\WINDOWS\SYSTEM32\ntdll.dll
+#1  0x00007ffc214bbe9f in WaitForSingleObjectEx () from C:\WINDOWS\System32\KernelBase.dll
+#2  0x00007ffbb2956d37 in QWaitCondition::wait(QMutex*, QDeadlineTimer) () from C:\Qt\6.8.3\mingw_64\bin\Qt6Core.dll
+#3  0x00007ffbb29865c8 in QThreadPool::startOnReservedThread(QRunnable*) () from C:\Qt\6.8.3\mingw_64\bin\Qt6Core.dll
+#4  0x00007ffbb297f409 in QThread::setTerminationEnabled(bool) () from C:\Qt\6.8.3\mingw_64\bin\Qt6Core.dll
+#5  0x00007ffc231bcd87 in KERNEL32!BaseThreadInitThunk () from C:\WINDOWS\System32\kernel32.dll
+#6  0x00007ffc241ecaec in ntdll!RtlUserThreadStart () from C:\WINDOWS\SYSTEM32\ntdll.dll
+#7  0x0000000000000000 in ?? ()
+Backtrace stopped: previous frame inner to this frame (corrupt stack?)
+
+Thread 15 (Thread 12636.0x2fe4):
+#0  0x00007ffc242a0e44 in ntdll!ZwWaitForSingleObject () from C:\WINDOWS\SYSTEM32\ntdll.dll
+#1  0x00007ffc214bbe9f in WaitForSingleObjectEx () from C:\WINDOWS\System32\KernelBase.dll
+#2  0x00007ffbb2956d37 in QWaitCondition::wait(QMutex*, QDeadlineTimer) () from C:\Qt\6.8.3\mingw_64\bin\Qt6Core.dll
+#3  0x00007ffbb29865c8 in QThreadPool::startOnReservedThread(QRunnable*) () from C:\Qt\6.8.3\mingw_64\bin\Qt6Core.dll
+#4  0x00007ffbb297f409 in QThread::setTerminationEnabled(bool) () from C:\Qt\6.8.3\mingw_64\bin\Qt6Core.dll
+#5  0x00007ffc231bcd87 in KERNEL32!BaseThreadInitThunk () from C:\WINDOWS\System32\kernel32.dll
+#6  0x00007ffc241ecaec in ntdll!RtlUserThreadStart () from C:\WINDOWS\SYSTEM32\ntdll.dll
+#7  0x0000000000000000 in ?? ()
+Backtrace stopped: previous frame inner to this frame (corrupt stack?)
+
+Thread 14 (Thread 12636.0x78f0):
+#0  0x00007ffc242a0e44 in ntdll!ZwWaitForSingleObject () from C:\WINDOWS\SYSTEM32\ntdll.dll
+#1  0x00007ffc214bbe9f in WaitForSingleObjectEx () from C:\WINDOWS\System32\KernelBase.dll
+#2  0x00007ffbb2956d37 in QWaitCondition::wait(QMutex*, QDeadlineTimer) () from C:\Qt\6.8.3\mingw_64\bin\Qt6Core.dll
+#3  0x00007ffbb29865c8 in QThreadPool::startOnReservedThread(QRunnable*) () from C:\Qt\6.8.3\mingw_64\bin\Qt6Core.dll
+#4  0x00007ffbb297f409 in QThread::setTerminationEnabled(bool) () from C:\Qt\6.8.3\mingw_64\bin\Qt6Core.dll
+#5  0x00007ffc231bcd87 in KERNEL32!BaseThreadInitThunk () from C:\WINDOWS\System32\kernel32.dll
+#6  0x00007ffc241ecaec in ntdll!RtlUserThreadStart () from C:\WINDOWS\SYSTEM32\ntdll.dll
+#7  0x0000000000000000 in ?? ()
+Backtrace stopped: previous frame inner to this frame (corrupt stack?)
+
+Thread 13 (Thread 12636.0x35c):
+#0  0x00007ffc242a0e44 in ntdll!ZwWaitForSingleObject () from C:\WINDOWS\SYSTEM32\ntdll.dll
+#1  0x00007ffc214bbe9f in WaitForSingleObjectEx () from C:\WINDOWS\System32\KernelBase.dll
+#2  0x00007ffbb2956d37 in QWaitCondition::wait(QMutex*, QDeadlineTimer) () from C:\Qt\6.8.3\mingw_64\bin\Qt6Core.dll
+#3  0x00007ffbb29865c8 in QThreadPool::startOnReservedThread(QRunnable*) () from C:\Qt\6.8.3\mingw_64\bin\Qt6Core.dll
+#4  0x00007ffbb297f409 in QThread::setTerminationEnabled(bool) () from C:\Qt\6.8.3\mingw_64\bin\Qt6Core.dll
+#5  0x00007ffc231bcd87 in KERNEL32!BaseThreadInitThunk () from C:\WINDOWS\System32\kernel32.dll
+#6  0x00007ffc241ecaec in ntdll!RtlUserThreadStart () from C:\WINDOWS\SYSTEM32\ntdll.dll
+#7  0x0000000000000000 in ?? ()
+Backtrace stopped: previous frame inner to this frame (corrupt stack?)
+
+Thread 12 (Thread 12636.0x4104):
+#0  0x00007ffc242a0e44 in ntdll!ZwWaitForSingleObject () from C:\WINDOWS\SYSTEM32\ntdll.dll
+#1  0x00007ffc214bbe9f in WaitForSingleObjectEx () from C:\WINDOWS\System32\KernelBase.dll
+#2  0x00007ffbb2956d37 in QWaitCondition::wait(QMutex*, QDeadlineTimer) () from C:\Qt\6.8.3\mingw_64\bin\Qt6Core.dll
+#3  0x00007ffbb29865c8 in QThreadPool::startOnReservedThread(QRunnable*) () from C:\Qt\6.8.3\mingw_64\bin\Qt6Core.dll
+#4  0x00007ffbb297f409 in QThread::setTerminationEnabled(bool) () from C:\Qt\6.8.3\mingw_64\bin\Qt6Core.dll
+#5  0x00007ffc231bcd87 in KERNEL32!BaseThreadInitThunk () from C:\WINDOWS\System32\kernel32.dll
+#6  0x00007ffc241ecaec in ntdll!RtlUserThreadStart () from C:\WINDOWS\SYSTEM32\ntdll.dll
+#7  0x0000000000000000 in ?? ()
+Backtrace stopped: previous frame inner to this frame (corrupt stack?)
+
+Thread 11 (Thread 12636.0x3e3c):
+#0  0x00007ffc242a0e44 in ntdll!ZwWaitForSingleObject () from C:\WINDOWS\SYSTEM32\ntdll.dll
+#1  0x00007ffc214bbe9f in WaitForSingleObjectEx () from C:\WINDOWS\System32\KernelBase.dll
+#2  0x00007ffbb2956d37 in QWaitCondition::wait(QMutex*, QDeadlineTimer) () from C:\Qt\6.8.3\mingw_64\bin\Qt6Core.dll
+#3  0x00007ffbb29865c8 in QThreadPool::startOnReservedThread(QRunnable*) () from C:\Qt\6.8.3\mingw_64\bin\Qt6Core.dll
+#4  0x00007ffbb297f409 in QThread::setTerminationEnabled(bool) () from C:\Qt\6.8.3\mingw_64\bin\Qt6Core.dll
+#5  0x00007ffc231bcd87 in KERNEL32!BaseThreadInitThunk () from C:\WINDOWS\System32\kernel32.dll
+#6  0x00007ffc241ecaec in ntdll!RtlUserThreadStart () from C:\WINDOWS\SYSTEM32\ntdll.dll
+#7  0x0000000000000000 in ?? ()
+Backtrace stopped: previous frame inner to this frame (corrupt stack?)
+
+Thread 10 (Thread 12636.0x4d70):
+#0  0x00007ffc242a0e44 in ntdll!ZwWaitForSingleObject () from C:\WINDOWS\SYSTEM32\ntdll.dll
+#1  0x00007ffc214bbe9f in WaitForSingleObjectEx () from C:\WINDOWS\System32\KernelBase.dll
+#2  0x00007ffbb2956d37 in QWaitCondition::wait(QMutex*, QDeadlineTimer) () from C:\Qt\6.8.3\mingw_64\bin\Qt6Core.dll
+#3  0x00007ffbb29865c8 in QThreadPool::startOnReservedThread(QRunnable*) () from C:\Qt\6.8.3\mingw_64\bin\Qt6Core.dll
+#4  0x00007ffbb297f409 in QThread::setTerminationEnabled(bool) () from C:\Qt\6.8.3\mingw_64\bin\Qt6Core.dll
+#5  0x00007ffc231bcd87 in KERNEL32!BaseThreadInitThunk () from C:\WINDOWS\System32\kernel32.dll
+#6  0x00007ffc241ecaec in ntdll!RtlUserThreadStart () from C:\WINDOWS\SYSTEM32\ntdll.dll
+#7  0x0000000000000000 in ?? ()
+Backtrace stopped: previous frame inner to this frame (corrupt stack?)
+
+Thread 9 (Thread 12636.0xf2c):
+#0  0x00007ffc242a0e44 in ntdll!ZwWaitForSingleObject () from C:\WINDOWS\SYSTEM32\ntdll.dll
+#1  0x00007ffc214bbe9f in WaitForSingleObjectEx () from C:\WINDOWS\System32\KernelBase.dll
+#2  0x00007ff643509577 in boost::asio::detail::posix_thread::func<boost::asio::detail::win_iocp_io_context::timer_thread_function, std::allocator<void> >::run() ()
+#3  0x00007ff6436d1fba in boost_asio_detail_posix_thread_function ()
+#4  0x00007ffbf53b4b4b in pthread_create_wrapper () from C:\Qt\Tools\mingw1310_64\bin\libwinpthread-1.dll
+#5  0x00007ffc2281f0ad in msvcrt!_beginthreadex () from C:\WINDOWS\System32\msvcrt.dll
+#6  0x00007ffc2281f17c in msvcrt!_endthreadex () from C:\WINDOWS\System32\msvcrt.dll
+#7  0x00007ffc231bcd87 in KERNEL32!BaseThreadInitThunk () from C:\WINDOWS\System32\kernel32.dll
+#8  0x00007ffc241ecaec in ntdll!RtlUserThreadStart () from C:\WINDOWS\SYSTEM32\ntdll.dll
+#9  0x0000000000000000 in ?? ()
+Backtrace stopped: previous frame inner to this frame (corrupt stack?)
+
+Thread 8 (Thread 12636.0x7a00):
+#0  0x00007ffc242a0ee4 in ntdll!ZwRemoveIoCompletion () from C:\WINDOWS\SYSTEM32\ntdll.dll
+#1  0x00007ffc20586b1f in Tcpip6_WSHGetSockaddrType () from C:\WINDOWS\SYSTEM32\mswsock.dll
+#2  0x00007ffc231bcd87 in KERNEL32!BaseThreadInitThunk () from C:\WINDOWS\System32\kernel32.dll
+#3  0x00007ffc241ecaec in ntdll!RtlUserThreadStart () from C:\WINDOWS\SYSTEM32\ntdll.dll
+#4  0x0000000000000000 in ?? ()
+Backtrace stopped: previous frame inner to this frame (corrupt stack?)
+
+Thread 7 (Thread 12636.0x6acc):
+#0  0x00007ffc242a1914 in ntdll!ZwWaitForMultipleObjects () from C:\WINDOWS\SYSTEM32\ntdll.dll
+#1  0x00007ffc0a3cff76 in joySetThreshold () from C:\WINDOWS\SYSTEM32\winmm.dll
+#2  0x00007ffc231bcd87 in KERNEL32!BaseThreadInitThunk () from C:\WINDOWS\System32\kernel32.dll
+#3  0x00007ffc241ecaec in ntdll!RtlUserThreadStart () from C:\WINDOWS\SYSTEM32\ntdll.dll
+#4  0x0000000000000000 in ?? ()
+Backtrace stopped: previous frame inner to this frame (corrupt stack?)
+
+Thread 6 (Thread 12636.0xfb4):
+#0  0x00007ffc242a0ee4 in ntdll!ZwRemoveIoCompletion () from C:\WINDOWS\SYSTEM32\ntdll.dll
+#1  0x00007ffc214c2d5c in KERNELBASE!GetQueuedCompletionStatus () from C:\WINDOWS\System32\KernelBase.dll
+#2  0x00007ff64358f1df in boost::asio::detail::win_iocp_io_context::do_one(unsigned long, boost::asio::detail::win_iocp_thread_info&, boost::system::error_code&) ()
+#3  0x00007ff6436a45db in std::thread::_State_impl<std::thread::_Invoker<std::tuple<portbridge::protocol::Runtime::Runtime()::{lambda()#1}> > >::_M_run() ()
+#4  0x00007ffba317fc7f in libstdc++-6!atomic_flag_test_and_set_explicit () from C:\Qt\Tools\mingw1310_64\bin\libstdc++-6.dll
+#5  0x00007ffbf53b4b4b in pthread_create_wrapper () from C:\Qt\Tools\mingw1310_64\bin\libwinpthread-1.dll
+#6  0x00007ffc2281f0ad in msvcrt!_beginthreadex () from C:\WINDOWS\System32\msvcrt.dll
+#7  0x00007ffc2281f17c in msvcrt!_endthreadex () from C:\WINDOWS\System32\msvcrt.dll
+#8  0x00007ffc231bcd87 in KERNEL32!BaseThreadInitThunk () from C:\WINDOWS\System32\kernel32.dll
+#9  0x00007ffc241ecaec in ntdll!RtlUserThreadStart () from C:\WINDOWS\SYSTEM32\ntdll.dll
+#10 0x0000000000000000 in ?? ()
+Backtrace stopped: previous frame inner to this frame (corrupt stack?)
+
+Thread 5 (Thread 12636.0x2bc4):
+#0  0x00007ffc242a1914 in ntdll!ZwWaitForMultipleObjects () from C:\WINDOWS\SYSTEM32\ntdll.dll
+#1  0x00007ffc214c2773 in WaitForMultipleObjectsEx () from C:\WINDOWS\System32\KernelBase.dll
+#2  0x00007ffc214c2641 in WaitForMultipleObjects () from C:\WINDOWS\System32\KernelBase.dll
+#3  0x00007ffbf53b2c31 in libwinpthread-1!_pthread_rel_time_in_ms () from C:\Qt\Tools\mingw1310_64\bin\libwinpthread-1.dll
+#4  0x00007ffbf53b1d8b in pthread_cond_init () from C:\Qt\Tools\mingw1310_64\bin\libwinpthread-1.dll
+#5  0x00007ffbf53b2026 in pthread_cond_init () from C:\Qt\Tools\mingw1310_64\bin\libwinpthread-1.dll
+#6  0x00007ffbf53b29f8 in pthread_cond_wait () from C:\Qt\Tools\mingw1310_64\bin\libwinpthread-1.dll
+#7  0x00007ffbf3957b3e in QAbstractItemModelTester::qt_metacall(QMetaObject::Call, int, void**) () from C:\Qt\6.8.3\mingw_64\bin\Qt6Test.dll
+#8  0x00007ffbb297f409 in QThread::setTerminationEnabled(bool) () from C:\Qt\6.8.3\mingw_64\bin\Qt6Core.dll
+#9  0x00007ffc231bcd87 in KERNEL32!BaseThreadInitThunk () from C:\WINDOWS\System32\kernel32.dll
+#10 0x00007ffc241ecaec in ntdll!RtlUserThreadStart () from C:\WINDOWS\SYSTEM32\ntdll.dll
+#11 0x0000000000000000 in ?? ()
+Backtrace stopped: previous frame inner to this frame (corrupt stack?)
+
+Thread 4 (Thread 12636.0x918):
+#0  0x00007ffc242a4a74 in ntdll!ZwWaitForWorkViaWorkerFactory () from C:\WINDOWS\SYSTEM32\ntdll.dll
+#1  0x00007ffc2415a65e in ntdll!TpCallbackMayRunLong () from C:\WINDOWS\SYSTEM32\ntdll.dll
+#2  0x00007ffc231bcd87 in KERNEL32!BaseThreadInitThunk () from C:\WINDOWS\System32\kernel32.dll
+#3  0x00007ffc241ecaec in ntdll!RtlUserThreadStart () from C:\WINDOWS\SYSTEM32\ntdll.dll
+#4  0x0000000000000000 in ?? ()
+Backtrace stopped: previous frame inner to this frame (corrupt stack?)
+
+Thread 3 (Thread 12636.0x3994):
+#0  0x00007ffc242a4a74 in ntdll!ZwWaitForWorkViaWorkerFactory () from C:\WINDOWS\SYSTEM32\ntdll.dll
+#1  0x00007ffc2415a65e in ntdll!TpCallbackMayRunLong () from C:\WINDOWS\SYSTEM32\ntdll.dll
+#2  0x00007ffc231bcd87 in KERNEL32!BaseThreadInitThunk () from C:\WINDOWS\System32\kernel32.dll
+#3  0x00007ffc241ecaec in ntdll!RtlUserThreadStart () from C:\WINDOWS\SYSTEM32\ntdll.dll
+#4  0x0000000000000000 in ?? ()
+Backtrace stopped: previous frame inner to this frame (corrupt stack?)
+
+Thread 2 (Thread 12636.0x7b4):
+#0  0x00007ffc242a4a74 in ntdll!ZwWaitForWorkViaWorkerFactory () from C:\WINDOWS\SYSTEM32\ntdll.dll
+#1  0x00007ffc2415a65e in ntdll!TpCallbackMayRunLong () from C:\WINDOWS\SYSTEM32\ntdll.dll
+#2  0x00007ffc231bcd87 in KERNEL32!BaseThreadInitThunk () from C:\WINDOWS\System32\kernel32.dll
+#3  0x00007ffc241ecaec in ntdll!RtlUserThreadStart () from C:\WINDOWS\SYSTEM32\ntdll.dll
+#4  0x0000000000000000 in ?? ()
+Backtrace stopped: previous frame inner to this frame (corrupt stack?)
+
+Thread 1 (Thread 12636.0x77b0):
+#0  0x00007ffc2285b1da in msvcrt!memmove () from C:\WINDOWS\System32\msvcrt.dll
+#1  0x00007ffbb2aba068 in z_adler32_combine () from C:\Qt\6.8.3\mingw_64\bin\Qt6Core.dll
+#2  0x00007ffbb2aee0da in z_adler32_combine () from C:\Qt\6.8.3\mingw_64\bin\Qt6Core.dll
+#3  0x00007ffbb2aef0dd in z_adler32_combine () from C:\Qt\6.8.3\mingw_64\bin\Qt6Core.dll
+#4  0x00007ffbb29b78ba in QRegularExpression::isValid() const () from C:\Qt\6.8.3\mingw_64\bin\Qt6Core.dll
+#5  0x00007ffbb28ae5b8 in QString::contains(QRegularExpression const&, QRegularExpressionMatch*) const () from C:\Qt\6.8.3\mingw_64\bin\Qt6Core.dll
+#6  0x00007ff643461452 in portbridge::httpTemplate::redactTemplate(QJsonValue const&, QList<portbridge::workflowUi::SecretSample> const&, QString const&, int) ()
+#7  0x00007ff643461969 in portbridge::httpTemplate::redactTemplate(QJsonValue const&, QList<portbridge::workflowUi::SecretSample> const&, QString const&, int) ()
+#8  0x00007ff642e14e08 in portbridge::ProtocolDebugPage::Impl::draft(QString*) const ()
+#9  0x00007ff642e269f6 in portbridge::ProtocolDebugPage::Impl::importProjectDocument(QJsonObject const&, QString*) ()
+#10 0x00007ff642e289bd in portbridge::ProtocolDebugPage::importBackendApiProject(QJsonObject const&, QString*) ()
+#11 0x00007ff64369a73e in std::_Function_handler<bool (QJsonObject const&, QString*), BackendApiTest::largeDefinitionResponsiveImport()::{lambda(QJsonObject const&, QString*)#1}>::_M_invoke(std::_Any_data const&, QJsonObject const&, QString*&&) ()
+#12 0x00007ff6436cafa2 in portbridge::BackendApiImportDialog::Impl::Impl(portbridge::BackendApiImportDialog*, portbridge::ProtocolDebugSession*, std::function<QJsonObject ()>, std::function<int ()>, std::function<bool (QJsonObject const&, QString*)>, portbridge::HttpProjectStore*, bool)::{lambda()#1}::operator()() const ()
+#13 0x00007ffbb2b0bfae in z_adler32_combine () from C:\Qt\6.8.3\mingw_64\bin\Qt6Core.dll
+#14 0x00007ffbb28193ea in QTimer::timerEvent(QTimerEvent*) () from C:\Qt\6.8.3\mingw_64\bin\Qt6Core.dll
+#15 0x00007ffbb27ff7d9 in QObject::event(QEvent*) () from C:\Qt\6.8.3\mingw_64\bin\Qt6Core.dll
+#16 0x00007ffba9a86355 in QApplicationPrivate::notify_helper(QObject*, QEvent*) () from C:\Qt\6.8.3\mingw_64\bin\Qt6Widgets.dll
+#17 0x00007ffbb27c29ea in QCoreApplication::notifyInternal2(QObject*, QEvent*) () from C:\Qt\6.8.3\mingw_64\bin\Qt6Core.dll
+[Inferior 1 (process 12636) detached]

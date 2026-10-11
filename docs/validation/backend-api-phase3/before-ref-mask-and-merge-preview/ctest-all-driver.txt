@@ -1,0 +1,66 @@
+Test project C:/Users/threeTeeth/workSpace/github/PortBridge/build/workflow-product
+      Start  1: network
+ 1/12 Test  #1: network ..........................   Passed    1.71 sec
+      Start  2: session
+ 2/12 Test  #2: session ..........................***Failed  180.04 sec
+CMake Error at C:/Users/threeTeeth/workSpace/github/PortBridge/cmake/RunQtTest.cmake:22 (message):
+  Qt Test failed (Process terminated due to timeout).
+
+  ********* Start testing of SessionTest *********
+
+  Config: Using QtTest library 6.8.3, Qt 6.8.3 (x86_64-little_endian-llp64
+  shared (dynamic) release build; by GCC 13.1.0), windows 11
+
+  PASS : SessionTest::initTestCase()
+
+  PASS : SessionTest::codec()
+
+  PASS : SessionTest::profilesAndCommands()
+
+  PASS : SessionTest::configSizePreservesPriorFile()
+
+  PASS : SessionTest::periodicFiniteAndStop()
+
+  PASS : SessionTest::captureRotationAndDecoder()
+
+  PASS : SessionTest::captureQueueDurationAndFailures()
+
+  PASS : SessionTest::displayPauseSequenceAndOverflow()
+
+  PASS : SessionTest::normalDisplayByteBoundAndSwitch()
+
+
+
+
+
+
+
+
+      Start  3: ui
+ 3/12 Test  #3: ui ...............................   Passed   57.65 sec
+      Start  4: workflow
+ 4/12 Test  #4: workflow .........................   Passed    2.49 sec
+      Start  5: workflow_ui
+ 5/12 Test  #5: workflow_ui ......................   Passed   39.26 sec
+      Start  6: workflow_protocol
+ 6/12 Test  #6: workflow_protocol ................   Passed    7.53 sec
+      Start  7: workflow_integration
+ 7/12 Test  #7: workflow_integration .............   Passed   17.93 sec
+      Start  8: workflow_e2e
+ 8/12 Test  #8: workflow_e2e .....................   Passed   21.33 sec
+      Start  9: protocol_debug
+ 9/12 Test  #9: protocol_debug ...................   Passed   42.41 sec
+      Start 10: http_projects
+10/12 Test #10: http_projects ....................   Passed   10.97 sec
+      Start 11: backend_api
+11/12 Test #11: backend_api ......................   Passed   25.45 sec
+      Start 12: backend_api_advanced
+12/12 Test #12: backend_api_advanced .............   Passed    5.73 sec
+
+92% tests passed, 1 tests failed out of 12
+
+Total Test time (real) = 412.77 sec
+
+The following tests FAILED:
+	  2 - session (Failed)
+Errors while running CTest

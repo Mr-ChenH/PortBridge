@@ -1,0 +1,912 @@
+src/ui/http_request_resolver.cpp:1: trailing whitespace.
++#include "http_request_resolver.hpp"
+src/ui/http_request_resolver.cpp:2: trailing whitespace.
++#include "http_browser_fingerprint.hpp"
+src/ui/http_request_resolver.cpp:3: trailing whitespace.
++#include "openapi_document.hpp"
+src/ui/http_request_resolver.cpp:4: trailing whitespace.
++#include "protocol_preview.hpp"
+src/ui/http_request_resolver.cpp:5: trailing whitespace.
++#include <QFile>
+src/ui/http_request_resolver.cpp:6: trailing whitespace.
++#include <QFileInfo>
+src/ui/http_request_resolver.cpp:7: trailing whitespace.
++#include <QJsonDocument>
+src/ui/http_request_resolver.cpp:8: trailing whitespace.
++#include <QMimeDatabase>
+src/ui/http_request_resolver.cpp:9: trailing whitespace.
++#include <QRegularExpression>
+src/ui/http_request_resolver.cpp:10: trailing whitespace.
++#include <QUrlQuery>
+src/ui/http_request_resolver.cpp:11: trailing whitespace.
++#include <QUuid>
+src/ui/http_request_resolver.cpp:12: trailing whitespace.
++namespace {
+src/ui/http_request_resolver.cpp:13: trailing whitespace.
++QString scalarParameter(const QJsonValue &value) {
+src/ui/http_request_resolver.cpp:14: trailing whitespace.
++  if (value.isBool())
+src/ui/http_request_resolver.cpp:15: trailing whitespace.
++    return value.toBool() ? "true" : "false";
+src/ui/http_request_resolver.cpp:16: trailing whitespace.
++  if (value.isDouble())
+src/ui/http_request_resolver.cpp:17: trailing whitespace.
++    return QString::number(value.toDouble(), 'g', 16);
+src/ui/http_request_resolver.cpp:18: trailing whitespace.
++  return value.toString();
+src/ui/http_request_resolver.cpp:19: trailing whitespace.
++}
+src/ui/http_request_resolver.cpp:20: trailing whitespace.
++QJsonDocument complexParameter(const QJsonObject &row, const QString &value,
+src/ui/http_request_resolver.cpp:21: trailing whitespace.
++                               QString *error) {
+src/ui/http_request_resolver.cpp:22: trailing whitespace.
++  const auto type =
+src/ui/http_request_resolver.cpp:23: trailing whitespace.
++      row.value("serialization").toObject().value("type").toString();
+src/ui/http_request_resolver.cpp:24: trailing whitespace.
++  if (type != "array" && type != "object")
+src/ui/http_request_resolver.cpp:25: trailing whitespace.
++    return {};
+src/ui/http_request_resolver.cpp:26: trailing whitespace.
++  QJsonParseError parse;
+src/ui/http_request_resolver.cpp:27: trailing whitespace.
++  auto doc = QJsonDocument::fromJson(value.toUtf8(), &parse);
+src/ui/http_request_resolver.cpp:28: trailing whitespace.
++  if (parse.error != QJsonParseError::NoError ||
+src/ui/http_request_resolver.cpp:29: trailing whitespace.
++      (type == "array" && !doc.isArray()) ||
+src/ui/http_request_resolver.cpp:30: trailing whitespace.
++      (type == "object" && !doc.isObject())) {
+src/ui/http_request_resolver.cpp:31: trailing whitespace.
++    *error = QStringLiteral("复杂参数 %1 需要 JSON %2。")
+src/ui/http_request_resolver.cpp:32: trailing whitespace.
++                 .arg(row.value("key").toString(), type);
+src/ui/http_request_resolver.cpp:33: trailing whitespace.
++    return {};
+src/ui/http_request_resolver.cpp:34: trailing whitespace.
++  }
+src/ui/http_request_resolver.cpp:35: trailing whitespace.
++  QJsonArray children;
+src/ui/http_request_resolver.cpp:36: trailing whitespace.
++  if (doc.isArray())
+src/ui/http_request_resolver.cpp:37: trailing whitespace.
++    children = doc.array();
+src/ui/http_request_resolver.cpp:38: trailing whitespace.
++  else {
+src/ui/http_request_resolver.cpp:39: trailing whitespace.
++    const auto obj = doc.object();
+src/ui/http_request_resolver.cpp:40: trailing whitespace.
++    for (auto it = obj.begin(); it != obj.end(); ++it)
+src/ui/http_request_resolver.cpp:41: trailing whitespace.
++      children << it.value();
+src/ui/http_request_resolver.cpp:42: trailing whitespace.
++  }
+src/ui/http_request_resolver.cpp:43: trailing whitespace.
++  for (const auto &child : children)
+src/ui/http_request_resolver.cpp:44: trailing whitespace.
++    if (!child.isString() && !child.isBool() && !child.isDouble()) {
+src/ui/http_request_resolver.cpp:45: trailing whitespace.
++      *error = QStringLiteral("复杂参数仅支持一层标量数组/对象。");
+src/ui/http_request_resolver.cpp:46: trailing whitespace.
++      return {};
+src/ui/http_request_resolver.cpp:47: trailing whitespace.
++    }
+src/ui/http_request_resolver.cpp:48: trailing whitespace.
++  return doc;
+src/ui/http_request_resolver.cpp:49: trailing whitespace.
++}
+src/ui/http_request_resolver.cpp:50: trailing whitespace.
++QList<QPair<QString, QString>> serializedParameter(const QJsonObject &row,
+src/ui/http_request_resolver.cpp:51: trailing whitespace.
++                                                   const QString &name,
+src/ui/http_request_resolver.cpp:52: trailing whitespace.
++                                                   const QString &value,
+src/ui/http_request_resolver.cpp:53: trailing whitespace.
++                                                   QString *error) {
+src/ui/http_request_resolver.cpp:54: trailing whitespace.
++  const auto doc = complexParameter(row, value, error);
+src/ui/http_request_resolver.cpp:55: trailing whitespace.
++  if (doc.isNull())
+src/ui/http_request_resolver.cpp:56: trailing whitespace.
++    return {{name, value}};
+src/ui/http_request_resolver.cpp:57: trailing whitespace.
++  const auto spec = row.value("serialization").toObject();
+src/ui/http_request_resolver.cpp:58: trailing whitespace.
++  const auto style = spec.value("style").toString("form");
+src/ui/http_request_resolver.cpp:59: trailing whitespace.
++  const bool explode = spec.value("explode").toBool(style == "form");
+src/ui/http_request_resolver.cpp:60: trailing whitespace.
++  QList<QPair<QString, QString>> pairs;
+src/ui/http_request_resolver.cpp:61: trailing whitespace.
++  const QString delimiter = style == "spaceDelimited"  ? " "
+src/ui/http_request_resolver.cpp:62: trailing whitespace.
++                            : style == "pipeDelimited" ? "|"
+src/ui/http_request_resolver.cpp:63: trailing whitespace.
++                                                       : ",";
+src/ui/http_request_resolver.cpp:64: trailing whitespace.
++  if (doc.isArray()) {
+src/ui/http_request_resolver.cpp:65: trailing whitespace.
++    QStringList values;
+src/ui/http_request_resolver.cpp:66: trailing whitespace.
++    for (const auto &v : doc.array())
+src/ui/http_request_resolver.cpp:67: trailing whitespace.
++      values << scalarParameter(v);
+src/ui/http_request_resolver.cpp:68: trailing whitespace.
++    if (style == "form" && explode)
+src/ui/http_request_resolver.cpp:69: trailing whitespace.
++      for (const auto &v : values)
+src/ui/http_request_resolver.cpp:70: trailing whitespace.
++        pairs.append({name, v});
+src/ui/http_request_resolver.cpp:71: trailing whitespace.
++    else
+src/ui/http_request_resolver.cpp:72: trailing whitespace.
++      pairs.append({name, values.join(delimiter)});
+src/ui/http_request_resolver.cpp:73: trailing whitespace.
++  } else {
+src/ui/http_request_resolver.cpp:74: trailing whitespace.
++    const auto obj = doc.object();
+src/ui/http_request_resolver.cpp:75: trailing whitespace.
++    QStringList values;
+src/ui/http_request_resolver.cpp:76: trailing whitespace.
++    for (auto it = obj.begin(); it != obj.end(); ++it) {
+src/ui/http_request_resolver.cpp:77: trailing whitespace.
++      if (style == "deepObject")
+src/ui/http_request_resolver.cpp:78: trailing whitespace.
++        pairs.append(
+src/ui/http_request_resolver.cpp:79: trailing whitespace.
++            {name + '[' + it.key() + ']', scalarParameter(it.value())});
+src/ui/http_request_resolver.cpp:80: trailing whitespace.
++      else if (explode && style == "form")
+src/ui/http_request_resolver.cpp:81: trailing whitespace.
++        pairs.append({it.key(), scalarParameter(it.value())});
+src/ui/http_request_resolver.cpp:82: trailing whitespace.
++      else
+src/ui/http_request_resolver.cpp:83: trailing whitespace.
++        values << it.key() << scalarParameter(it.value());
+src/ui/http_request_resolver.cpp:84: trailing whitespace.
++    }
+src/ui/http_request_resolver.cpp:85: trailing whitespace.
++    if (pairs.isEmpty())
+src/ui/http_request_resolver.cpp:86: trailing whitespace.
++      pairs.append({name, values.join(delimiter)});
+src/ui/http_request_resolver.cpp:87: trailing whitespace.
++  }
+src/ui/http_request_resolver.cpp:88: trailing whitespace.
++  return pairs;
+src/ui/http_request_resolver.cpp:89: trailing whitespace.
++}
+src/ui/http_request_resolver.cpp:90: trailing whitespace.
++QString serializedHeader(const QJsonObject &row, const QString &value,
+src/ui/http_request_resolver.cpp:91: trailing whitespace.
++                         QString *error) {
+src/ui/http_request_resolver.cpp:92: trailing whitespace.
++  const auto doc = complexParameter(row, value, error);
+src/ui/http_request_resolver.cpp:93: trailing whitespace.
++  if (doc.isNull())
+src/ui/http_request_resolver.cpp:94: trailing whitespace.
++    return value;
+src/ui/http_request_resolver.cpp:95: trailing whitespace.
++  QStringList parts;
+src/ui/http_request_resolver.cpp:96: trailing whitespace.
++  if (doc.isArray()) {
+src/ui/http_request_resolver.cpp:97: trailing whitespace.
++    for (const auto &v : doc.array())
+src/ui/http_request_resolver.cpp:98: trailing whitespace.
++      parts << scalarParameter(v);
+src/ui/http_request_resolver.cpp:99: trailing whitespace.
++  } else {
+src/ui/http_request_resolver.cpp:100: trailing whitespace.
++    const auto obj = doc.object();
+src/ui/http_request_resolver.cpp:101: trailing whitespace.
++    const bool explode =
+src/ui/http_request_resolver.cpp:102: trailing whitespace.
++        row.value("serialization").toObject().value("explode").toBool();
+src/ui/http_request_resolver.cpp:103: trailing whitespace.
++    for (auto it = obj.begin(); it != obj.end(); ++it) {
+src/ui/http_request_resolver.cpp:104: trailing whitespace.
++      if (explode)
+src/ui/http_request_resolver.cpp:105: trailing whitespace.
++        parts << it.key() + '=' + scalarParameter(it.value());
+src/ui/http_request_resolver.cpp:106: trailing whitespace.
++      else
+src/ui/http_request_resolver.cpp:107: trailing whitespace.
++        parts << it.key() << scalarParameter(it.value());
+src/ui/http_request_resolver.cpp:108: trailing whitespace.
++    }
+src/ui/http_request_resolver.cpp:109: trailing whitespace.
++  }
+src/ui/http_request_resolver.cpp:110: trailing whitespace.
++  return parts.join(',');
+src/ui/http_request_resolver.cpp:111: trailing whitespace.
++}
+src/ui/http_request_resolver.cpp:112: trailing whitespace.
++} // namespace
+src/ui/http_request_resolver.cpp:113: trailing whitespace.
++namespace portbridge {
+src/ui/http_request_resolver.cpp:114: trailing whitespace.
++QJsonObject resolveHttpRequest(const QJsonObject &request,
+src/ui/http_request_resolver.cpp:115: trailing whitespace.
++                               const HttpProjectStore &store, QString *error) {
+src/ui/http_request_resolver.cpp:116: trailing whitespace.
++  QString local;
+src/ui/http_request_resolver.cpp:117: trailing whitespace.
++  if (!error)
+src/ui/http_request_resolver.cpp:118: trailing whitespace.
++    error = &local;
+src/ui/http_request_resolver.cpp:119: trailing whitespace.
++  error->clear();
+src/ui/http_request_resolver.cpp:120: trailing whitespace.
++  auto fail = [&](const QString &why) {
+src/ui/http_request_resolver.cpp:121: trailing whitespace.
++    *error = why;
+src/ui/http_request_resolver.cpp:122: trailing whitespace.
++    return QJsonObject{};
+src/ui/http_request_resolver.cpp:123: trailing whitespace.
++  };
+src/ui/http_request_resolver.cpp:124: trailing whitespace.
++  const auto base = request.value("params").toObject(),
+src/ui/http_request_resolver.cpp:125: trailing whitespace.
++             edit = request.value("editor").toObject();
+src/ui/http_request_resolver.cpp:126: trailing whitespace.
++  if (request.value("schemaVersion").toInt() != 1 ||
+src/ui/http_request_resolver.cpp:127: trailing whitespace.
++      request.value("kind").toString() != "http" ||
+src/ui/http_request_resolver.cpp:128: trailing whitespace.
++      !request.value("params").isObject() ||
+src/ui/http_request_resolver.cpp:129: trailing whitespace.
++      request.value("prototypeOnly").toBool())
+src/ui/http_request_resolver.cpp:130: trailing whitespace.
++    return fail(QStringLiteral("HTTP请求模板格式无效。"));
+src/ui/http_request_resolver.cpp:131: trailing whitespace.
++  auto expand = [&](const QString &text, bool json = false) {
+src/ui/http_request_resolver.cpp:132: trailing whitespace.
++    return error->isEmpty() ? store.expand(text, error, json) : QString();
+src/ui/http_request_resolver.cpp:133: trailing whitespace.
++  };
+src/ui/http_request_resolver.cpp:134: trailing whitespace.
++  auto sourceUrl = edit.value("baseUrl").toString(base.value("url").toString());
+src/ui/http_request_resolver.cpp:135: trailing whitespace.
++  const auto pathError =
+src/ui/http_request_resolver.cpp:136: trailing whitespace.
++      openapi::validatePathParameters(edit.value("pathParameters"));
+src/ui/http_request_resolver.cpp:137: trailing whitespace.
++  if (!pathError.isEmpty())
+src/ui/http_request_resolver.cpp:138: trailing whitespace.
++    return fail(pathError);
+src/ui/http_request_resolver.cpp:139: trailing whitespace.
++  for (const auto &value : edit.value("pathParameters").toArray()) {
+src/ui/http_request_resolver.cpp:140: trailing whitespace.
++    const auto parameter = value.toObject();
+src/ui/http_request_resolver.cpp:141: trailing whitespace.
++    const auto key = parameter.value("key").toString();
+src/ui/http_request_resolver.cpp:142: trailing whitespace.
++    const auto raw = expand(parameter.value("value").toString());
+src/ui/http_request_resolver.cpp:143: trailing whitespace.
++    if (!error->isEmpty())
+src/ui/http_request_resolver.cpp:144: trailing whitespace.
++      return {};
+src/ui/http_request_resolver.cpp:145: trailing whitespace.
++    if (raw.isEmpty())
+src/ui/http_request_resolver.cpp:146: trailing whitespace.
++      return fail(QStringLiteral("请填写必填路径参数：") + key);
+src/ui/http_request_resolver.cpp:147: trailing whitespace.
++    const QRegularExpression placeholder(
+src/ui/http_request_resolver.cpp:148: trailing whitespace.
++        "(?<!\\{)\\{" + QRegularExpression::escape(key) + "\\}(?!\\})");
+src/ui/http_request_resolver.cpp:149: trailing whitespace.
++    if (!sourceUrl.contains(placeholder))
+src/ui/http_request_resolver.cpp:150: trailing whitespace.
++      return fail(QStringLiteral("路径参数与当前URL不一致：") + key);
+src/ui/http_request_resolver.cpp:151: trailing whitespace.
++    sourceUrl.replace(placeholder,
+src/ui/http_request_resolver.cpp:152: trailing whitespace.
++                      QString::fromLatin1(QUrl::toPercentEncoding(raw)));
+src/ui/http_request_resolver.cpp:153: trailing whitespace.
++  }
+src/ui/http_request_resolver.cpp:154: trailing whitespace.
++  if (sourceUrl.contains(QRegularExpression("(?<!\\{)\\{[^{}]+\\}(?!\\})")))
+src/ui/http_request_resolver.cpp:155: trailing whitespace.
++    return fail(QStringLiteral("URL仍含未填写的路径参数。"));
+src/ui/http_request_resolver.cpp:156: trailing whitespace.
++  for (const auto &value : request.value("documentation")
+src/ui/http_request_resolver.cpp:157: trailing whitespace.
++                               .toObject()
+src/ui/http_request_resolver.cpp:158: trailing whitespace.
++                               .value("parameters")
+src/ui/http_request_resolver.cpp:159: trailing whitespace.
++                               .toArray()) {
+src/ui/http_request_resolver.cpp:160: trailing whitespace.
++    const auto p = value.toObject();
+src/ui/http_request_resolver.cpp:161: trailing whitespace.
++    const auto location = p.value("in").toString();
+src/ui/http_request_resolver.cpp:162: trailing whitespace.
++    if (!p.value("required").toBool() ||
+src/ui/http_request_resolver.cpp:163: trailing whitespace.
++        (location != "query" && location != "header"))
+src/ui/http_request_resolver.cpp:164: trailing whitespace.
++      continue;
+src/ui/http_request_resolver.cpp:165: trailing whitespace.
++    const auto rows =
+src/ui/http_request_resolver.cpp:166: trailing whitespace.
++        edit.value(location == "query" ? "query" : "headers").toArray();
+src/ui/http_request_resolver.cpp:167: trailing whitespace.
++    bool found = false;
+src/ui/http_request_resolver.cpp:168: trailing whitespace.
++    for (const auto &v : rows) {
+src/ui/http_request_resolver.cpp:169: trailing whitespace.
++      const auto row = v.toObject();
+src/ui/http_request_resolver.cpp:170: trailing whitespace.
++      if (row.value("key") == p.value("name") &&
+src/ui/http_request_resolver.cpp:171: trailing whitespace.
++          row.value("enabled").toBool() &&
+src/ui/http_request_resolver.cpp:172: trailing whitespace.
++          !expand(row.value("value").toString()).isEmpty())
+src/ui/http_request_resolver.cpp:173: trailing whitespace.
++        found = true;
+src/ui/http_request_resolver.cpp:174: trailing whitespace.
++    }
+src/ui/http_request_resolver.cpp:175: trailing whitespace.
++    if (!found)
+src/ui/http_request_resolver.cpp:176: trailing whitespace.
++      return fail(QStringLiteral("请填写必填%1参数：%2")
+src/ui/http_request_resolver.cpp:177: trailing whitespace.
++                      .arg(location, p.value("name").toString()));
+src/ui/http_request_resolver.cpp:178: trailing whitespace.
++  }
+src/ui/http_request_resolver.cpp:179: trailing whitespace.
++  QUrl target(store.expandUrl(sourceUrl.trimmed(), error), QUrl::StrictMode);
+src/ui/http_request_resolver.cpp:180: trailing whitespace.
++  if (!error->isEmpty())
+src/ui/http_request_resolver.cpp:181: trailing whitespace.
++    return {};
+src/ui/http_request_resolver.cpp:182: trailing whitespace.
++  QByteArray query = target.query(QUrl::FullyEncoded).toUtf8();
+src/ui/http_request_resolver.cpp:183: trailing whitespace.
++  QJsonObject headers;
+src/ui/http_request_resolver.cpp:184: trailing whitespace.
++  for (const auto &value : edit.value("query").toArray()) {
+src/ui/http_request_resolver.cpp:185: trailing whitespace.
++    const auto row = value.toObject();
+src/ui/http_request_resolver.cpp:186: trailing whitespace.
++    if (!row.value("enabled").toBool() || row.value("key").toString().isEmpty())
+src/ui/http_request_resolver.cpp:187: trailing whitespace.
++      continue;
+src/ui/http_request_resolver.cpp:188: trailing whitespace.
++    const auto parameterValue = expand(row.value("value").toString());
+src/ui/http_request_resolver.cpp:189: trailing whitespace.
++    for (const auto &pair : serializedParameter(
+src/ui/http_request_resolver.cpp:190: trailing whitespace.
++             row, expand(row.value("key").toString()), parameterValue, error)) {
+src/ui/http_request_resolver.cpp:191: trailing whitespace.
++      if (!query.isEmpty())
+src/ui/http_request_resolver.cpp:192: trailing whitespace.
++        query += '&';
+src/ui/http_request_resolver.cpp:193: trailing whitespace.
++      query += QUrl::toPercentEncoding(pair.first) + '=' +
+src/ui/http_request_resolver.cpp:194: trailing whitespace.
++               QUrl::toPercentEncoding(pair.second);
+src/ui/http_request_resolver.cpp:195: trailing whitespace.
++    }
+src/ui/http_request_resolver.cpp:196: trailing whitespace.
++  }
+src/ui/http_request_resolver.cpp:197: trailing whitespace.
++  if (!query.isEmpty() || target.hasQuery())
+src/ui/http_request_resolver.cpp:198: trailing whitespace.
++    target.setQuery(QString::fromLatin1(query), QUrl::StrictMode);
+src/ui/http_request_resolver.cpp:199: trailing whitespace.
++  QJsonArray headerRows = edit.value("headers").toArray();
+src/ui/http_request_resolver.cpp:200: trailing whitespace.
++  if (!edit.contains("headers")) {
+src/ui/http_request_resolver.cpp:201: trailing whitespace.
++    const auto raw = base.value("headers").toObject();
+src/ui/http_request_resolver.cpp:202: trailing whitespace.
++    for (auto it = raw.begin(); it != raw.end(); ++it)
+src/ui/http_request_resolver.cpp:203: trailing whitespace.
++      headerRows.append(QJsonObject{
+src/ui/http_request_resolver.cpp:204: trailing whitespace.
++          {"enabled", true}, {"key", it.key()}, {"value", it.value()}});
+src/ui/http_request_resolver.cpp:205: trailing whitespace.
++  }
+src/ui/http_request_resolver.cpp:206: trailing whitespace.
++  auto contains = [&](const QString &key) {
+src/ui/http_request_resolver.cpp:207: trailing whitespace.
++    for (auto it = headers.begin(); it != headers.end(); ++it)
+src/ui/http_request_resolver.cpp:208: trailing whitespace.
++      if (it.key().compare(key, Qt::CaseInsensitive) == 0)
+src/ui/http_request_resolver.cpp:209: trailing whitespace.
++        return true;
+src/ui/http_request_resolver.cpp:210: trailing whitespace.
++    return false;
+src/ui/http_request_resolver.cpp:211: trailing whitespace.
++  };
+src/ui/http_request_resolver.cpp:212: trailing whitespace.
++  for (const auto &value : headerRows) {
+src/ui/http_request_resolver.cpp:213: trailing whitespace.
++    const auto row = value.toObject();
+src/ui/http_request_resolver.cpp:214: trailing whitespace.
++    if (!row.value("enabled").toBool() || row.value("key").toString().isEmpty())
+src/ui/http_request_resolver.cpp:215: trailing whitespace.
++      continue;
+src/ui/http_request_resolver.cpp:216: trailing whitespace.
++    const auto key = expand(row.value("key").toString()).trimmed();
+src/ui/http_request_resolver.cpp:217: trailing whitespace.
++    if (contains(key))
+src/ui/http_request_resolver.cpp:218: trailing whitespace.
++      return fail(QStringLiteral("重复请求头：") + key);
+src/ui/http_request_resolver.cpp:219: trailing whitespace.
++    const auto expandedValue = expand(row.value("value").toString());
+src/ui/http_request_resolver.cpp:220: trailing whitespace.
++    headers[key] = serializedHeader(row, expandedValue, error);
+src/ui/http_request_resolver.cpp:221: trailing whitespace.
++  }
+src/ui/http_request_resolver.cpp:222: trailing whitespace.
++  const auto fingerprintHeaders = httpFingerprint::headerTemplates(
+src/ui/http_request_resolver.cpp:223: trailing whitespace.
++      store.environment().value("browserFingerprint").toObject(),
+src/ui/http_request_resolver.cpp:224: trailing whitespace.
++      target.scheme() == "https");
+src/ui/http_request_resolver.cpp:225: trailing whitespace.
++  for (auto it = fingerprintHeaders.begin(); it != fingerprintHeaders.end();
+src/ui/http_request_resolver.cpp:226: trailing whitespace.
++       ++it)
+src/ui/http_request_resolver.cpp:227: trailing whitespace.
++    if (!contains(it.key()))
+src/ui/http_request_resolver.cpp:228: trailing whitespace.
++      headers[it.key()] = expand(it.value().toString());
+src/ui/http_request_resolver.cpp:229: trailing whitespace.
++  int auth = edit.value("authKind").toInt();
+src/ui/http_request_resolver.cpp:230: trailing whitespace.
++  QString token = edit.value("token").toString(),
+src/ui/http_request_resolver.cpp:231: trailing whitespace.
++          username = edit.value("username").toString(),
+src/ui/http_request_resolver.cpp:232: trailing whitespace.
++          password = edit.value("password").toString();
+src/ui/http_request_resolver.cpp:233: trailing whitespace.
++  if (auth == 3) {
+src/ui/http_request_resolver.cpp:234: trailing whitespace.
++    const auto inherited = store.project().value("auth").toObject();
+src/ui/http_request_resolver.cpp:235: trailing whitespace.
++    const auto kind = inherited.value("kind").toString("none");
+src/ui/http_request_resolver.cpp:236: trailing whitespace.
++    auth = kind == "bearer" ? 1 : kind == "basic" ? 2 : 0;
+src/ui/http_request_resolver.cpp:237: trailing whitespace.
++    token = inherited.value("token").toString();
+src/ui/http_request_resolver.cpp:238: trailing whitespace.
++    username = inherited.value("username").toString();
+src/ui/http_request_resolver.cpp:239: trailing whitespace.
++    password = inherited.value("password").toString();
+src/ui/http_request_resolver.cpp:240: trailing whitespace.
++  }
+src/ui/http_request_resolver.cpp:241: trailing whitespace.
++  QJsonObject samples;
+src/ui/http_request_resolver.cpp:242: trailing whitespace.
++  if (auth) {
+src/ui/http_request_resolver.cpp:243: trailing whitespace.
++    if (contains("Authorization"))
+src/ui/http_request_resolver.cpp:244: trailing whitespace.
++      return fail(
+src/ui/http_request_resolver.cpp:245: trailing whitespace.
++          QStringLiteral("认证页签与Authorization请求头重复，请保留一种。"));
+src/ui/http_request_resolver.cpp:246: trailing whitespace.
++    if (auth == 1) {
+src/ui/http_request_resolver.cpp:247: trailing whitespace.
++      token = expand(token);
+src/ui/http_request_resolver.cpp:248: trailing whitespace.
++      if (token.isEmpty() && error->isEmpty())
+src/ui/http_request_resolver.cpp:249: trailing whitespace.
++        return fail(QStringLiteral("请填写Bearer Token或配置项目Token变量。"));
+src/ui/http_request_resolver.cpp:250: trailing whitespace.
++      headers["Authorization"] = "Bearer " + token;
+src/ui/http_request_resolver.cpp:251: trailing whitespace.
++      samples["token"] = token;
+src/ui/http_request_resolver.cpp:252: trailing whitespace.
++    } else {
+src/ui/http_request_resolver.cpp:253: trailing whitespace.
++      username = expand(username);
+src/ui/http_request_resolver.cpp:254: trailing whitespace.
++      password = expand(password);
+src/ui/http_request_resolver.cpp:255: trailing whitespace.
++      if (username.contains(':'))
+src/ui/http_request_resolver.cpp:256: trailing whitespace.
++        return fail(QStringLiteral("Basic用户名不能含冒号。"));
+src/ui/http_request_resolver.cpp:257: trailing whitespace.
++      const auto credential =
+src/ui/http_request_resolver.cpp:258: trailing whitespace.
++          QString::fromLatin1((username + ':' + password).toUtf8().toBase64());
+src/ui/http_request_resolver.cpp:259: trailing whitespace.
++      headers["Authorization"] = "Basic " + credential;
+src/ui/http_request_resolver.cpp:260: trailing whitespace.
++      samples["password"] = password;
+src/ui/http_request_resolver.cpp:261: trailing whitespace.
++      samples["credential"] = credential;
+src/ui/http_request_resolver.cpp:262: trailing whitespace.
++    }
+src/ui/http_request_resolver.cpp:263: trailing whitespace.
++  }
+src/ui/http_request_resolver.cpp:264: trailing whitespace.
++  const int timeout = base.value("timeoutMs").toInt(10000);
+src/ui/http_request_resolver.cpp:265: trailing whitespace.
++  QJsonObject result{
+src/ui/http_request_resolver.cpp:266: trailing whitespace.
++      {"url", target.toString(QUrl::FullyEncoded)},
+src/ui/http_request_resolver.cpp:267: trailing whitespace.
++      {"method", base.value("method").toString("GET")},
+src/ui/http_request_resolver.cpp:268: trailing whitespace.
++      {"timeoutMs", timeout},
+src/ui/http_request_resolver.cpp:269: trailing whitespace.
++      {"connectTimeoutMs", std::min(5000, timeout)},
+src/ui/http_request_resolver.cpp:270: trailing whitespace.
++      {"maxResponseBytes", base.value("maxResponseBytes").toInt(1024 * 1024)},
+src/ui/http_request_resolver.cpp:271: trailing whitespace.
++      {"caFile", base.value("caFile").toString()}};
+src/ui/http_request_resolver.cpp:272: trailing whitespace.
++  const int kind =
+src/ui/http_request_resolver.cpp:273: trailing whitespace.
++      edit.value("bodyKind")
+src/ui/http_request_resolver.cpp:274: trailing whitespace.
++          .toInt(base.value("body").isObject() || base.value("body").isArray()
+src/ui/http_request_resolver.cpp:275: trailing whitespace.
++                     ? 2
+src/ui/http_request_resolver.cpp:276: trailing whitespace.
++                 : base.contains("body") ? 1
+src/ui/http_request_resolver.cpp:277: trailing whitespace.
++                                         : 0);
+src/ui/http_request_resolver.cpp:278: trailing whitespace.
++  const auto sourceBody = edit.contains("body")
+src/ui/http_request_resolver.cpp:279: trailing whitespace.
++                              ? edit.value("body").toString()
+src/ui/http_request_resolver.cpp:280: trailing whitespace.
++                              : workflowUi::jsonText(base.value("body"));
+src/ui/http_request_resolver.cpp:281: trailing whitespace.
++  const auto bodyDefinition =
+src/ui/http_request_resolver.cpp:282: trailing whitespace.
++      request.value("documentation").toObject().value("requestBody").toObject();
+src/ui/http_request_resolver.cpp:283: trailing whitespace.
++  if (bodyDefinition.value("required").toBool() &&
+src/ui/http_request_resolver.cpp:284: trailing whitespace.
++      (kind == 0 ||
+src/ui/http_request_resolver.cpp:285: trailing whitespace.
++       ((kind == 1 || kind == 2) && sourceBody.trimmed().isEmpty())))
+src/ui/http_request_resolver.cpp:286: trailing whitespace.
++    return fail(QStringLiteral("接口定义要求填写请求体。"));
+src/ui/http_request_resolver.cpp:287: trailing whitespace.
++  if (kind == 1)
+src/ui/http_request_resolver.cpp:288: trailing whitespace.
++    result["body"] = expand(sourceBody);
+src/ui/http_request_resolver.cpp:289: trailing whitespace.
++  else if (kind == 2) {
+src/ui/http_request_resolver.cpp:290: trailing whitespace.
++    const auto body = expand(sourceBody, true);
+src/ui/http_request_resolver.cpp:291: trailing whitespace.
++    if (!error->isEmpty())
+src/ui/http_request_resolver.cpp:292: trailing whitespace.
++      return {};
+src/ui/http_request_resolver.cpp:293: trailing whitespace.
++    QJsonParseError parse;
+src/ui/http_request_resolver.cpp:294: trailing whitespace.
++    const auto document = QJsonDocument::fromJson(body.toUtf8(), &parse);
+src/ui/http_request_resolver.cpp:295: trailing whitespace.
++    if (parse.error != QJsonParseError::NoError ||
+src/ui/http_request_resolver.cpp:296: trailing whitespace.
++        (!document.isObject() && !document.isArray()))
+src/ui/http_request_resolver.cpp:297: trailing whitespace.
++      return fail(QStringLiteral("JSON Body须为有效对象或数组。"));
+src/ui/http_request_resolver.cpp:298: trailing whitespace.
++    const auto content = bodyDefinition.value("content").toObject();
+src/ui/http_request_resolver.cpp:299: trailing whitespace.
++    QString selectedMedia;
+src/ui/http_request_resolver.cpp:300: trailing whitespace.
++    for (auto header = headers.begin(); header != headers.end(); ++header)
+src/ui/http_request_resolver.cpp:301: trailing whitespace.
++      if (header.key().compare("Content-Type", Qt::CaseInsensitive) == 0)
+src/ui/http_request_resolver.cpp:302: trailing whitespace.
++        selectedMedia =
+src/ui/http_request_resolver.cpp:303: trailing whitespace.
++            header.value().toString().section(';', 0, 0).trimmed().toLower();
+src/ui/http_request_resolver.cpp:304: trailing whitespace.
++    for (auto it = content.begin(); it != content.end(); ++it) {
+src/ui/http_request_resolver.cpp:305: trailing whitespace.
++      if (it.key() != "application/json" && !it.key().endsWith("+json"))
+src/ui/http_request_resolver.cpp:306: trailing whitespace.
++        continue;
+src/ui/http_request_resolver.cpp:307: trailing whitespace.
++      if (!selectedMedia.isEmpty() &&
+src/ui/http_request_resolver.cpp:308: trailing whitespace.
++          it.key().compare(selectedMedia, Qt::CaseInsensitive) != 0)
+src/ui/http_request_resolver.cpp:309: trailing whitespace.
++        continue;
+src/ui/http_request_resolver.cpp:310: trailing whitespace.
++      const auto schemaWhy = openapi::validateSchemaInstance(
+src/ui/http_request_resolver.cpp:311: trailing whitespace.
++          document.isObject() ? QJsonValue(document.object())
+src/ui/http_request_resolver.cpp:312: trailing whitespace.
++                              : QJsonValue(document.array()),
+src/ui/http_request_resolver.cpp:313: trailing whitespace.
++          it.value().toObject().value("schema"));
+src/ui/http_request_resolver.cpp:314: trailing whitespace.
++      if (!schemaWhy.isEmpty())
+src/ui/http_request_resolver.cpp:315: trailing whitespace.
++        return fail(schemaWhy);
+src/ui/http_request_resolver.cpp:316: trailing whitespace.
++      break;
+src/ui/http_request_resolver.cpp:317: trailing whitespace.
++    }
+src/ui/http_request_resolver.cpp:318: trailing whitespace.
++    result["body"] = body;
+src/ui/http_request_resolver.cpp:319: trailing whitespace.
++    if (!contains("Content-Type"))
+src/ui/http_request_resolver.cpp:320: trailing whitespace.
++      headers["Content-Type"] = "application/json; charset=utf-8";
+src/ui/http_request_resolver.cpp:321: trailing whitespace.
++  } else if (kind == 3) {
+src/ui/http_request_resolver.cpp:322: trailing whitespace.
++    QString contentTypeKey = QStringLiteral("Content-Type");
+src/ui/http_request_resolver.cpp:323: trailing whitespace.
++    for (auto it = headers.begin(); it != headers.end(); ++it)
+src/ui/http_request_resolver.cpp:324: trailing whitespace.
++      if (it.key().compare("Content-Type", Qt::CaseInsensitive) == 0) {
+src/ui/http_request_resolver.cpp:325: trailing whitespace.
++        contentTypeKey = it.key();
+src/ui/http_request_resolver.cpp:326: trailing whitespace.
++        break;
+src/ui/http_request_resolver.cpp:327: trailing whitespace.
++      }
+src/ui/http_request_resolver.cpp:328: trailing whitespace.
++    const auto contentType = headers.value(contentTypeKey).toString();
+src/ui/http_request_resolver.cpp:329: trailing whitespace.
++    if (contentType.startsWith("multipart/form-data", Qt::CaseInsensitive)) {
+src/ui/http_request_resolver.cpp:330: trailing whitespace.
++      const auto boundary =
+src/ui/http_request_resolver.cpp:331: trailing whitespace.
++          QByteArray("----PortBridge-") +
+src/ui/http_request_resolver.cpp:332: trailing whitespace.
++          QUuid::createUuid().toByteArray(QUuid::WithoutBraces);
+src/ui/http_request_resolver.cpp:333: trailing whitespace.
++      QByteArray multipart;
+src/ui/http_request_resolver.cpp:334: trailing whitespace.
++      for (const auto &value : edit.value("formBody").toArray()) {
+src/ui/http_request_resolver.cpp:335: trailing whitespace.
++        const auto row = value.toObject();
+src/ui/http_request_resolver.cpp:336: trailing whitespace.
++        if (row.value("required").toBool() &&
+src/ui/http_request_resolver.cpp:337: trailing whitespace.
++            (!row.value("enabled").toBool() ||
+src/ui/http_request_resolver.cpp:338: trailing whitespace.
++             row.value("value").toString().trimmed().isEmpty()))
+src/ui/http_request_resolver.cpp:339: trailing whitespace.
++          return fail(QStringLiteral("缺少必填 multipart 字段：%1。")
+src/ui/http_request_resolver.cpp:340: trailing whitespace.
++                          .arg(row.value("key").toString()));
+src/ui/http_request_resolver.cpp:341: trailing whitespace.
++        if (!row.value("enabled").toBool() ||
+src/ui/http_request_resolver.cpp:342: trailing whitespace.
++            row.value("key").toString().isEmpty())
+src/ui/http_request_resolver.cpp:343: trailing whitespace.
++          continue;
+src/ui/http_request_resolver.cpp:344: trailing whitespace.
++        const auto key = expand(row.value("key").toString());
+src/ui/http_request_resolver.cpp:345: trailing whitespace.
++        const auto input = expand(row.value("value").toString());
+src/ui/http_request_resolver.cpp:346: trailing whitespace.
++        if (key.contains(QRegularExpression("[\\r\\n\\x00\"]")))
+src/ui/http_request_resolver.cpp:347: trailing whitespace.
++          return fail(QStringLiteral("multipart 字段名禁止引号或控制字符。"));
+src/ui/http_request_resolver.cpp:348: trailing whitespace.
++        if (input.isEmpty() && row.value("required").toBool())
+src/ui/http_request_resolver.cpp:349: trailing whitespace.
++          return fail(QStringLiteral("缺少必填 multipart 字段：%1。").arg(key));
+src/ui/http_request_resolver.cpp:350: trailing whitespace.
++        const bool file = row.value("kind").toString() == "file";
+src/ui/http_request_resolver.cpp:351: trailing whitespace.
++        if (file) {
+src/ui/http_request_resolver.cpp:352: trailing whitespace.
++          QFile f(input);
+src/ui/http_request_resolver.cpp:353: trailing whitespace.
++          if (!f.open(QIODevice::ReadOnly))
+src/ui/http_request_resolver.cpp:354: trailing whitespace.
++            return fail(QStringLiteral("无法读取上传文件：%1").arg(input));
+src/ui/http_request_resolver.cpp:355: trailing whitespace.
++          if (f.size() > 8 * 1024 * 1024)
+src/ui/http_request_resolver.cpp:356: trailing whitespace.
++            return fail(QStringLiteral("上传文件超过8MiB：%1").arg(input));
+src/ui/http_request_resolver.cpp:357: trailing whitespace.
++          const auto filename = QFileInfo(input).fileName();
+src/ui/http_request_resolver.cpp:358: trailing whitespace.
++          if (!QFileInfo(input).isFile() ||
+src/ui/http_request_resolver.cpp:359: trailing whitespace.
++              filename.contains(QRegularExpression("[\\r\\n\\x00\"]")))
+src/ui/http_request_resolver.cpp:360: trailing whitespace.
++            return fail(QStringLiteral("上传文件名称无效。"));
+src/ui/http_request_resolver.cpp:361: trailing whitespace.
++          if (multipart.size() >= 8 * 1024 * 1024)
+src/ui/http_request_resolver.cpp:362: trailing whitespace.
++            return fail(QStringLiteral("multipart 请求超过8MiB。"));
+src/ui/http_request_resolver.cpp:363: trailing whitespace.
++          const auto bytes = f.read(8 * 1024 * 1024 - multipart.size() + 1);
+src/ui/http_request_resolver.cpp:364: trailing whitespace.
++          if (!f.atEnd())
+src/ui/http_request_resolver.cpp:365: trailing whitespace.
++            return fail(QStringLiteral("multipart 请求超过8MiB。"));
+src/ui/http_request_resolver.cpp:366: trailing whitespace.
++          const auto mime =
+src/ui/http_request_resolver.cpp:367: trailing whitespace.
++              row.value("contentType").toString().isEmpty()
+src/ui/http_request_resolver.cpp:368: trailing whitespace.
++                  ? QMimeDatabase()
+src/ui/http_request_resolver.cpp:369: trailing whitespace.
++                        .mimeTypeForFile(input, QMimeDatabase::MatchExtension)
+src/ui/http_request_resolver.cpp:370: trailing whitespace.
++                        .name()
+src/ui/http_request_resolver.cpp:371: trailing whitespace.
++                  : row.value("contentType").toString();
+src/ui/http_request_resolver.cpp:372: trailing whitespace.
++          if (mime.size() > 256 ||
+src/ui/http_request_resolver.cpp:373: trailing whitespace.
++              !QRegularExpression(
+src/ui/http_request_resolver.cpp:374: trailing whitespace.
++                   "^[A-Za-z0-9!#$&^_.+-]+/[A-Za-z0-9!#$&^_.+-]+$")
+src/ui/http_request_resolver.cpp:375: trailing whitespace.
++                   .match(mime)
+src/ui/http_request_resolver.cpp:376: trailing whitespace.
++                   .hasMatch())
+src/ui/http_request_resolver.cpp:377: trailing whitespace.
++            return fail(QStringLiteral("上传媒体类型无效。"));
+src/ui/http_request_resolver.cpp:378: trailing whitespace.
++          multipart += "--" + boundary +
+src/ui/http_request_resolver.cpp:379: trailing whitespace.
++                       "\r\nContent-Disposition: form-data; name=\"" +
+src/ui/http_request_resolver.cpp:380: trailing whitespace.
++                       key.toUtf8() + "\"; filename=\"" + filename.toUtf8() +
+src/ui/http_request_resolver.cpp:381: trailing whitespace.
++                       "\"\r\nContent-Type: " + mime.toLatin1() + "\r\n\r\n";
+src/ui/http_request_resolver.cpp:382: trailing whitespace.
++          multipart += bytes;
+src/ui/http_request_resolver.cpp:383: trailing whitespace.
++        } else {
+src/ui/http_request_resolver.cpp:384: trailing whitespace.
++          multipart += "--" + boundary +
+src/ui/http_request_resolver.cpp:385: trailing whitespace.
++                       "\r\nContent-Disposition: form-data; name=\"" +
+src/ui/http_request_resolver.cpp:386: trailing whitespace.
++                       key.toUtf8() + "\"\r\n\r\n" + input.toUtf8();
+src/ui/http_request_resolver.cpp:387: trailing whitespace.
++        }
+src/ui/http_request_resolver.cpp:388: trailing whitespace.
++        multipart += "\r\n";
+src/ui/http_request_resolver.cpp:389: trailing whitespace.
++      }
+src/ui/http_request_resolver.cpp:390: trailing whitespace.
++      multipart += "--" + boundary + "--\r\n";
+src/ui/http_request_resolver.cpp:391: trailing whitespace.
++      if (multipart.size() > 8 * 1024 * 1024)
+src/ui/http_request_resolver.cpp:392: trailing whitespace.
++        return fail(QStringLiteral("multipart 请求体超过8MiB。"));
+src/ui/http_request_resolver.cpp:393: trailing whitespace.
++      result["bodyBase64"] = QString::fromLatin1(multipart.toBase64());
+src/ui/http_request_resolver.cpp:394: trailing whitespace.
++      headers[contentTypeKey] =
+src/ui/http_request_resolver.cpp:395: trailing whitespace.
++          QStringLiteral("multipart/form-data; boundary=") +
+src/ui/http_request_resolver.cpp:396: trailing whitespace.
++          QString::fromLatin1(boundary);
+src/ui/http_request_resolver.cpp:397: trailing whitespace.
++    } else {
+src/ui/http_request_resolver.cpp:398: trailing whitespace.
++      QByteArray form;
+src/ui/http_request_resolver.cpp:399: trailing whitespace.
++      auto escape = [](const QString &text) {
+src/ui/http_request_resolver.cpp:400: trailing whitespace.
++        auto b = QUrl::toPercentEncoding(text);
+src/ui/http_request_resolver.cpp:401: trailing whitespace.
++        b.replace("%20", "+");
+src/ui/http_request_resolver.cpp:402: trailing whitespace.
++        return b;
+src/ui/http_request_resolver.cpp:403: trailing whitespace.
++      };
+src/ui/http_request_resolver.cpp:404: trailing whitespace.
++      for (const auto &value : edit.value("formBody").toArray()) {
+src/ui/http_request_resolver.cpp:405: trailing whitespace.
++        const auto row = value.toObject();
+src/ui/http_request_resolver.cpp:406: trailing whitespace.
++        if (row.value("required").toBool() &&
+src/ui/http_request_resolver.cpp:407: trailing whitespace.
++            (!row.value("enabled").toBool() ||
+src/ui/http_request_resolver.cpp:408: trailing whitespace.
++             row.value("value").toString().trimmed().isEmpty()))
+src/ui/http_request_resolver.cpp:409: trailing whitespace.
++          return fail(QStringLiteral("缺少必填表单参数：%1。")
+src/ui/http_request_resolver.cpp:410: trailing whitespace.
++                          .arg(row.value("key").toString()));
+src/ui/http_request_resolver.cpp:411: trailing whitespace.
++        if (!row.value("enabled").toBool() ||
+src/ui/http_request_resolver.cpp:412: trailing whitespace.
++            row.value("key").toString().isEmpty())
+src/ui/http_request_resolver.cpp:413: trailing whitespace.
++          continue;
+src/ui/http_request_resolver.cpp:414: trailing whitespace.
++        const auto key = expand(row.value("key").toString()),
+src/ui/http_request_resolver.cpp:415: trailing whitespace.
++                   v = expand(row.value("value").toString());
+src/ui/http_request_resolver.cpp:416: trailing whitespace.
++        if (!form.isEmpty())
+src/ui/http_request_resolver.cpp:417: trailing whitespace.
++          form += '&';
+src/ui/http_request_resolver.cpp:418: trailing whitespace.
++        form += escape(key) + '=' + escape(v);
+src/ui/http_request_resolver.cpp:419: trailing whitespace.
++        if (workflowUi::sensitive(key))
+src/ui/http_request_resolver.cpp:420: trailing whitespace.
++          samples[key] = v;
+src/ui/http_request_resolver.cpp:421: trailing whitespace.
++      }
+src/ui/http_request_resolver.cpp:422: trailing whitespace.
++      result["body"] = QString::fromLatin1(form);
+src/ui/http_request_resolver.cpp:423: trailing whitespace.
++      if (!contains("Content-Type"))
+src/ui/http_request_resolver.cpp:424: trailing whitespace.
++        headers["Content-Type"] =
+src/ui/http_request_resolver.cpp:425: trailing whitespace.
++            "application/x-www-form-urlencoded; charset=utf-8";
+src/ui/http_request_resolver.cpp:426: trailing whitespace.
++    }
+src/ui/http_request_resolver.cpp:427: trailing whitespace.
++  }
+src/ui/http_request_resolver.cpp:428: trailing whitespace.
++  result["headers"] = headers;
+src/ui/http_request_resolver.cpp:429: trailing whitespace.
++  for (const auto &item : QUrlQuery(target).queryItems(QUrl::FullyDecoded))
+src/ui/http_request_resolver.cpp:430: trailing whitespace.
++    if (workflowUi::sensitive(item.first))
+src/ui/http_request_resolver.cpp:431: trailing whitespace.
++      samples[item.first] = item.second;
+src/ui/http_request_resolver.cpp:432: trailing whitespace.
++  const auto runtime = store.runtimeVariables();
+src/ui/http_request_resolver.cpp:433: trailing whitespace.
++  for (auto it = runtime.begin(); it != runtime.end(); ++it)
+src/ui/http_request_resolver.cpp:434: trailing whitespace.
++    if (it.value().toObject().value("secret").toBool())
+src/ui/http_request_resolver.cpp:435: trailing whitespace.
++      samples[it.key()] = it.value().toObject().value("value");
+src/ui/http_request_resolver.cpp:436: trailing whitespace.
++  result["credentialSamples"] = samples;
+src/ui/http_request_resolver.cpp:437: trailing whitespace.
++  result["httpProjectContext"] =
+src/ui/http_request_resolver.cpp:438: trailing whitespace.
++      QJsonObject{{"projectId", store.projectId()},
+src/ui/http_request_resolver.cpp:439: trailing whitespace.
++                  {"environmentId", store.environmentId()},
+src/ui/http_request_resolver.cpp:440: trailing whitespace.
++                  {"revision", double(store.revision())}};
+src/ui/http_request_resolver.cpp:441: trailing whitespace.
++  if (!error->isEmpty())
+src/ui/http_request_resolver.cpp:442: trailing whitespace.
++    return {};
+src/ui/http_request_resolver.cpp:443: trailing whitespace.
++  const auto why =
+src/ui/http_request_resolver.cpp:444: trailing whitespace.
++      ProtocolDebugSession::validate(result, ProtocolDebugSession::Mode::Http);
+src/ui/http_request_resolver.cpp:445: trailing whitespace.
++  if (!why.isEmpty())
+src/ui/http_request_resolver.cpp:446: trailing whitespace.
++    return fail(why);
+src/ui/http_request_resolver.cpp:447: trailing whitespace.
++  const QRegularExpression masked(
+src/ui/http_request_resolver.cpp:448: trailing whitespace.
++      QStringLiteral("\\[[^\\]\\r\\n]{0,96}已遮蔽\\]"));
+src/ui/http_request_resolver.cpp:449: trailing whitespace.
++  if (QString::fromUtf8(QJsonDocument(result).toJson(QJsonDocument::Compact))
+src/ui/http_request_resolver.cpp:450: trailing whitespace.
++          .contains(masked) ||
+src/ui/http_request_resolver.cpp:451: trailing whitespace.
++      QUrl::fromPercentEncoding(result.value("url").toString().toUtf8())
+src/ui/http_request_resolver.cpp:452: trailing whitespace.
++          .contains(masked))
+src/ui/http_request_resolver.cpp:453: trailing whitespace.
++    return fail(QStringLiteral("方案中的凭据已被遮蔽，请补填有效值后再发送。"));
+src/ui/http_request_resolver.cpp:454: trailing whitespace.
++  return result;
+src/ui/http_request_resolver.cpp:455: trailing whitespace.
++}
+src/ui/http_request_resolver.cpp:456: trailing whitespace.
++} // namespace portbridge

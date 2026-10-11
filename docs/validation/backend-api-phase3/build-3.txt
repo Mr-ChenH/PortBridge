@@ -1,0 +1,14 @@
+[0/2] Re-checking globbed directories...
+[1/16] Automatic MOC for target portbridge_ui
+[2/15] Building CXX object CMakeFiles/portbridge_ui.dir/src/ui/http_request_resolver.cpp.obj
+[3/15] Linking CXX static library libportbridge_ui.a
+[4/15] Automatic MOC for target test_backend_api
+[5/14] Linking CXX executable PortBridge.exe
+[6/14] Linking CXX executable test_ui.exe
+[7/14] Linking CXX executable test_workflow_ui.exe
+[8/14] Linking CXX executable test_workflow_integration.exe
+[9/14] Linking CXX executable test_workflow_e2e.exe
+[10/14] Linking CXX executable test_protocol_debug.exe
+[11/14] Linking CXX executable test_http_projects.exe
+[12/14] Building CXX object CMakeFiles/test_backend_api.dir/tests/test_backend_api.cpp.obj
+[13/14] Linking CXX executable test_backend_api.exe

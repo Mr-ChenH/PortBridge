@@ -1,0 +1,25 @@
+[0/2] Re-checking globbed directories...
+[1/34] Automatic MOC for target portbridge_ui
+[2/33] Building CXX object CMakeFiles/portbridge_ui.dir/src/ui/workflow_graph_model.cpp.obj
+[3/33] Building CXX object CMakeFiles/portbridge_ui.dir/src/ui/protocol_debug_page.cpp.obj
+[4/33] Building CXX object CMakeFiles/portbridge_ui.dir/src/ui/workflow_page.cpp.obj
+[5/33] Linking CXX static library libportbridge_ui.a
+[6/33] Automatic MOC for target PortBridge
+[7/32] Automatic MOC for target test_ui
+[8/31] Automatic MOC for target test_workflow_ui
+[9/30] Automatic MOC for target test_workflow_integration
+[10/29] Automatic MOC for target test_workflow_e2e
+[11/28] Automatic MOC for target test_backend_api
+[12/27] Automatic MOC for target test_http_projects
+[13/26] Automatic MOC for target test_protocol_debug
+[14/25] Linking CXX executable PortBridge.exe
+[15/25] Linking CXX executable test_ui.exe
+[16/25] Building CXX object CMakeFiles/test_backend_api.dir/tests/test_backend_api.cpp.obj
+[17/25] Linking CXX executable test_workflow_ui.exe
+[18/25] Linking CXX executable test_workflow_integration.exe
+[19/25] Building CXX object CMakeFiles/test_protocol_debug.dir/tests/test_protocol_debug.cpp.obj
+[20/25] Linking CXX executable test_workflow_e2e.exe
+[21/25] Building CXX object CMakeFiles/test_http_projects.dir/tests/test_http_projects.cpp.obj
+[22/25] Linking CXX executable test_backend_api.exe
+[23/25] Linking CXX executable test_protocol_debug.exe
+[24/25] Linking CXX executable test_http_projects.exe

@@ -1,0 +1,12 @@
+{
+  "id": "f2cb0e98-75ff-4444-b2c9-6e239d39b52b",
+  "ok": true,
+  "result": {
+    "requestId": "10e48ce6-37f7-4187-ab0f-4f695dd09731",
+    "state": "absent",
+    "interpretation": "No receipt for request 10e48ce6-37f7-4187-ab0f-4f695dd09731 under this caller identity. It never reached this Orca runtime, failed before recording anything, or its receipt was pruned. Absent is not proof that nothing happened."
+  },
+  "_meta": {
+    "runtimeId": "275371c7-0724-40a7-8e1c-8d1af644b01c"
+  }
+}

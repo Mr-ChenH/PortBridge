@@ -1,0 +1,29 @@
+ninja: Entering directory `build/workflow-product'
+[0/2] Re-checking globbed directories...
+[1/37] Automatic MOC for target portbridge_ui
+[2/37] Building CXX object CMakeFiles/portbridge_ui.dir/portbridge_ui_autogen/mocs_compilation.cpp.obj
+[3/37] Building CXX object CMakeFiles/portbridge_ui.dir/src/ui/backend_api_merge_dialog.cpp.obj
+[4/37] Building CXX object CMakeFiles/portbridge_ui.dir/src/ui/backend_api_import_dialog.cpp.obj
+[5/37] Building CXX object CMakeFiles/portbridge_ui.dir/src/ui/http_assertions.cpp.obj
+[6/37] Building CXX object CMakeFiles/portbridge_ui.dir/src/ui/backend_api_sync_dialog.cpp.obj
+[7/37] Building CXX object CMakeFiles/portbridge_ui.dir/src/ui/http_project_panel.cpp.obj
+[8/37] Building CXX object CMakeFiles/portbridge_ui.dir/src/ui/http_configuration_dialog.cpp.obj
+[9/37] Building CXX object CMakeFiles/portbridge_ui.dir/src/ui/http_request_resolver.cpp.obj
+[10/37] Building CXX object CMakeFiles/portbridge_ui.dir/src/ui/http_sequence_runner.cpp.obj
+[11/37] Building CXX object CMakeFiles/portbridge_ui.dir/src/ui/http_project_store.cpp.obj
+[12/37] Building CXX object CMakeFiles/portbridge_ui.dir/src/ui/main_window.cpp.obj
+[13/37] Building CXX object CMakeFiles/portbridge_ui.dir/src/ui/protocol_debug_page.cpp.obj
+[14/37] Linking CXX static library libportbridge_ui.a
+[15/37] Automatic MOC for target test_http_projects
+[16/36] Automatic MOC for target test_protocol_debug
+[17/35] Automatic MOC for target test_backend_api
+[18/34] Automatic MOC for target test_backend_api_advanced
+[19/33] Building CXX object CMakeFiles/test_http_projects.dir/tests/test_http_projects.cpp.obj
+FAILED: CMakeFiles/test_http_projects.dir/tests/test_http_projects.cpp.obj 
+C:\Qt\Tools\mingw1310_64\bin\g++.exe -DMINGW_HAS_SECURE_API=1 -DNODE_EDITOR_STATIC -DQT_CORE_LIB -DQT_GUI_LIB -DQT_NETWORK_LIB -DQT_NO_DEBUG -DQT_OPENGL_LIB -DQT_SERIALPORT_LIB -DQT_TESTCASE_BUILDDIR=\"C:/Users/threeTeeth/workSpace/github/PortBridge/build/workflow-product\" -DQT_TESTCASE_SOURCEDIR=\"C:/Users/threeTeeth/workSpace/github/PortBridge\" -DQT_TESTLIB_LIB -DQT_WIDGETS_LIB -DUNICODE -DWIN32 -DWIN64 -D_ENABLE_EXTENDED_ALIGNED_STORAGE -D_UNICODE -D_WIN64 -IC:/Users/threeTeeth/workSpace/github/PortBridge/build/workflow-product/test_http_projects_autogen/include -IC:/Users/threeTeeth/workSpace/github/PortBridge/include -IC:/Users/threeTeeth/workSpace/github/PortBridge/src -IC:/Users/threeTeeth/workSpace/github/PortBridge/.deps/workflow-research/nodeeditor-7c6341a66a8e46b8988140b9e60d892b6a3560b3/include -isystem C:/Qt/6.8.3/mingw_64/include/QtCore -isystem C:/Qt/6.8.3/mingw_64/include -isystem C:/Qt/6.8.3/mingw_64/mkspecs/win32-g++ -isystem C:/Users/threeTeeth/workSpace/github/PortBridge/.deps/qtserialport-install/include/QtSerialPort -isystem C:/Users/threeTeeth/workSpace/github/PortBridge/.deps/qtserialport-install/include -isystem C:/Qt/6.8.3/mingw_64/include/QtWidgets -isystem C:/Qt/6.8.3/mingw_64/include/QtGui -isystem C:/Qt/6.8.3/mingw_64/include/QtOpenGL -isystem C:/Qt/6.8.3/mingw_64/include/QtNetwork -isystem C:/Qt/6.8.3/mingw_64/include/QtTest -O3 -DNDEBUG -std=c++17 -MD -MT CMakeFiles/test_http_projects.dir/tests/test_http_projects.cpp.obj -MF CMakeFiles\test_http_projects.dir\tests\test_http_projects.cpp.obj.d -o CMakeFiles/test_http_projects.dir/tests/test_http_projects.cpp.obj -c C:/Users/threeTeeth/workSpace/github/PortBridge/tests/test_http_projects.cpp
+C:/Users/threeTeeth/workSpace/github/PortBridge/tests/test_http_projects.cpp: In member function 'void HttpProjectsTest::configurationSensitiveVisibilitySavesDisplayOnly()':
+C:/Users/threeTeeth/workSpace/github/PortBridge/tests/test_http_projects.cpp:1783:15: error: inconsistent deduction for 'auto': 'const QJsonValue' and then 'const QJsonObject'
+ 1783 |         const auto auth = store->project().value("auth"), runtime = store->runtimeVariables();
+      |               ^~~~
+[20/33] Building CXX object CMakeFiles/test_protocol_debug.dir/tests/test_protocol_debug.cpp.obj
+ninja: build stopped: subcommand failed.

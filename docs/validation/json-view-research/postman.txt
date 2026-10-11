@@ -1,0 +1,299 @@
+--- Result 1 ---
+Title: API response structure in Postman | Postman Docs
+Link: https://learning.postman.com/docs/use/send-requests/response-data/responses/
+Snippet: You can also place your cursor in the response and press ⌘+F or Ctrl+F. To improve readability, you can filter your responses to show only relevant information. <strong>Use JSONPath to filter JSON responses</strong>.
+Content:
+The Postman response viewer helps you visualize and check the correctness of API responses. An API response consists of the response body, headers, cookies, and the HTTP status code. You can view details about the response, including test results, network information, response size, and response time. You can also save responses as examples or files.
+
+## Response body
+
+The Postman **Body** tab gives you several tools to help you understand the response, including a data type selector, preview, search, filter, and AI-powered visualization.
+
+### Data type selector
+
+When you send a request, Postman automatically displays the data type of your response. For example, JSON responses are automatically shown in the JSON mode. Syntax is highlighted depending on the data type. You can select from the following types:
+
+* JSON
+* XML
+* HTML
+* YAML
+* JavaScript
+* Markdown
+* Raw
+* Hex
+* Base64
+
+If your response contains a link, it’s highlighted. Clicking it loads a `GET` request.
+
+**Force JSON formatting**. You can choose to have Postman auto-select your response data type or force JSON formatting. To update your selection, go to ![Setting icon](https://assets.postman.com/postman-docs/aether-icons/v12/icon-descriptive-setting-stroke-small.svg#icon) **Settings** in the Postman header, select **App settings**. Under **General > Request > Response format detection**, select **JSON**.
+
+### Preview
+
+The ![Play AI icon](https://assets.postman.com/postman-docs/aether-icons/action-playAI-stroke.svg#icon) **Preview** tab provides a friendlier view into the data that’s being sent and helps you understand any errors that occur. It supports many file formats, including **audio**, **video**, **script**, **image**, **plain**, and **embed**. JSON and XML data types display as tables.
+
+### Search
+
+You can use search phrases to find content of interest in your response. Click ![Search icon](https://assets.postman.com/postman-docs/aether-icons/action-search-stroke.svg#icon) **Search** in the response pane. You can also place your cursor in the response and press **⌘+F** or **Ctrl+F**.
+
+![Response search](https://assets.postman.com/postman-docs/v12/response-pane-search-v12-10.png)
+
+### Filter
+
+To improve readability, you can filter your responses to show only relevant information. Use [JSONPath](https://datatracker.ietf.org/doc/html/rfc9535/) to filter JSON responses. Use [XPath](https://www.w3.org/TR/2010/REC-xpath20-20101214/) to filter XML and HTML responses.
+
+With **JSON**, **XML**, or **HTML** selected in the data type selector, click ![Filter icon](https://assets.postman.com/postman-docs/aether-icons/v12/icon-action-filter-stroke.svg#icon) **Filter** in the response pane. Then enter a JSONPath expression to filter JSON or an XPath expression to filter XML or HTML. For JSONPath expressions, Postman suggests autocomplete options based on keys in the response. The response automatically displays the results of your expression.
+
+If you enter an expression that doesn’t return results, Postman flags it with a yellow underline. If you enter an expression that isn’t valid, Postman will flag it with a red underline. Hover over the expression to view a tooltip about the issue.
+
+The expression persists in the response unless you close the request or clear the expression. A green dot on ![Filter icon](https://assets.postman.com/postman-docs/aether-icons/v12/icon-action-filter-stroke.svg#icon) indicates that the response is being filtered with an expression. Click ![Clear icon](https://assets.postman.com/postman-docs/aether-icons/v12/icon-action-clear-stroke.svg#icon) to clear the expression and display the full response.
+
+When you enter an XPath expression, you can use it with both the **XML** and **HTML** data types.
+
+### Visualization
+
+The ![Stroke icon](https://assets.postman.com/postman-docs/aether-icons/v12/icon-visualizeWithAI-stroke.svg#icon) **Visualize** tab renders the data in the API response according to visualization code that you add to the **Scripts > Post-response** tab. You can also use Agent Mode to generate visualizations for you. For details on how to add, use, and debug visualization code, see [Visualize request responses using Postman Visualizer](https://learning.postman.com/docs/use/send-requests/response-data/visualizer/).
+
+## Server-sent events
+
+Server-sent events (SSE) is a standard server-push technology for real-time communication between a client and a server over HTTP/S. SSE supports efficient and low-latency data transmission, making it a popular choice for applications that require real-time updates, such as chat apps and live sports updates.
+
+You can test, debug, and document your SSE-based APIs along with your other APIs in Postman.
+
+Consume server-sent events by creating a new HTTP request. Postman establishes the SSE connection and then streams and displays the events. You can drill into, search through, and clear the SSE messages in the response section. You can also save the response.
+
+To try SSE communicatio
+
+--- Result 2 ---
+Title: Send parameters and body data with API requests in Postman | Postman Docs
+Link: https://learning.postman.com/docs/use/send-requests/create-requests/parameters
+Snippet: You can use raw body data to send anything you can enter as text. <strong>In the Body tab of your request, select the raw option and use the dropdown list to indicate the format of your data (Text, JavaScript, JSON, HTML, or XML).</strong>
+Content:
+The Postman API client enables you to send data along with your HTTP requests. You can add query and path parameters to a request and specify their values. You can also add body data to a request in various formats, including form data, URL-encoded, raw, and binary.
+
+## Send request parameters
+
+You can specify path and query parameters for a request using the URL box or the **Params** tab.
+
+* Query parameters are appended to the end of the request URL, following `?` and listed in key-value pairs, separated by `&` as follows: `?id=1&type=new`
+* Path parameters form part of the request URL, and are referenced using placeholders preceded by `:` as in the following example: `/customer/:id`
+
+To specify a query parameter, add it directly to the URL or select the **Params** tab and enter the name and value. When you enter your query parameters in either the URL or the **Params** tab, these values will update everywhere they’re used in Postman.
+
+Parameters aren’t automatically URL-encoded. Right-click selected text, and choose **EncodeURIComponent** to manually encode a parameter value.
+
+To specify a path parameter, enter the parameter name into the URL box, after a colon, for example `:id`. To add or edit a path parameter, click the **Params** tab or hover over the path in the URL.
+
+You can add descriptions to your parameters and they’ll appear for anyone sharing the request (for example in your workspace) or viewing your API documentation.
+
+When you’re done entering parameters, click **Send** to send the request. Learn more about [creating and sending requests in Postman](https://learning.postman.com/docs/use/send-requests/create-requests/request-basics/).
+
+![Path parameter](https://assets.postman.com/postman-docs/v12/path-param-hover-3-13-26-v12.png)
+
+You can use the **Bulk Edit** option if you prefer to enter your parameters in plain text instead of using the request builder.
+
+## Send body data with requests
+
+You need to send body data with requests whenever you want to add or update structured data. For example, if you’re sending a request to add a new customer to a database, you might include the customer details in JSON. Typically you use body data with `PUT`, `POST`, and `PATCH` requests.
+
+The **Body** tab enables you to specify the data you need to send with a request. You can send different types of body data to suit your API.
+
+If you’re sending body data, make sure you have the correct [headers](https://learning.postman.com/docs/use/send-requests/create-requests/headers/) selected to indicate the content type your API may need to process the received data.
+
+* For `form-data` and `urlencoded` body types, Postman will automatically attach the correct `Content-Type` header.
+* If you use raw mode for your body data, Postman will set a header based on the type you select (such as text or json).
+* If you manually select a `Content-Type` header, that value will take precedence over what Postman sets.
+* Postman doesn’t set any header type for the binary body type.
+
+By default, Postman will select **none** for body data. Leave it selected if you don’t need to send a body with your request. Otherwise, choose the data type you need for your request body: [form data](https://learning.postman.com/docs/use/send-requests/create-requests/parameters#form-data), [URL-encoded](https://learning.postman.com/docs/use/send-requests/create-requests/parameters#url-encoded), [raw](https://learning.postman.com/docs/use/send-requests/create-requests/parameters#raw-data), [binary](https://learning.postman.com/docs/use/send-requests/create-requests/parameters#binary-data), or [GraphQL](https://learning.postman.com/docs/use/send-requests/create-requests/parameters#graphql).
+
+When you’re done entering body data, click **Send** to send the request. Learn more about [creating and sending requests in Postman](https://learning.postman.com/docs/use/send-requests/create-requests/request-basics/).
+
+### Form data
+
+Website forms often send data to APIs as `multipart/form-data`. You can replicate this in Postman using the `form-data` option in the **Body** tab of your request. Form data enables you to send key-value pairs and specify the content type.
+
+You can also attach a file using form data and send it with your request. Select **File** in the dropdown list next to a key name, then select the file you want to send. You can select a file from your local system, and Postman saves the file path in the request. The saved file path is relative to your local [working directory](https://learning.postman.com/docs/getting-started/installation/settings/working-directory/).
+
+You can also upload a file with test data to your Postman team. This is useful if you want to share the request with others on your team or use the request in a monitor or scheduled collection run. Learn more about [uploading files for shared requests and cloud runs](https://learning.postman.com/docs/use/send-requests/create-requests/test-data/).
+
+![Add form data](https://assets.po
+
+--- Result 3 ---
+Title: Send a request with the Postman API client | Postman Docs
+Link: https://learning.postman.com/docs/use/send-requests/create-requests/request-basics
+Snippet: You can view the response from the server in the response pane. There you can use several tools to help you understand the response, like search specific phrases or filter relevant information with JSONPath and XPath.
+Content:
+Postman supports sending requests across several protocols: HTTP, [GraphQL](https://learning.postman.com/docs/use/send-requests/protocols/graphql/graphql-overview/), [gRPC](https://learning.postman.com/docs/use/send-requests/protocols/grpc/grpc-client-overview/), [WebSocket](https://learning.postman.com/docs/use/send-requests/protocols/websocket/websocket-overview/), and [MQTT](https://learning.postman.com/docs/use/send-requests/protocols/mqtt-client/mqtt-client-overview/). Postman also supports AI-driven development with [AI requests in collections](https://learning.postman.com/docs/use/send-requests/protocols/ai-requests/overview/) and [AI Request blocks in Postman Flows](https://learning.postman.com/flows/build-flows/ai/ai-request-blocks/overview/). You can also use Postman as your Model Context Protocol (MCP) client and [send requests to MCP servers](https://learning.postman.com/docs/use/send-requests/protocols/mcp-requests/overview/).
+
+Start a new request by specifying the request type, then fill the details and test the request by clicking **Send**. After you save the request, you can share it with your team. You can also refer to [requests from publicly maintained workspaces](https://learning.postman.com/docs/use/send-requests/create-requests/request-basics#leverage-public-api-examples) for the APIs you’re testing and integrating with.
+
+This topic primarily covers creating and sharing HTTP requests. For more detail about sending requests using other protocols, follow the respective links above.
+
+## Create a new request
+
+Your requests can include multiple details determining the data Postman sends to the API you’re working with. Depending on the type of request, enter a URL and select a method (HTTP, GraphQL, gRPC, WebSocket, Socket.IO, or MQTT request), select a model (AI request), or enter a command (MCP request). Then you can specify other details in your request.
+
+To create an HTTP request, do the following:
+
+1. Create an HTTP request using one of the following methods:
+ 
+2. Enter the [request URL](https://learning.postman.com/docs/use/send-requests/create-requests/request-basics#specify-request-urls) and select the [request method](https://learning.postman.com/docs/use/send-requests/create-requests/request-basics#select-request-methods).
+ 
+3. Specify values such as authorization, parameters and body data, and headers.
+ 
+4. Click **Save** to save your request. You can give your request a name and description. Choose or create a [collection](https://learning.postman.com/docs/use/send-requests/create-requests/intro-to-collections/) to save it in, if you haven’t already. You can’t change the request protocol once it’s saved.
+ 
+
+You can turn on autosave to automatically save your changes to requests. Learn more about [autosave](https://learning.postman.com/docs/getting-started/installation/settings/general-settings#application).
+
+To test sending a request in Postman, set the URL to the [Postman Echo](https://learning.postman.com/docs/reference/developer-resources/echo-api/) `https://postman-echo.com/get` endpoint, select the GET method, then click **Send**.
+
+![New Request](https://assets.postman.com/postman-docs/v12/echo-request.png)
+
+### Specify request URLs
+
+Most requests you send in Postman require a URL that represents the API endpoint you’re working with. Each operation you can perform using an API is typically associated with an endpoint. Each endpoint in an API is available at a specific URL. This is what you enter into Postman to access the API.
+
+* If you’re building an API, the URL is typically the base location plus path. For example, in the `https://postman-echo.com/get` request, `https://postman-echo.com` is the base URL, and `/get` is the endpoint path.
+* If you’re using a public API, your API provider supplies the URLs you need, often located in their developer documentation.
+
+As you start typing in the URL box, Postman displays a dropdown list of requests you’ve used before in your current workspace. The dropdown list also includes requests used in collections in your current workspace. Choose a request from the list of suggestions to autofill your request with details, such as parameters and authorizations.
+
+If you’re using a public API from a [verified team](https://learning.postman.com/docs/postman-api-network/explore/consume/#choose-public-elements), suggestions display in the URL box after you enter the base URL, such as `https://api.getpostman.com`. You can click a suggested endpoint to autofill your request with a template of what you need to get started, such as parameters and authorization. Your request may autofill with an empty variable if the API publisher didn’t define a value for the variable. Learn how to [set a value for an empty variable](https://learning.postman.com/docs/use/send-requests/variables/define-variables/#set-values-for-variables-without-a-scope).
+
+Postman automatically adds `http://` to the start of your URL if you don’t specify a protocol.
+
+You can optiona
+
+--- Result 4 ---
+Title: Search commands | Postman Docs
+Link: https://learning.postman.com/docs/postman-cli/postman-cli-search
+Snippet: json — Detailed JSON response with search metadata. ... Filters results using an expression string. See Filter syntax for supported operators and field names. ... <strong>Filters results using a raw JSON object</strong>. Only a top-level $and array of condition objects is supported.
+Content:
+This topic covers search commands for the [Postman CLI](https://learning.postman.com/docs/postman-cli/postman-cli-overview/).
+
+You can use the `postman search` command to search for Postman elements, such as requests, collections, workspaces, flows, mocks, environments, and specifications. You can then reference them in your CI/CD pipelines, automation workflows, and scripts. The command can also be used by AI agents that use the Postman CLI.
+
+## `postman search`
+
+### Usage
+
+The type of Postman element to search for.
+
+An optional search term, such as a name or keyword. For example, `"auth"`.
+
+### Options
+
+Filters results by ownership:
+
+* `organization` or `org` — Search resources owned by your organization.
+* `external` — Search resources outside your organization.
+* `all` — Search both organization and external resources.
+
+Sets the maximum number of results per page. The maximum allowed value is `25`.
+
+Cursor value for paginating through results. Use the cursor returned in the previous response to fetch the next page. See [Pagination](https://learning.postman.com/docs/postman-cli/postman-cli-search#pagination).
+
+Controls the output format.
+
+* `default` — Card list including a basic overview and web link per result.
+* `json` — Detailed JSON response with search metadata.
+
+Filters results using an expression string. See [Filter syntax](https://learning.postman.com/docs/postman-cli/postman-cli-search#filter-syntax) for supported operators and field names.
+
+Filters results using a raw JSON object. Only a top-level `$and` array of condition objects is supported. `$or` and nested groups are not supported. Each condition maps one field to one operator object (`$eq`, `$ne`, `$in`, `$nin`).
+
+For example: `{"$and":[{"workspaceId":{"$eq":"ws-abc123"}}]}`
+
+If both `--filter` and `--filter-json` are provided, `--filter-json` takes precedence.
+
+### Filter syntax
+
+The `--filter` option accepts an expression string with the following rules:
+
+* Use `=` or `!=` for single values: `workspaceId=ws-1`.
+* Use `IN` or `NIN` for comma-separated values: `workspaceId IN ws-1,ws-2`.
+* Combine multiple conditions with `AND`. Operators are case-insensitive.
+* Quote values that contain spaces or commas: `<field>="value with spaces"`.
+
+### Shared filter fields
+
+The following filter fields are available for all element types.
+
+| Field | Operators | Notes |
+| --- | --- | --- |
+| `privateNetwork` | `=`, `!=` | Accepts `true` or `false`. |
+| `publisherIsVerified` | `=`, `!=` | Accepts `true` or `false`. |
+| `visibility` | `=`, `!=` | Refers to workspace type. Accepts `internal`, `public`, or `partner`. |
+| `workspaceId` | `=`, `!=`, `IN`, `NIN` | Workspace ID. |
+| `createdBy` | `=`, `!=`, `IN`, `NIN` | User ID. |
+| `organizationId` | `=`, `!=`, `IN`, `NIN` | Organization ID. |
+| `teamId` | `=`, `!=`, `IN`, `NIN` | Team ID. |
+| `isGitConnected` | `=`, `!=` | Accepts `true` or `false`. |
+
+ID filters such as `createdBy`, `organizationId`, `teamId`, `workspaceId`, and `collectionId` expect IDs, not display names. Use `--output json` on a broader search to inspect available IDs.
+
+The `--limit` option accepts up to `25` results per page. To fetch the next page, pass the cursor value returned in the previous response to `--cursor`.
+
+## `postman search requests`
+
+Search for requests by name, keyword, or URL.
+
+### Usage
+
+### Filter fields
+
+In addition to the [shared filter fields](https://learning.postman.com/docs/postman-cli/postman-cli-search#shared-filter-fields), the following fields are specific to requests.
+
+| Field | Operators | Notes |
+| --- | --- | --- |
+| `collectionId` | `=`, `!=`, `IN`, `NIN` | Collection ID. |
+| `method` | `=`, `!=`, `IN`, `NIN` | HTTP method, such as `GET`, `POST`, `PUT`, `PATCH`, or `DELETE`. |
+| `requestId` | `=`, `!=`, `IN`, `NIN` | Request ID. |
+| `type` | `=`, `!=`, `IN`, `NIN` | Protocol type. Accepted values include `http-request`, `graphql-request`, `grpc-request`, `ws-raw-request`, `ws-socketio-request`, `mqtt-request`, `llm-request`. |
+
+### Examples
+
+## `postman search collections`
+
+Search for collections by name or keyword.
+
+### Usage
+
+### Filter fields
+
+In addition to the [shared filter fields](https://learning.postman.com/docs/postman-cli/postman-cli-search#shared-filter-fields), the following fields are specific to collections.
+
+| Field | Operators | Notes |
+| --- | --- | --- |
+| `collectionId` | `=`, `!=`, `IN`, `NIN` | Collection ID. |
+| `tags` | `=`, `!=`, `IN`, `NIN` | Collection tags. |
+
+### Examples
+
+## `postman search workspaces`
+
+Search for workspaces by name or keyword.
+
+### Usage
+
+### Filter fields
+
+In addition to the [shared filter fields](https://learning.postman.com/docs/postman-cli/postman-cli-search#shared-filter-fields), the following fields are specific to workspaces.
+
+| Field | Operators | Notes |
+| --- | --- | --- |
+| `tags` | `=`, `!=`, `IN`, `NIN` | Workspace tags. |
+
+### Examples
+
+## `postman search flows`
+
+Search for flows by name or keyword.
+
+### Usage
+
+### Filter fields
+
+In additi
+

@@ -1,0 +1,17 @@
+********* Start testing of BackendApiTest *********
+Config: Using QtTest library 6.8.3, Qt 6.8.3 (x86_64-little_endian-llp64 shared (dynamic) release build; by GCC 13.1.0), windows 11
+PASS   : BackendApiTest::initTestCase()
+PASS   : BackendApiTest::workbenchMergePoliciesCollapseAndRefreshCurrentRow()
+PASS   : BackendApiTest::workbenchDocumentationHierarchyIsReadOnlyAndLazy()
+QWARN  : BackendApiTest::nativeMergeFlowAndScreenshots() setGeometry: Unable to set geometry 1800x1250+8+31 (frame: 1816x1289+0+0) on QWidgetWindow/"mainWindowWindow" on "WinDisc". Resulting geometry: 1800x1061+8+31 (frame: 1816x1100+0+0) margins: 8, 31, 8, 8 minimum size: 1024x768 MINMAXINFO(maxSize=POINT(x=0, y=0), maxpos=POINT(x=0, y=0), maxtrack=POINT(x=0, y=0), mintrack=POINT(x=1296, y=999)))
+QINFO  : BackendApiTest::nativeMergeFlowAndScreenshots() Native merge capture: dark requested QSize(1440, 1000) actual QSize(1440, 1000) available QRect(0,0 1536x826) frame QRect(6,0 1440x1025) scale "1.25" devicePixelRatio 1.25
+QINFO  : BackendApiTest::nativeMergeFlowAndScreenshots() Native merge capture: dark requested QSize(1024, 768) actual QSize(1024, 768) available QRect(0,0 1536x826) frame QRect(6,0 1024x793) scale "1.25" devicePixelRatio 1.25
+QWARN  : BackendApiTest::nativeMergeFlowAndScreenshots() setGeometry: Unable to set geometry 1800x1250+8+31 (frame: 1816x1289+0+0) on QWidgetWindow/"mainWindowWindow" on "WinDisc". Resulting geometry: 1800x1061+8+31 (frame: 1816x1100+0+0) margins: 8, 31, 8, 8 minimum size: 1024x768 MINMAXINFO(maxSize=POINT(x=0, y=0), maxpos=POINT(x=0, y=0), maxtrack=POINT(x=0, y=0), mintrack=POINT(x=1296, y=999)))
+QWARN  : BackendApiTest::nativeMergeFlowAndScreenshots() setGeometry: Unable to set geometry 1800x1250+8+31 (frame: 1816x1289+0+0) on QWidgetWindow/"mainWindowWindow" on "WinDisc". Resulting geometry: 1800x1061+8+31 (frame: 1816x1100+0+0) margins: 8, 31, 8, 8 minimum size: 1024x768 MINMAXINFO(maxSize=POINT(x=0, y=0), maxpos=POINT(x=0, y=0), maxtrack=POINT(x=0, y=0), mintrack=POINT(x=1296, y=999)))
+QINFO  : BackendApiTest::nativeMergeFlowAndScreenshots() Native merge capture: light requested QSize(1440, 1000) actual QSize(1440, 1000) available QRect(0,0 1536x826) frame QRect(6,0 1440x1025) scale "1.25" devicePixelRatio 1.25
+QINFO  : BackendApiTest::nativeMergeFlowAndScreenshots() Native merge capture: light requested QSize(1024, 768) actual QSize(1024, 768) available QRect(0,0 1536x826) frame QRect(6,0 1024x793) scale "1.25" devicePixelRatio 1.25
+QWARN  : BackendApiTest::nativeMergeFlowAndScreenshots() setGeometry: Unable to set geometry 1800x1250+8+31 (frame: 1816x1289+0+0) on QWidgetWindow/"mainWindowWindow" on "WinDisc". Resulting geometry: 1800x1061+8+31 (frame: 1816x1100+0+0) margins: 8, 31, 8, 8 minimum size: 1024x768 MINMAXINFO(maxSize=POINT(x=0, y=0), maxpos=POINT(x=0, y=0), maxtrack=POINT(x=0, y=0), mintrack=POINT(x=1296, y=999)))
+PASS   : BackendApiTest::nativeMergeFlowAndScreenshots()
+PASS   : BackendApiTest::cleanupTestCase()
+Totals: 5 passed, 0 failed, 0 skipped, 0 blacklisted, 3067ms
+********* Finished testing of BackendApiTest *********

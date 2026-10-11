@@ -1,0 +1,2 @@
+TypeError: page.dblclick is not a function
+    at C:\Users\threeTeeth\workSpace\github\PortBridge\.pi\api-ui-workbench-check.cjs:32:14

@@ -1,0 +1,18 @@
+********* Start testing of BackendApiAdvancedTest *********
+Config: Using QtTest library 6.8.3, Qt 6.8.3 (x86_64-little_endian-llp64 shared (dynamic) release build; by GCC 13.1.0), windows 11
+PASS   : BackendApiAdvancedTest::initTestCase()
+QINFO  : BackendApiAdvancedTest::nativeAdvancedDialogs() backend API import stage checker-created elapsed ms 65
+QINFO  : BackendApiAdvancedTest::nativeAdvancedDialogs() backend API import stage requests-validated elapsed ms 68
+QINFO  : BackendApiAdvancedTest::nativeAdvancedDialogs() backend API import stage store-imported elapsed ms 73
+QINFO  : BackendApiAdvancedTest::nativeAdvancedDialogs() backend API import stage draft-loaded elapsed ms 77
+QINFO  : BackendApiAdvancedTest::nativeAdvancedDialogs() backend API import stage lists-refreshed elapsed ms 79
+PASS   : BackendApiAdvancedTest::nativeAdvancedDialogs()
+QINFO  : BackendApiAdvancedTest::syncWindowFetchNotifyAndMerge() backend API import stage checker-created elapsed ms 74
+QINFO  : BackendApiAdvancedTest::syncWindowFetchNotifyAndMerge() backend API import stage requests-validated elapsed ms 76
+QINFO  : BackendApiAdvancedTest::syncWindowFetchNotifyAndMerge() backend API import stage store-imported elapsed ms 82
+QINFO  : BackendApiAdvancedTest::syncWindowFetchNotifyAndMerge() backend API import stage draft-loaded elapsed ms 86
+QINFO  : BackendApiAdvancedTest::syncWindowFetchNotifyAndMerge() backend API import stage lists-refreshed elapsed ms 88
+PASS   : BackendApiAdvancedTest::syncWindowFetchNotifyAndMerge()
+PASS   : BackendApiAdvancedTest::cleanupTestCase()
+Totals: 4 passed, 0 failed, 0 skipped, 0 blacklisted, 2551ms
+********* Finished testing of BackendApiAdvancedTest *********

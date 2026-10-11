@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="zh-CN" data-theme="light">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>PortBridge · 接口工作台交互提案</title><link rel="stylesheet" href="styles.css"></head>
+<body>
+<div class="review"><span><b>交互提案</b> · 内置示例，所有读取和发送均为模拟</span><div><a href="../30-backend-api-ui-research.md">研究依据</a><button id="reset">重置演示</button><button id="theme">切换深色</button></div></div>
+<div class="app">
+<header class="appbar"><div class="brand"><span class="brandmark">PB</span><b>PortBridge</b><span class="divider">/</span><span>调试工作台</span></div><div class="protocols"><span>通信调试</span><b>HTTP</b><span>WebSocket</span></div><div class="appbar-right"><span class="offline"><i></i>本地项目</span><button id="settings" class="iconbutton" aria-label="项目设置" title="项目设置">⚙</button></div></header>
+<div class="workspace">
+<aside class="sidebar" id="sidebar">
+<div class="projectbar"><span class="project-icon">U</span><div><strong>用户服务</strong><small id="project-count">8 个接口 · 4 个分类</small></div><button id="project-menu-toggle" class="iconbutton" aria-label="项目菜单" aria-expanded="false">···</button></div>
+<div class="projectmenu" id="projectmenu" hidden><button data-open="import">导入接口定义…</button><button data-open="update">更新接口定义…</button><button data-open="settings">项目与环境设置…</button></div>
+<div class="sidebar-actions"><button id="import-open" class="outline">＋ 导入接口</button><button id="new-request" class="subtle" title="创建未保存的自由请求">＋ 新请求</button></div>
+<label class="searchbox"><span>⌕</span><input id="search" placeholder="搜索名称、路径、分类" aria-label="搜索接口"><kbd>Ctrl K</kbd></label>
+<div class="treeheading"><span>接口目录</span><button id="collapse-all" class="textbutton">全部折叠</button></div>
+<nav id="tree" class="tree" aria-label="接口分类与请求"></nav>
+<div class="sidefooter"><button id="source-open"><span class="source-dot"></span><span><b>接口定义来源</b><small id="source-caption">OpenAPI 3.2 · 手动更新</small></span><span>↗</span></button></div>
+</aside>
+<main class="main">
+<div class="contextbar"><button id="sidebar-toggle" class="iconbutton" aria-label="折叠接口目录" title="折叠接口目录">☰</button><div id="opened-tabs" class="opened-tabs"></div><div class="environment"><span class="envdot"></span><select id="environment" aria-label="当前环境"><option value="dev">开发环境</option><option value="test">测试环境</option></select><button id="environment-settings" class="iconbutton" aria-label="配置当前环境" title="配置环境">⚙</button></div></div>
+<div class="request-heading"><div><div id="breadcrumb" class="breadcrumb">用户服务 / 用户 / 查询用户</div><h1 id="request-title">查询用户</h1></div><div class="request-actions"><span id="saved-state" class="saved-state">已保存</span><button id="history-open" class="outline">历史 <span id="history-count">0</span></button><button id="save" class="outline">保存</button><button id="request-menu-toggle" class="iconbutton" aria-label="请求更多操作" aria-expanded="false">···</button><div id="requestmenu" class="requestmenu" hidden><button id="copy-path">复制接口路径</button><button id="move-folder">调整分类…</button><button id="inspect-snapshot">查看已发送配置</button></div></div></div>
+<div class="modebar" role="tablist" aria-label="接口查看模式"><button id="mode-docs" role="tab" aria-selected="true" class="active">接口文档</button><button id="mode-debug" role="tab" aria-selected="false">调试请求</button><span id="definition-note">导入定义 · 只读快照</span></div>
+<section id="docs" class="docs"></section>
+<section id="debug" class="debug" hidden>
+<div class="request-composer"><span id="debug-method" class="method get">GET</span><input id="url" aria-label="请求 URL" value="{{base_url}}/users/{id}"><button id="send" class="primary">模拟发送 <span>Ctrl ↵</span></button></div>
+<div class="resolved-line"><span class="subtle-label">当前目标</span><code id="resolved-url">http://localhost:8080/users/42</code><button id="auth-status" class="textbutton">继承项目认证 · Bearer</button></div>
+<div class="debug-tabs" role="tablist" aria-label="请求配置"><button data-tab="params" class="active" role="tab" aria-selected="true">参数 <small>2</small></button><button data-tab="body" role="tab" aria-selected="false">Body</button><button data-tab="headers" role="tab" aria-selected="false">请求头</button><button data-tab="auth" role="tab" aria-selected="false">认证</button><button data-tab="checks" role="tab" aria-selected="false">提取与断言</button><button data-tab="options" role="tab" aria-selected="false">设置</button></div>
+<div id="debug-fields" class="debug-fields"></div>
+<div id="inline-error" class="inline-error" role="alert" hidden></div>
+<section class="response"><div class="response-header"><strong>响应</strong><div id="response-summary" class="response-summary"><span>尚未发送</span></div><div class="response-tools"><label><input type="checkbox" id="sensitive"> 显示敏感值</label><button id="copy-response" class="textbutton" disabled>复制</button></div></div><div class="response-tabs" role="tablist" aria-label="响应内容"><button data-response="body" class="active" role="tab" aria-selected="true">Body</button><button data-response="headers" role="tab" aria-selected="false">Headers</button><button data-response="sent" role="tab" aria-selected="false">已发送配置</button></div><div id="response-content" class="response-content"><div class="response-empty"><span class="empty-symbol">↗</span><strong>准备好参数后发送请求</strong><p>实际响应会显示在这里。接口文档中的示例位于“接口文档”。</p></div></div></section>
+</section>
+<footer class="statusbar"><span id="status" role="status">单击接口查看文档 · 切换“调试请求”填写并发送</span><span>HTTP · 本地草稿</span></footer>
+</main>
+</div>
+</div>
+<dialog id="panel" class="panel"><header><div><small id="panel-eyebrow">项目</small><h2 id="panel-title">更新接口定义</h2></div><button id="panel-close" class="iconbutton" aria-label="关闭面板">×</button></header><div id="panel-body" class="panel-body"></div><footer id="panel-actions"></footer></dialog>
+<dialog id="unsaved" class="unsaved"><h2>当前请求有未保存修改</h2><p>保存后再切换，或放弃当前修改。取消将继续编辑。</p><div><button id="unsaved-cancel" class="outline">继续编辑</button><button id="unsaved-discard" class="outline">放弃并切换</button><button id="unsaved-save" class="primary">保存并切换</button></div></dialog>
+<div id="toast" class="toast" role="status" hidden></div>
+<script src="app.js"></script>
+</body></html>

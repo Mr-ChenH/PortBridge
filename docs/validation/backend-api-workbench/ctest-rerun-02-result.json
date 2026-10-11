@@ -1,0 +1,13 @@
+{
+  "state": "passed",
+  "label": "ctest-rerun-02",
+  "command": [
+    "ctest",
+    "--test-dir",
+    "build/workflow-product",
+    "--output-on-failure"
+  ],
+  "log": "docs\\validation\\backend-api-workbench\\ctest-rerun-02-driver.txt",
+  "exitCode": 0,
+  "seconds": 213.52
+}

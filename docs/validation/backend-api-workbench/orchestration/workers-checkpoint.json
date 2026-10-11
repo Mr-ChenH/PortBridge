@@ -1,0 +1,1733 @@
+{
+  "id": "c6faad14-edaa-4d61-ac5a-2a90665ff83e",
+  "ok": true,
+  "result": {
+    "workers": [
+      {
+        "dispatchId": "ctx_2bf77e189ac0",
+        "taskId": "task_2ad3c083a988",
+        "runId": "run_567504a3704a",
+        "workerState": "ready",
+        "dispatchStatus": "dispatched",
+        "agentTerminalHandle": "term_f45ebe31-f337-4dad-8c64-59377a646ee3",
+        "terminalState": "active",
+        "resource": {
+          "id": "wtr_c9eda1f5337b",
+          "ownershipState": "owned",
+          "releaseState": "not_requested",
+          "retainedReason": null,
+          "terminalHandle": "term_f45ebe31-f337-4dad-8c64-59377a646ee3",
+          "worktreeId": "68036b85-4e71-4964-8440-676b5b794876::C:\\Users\\threeTeeth\\workSpace\\github\\PortBridge",
+          "endpointId": "275371c7-0724-40a7-8e1c-8d1af644b01c",
+          "endpointIncarnation": "68036b85-4e71-4964-8440-676b5b794876::C:\\Users\\threeTeeth\\workSpace\\github\\PortBridge@@65b4714f:09bce3ac-3629-4a7d-94ff-15e49362a330",
+          "originDispatchId": "ctx_2bf77e189ac0",
+          "ownerDispatchId": "ctx_2bf77e189ac0",
+          "releaseRequestedAt": null,
+          "releaseCompletedAt": null,
+          "releaseError": null,
+          "recoveryAttemptCount": 0,
+          "lastRecoveryAt": null,
+          "archive": {
+            "source": null,
+            "status": null
+          }
+        },
+        "projection": {
+          "id": "ctx_2bf77e189ac0",
+          "dispatchId": "ctx_2bf77e189ac0",
+          "taskId": "task_2ad3c083a988",
+          "runId": "run_567504a3704a",
+          "role": "worker",
+          "parent": null,
+          "provider": {
+            "id": "pi",
+            "model": null
+          },
+          "host": {
+            "kind": "local",
+            "id": "local"
+          },
+          "workspace": {
+            "id": "68036b85-4e71-4964-8440-676b5b794876::C:\\Users\\threeTeeth\\workSpace\\github\\PortBridge",
+            "kind": "folder_or_worktree"
+          },
+          "stage": {
+            "worker": "ready",
+            "dispatch": "dispatched",
+            "detail": "input_accepted",
+            "activity": "working"
+          },
+          "outcome": "in_progress",
+          "liveness": {
+            "verdict": "live",
+            "observedAt": 1791666003577,
+            "source": "agent_status"
+          },
+          "evidence": {
+            "durable": true,
+            "liveStatus": "fresh",
+            "lastObservedAt": 1791666003577
+          },
+          "resource": {
+            "state": "owned"
+          },
+          "nextAction": {
+            "kind": "none",
+            "argv": []
+          },
+          "attention": {
+            "categories": [],
+            "requiresAction": false
+          }
+        }
+      },
+      {
+        "dispatchId": "ctx_f836d73eb07e",
+        "taskId": "task_fb0532ce1c1b",
+        "runId": "run_567504a3704a",
+        "workerState": "succeeded",
+        "dispatchStatus": "completed",
+        "agentTerminalHandle": "term_5b265739-b39e-453a-9337-7e330e46d9fa",
+        "terminalState": "released",
+        "resource": {
+          "id": "wtr_9c91815413a2",
+          "ownershipState": "released",
+          "releaseState": "released",
+          "retainedReason": null,
+          "terminalHandle": "term_5b265739-b39e-453a-9337-7e330e46d9fa",
+          "worktreeId": "68036b85-4e71-4964-8440-676b5b794876::C:\\Users\\threeTeeth\\workSpace\\github\\PortBridge",
+          "endpointId": "275371c7-0724-40a7-8e1c-8d1af644b01c",
+          "endpointIncarnation": "68036b85-4e71-4964-8440-676b5b794876::C:\\Users\\threeTeeth\\workSpace\\github\\PortBridge@@73b02bf8:111901c9-b506-49ba-882c-5adf01325ae7",
+          "originDispatchId": "ctx_f836d73eb07e",
+          "ownerDispatchId": "ctx_f836d73eb07e",
+          "releaseRequestedAt": "2026-10-10 20:52:49",
+          "releaseCompletedAt": "2026-10-10 20:52:50",
+          "releaseError": null,
+          "recoveryAttemptCount": 0,
+          "lastRecoveryAt": null,
+          "archive": {
+            "source": "terminal",
+            "status": "captured"
+          }
+        },
+        "projection": {
+          "id": "ctx_f836d73eb07e",
+          "dispatchId": "ctx_f836d73eb07e",
+          "taskId": "task_fb0532ce1c1b",
+          "runId": "run_567504a3704a",
+          "role": "worker",
+          "parent": null,
+          "provider": null,
+          "host": {
+            "kind": "local",
+            "id": "local"
+          },
+          "workspace": {
+            "id": "68036b85-4e71-4964-8440-676b5b794876::C:\\Users\\threeTeeth\\workSpace\\github\\PortBridge",
+            "kind": "folder_or_worktree"
+          },
+          "stage": {
+            "worker": "succeeded",
+            "dispatch": "completed",
+            "detail": "settled",
+            "activity": "unknown"
+          },
+          "outcome": "succeeded",
+          "liveness": {
+            "verdict": "exited",
+            "source": "resource_release"
+          },
+          "evidence": {
+            "durable": true,
+            "liveStatus": "unavailable",
+            "lastObservedAt": null
+          },
+          "resource": {
+            "state": "released"
+          },
+          "nextAction": {
+            "kind": "none",
+            "argv": []
+          },
+          "attention": {
+            "categories": [
+              "root_completion"
+            ],
+            "requiresAction": false
+          }
+        }
+      },
+      {
+        "dispatchId": "ctx_7e626615736c",
+        "taskId": "task_125e29783e0c",
+        "runId": "run_567504a3704a",
+        "workerState": "succeeded",
+        "dispatchStatus": "completed",
+        "agentTerminalHandle": "term_c1a007f1-56da-481d-b7ad-6110bacebf75",
+        "terminalState": "released",
+        "resource": {
+          "id": "wtr_94a699ce20aa",
+          "ownershipState": "released",
+          "releaseState": "released",
+          "retainedReason": null,
+          "terminalHandle": "term_c1a007f1-56da-481d-b7ad-6110bacebf75",
+          "worktreeId": "68036b85-4e71-4964-8440-676b5b794876::C:\\Users\\threeTeeth\\workSpace\\github\\PortBridge",
+          "endpointId": "275371c7-0724-40a7-8e1c-8d1af644b01c",
+          "endpointIncarnation": "68036b85-4e71-4964-8440-676b5b794876::C:\\Users\\threeTeeth\\workSpace\\github\\PortBridge@@63a79170:a6d3eddb-98a8-4e10-bfd0-917843af5141",
+          "originDispatchId": "ctx_7e626615736c",
+          "ownerDispatchId": "ctx_7e626615736c",
+          "releaseRequestedAt": "2026-10-10 20:50:48",
+          "releaseCompletedAt": "2026-10-10 20:50:48",
+          "releaseError": null,
+          "recoveryAttemptCount": 0,
+          "lastRecoveryAt": null,
+          "archive": {
+            "source": "terminal",
+            "status": "captured"
+          }
+        },
+        "projection": {
+          "id": "ctx_7e626615736c",
+          "dispatchId": "ctx_7e626615736c",
+          "taskId": "task_125e29783e0c",
+          "runId": "run_567504a3704a",
+          "role": "worker",
+          "parent": null,
+          "provider": null,
+          "host": {
+            "kind": "local",
+            "id": "local"
+          },
+          "workspace": {
+            "id": "68036b85-4e71-4964-8440-676b5b794876::C:\\Users\\threeTeeth\\workSpace\\github\\PortBridge",
+            "kind": "folder_or_worktree"
+          },
+          "stage": {
+            "worker": "succeeded",
+            "dispatch": "completed",
+            "detail": "settled",
+            "activity": "unknown"
+          },
+          "outcome": "succeeded",
+          "liveness": {
+            "verdict": "exited",
+            "source": "resource_release"
+          },
+          "evidence": {
+            "durable": true,
+            "liveStatus": "unavailable",
+            "lastObservedAt": null
+          },
+          "resource": {
+            "state": "released"
+          },
+          "nextAction": {
+            "kind": "none",
+            "argv": []
+          },
+          "attention": {
+            "categories": [
+              "root_completion"
+            ],
+            "requiresAction": false
+          }
+        }
+      },
+      {
+        "dispatchId": "ctx_03e1d4c3c996",
+        "taskId": "task_f42c8347a086",
+        "runId": "run_567504a3704a",
+        "workerState": "succeeded",
+        "dispatchStatus": "completed",
+        "agentTerminalHandle": "term_697cdd7b-9b40-4459-ac30-0d4bb67b6c0d",
+        "terminalState": "released",
+        "resource": {
+          "id": "wtr_41db824d8a36",
+          "ownershipState": "released",
+          "releaseState": "released",
+          "retainedReason": null,
+          "terminalHandle": "term_697cdd7b-9b40-4459-ac30-0d4bb67b6c0d",
+          "worktreeId": "68036b85-4e71-4964-8440-676b5b794876::C:\\Users\\threeTeeth\\workSpace\\github\\PortBridge",
+          "endpointId": "275371c7-0724-40a7-8e1c-8d1af644b01c",
+          "endpointIncarnation": "68036b85-4e71-4964-8440-676b5b794876::C:\\Users\\threeTeeth\\workSpace\\github\\PortBridge@@318a2df7:4a31e0e2-5d12-47eb-9293-dc0ccc08e150",
+          "originDispatchId": "ctx_03e1d4c3c996",
+          "ownerDispatchId": "ctx_03e1d4c3c996",
+          "releaseRequestedAt": "2026-10-10 20:22:11",
+          "releaseCompletedAt": "2026-10-10 20:22:12",
+          "releaseError": null,
+          "recoveryAttemptCount": 0,
+          "lastRecoveryAt": null,
+          "archive": {
+            "source": "terminal",
+            "status": "captured"
+          }
+        },
+        "projection": {
+          "id": "ctx_03e1d4c3c996",
+          "dispatchId": "ctx_03e1d4c3c996",
+          "taskId": "task_f42c8347a086",
+          "runId": "run_567504a3704a",
+          "role": "worker",
+          "parent": null,
+          "provider": null,
+          "host": {
+            "kind": "local",
+            "id": "local"
+          },
+          "workspace": {
+            "id": "68036b85-4e71-4964-8440-676b5b794876::C:\\Users\\threeTeeth\\workSpace\\github\\PortBridge",
+            "kind": "folder_or_worktree"
+          },
+          "stage": {
+            "worker": "succeeded",
+            "dispatch": "completed",
+            "detail": "settled",
+            "activity": "unknown"
+          },
+          "outcome": "succeeded",
+          "liveness": {
+            "verdict": "exited",
+            "source": "resource_release"
+          },
+          "evidence": {
+            "durable": true,
+            "liveStatus": "unavailable",
+            "lastObservedAt": null
+          },
+          "resource": {
+            "state": "released"
+          },
+          "nextAction": {
+            "kind": "none",
+            "argv": []
+          },
+          "attention": {
+            "categories": [
+              "root_completion"
+            ],
+            "requiresAction": false
+          }
+        }
+      },
+      {
+        "dispatchId": "ctx_aea2529cd594",
+        "taskId": "task_0f3ead2f05e7",
+        "runId": "run_567504a3704a",
+        "workerState": "succeeded",
+        "dispatchStatus": "completed",
+        "agentTerminalHandle": "term_5b9e6de3-442a-46c2-bfb0-45a3e12ea3f1",
+        "terminalState": "released",
+        "resource": {
+          "id": "wtr_3fb959a7235b",
+          "ownershipState": "released",
+          "releaseState": "released",
+          "retainedReason": null,
+          "terminalHandle": "term_5b9e6de3-442a-46c2-bfb0-45a3e12ea3f1",
+          "worktreeId": "68036b85-4e71-4964-8440-676b5b794876::C:\\Users\\threeTeeth\\workSpace\\github\\PortBridge",
+          "endpointId": "275371c7-0724-40a7-8e1c-8d1af644b01c",
+          "endpointIncarnation": "68036b85-4e71-4964-8440-676b5b794876::C:\\Users\\threeTeeth\\workSpace\\github\\PortBridge@@bb612beb:a445aaf6-a1bb-441d-b73e-58cef3e4acdf",
+          "originDispatchId": "ctx_aea2529cd594",
+          "ownerDispatchId": "ctx_aea2529cd594",
+          "releaseRequestedAt": "2026-10-10 19:49:58",
+          "releaseCompletedAt": "2026-10-10 19:49:58",
+          "releaseError": null,
+          "recoveryAttemptCount": 0,
+          "lastRecoveryAt": null,
+          "archive": {
+            "source": "terminal",
+            "status": "captured"
+          }
+        },
+        "projection": {
+          "id": "ctx_aea2529cd594",
+          "dispatchId": "ctx_aea2529cd594",
+          "taskId": "task_0f3ead2f05e7",
+          "runId": "run_567504a3704a",
+          "role": "worker",
+          "parent": null,
+          "provider": null,
+          "host": {
+            "kind": "local",
+            "id": "local"
+          },
+          "workspace": {
+            "id": "68036b85-4e71-4964-8440-676b5b794876::C:\\Users\\threeTeeth\\workSpace\\github\\PortBridge",
+            "kind": "folder_or_worktree"
+          },
+          "stage": {
+            "worker": "succeeded",
+            "dispatch": "completed",
+            "detail": "settled",
+            "activity": "unknown"
+          },
+          "outcome": "succeeded",
+          "liveness": {
+            "verdict": "exited",
+            "source": "resource_release"
+          },
+          "evidence": {
+            "durable": true,
+            "liveStatus": "unavailable",
+            "lastObservedAt": null
+          },
+          "resource": {
+            "state": "released"
+          },
+          "nextAction": {
+            "kind": "none",
+            "argv": []
+          },
+          "attention": {
+            "categories": [
+              "root_completion"
+            ],
+            "requiresAction": false
+          }
+        }
+      },
+      {
+        "dispatchId": "ctx_a0cf08cca875",
+        "taskId": "task_0a9dbb5b08d3",
+        "runId": "run_567504a3704a",
+        "workerState": "succeeded",
+        "dispatchStatus": "completed",
+        "agentTerminalHandle": "term_f3a514a5-4545-42f6-bd1f-c2ab99ed6981",
+        "terminalState": "released",
+        "resource": {
+          "id": "wtr_22fb5b097a36",
+          "ownershipState": "released",
+          "releaseState": "released",
+          "retainedReason": null,
+          "terminalHandle": "term_f3a514a5-4545-42f6-bd1f-c2ab99ed6981",
+          "worktreeId": "68036b85-4e71-4964-8440-676b5b794876::C:\\Users\\threeTeeth\\workSpace\\github\\PortBridge",
+          "endpointId": "275371c7-0724-40a7-8e1c-8d1af644b01c",
+          "endpointIncarnation": "68036b85-4e71-4964-8440-676b5b794876::C:\\Users\\threeTeeth\\workSpace\\github\\PortBridge@@282c7c7e:cd9c0a78-46ca-4a35-ad87-84482a6d1693",
+          "originDispatchId": "ctx_dc63e51ff557",
+          "ownerDispatchId": "ctx_a0cf08cca875",
+          "releaseRequestedAt": "2026-10-10 19:37:35",
+          "releaseCompletedAt": "2026-10-10 19:37:35",
+          "releaseError": null,
+          "recoveryAttemptCount": 0,
+          "lastRecoveryAt": null,
+          "archive": {
+            "source": "terminal",
+            "status": "captured"
+          }
+        },
+        "projection": {
+          "id": "ctx_a0cf08cca875",
+          "dispatchId": "ctx_a0cf08cca875",
+          "taskId": "task_0a9dbb5b08d3",
+          "runId": "run_567504a3704a",
+          "role": "worker",
+          "parent": null,
+          "provider": null,
+          "host": {
+            "kind": "local",
+            "id": "local"
+          },
+          "workspace": {
+            "id": "68036b85-4e71-4964-8440-676b5b794876::C:\\Users\\threeTeeth\\workSpace\\github\\PortBridge",
+            "kind": "folder_or_worktree"
+          },
+          "stage": {
+            "worker": "succeeded",
+            "dispatch": "completed",
+            "detail": "settled",
+            "activity": "unknown"
+          },
+          "outcome": "succeeded",
+          "liveness": {
+            "verdict": "exited",
+            "source": "resource_release"
+          },
+          "evidence": {
+            "durable": true,
+            "liveStatus": "unavailable",
+            "lastObservedAt": null
+          },
+          "resource": {
+            "state": "released"
+          },
+          "nextAction": {
+            "kind": "none",
+            "argv": []
+          },
+          "attention": {
+            "categories": [
+              "root_completion"
+            ],
+            "requiresAction": false
+          }
+        }
+      },
+      {
+        "dispatchId": "ctx_dc63e51ff557",
+        "taskId": "task_3b579396861f",
+        "runId": "run_567504a3704a",
+        "workerState": "succeeded",
+        "dispatchStatus": "completed",
+        "agentTerminalHandle": "term_f3a514a5-4545-42f6-bd1f-c2ab99ed6981",
+        "terminalState": "retained",
+        "resource": null,
+        "projection": {
+          "id": "ctx_dc63e51ff557",
+          "dispatchId": "ctx_dc63e51ff557",
+          "taskId": "task_3b579396861f",
+          "runId": "run_567504a3704a",
+          "role": "worker",
+          "parent": null,
+          "provider": null,
+          "host": {
+            "kind": "local",
+            "id": "local"
+          },
+          "workspace": {
+            "id": "68036b85-4e71-4964-8440-676b5b794876::C:\\Users\\threeTeeth\\workSpace\\github\\PortBridge",
+            "kind": "folder_or_worktree"
+          },
+          "stage": {
+            "worker": "succeeded",
+            "dispatch": "completed",
+            "detail": "settled",
+            "activity": "unknown"
+          },
+          "outcome": "succeeded",
+          "liveness": {
+            "verdict": "unverifiable",
+            "reason": "missing_status"
+          },
+          "evidence": {
+            "durable": true,
+            "liveStatus": "unavailable",
+            "lastObservedAt": null
+          },
+          "resource": {
+            "state": "absent",
+            "reason": "not_materialized"
+          },
+          "nextAction": {
+            "kind": "none",
+            "argv": []
+          },
+          "attention": {
+            "categories": [
+              "unverifiable",
+              "root_completion"
+            ],
+            "requiresAction": true
+          }
+        }
+      },
+      {
+        "dispatchId": "ctx_4d829cb99969",
+        "taskId": "task_23fd431f9cb1",
+        "runId": "run_567504a3704a",
+        "workerState": "succeeded",
+        "dispatchStatus": "completed",
+        "agentTerminalHandle": "term_81273eaf-3b7d-4854-b05f-2dce4aede11f",
+        "terminalState": "released",
+        "resource": {
+          "id": "wtr_6ded0e861184",
+          "ownershipState": "released",
+          "releaseState": "released",
+          "retainedReason": null,
+          "terminalHandle": "term_81273eaf-3b7d-4854-b05f-2dce4aede11f",
+          "worktreeId": "68036b85-4e71-4964-8440-676b5b794876::C:\\Users\\threeTeeth\\workSpace\\github\\PortBridge",
+          "endpointId": "275371c7-0724-40a7-8e1c-8d1af644b01c",
+          "endpointIncarnation": "68036b85-4e71-4964-8440-676b5b794876::C:\\Users\\threeTeeth\\workSpace\\github\\PortBridge@@06fe3ab4:f478dfed-65df-4586-8c38-fb3cc018ef58",
+          "originDispatchId": "ctx_4d829cb99969",
+          "ownerDispatchId": "ctx_4d829cb99969",
+          "releaseRequestedAt": "2026-10-10 19:37:34",
+          "releaseCompletedAt": "2026-10-10 19:37:34",
+          "releaseError": null,
+          "recoveryAttemptCount": 0,
+          "lastRecoveryAt": null,
+          "archive": {
+            "source": "terminal",
+            "status": "captured"
+          }
+        },
+        "projection": {
+          "id": "ctx_4d829cb99969",
+          "dispatchId": "ctx_4d829cb99969",
+          "taskId": "task_23fd431f9cb1",
+          "runId": "run_567504a3704a",
+          "role": "worker",
+          "parent": null,
+          "provider": null,
+          "host": {
+            "kind": "local",
+            "id": "local"
+          },
+          "workspace": {
+            "id": "68036b85-4e71-4964-8440-676b5b794876::C:\\Users\\threeTeeth\\workSpace\\github\\PortBridge",
+            "kind": "folder_or_worktree"
+          },
+          "stage": {
+            "worker": "succeeded",
+            "dispatch": "completed",
+            "detail": "settled",
+            "activity": "unknown"
+          },
+          "outcome": "succeeded",
+          "liveness": {
+            "verdict": "exited",
+            "source": "resource_release"
+          },
+          "evidence": {
+            "durable": true,
+            "liveStatus": "unavailable",
+            "lastObservedAt": null
+          },
+          "resource": {
+            "state": "released"
+          },
+          "nextAction": {
+            "kind": "none",
+            "argv": []
+          },
+          "attention": {
+            "categories": [
+              "root_completion"
+            ],
+            "requiresAction": false
+          }
+        }
+      },
+      {
+        "dispatchId": "ctx_b940d315d179",
+        "taskId": "task_125e29783e0c",
+        "runId": "run_567504a3704a",
+        "workerState": "failed",
+        "dispatchStatus": "failed",
+        "agentTerminalHandle": "term_bfe729b1-3acb-42ae-b214-3d1ade7565e6",
+        "terminalState": "retained",
+        "resource": {
+          "id": "wtr_6cb90263c8fb",
+          "ownershipState": "external",
+          "releaseState": "not_requested",
+          "retainedReason": "external_terminal",
+          "terminalHandle": "term_bfe729b1-3acb-42ae-b214-3d1ade7565e6",
+          "worktreeId": "68036b85-4e71-4964-8440-676b5b794876::C:\\Users\\threeTeeth\\workSpace\\github\\PortBridge",
+          "endpointId": "275371c7-0724-40a7-8e1c-8d1af644b01c",
+          "endpointIncarnation": "68036b85-4e71-4964-8440-676b5b794876::C:\\Users\\threeTeeth\\workSpace\\github\\PortBridge@@fd914734:c7de4828-5f70-4ecd-b1f1-89befbb05dd6",
+          "originDispatchId": "ctx_b940d315d179",
+          "ownerDispatchId": "ctx_b940d315d179",
+          "releaseRequestedAt": null,
+          "releaseCompletedAt": null,
+          "releaseError": null,
+          "recoveryAttemptCount": 0,
+          "lastRecoveryAt": null,
+          "archive": {
+            "source": null,
+            "status": null
+          }
+        },
+        "projection": {
+          "id": "ctx_b940d315d179",
+          "dispatchId": "ctx_b940d315d179",
+          "taskId": "task_125e29783e0c",
+          "runId": "run_567504a3704a",
+          "role": "worker",
+          "parent": null,
+          "provider": {
+            "id": "pi",
+            "model": null
+          },
+          "host": {
+            "kind": "local",
+            "id": "local"
+          },
+          "workspace": {
+            "id": "68036b85-4e71-4964-8440-676b5b794876::C:\\Users\\threeTeeth\\workSpace\\github\\PortBridge",
+            "kind": "folder_or_worktree"
+          },
+          "stage": {
+            "worker": "failed",
+            "dispatch": "failed",
+            "detail": "settled",
+            "activity": "unknown"
+          },
+          "outcome": "failed",
+          "liveness": {
+            "verdict": "unverifiable",
+            "reason": "stale_status",
+            "observedAt": 1791661179100
+          },
+          "evidence": {
+            "durable": true,
+            "liveStatus": "stale",
+            "lastObservedAt": 1791661179100
+          },
+          "resource": {
+            "state": "external"
+          },
+          "nextAction": {
+            "kind": "none",
+            "argv": []
+          },
+          "attention": {
+            "categories": [
+              "failure",
+              "stale"
+            ],
+            "requiresAction": true
+          }
+        }
+      },
+      {
+        "dispatchId": "ctx_201f624a7017",
+        "taskId": "task_90facb66223c",
+        "runId": "run_567504a3704a",
+        "workerState": "succeeded",
+        "dispatchStatus": "completed",
+        "agentTerminalHandle": "term_cf58913f-8534-4cb6-83e2-a99547568a0f",
+        "terminalState": "released",
+        "resource": {
+          "id": "wtr_1e5af7bb4913",
+          "ownershipState": "released",
+          "releaseState": "released",
+          "retainedReason": null,
+          "terminalHandle": "term_cf58913f-8534-4cb6-83e2-a99547568a0f",
+          "worktreeId": "68036b85-4e71-4964-8440-676b5b794876::C:\\Users\\threeTeeth\\workSpace\\github\\PortBridge",
+          "endpointId": "275371c7-0724-40a7-8e1c-8d1af644b01c",
+          "endpointIncarnation": "68036b85-4e71-4964-8440-676b5b794876::C:\\Users\\threeTeeth\\workSpace\\github\\PortBridge@@20b482b0:c230150e-04f1-4264-8634-764d61479509",
+          "originDispatchId": "ctx_201f624a7017",
+          "ownerDispatchId": "ctx_201f624a7017",
+          "releaseRequestedAt": "2026-10-10 20:05:24",
+          "releaseCompletedAt": "2026-10-10 20:05:24",
+          "releaseError": null,
+          "recoveryAttemptCount": 0,
+          "lastRecoveryAt": null,
+          "archive": {
+            "source": "terminal",
+            "status": "captured"
+          }
+        },
+        "projection": {
+          "id": "ctx_201f624a7017",
+          "dispatchId": "ctx_201f624a7017",
+          "taskId": "task_90facb66223c",
+          "runId": "run_567504a3704a",
+          "role": "worker",
+          "parent": null,
+          "provider": null,
+          "host": {
+            "kind": "local",
+            "id": "local"
+          },
+          "workspace": {
+            "id": "68036b85-4e71-4964-8440-676b5b794876::C:\\Users\\threeTeeth\\workSpace\\github\\PortBridge",
+            "kind": "folder_or_worktree"
+          },
+          "stage": {
+            "worker": "succeeded",
+            "dispatch": "completed",
+            "detail": "settled",
+            "activity": "unknown"
+          },
+          "outcome": "succeeded",
+          "liveness": {
+            "verdict": "exited",
+            "source": "resource_release"
+          },
+          "evidence": {
+            "durable": true,
+            "liveStatus": "unavailable",
+            "lastObservedAt": null
+          },
+          "resource": {
+            "state": "released"
+          },
+          "nextAction": {
+            "kind": "none",
+            "argv": []
+          },
+          "attention": {
+            "categories": [
+              "root_completion"
+            ],
+            "requiresAction": false
+          }
+        }
+      },
+      {
+        "dispatchId": "ctx_d807c4f16553",
+        "taskId": "task_98b4dfa90a1f",
+        "runId": "run_567504a3704a",
+        "workerState": "succeeded",
+        "dispatchStatus": "completed",
+        "agentTerminalHandle": "term_dfa862c6-71dd-475b-948a-f8dd2066b08e",
+        "terminalState": "released",
+        "resource": {
+          "id": "wtr_fbe8609384df",
+          "ownershipState": "released",
+          "releaseState": "released",
+          "retainedReason": null,
+          "terminalHandle": "term_dfa862c6-71dd-475b-948a-f8dd2066b08e",
+          "worktreeId": "68036b85-4e71-4964-8440-676b5b794876::C:\\Users\\threeTeeth\\workSpace\\github\\PortBridge",
+          "endpointId": "275371c7-0724-40a7-8e1c-8d1af644b01c",
+          "endpointIncarnation": "68036b85-4e71-4964-8440-676b5b794876::C:\\Users\\threeTeeth\\workSpace\\github\\PortBridge@@04df456e:65188e2a-55eb-4b85-af6c-53d33b487ce0",
+          "originDispatchId": "ctx_d807c4f16553",
+          "ownerDispatchId": "ctx_d807c4f16553",
+          "releaseRequestedAt": "2026-10-10 20:05:24",
+          "releaseCompletedAt": "2026-10-10 20:05:24",
+          "releaseError": null,
+          "recoveryAttemptCount": 0,
+          "lastRecoveryAt": null,
+          "archive": {
+            "source": "terminal",
+            "status": "captured"
+          }
+        },
+        "projection": {
+          "id": "ctx_d807c4f16553",
+          "dispatchId": "ctx_d807c4f16553",
+          "taskId": "task_98b4dfa90a1f",
+          "runId": "run_567504a3704a",
+          "role": "worker",
+          "parent": null,
+          "provider": null,
+          "host": {
+            "kind": "local",
+            "id": "local"
+          },
+          "workspace": {
+            "id": "68036b85-4e71-4964-8440-676b5b794876::C:\\Users\\threeTeeth\\workSpace\\github\\PortBridge",
+            "kind": "folder_or_worktree"
+          },
+          "stage": {
+            "worker": "succeeded",
+            "dispatch": "completed",
+            "detail": "settled",
+            "activity": "unknown"
+          },
+          "outcome": "succeeded",
+          "liveness": {
+            "verdict": "exited",
+            "source": "resource_release"
+          },
+          "evidence": {
+            "durable": true,
+            "liveStatus": "unavailable",
+            "lastObservedAt": null
+          },
+          "resource": {
+            "state": "released"
+          },
+          "nextAction": {
+            "kind": "none",
+            "argv": []
+          },
+          "attention": {
+            "categories": [
+              "root_completion"
+            ],
+            "requiresAction": false
+          }
+        }
+      },
+      {
+        "dispatchId": "ctx_dcfe8ebdfd7a",
+        "taskId": "task_ba0bddb74a59",
+        "runId": "run_567504a3704a",
+        "workerState": "succeeded",
+        "dispatchStatus": "completed",
+        "agentTerminalHandle": "term_d34d97b8-52a7-4792-8827-bd80132bf272",
+        "terminalState": "released",
+        "resource": {
+          "id": "wtr_34a3297068be",
+          "ownershipState": "released",
+          "releaseState": "released",
+          "retainedReason": null,
+          "terminalHandle": "term_d34d97b8-52a7-4792-8827-bd80132bf272",
+          "worktreeId": "68036b85-4e71-4964-8440-676b5b794876::C:\\Users\\threeTeeth\\workSpace\\github\\PortBridge",
+          "endpointId": "275371c7-0724-40a7-8e1c-8d1af644b01c",
+          "endpointIncarnation": "68036b85-4e71-4964-8440-676b5b794876::C:\\Users\\threeTeeth\\workSpace\\github\\PortBridge@@b7c4d198:7f7a325a-705d-4618-b96e-451dc8269563",
+          "originDispatchId": "ctx_dcfe8ebdfd7a",
+          "ownerDispatchId": "ctx_dcfe8ebdfd7a",
+          "releaseRequestedAt": "2026-10-10 18:29:32",
+          "releaseCompletedAt": "2026-10-10 18:29:32",
+          "releaseError": null,
+          "recoveryAttemptCount": 0,
+          "lastRecoveryAt": null,
+          "archive": {
+            "source": "terminal",
+            "status": "captured"
+          }
+        },
+        "projection": {
+          "id": "ctx_dcfe8ebdfd7a",
+          "dispatchId": "ctx_dcfe8ebdfd7a",
+          "taskId": "task_ba0bddb74a59",
+          "runId": "run_567504a3704a",
+          "role": "worker",
+          "parent": null,
+          "provider": null,
+          "host": {
+            "kind": "local",
+            "id": "local"
+          },
+          "workspace": {
+            "id": "68036b85-4e71-4964-8440-676b5b794876::C:\\Users\\threeTeeth\\workSpace\\github\\PortBridge",
+            "kind": "folder_or_worktree"
+          },
+          "stage": {
+            "worker": "succeeded",
+            "dispatch": "completed",
+            "detail": "settled",
+            "activity": "unknown"
+          },
+          "outcome": "succeeded",
+          "liveness": {
+            "verdict": "exited",
+            "source": "resource_release"
+          },
+          "evidence": {
+            "durable": true,
+            "liveStatus": "unavailable",
+            "lastObservedAt": null
+          },
+          "resource": {
+            "state": "released"
+          },
+          "nextAction": {
+            "kind": "none",
+            "argv": []
+          },
+          "attention": {
+            "categories": [
+              "root_completion"
+            ],
+            "requiresAction": false
+          }
+        }
+      },
+      {
+        "dispatchId": "ctx_3d30667ec100",
+        "taskId": "task_5eb1f500327f",
+        "runId": "run_567504a3704a",
+        "workerState": "succeeded",
+        "dispatchStatus": "completed",
+        "agentTerminalHandle": "term_c0f0106b-9d8c-450f-8d64-7f12f5ef91ff",
+        "terminalState": "released",
+        "resource": {
+          "id": "wtr_6ebb51a462ba",
+          "ownershipState": "released",
+          "releaseState": "released",
+          "retainedReason": null,
+          "terminalHandle": "term_c0f0106b-9d8c-450f-8d64-7f12f5ef91ff",
+          "worktreeId": "68036b85-4e71-4964-8440-676b5b794876::C:\\Users\\threeTeeth\\workSpace\\github\\PortBridge",
+          "endpointId": "275371c7-0724-40a7-8e1c-8d1af644b01c",
+          "endpointIncarnation": "68036b85-4e71-4964-8440-676b5b794876::C:\\Users\\threeTeeth\\workSpace\\github\\PortBridge@@48a3e7dc:bae18350-acc2-4d2a-96c3-10cd2c11dc68",
+          "originDispatchId": "ctx_3d30667ec100",
+          "ownerDispatchId": "ctx_3d30667ec100",
+          "releaseRequestedAt": "2026-10-10 18:13:14",
+          "releaseCompletedAt": "2026-10-10 18:13:14",
+          "releaseError": null,
+          "recoveryAttemptCount": 0,
+          "lastRecoveryAt": null,
+          "archive": {
+            "source": "terminal",
+            "status": "captured"
+          }
+        },
+        "projection": {
+          "id": "ctx_3d30667ec100",
+          "dispatchId": "ctx_3d30667ec100",
+          "taskId": "task_5eb1f500327f",
+          "runId": "run_567504a3704a",
+          "role": "worker",
+          "parent": null,
+          "provider": null,
+          "host": {
+            "kind": "local",
+            "id": "local"
+          },
+          "workspace": {
+            "id": "68036b85-4e71-4964-8440-676b5b794876::C:\\Users\\threeTeeth\\workSpace\\github\\PortBridge",
+            "kind": "folder_or_worktree"
+          },
+          "stage": {
+            "worker": "succeeded",
+            "dispatch": "completed",
+            "detail": "settled",
+            "activity": "unknown"
+          },
+          "outcome": "succeeded",
+          "liveness": {
+            "verdict": "exited",
+            "source": "resource_release"
+          },
+          "evidence": {
+            "durable": true,
+            "liveStatus": "unavailable",
+            "lastObservedAt": null
+          },
+          "resource": {
+            "state": "released"
+          },
+          "nextAction": {
+            "kind": "none",
+            "argv": []
+          },
+          "attention": {
+            "categories": [
+              "root_completion"
+            ],
+            "requiresAction": false
+          }
+        }
+      },
+      {
+        "dispatchId": "ctx_96924439d036",
+        "taskId": "task_69df566d1da3",
+        "runId": "run_567504a3704a",
+        "workerState": "succeeded",
+        "dispatchStatus": "completed",
+        "agentTerminalHandle": "term_5708b852-4366-4851-91cd-d2e33b5eb29b",
+        "terminalState": "released",
+        "resource": {
+          "id": "wtr_328134a59ab1",
+          "ownershipState": "released",
+          "releaseState": "released",
+          "retainedReason": null,
+          "terminalHandle": "term_5708b852-4366-4851-91cd-d2e33b5eb29b",
+          "worktreeId": "68036b85-4e71-4964-8440-676b5b794876::C:\\Users\\threeTeeth\\workSpace\\github\\PortBridge",
+          "endpointId": "275371c7-0724-40a7-8e1c-8d1af644b01c",
+          "endpointIncarnation": "68036b85-4e71-4964-8440-676b5b794876::C:\\Users\\threeTeeth\\workSpace\\github\\PortBridge@@430738da:acf28e31-a6d9-4525-91c7-65af4cfbf017",
+          "originDispatchId": "ctx_96924439d036",
+          "ownerDispatchId": "ctx_96924439d036",
+          "releaseRequestedAt": "2026-10-10 17:52:27",
+          "releaseCompletedAt": "2026-10-10 17:52:27",
+          "releaseError": null,
+          "recoveryAttemptCount": 0,
+          "lastRecoveryAt": null,
+          "archive": {
+            "source": "terminal",
+            "status": "captured"
+          }
+        },
+        "projection": {
+          "id": "ctx_96924439d036",
+          "dispatchId": "ctx_96924439d036",
+          "taskId": "task_69df566d1da3",
+          "runId": "run_567504a3704a",
+          "role": "worker",
+          "parent": null,
+          "provider": null,
+          "host": {
+            "kind": "local",
+            "id": "local"
+          },
+          "workspace": {
+            "id": "68036b85-4e71-4964-8440-676b5b794876::C:\\Users\\threeTeeth\\workSpace\\github\\PortBridge",
+            "kind": "folder_or_worktree"
+          },
+          "stage": {
+            "worker": "succeeded",
+            "dispatch": "completed",
+            "detail": "settled",
+            "activity": "unknown"
+          },
+          "outcome": "succeeded",
+          "liveness": {
+            "verdict": "exited",
+            "source": "resource_release"
+          },
+          "evidence": {
+            "durable": true,
+            "liveStatus": "unavailable",
+            "lastObservedAt": null
+          },
+          "resource": {
+            "state": "released"
+          },
+          "nextAction": {
+            "kind": "none",
+            "argv": []
+          },
+          "attention": {
+            "categories": [
+              "root_completion"
+            ],
+            "requiresAction": false
+          }
+        }
+      },
+      {
+        "dispatchId": "ctx_4d6a93477dda",
+        "taskId": "task_a0b97c480737",
+        "runId": "run_567504a3704a",
+        "workerState": "succeeded",
+        "dispatchStatus": "completed",
+        "agentTerminalHandle": "term_fe57b5ea-bf09-4d15-ae2b-0eb55258f456",
+        "terminalState": "released",
+        "resource": {
+          "id": "wtr_d0eb0c16e545",
+          "ownershipState": "released",
+          "releaseState": "released",
+          "retainedReason": null,
+          "terminalHandle": "term_fe57b5ea-bf09-4d15-ae2b-0eb55258f456",
+          "worktreeId": "68036b85-4e71-4964-8440-676b5b794876::C:\\Users\\threeTeeth\\workSpace\\github\\PortBridge",
+          "endpointId": "275371c7-0724-40a7-8e1c-8d1af644b01c",
+          "endpointIncarnation": "68036b85-4e71-4964-8440-676b5b794876::C:\\Users\\threeTeeth\\workSpace\\github\\PortBridge@@e6298a5d:789719c8-9b15-47c6-a8f1-a774e0c03e44",
+          "originDispatchId": "ctx_4d6a93477dda",
+          "ownerDispatchId": "ctx_4d6a93477dda",
+          "releaseRequestedAt": "2026-10-10 17:24:36",
+          "releaseCompletedAt": "2026-10-10 17:24:37",
+          "releaseError": null,
+          "recoveryAttemptCount": 0,
+          "lastRecoveryAt": null,
+          "archive": {
+            "source": "terminal",
+            "status": "captured"
+          }
+        },
+        "projection": {
+          "id": "ctx_4d6a93477dda",
+          "dispatchId": "ctx_4d6a93477dda",
+          "taskId": "task_a0b97c480737",
+          "runId": "run_567504a3704a",
+          "role": "worker",
+          "parent": null,
+          "provider": null,
+          "host": {
+            "kind": "local",
+            "id": "local"
+          },
+          "workspace": {
+            "id": "68036b85-4e71-4964-8440-676b5b794876::C:\\Users\\threeTeeth\\workSpace\\github\\PortBridge",
+            "kind": "folder_or_worktree"
+          },
+          "stage": {
+            "worker": "succeeded",
+            "dispatch": "completed",
+            "detail": "settled",
+            "activity": "unknown"
+          },
+          "outcome": "succeeded",
+          "liveness": {
+            "verdict": "exited",
+            "source": "resource_release"
+          },
+          "evidence": {
+            "durable": true,
+            "liveStatus": "unavailable",
+            "lastObservedAt": null
+          },
+          "resource": {
+            "state": "released"
+          },
+          "nextAction": {
+            "kind": "none",
+            "argv": []
+          },
+          "attention": {
+            "categories": [
+              "root_completion"
+            ],
+            "requiresAction": false
+          }
+        }
+      },
+      {
+        "dispatchId": "ctx_2dfd1401a583",
+        "taskId": "task_185a5126c955",
+        "runId": "run_567504a3704a",
+        "workerState": "succeeded",
+        "dispatchStatus": "completed",
+        "agentTerminalHandle": "term_2fb8d6a6-3fdf-4ccf-8e5f-a40bd7fa602b",
+        "terminalState": "released",
+        "resource": {
+          "id": "wtr_53ac68fe95da",
+          "ownershipState": "released",
+          "releaseState": "released",
+          "retainedReason": null,
+          "terminalHandle": "term_2fb8d6a6-3fdf-4ccf-8e5f-a40bd7fa602b",
+          "worktreeId": "68036b85-4e71-4964-8440-676b5b794876::C:\\Users\\threeTeeth\\workSpace\\github\\PortBridge",
+          "endpointId": "275371c7-0724-40a7-8e1c-8d1af644b01c",
+          "endpointIncarnation": "68036b85-4e71-4964-8440-676b5b794876::C:\\Users\\threeTeeth\\workSpace\\github\\PortBridge@@c3b96431:81aeb7fb-2035-4964-acfa-4d18e33ccded",
+          "originDispatchId": "ctx_1dc9fe727357",
+          "ownerDispatchId": "ctx_2dfd1401a583",
+          "releaseRequestedAt": "2026-10-10 16:55:15",
+          "releaseCompletedAt": "2026-10-10 16:55:15",
+          "releaseError": null,
+          "recoveryAttemptCount": 0,
+          "lastRecoveryAt": null,
+          "archive": {
+            "source": "terminal",
+            "status": "captured"
+          }
+        },
+        "projection": {
+          "id": "ctx_2dfd1401a583",
+          "dispatchId": "ctx_2dfd1401a583",
+          "taskId": "task_185a5126c955",
+          "runId": "run_567504a3704a",
+          "role": "worker",
+          "parent": null,
+          "provider": null,
+          "host": {
+            "kind": "local",
+            "id": "local"
+          },
+          "workspace": {
+            "id": "68036b85-4e71-4964-8440-676b5b794876::C:\\Users\\threeTeeth\\workSpace\\github\\PortBridge",
+            "kind": "folder_or_worktree"
+          },
+          "stage": {
+            "worker": "succeeded",
+            "dispatch": "completed",
+            "detail": "settled",
+            "activity": "unknown"
+          },
+          "outcome": "succeeded",
+          "liveness": {
+            "verdict": "exited",
+            "source": "resource_release"
+          },
+          "evidence": {
+            "durable": true,
+            "liveStatus": "unavailable",
+            "lastObservedAt": null
+          },
+          "resource": {
+            "state": "released"
+          },
+          "nextAction": {
+            "kind": "none",
+            "argv": []
+          },
+          "attention": {
+            "categories": [
+              "root_completion"
+            ],
+            "requiresAction": false
+          }
+        }
+      },
+      {
+        "dispatchId": "ctx_39cac50ce4ed",
+        "taskId": "task_5deafbab6f20",
+        "runId": "run_567504a3704a",
+        "workerState": "succeeded",
+        "dispatchStatus": "completed",
+        "agentTerminalHandle": "term_da10c808-117e-4ba7-809a-940897838f3b",
+        "terminalState": "released",
+        "resource": {
+          "id": "wtr_96cdc5a764b3",
+          "ownershipState": "released",
+          "releaseState": "released",
+          "retainedReason": null,
+          "terminalHandle": "term_da10c808-117e-4ba7-809a-940897838f3b",
+          "worktreeId": "68036b85-4e71-4964-8440-676b5b794876::C:\\Users\\threeTeeth\\workSpace\\github\\PortBridge",
+          "endpointId": "275371c7-0724-40a7-8e1c-8d1af644b01c",
+          "endpointIncarnation": "68036b85-4e71-4964-8440-676b5b794876::C:\\Users\\threeTeeth\\workSpace\\github\\PortBridge@@8037dfeb:d924f5ae-cf01-445b-b3e8-451ea0009e9f",
+          "originDispatchId": "ctx_cda138e1ff13",
+          "ownerDispatchId": "ctx_39cac50ce4ed",
+          "releaseRequestedAt": "2026-10-10 16:39:06",
+          "releaseCompletedAt": "2026-10-10 16:39:07",
+          "releaseError": null,
+          "recoveryAttemptCount": 0,
+          "lastRecoveryAt": null,
+          "archive": {
+            "source": "terminal",
+            "status": "captured"
+          }
+        },
+        "projection": {
+          "id": "ctx_39cac50ce4ed",
+          "dispatchId": "ctx_39cac50ce4ed",
+          "taskId": "task_5deafbab6f20",
+          "runId": "run_567504a3704a",
+          "role": "worker",
+          "parent": null,
+          "provider": null,
+          "host": {
+            "kind": "local",
+            "id": "local"
+          },
+          "workspace": {
+            "id": "68036b85-4e71-4964-8440-676b5b794876::C:\\Users\\threeTeeth\\workSpace\\github\\PortBridge",
+            "kind": "folder_or_worktree"
+          },
+          "stage": {
+            "worker": "succeeded",
+            "dispatch": "completed",
+            "detail": "settled",
+            "activity": "unknown"
+          },
+          "outcome": "succeeded",
+          "liveness": {
+            "verdict": "exited",
+            "source": "resource_release"
+          },
+          "evidence": {
+            "durable": true,
+            "liveStatus": "unavailable",
+            "lastObservedAt": null
+          },
+          "resource": {
+            "state": "released"
+          },
+          "nextAction": {
+            "kind": "none",
+            "argv": []
+          },
+          "attention": {
+            "categories": [
+              "root_completion"
+            ],
+            "requiresAction": false
+          }
+        }
+      },
+      {
+        "dispatchId": "ctx_1dc9fe727357",
+        "taskId": "task_a10fc77537da",
+        "runId": "run_567504a3704a",
+        "workerState": "succeeded",
+        "dispatchStatus": "completed",
+        "agentTerminalHandle": "term_2fb8d6a6-3fdf-4ccf-8e5f-a40bd7fa602b",
+        "terminalState": "retained",
+        "resource": null,
+        "projection": {
+          "id": "ctx_1dc9fe727357",
+          "dispatchId": "ctx_1dc9fe727357",
+          "taskId": "task_a10fc77537da",
+          "runId": "run_567504a3704a",
+          "role": "worker",
+          "parent": null,
+          "provider": null,
+          "host": {
+            "kind": "local",
+            "id": "local"
+          },
+          "workspace": {
+            "id": "68036b85-4e71-4964-8440-676b5b794876::C:\\Users\\threeTeeth\\workSpace\\github\\PortBridge",
+            "kind": "folder_or_worktree"
+          },
+          "stage": {
+            "worker": "succeeded",
+            "dispatch": "completed",
+            "detail": "settled",
+            "activity": "unknown"
+          },
+          "outcome": "succeeded",
+          "liveness": {
+            "verdict": "unverifiable",
+            "reason": "missing_status"
+          },
+          "evidence": {
+            "durable": true,
+            "liveStatus": "unavailable",
+            "lastObservedAt": null
+          },
+          "resource": {
+            "state": "absent",
+            "reason": "not_materialized"
+          },
+          "nextAction": {
+            "kind": "none",
+            "argv": []
+          },
+          "attention": {
+            "categories": [
+              "unverifiable",
+              "root_completion"
+            ],
+            "requiresAction": true
+          }
+        }
+      },
+      {
+        "dispatchId": "ctx_76b39cb07fd6",
+        "taskId": "task_125e29783e0c",
+        "runId": "run_567504a3704a",
+        "workerState": "failed",
+        "dispatchStatus": "failed",
+        "agentTerminalHandle": "term_bfe729b1-3acb-42ae-b214-3d1ade7565e6",
+        "terminalState": "retained",
+        "resource": {
+          "id": "wtr_58b9f472fa65",
+          "ownershipState": "user_owned",
+          "releaseState": "retained",
+          "retainedReason": "user_takeover",
+          "terminalHandle": "term_bfe729b1-3acb-42ae-b214-3d1ade7565e6",
+          "worktreeId": "68036b85-4e71-4964-8440-676b5b794876::C:\\Users\\threeTeeth\\workSpace\\github\\PortBridge",
+          "endpointId": "275371c7-0724-40a7-8e1c-8d1af644b01c",
+          "endpointIncarnation": "68036b85-4e71-4964-8440-676b5b794876::C:\\Users\\threeTeeth\\workSpace\\github\\PortBridge@@fd914734:c7de4828-5f70-4ecd-b1f1-89befbb05dd6",
+          "originDispatchId": "ctx_76b39cb07fd6",
+          "ownerDispatchId": "ctx_76b39cb07fd6",
+          "releaseRequestedAt": null,
+          "releaseCompletedAt": null,
+          "releaseError": null,
+          "recoveryAttemptCount": 0,
+          "lastRecoveryAt": null,
+          "archive": {
+            "source": null,
+            "status": null
+          }
+        },
+        "projection": {
+          "id": "ctx_76b39cb07fd6",
+          "dispatchId": "ctx_76b39cb07fd6",
+          "taskId": "task_125e29783e0c",
+          "runId": "run_567504a3704a",
+          "role": "worker",
+          "parent": null,
+          "provider": null,
+          "host": {
+            "kind": "local",
+            "id": "local"
+          },
+          "workspace": {
+            "id": "68036b85-4e71-4964-8440-676b5b794876::C:\\Users\\threeTeeth\\workSpace\\github\\PortBridge",
+            "kind": "folder_or_worktree"
+          },
+          "stage": {
+            "worker": "failed",
+            "dispatch": "failed",
+            "detail": "settled",
+            "activity": "unknown"
+          },
+          "outcome": "failed",
+          "liveness": {
+            "verdict": "unverifiable",
+            "reason": "missing_status"
+          },
+          "evidence": {
+            "durable": true,
+            "liveStatus": "unavailable",
+            "lastObservedAt": null
+          },
+          "resource": {
+            "state": "user_owned"
+          },
+          "nextAction": {
+            "kind": "none",
+            "argv": []
+          },
+          "attention": {
+            "categories": [
+              "failure",
+              "unverifiable"
+            ],
+            "requiresAction": true
+          }
+        }
+      },
+      {
+        "dispatchId": "ctx_cda138e1ff13",
+        "taskId": "task_40ccba5ea5ae",
+        "runId": "run_567504a3704a",
+        "workerState": "succeeded",
+        "dispatchStatus": "completed",
+        "agentTerminalHandle": "term_da10c808-117e-4ba7-809a-940897838f3b",
+        "terminalState": "retained",
+        "resource": null,
+        "projection": {
+          "id": "ctx_cda138e1ff13",
+          "dispatchId": "ctx_cda138e1ff13",
+          "taskId": "task_40ccba5ea5ae",
+          "runId": "run_567504a3704a",
+          "role": "worker",
+          "parent": null,
+          "provider": null,
+          "host": {
+            "kind": "local",
+            "id": "local"
+          },
+          "workspace": {
+            "id": "68036b85-4e71-4964-8440-676b5b794876::C:\\Users\\threeTeeth\\workSpace\\github\\PortBridge",
+            "kind": "folder_or_worktree"
+          },
+          "stage": {
+            "worker": "succeeded",
+            "dispatch": "completed",
+            "detail": "settled",
+            "activity": "unknown"
+          },
+          "outcome": "succeeded",
+          "liveness": {
+            "verdict": "unverifiable",
+            "reason": "missing_status"
+          },
+          "evidence": {
+            "durable": true,
+            "liveStatus": "unavailable",
+            "lastObservedAt": null
+          },
+          "resource": {
+            "state": "absent",
+            "reason": "not_materialized"
+          },
+          "nextAction": {
+            "kind": "none",
+            "argv": []
+          },
+          "attention": {
+            "categories": [
+              "unverifiable",
+              "root_completion"
+            ],
+            "requiresAction": true
+          }
+        }
+      },
+      {
+        "dispatchId": "ctx_160bf78551a7",
+        "taskId": "task_f75d51b28b78",
+        "runId": "run_567504a3704a",
+        "workerState": "succeeded",
+        "dispatchStatus": "completed",
+        "agentTerminalHandle": "term_378089b7-a37f-44bc-996d-3167f2e2ffab",
+        "terminalState": "released",
+        "resource": {
+          "id": "wtr_4b7264298f2e",
+          "ownershipState": "released",
+          "releaseState": "released",
+          "retainedReason": null,
+          "terminalHandle": "term_378089b7-a37f-44bc-996d-3167f2e2ffab",
+          "worktreeId": "68036b85-4e71-4964-8440-676b5b794876::C:\\Users\\threeTeeth\\workSpace\\github\\PortBridge",
+          "endpointId": "275371c7-0724-40a7-8e1c-8d1af644b01c",
+          "endpointIncarnation": "68036b85-4e71-4964-8440-676b5b794876::C:\\Users\\threeTeeth\\workSpace\\github\\PortBridge@@033fd8a9:267a3f37-f8a5-4144-9d2b-a2c6907ce425",
+          "originDispatchId": "ctx_160bf78551a7",
+          "ownerDispatchId": "ctx_160bf78551a7",
+          "releaseRequestedAt": "2026-10-10 15:24:35",
+          "releaseCompletedAt": "2026-10-10 15:24:36",
+          "releaseError": null,
+          "recoveryAttemptCount": 0,
+          "lastRecoveryAt": null,
+          "archive": {
+            "source": "terminal",
+            "status": "captured"
+          }
+        },
+        "projection": {
+          "id": "ctx_160bf78551a7",
+          "dispatchId": "ctx_160bf78551a7",
+          "taskId": "task_f75d51b28b78",
+          "runId": "run_567504a3704a",
+          "role": "worker",
+          "parent": null,
+          "provider": null,
+          "host": {
+            "kind": "local",
+            "id": "local"
+          },
+          "workspace": {
+            "id": "68036b85-4e71-4964-8440-676b5b794876::C:\\Users\\threeTeeth\\workSpace\\github\\PortBridge",
+            "kind": "folder_or_worktree"
+          },
+          "stage": {
+            "worker": "succeeded",
+            "dispatch": "completed",
+            "detail": "settled",
+            "activity": "unknown"
+          },
+          "outcome": "succeeded",
+          "liveness": {
+            "verdict": "exited",
+            "source": "resource_release"
+          },
+          "evidence": {
+            "durable": true,
+            "liveStatus": "unavailable",
+            "lastObservedAt": null
+          },
+          "resource": {
+            "state": "released"
+          },
+          "nextAction": {
+            "kind": "none",
+            "argv": []
+          },
+          "attention": {
+            "categories": [
+              "root_completion"
+            ],
+            "requiresAction": false
+          }
+        }
+      },
+      {
+        "dispatchId": "ctx_9f682b6fb717",
+        "taskId": "task_e2a59f4a3c6a",
+        "runId": "run_567504a3704a",
+        "workerState": "succeeded",
+        "dispatchStatus": "completed",
+        "agentTerminalHandle": "term_f5d45596-e449-4973-b117-d52f2a21a6f8",
+        "terminalState": "released",
+        "resource": {
+          "id": "wtr_2ac0d2212e3d",
+          "ownershipState": "released",
+          "releaseState": "released",
+          "retainedReason": null,
+          "terminalHandle": "term_f5d45596-e449-4973-b117-d52f2a21a6f8",
+          "worktreeId": "68036b85-4e71-4964-8440-676b5b794876::C:\\Users\\threeTeeth\\workSpace\\github\\PortBridge",
+          "endpointId": "275371c7-0724-40a7-8e1c-8d1af644b01c",
+          "endpointIncarnation": "68036b85-4e71-4964-8440-676b5b794876::C:\\Users\\threeTeeth\\workSpace\\github\\PortBridge@@f8d70fc5:3e02d24a-5786-406e-8ae1-b711f953048a",
+          "originDispatchId": "ctx_9f682b6fb717",
+          "ownerDispatchId": "ctx_9f682b6fb717",
+          "releaseRequestedAt": "2026-10-10 15:42:46",
+          "releaseCompletedAt": "2026-10-10 15:42:46",
+          "releaseError": null,
+          "recoveryAttemptCount": 0,
+          "lastRecoveryAt": null,
+          "archive": {
+            "source": "terminal",
+            "status": "captured"
+          }
+        },
+        "projection": {
+          "id": "ctx_9f682b6fb717",
+          "dispatchId": "ctx_9f682b6fb717",
+          "taskId": "task_e2a59f4a3c6a",
+          "runId": "run_567504a3704a",
+          "role": "worker",
+          "parent": null,
+          "provider": null,
+          "host": {
+            "kind": "local",
+            "id": "local"
+          },
+          "workspace": {
+            "id": "68036b85-4e71-4964-8440-676b5b794876::C:\\Users\\threeTeeth\\workSpace\\github\\PortBridge",
+            "kind": "folder_or_worktree"
+          },
+          "stage": {
+            "worker": "succeeded",
+            "dispatch": "completed",
+            "detail": "settled",
+            "activity": "unknown"
+          },
+          "outcome": "succeeded",
+          "liveness": {
+            "verdict": "exited",
+            "source": "resource_release"
+          },
+          "evidence": {
+            "durable": true,
+            "liveStatus": "unavailable",
+            "lastObservedAt": null
+          },
+          "resource": {
+            "state": "released"
+          },
+          "nextAction": {
+            "kind": "none",
+            "argv": []
+          },
+          "attention": {
+            "categories": [
+              "root_completion"
+            ],
+            "requiresAction": false
+          }
+        }
+      },
+      {
+        "dispatchId": "ctx_1a57eb82cb28",
+        "taskId": "task_3ec926f091a7",
+        "runId": "run_567504a3704a",
+        "workerState": "succeeded",
+        "dispatchStatus": "completed",
+        "agentTerminalHandle": "term_8e5815e3-715b-4272-a689-e97d4c9560e1",
+        "terminalState": "retained",
+        "resource": {
+          "id": "wtr_1159ef9c9204",
+          "ownershipState": "user_owned",
+          "releaseState": "retained",
+          "retainedReason": "user_takeover",
+          "terminalHandle": "term_8e5815e3-715b-4272-a689-e97d4c9560e1",
+          "worktreeId": "68036b85-4e71-4964-8440-676b5b794876::C:\\Users\\threeTeeth\\workSpace\\github\\PortBridge",
+          "endpointId": "275371c7-0724-40a7-8e1c-8d1af644b01c",
+          "endpointIncarnation": "68036b85-4e71-4964-8440-676b5b794876::C:\\Users\\threeTeeth\\workSpace\\github\\PortBridge@@9568360a:0ee06b76-ac17-4bed-8cc6-76d969bf6cac",
+          "originDispatchId": "ctx_1a57eb82cb28",
+          "ownerDispatchId": "ctx_1a57eb82cb28",
+          "releaseRequestedAt": null,
+          "releaseCompletedAt": null,
+          "releaseError": null,
+          "recoveryAttemptCount": 0,
+          "lastRecoveryAt": null,
+          "archive": {
+            "source": null,
+            "status": null
+          }
+        },
+        "projection": {
+          "id": "ctx_1a57eb82cb28",
+          "dispatchId": "ctx_1a57eb82cb28",
+          "taskId": "task_3ec926f091a7",
+          "runId": "run_567504a3704a",
+          "role": "worker",
+          "parent": null,
+          "provider": {
+            "id": "pi",
+            "model": null
+          },
+          "host": {
+            "kind": "local",
+            "id": "local"
+          },
+          "workspace": {
+            "id": "68036b85-4e71-4964-8440-676b5b794876::C:\\Users\\threeTeeth\\workSpace\\github\\PortBridge",
+            "kind": "folder_or_worktree"
+          },
+          "stage": {
+            "worker": "succeeded",
+            "dispatch": "completed",
+            "detail": "settled",
+            "activity": "unknown"
+          },
+          "outcome": "succeeded",
+          "liveness": {
+            "verdict": "unverifiable",
+            "reason": "stale_status",
+            "observedAt": 1791644937503
+          },
+          "evidence": {
+            "durable": true,
+            "liveStatus": "stale",
+            "lastObservedAt": 1791644937503
+          },
+          "resource": {
+            "state": "user_owned"
+          },
+          "nextAction": {
+            "kind": "none",
+            "argv": []
+          },
+          "attention": {
+            "categories": [
+              "stale",
+              "root_completion"
+            ],
+            "requiresAction": false
+          }
+        }
+      }
+    ],
+    "counts": {
+      "active": 1,
+      "retained": 6,
+      "released": 16
+    },
+    "page": {
+      "limit": 100,
+      "total": 23,
+      "hasMore": false,
+      "nextCursor": null
+    },
+    "scope": {
+      "run": "run_567504a3704a",
+      "source": "flag"
+    }
+  },
+  "_meta": {
+    "runtimeId": "275371c7-0724-40a7-8e1c-8d1af644b01c"
+  }
+}

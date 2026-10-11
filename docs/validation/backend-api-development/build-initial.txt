@@ -1,0 +1,198 @@
+[0/2] Re-checking globbed directories...
+-- GLOB mismatch!
+-- GLOB mismatch!
+[1/2] Re-running CMake...
+-- Could NOT find WrapVulkanHeaders (missing: Vulkan_INCLUDE_DIR) 
+-- Could NOT find WrapVulkanHeaders (missing: Vulkan_INCLUDE_DIR) 
+-- Found OpenSSL: C:/Users/threeTeeth/workSpace/github/PortBridge/.deps/workflow/openssl-install/lib64/libcrypto.a (found suitable exact version "3.5.4")
+-- Looking for if_nametoindex
+-- Looking for if_nametoindex - found
+-- Using CMake version 4.1.2
+-- curl version=[8.16.0]
+-- CMake platform flags: WIN32 GCC MINGW
+-- Performing Test HAVE_WIN32_WINNT
+-- Performing Test HAVE_WIN32_WINNT - Success
+-- Found _WIN32_WINNT=0x0a00
+-- Performing Test MINGW64_VERSION
+-- Performing Test MINGW64_VERSION - Success
+-- Found MINGW64_VERSION=11.0
+-- Picky compiler options: -Werror-implicit-function-declaration -W -Wall -pedantic -Wbad-function-cast -Wconversion -Wmissing-declarations -Wmissing-prototypes -Wnested-externs -Wno-long-long -Wno-multichar -Wpointer-arith -Wshadow -Wsign-compare -Wundef -Wunused -Wwrite-strings -Waddress -Wattributes -Wcast-align -Wcast-qual -Wdeclaration-after-statement -Wdiv-by-zero -Wempty-body -Wendif-labels -Wfloat-equal -Wformat-security -Wignored-qualifiers -Wmissing-field-initializers -Wmissing-noreturn -Wno-format-nonliteral -Wno-sign-conversion -Wno-system-headers -Wold-style-definition -Wredundant-decls -Wstrict-prototypes -Wtype-limits -Wunreachable-code -Wunused-parameter -Wvla -Wclobbered -Wmissing-parameter-type -Wold-style-declaration -Wpragmas -Wstrict-aliasing=3 -ftree-vrp -Wjump-misses-init -Wno-pedantic-ms-format -Wdouble-promotion -Wformat=2 -Wtrampolines -Warray-bounds=2 -Wduplicated-cond -Wnull-dereference -fdelete-null-pointer-checks -Wshift-negative-value -Wshift-overflow=2 -Wunused-const-variable -Walloc-zero -Wduplicated-branches -Wformat-truncation=2 -Wimplicit-fallthrough -Wrestrict -Warith-conversion -Wenum-conversion -Warray-compare -Wenum-int-mismatch -Wxor-used-as-pow
+-- Found Cares (via pkg-config):  (found version "")
+-- Found OpenSSL: C:/Users/threeTeeth/workSpace/github/PortBridge/.deps/workflow/openssl-install/lib64/libcrypto.a (found version "3.5.4")
+-- Protocols: http https
+-- Features: alt-svc AsynchDNS HSTS HTTPS-proxy IPv6 Largefile NTLM SSL threadsafe TLS-SRP UnixSockets
+-- Enabled SSL backends: OpenSSL v3+
+-- CXX standard of parent project: 17
+-- CXX standard: 17
+-- C++ Requests CMake Options
+-- =======================================================
+--   CPR_GENERATE_COVERAGE: OFF
+--   CPR_CURL_NOSIGNAL: ON
+--   CURL_VERBOSE_LOGGING: OFF
+--   CPR_USE_SYSTEM_GTEST: OFF
+--   CPR_USE_SYSTEM_CURL: OFF
+--   CPR_USE_EXISTING_CURL_TARGET: ON
+--   CPR_CURL_USE_LIBPSL: OFF
+--   CPR_USE_SYSTEM_LIB_PSL: OFF
+--   CPR_ENABLE_CURL_HTTP_ONLY: ON
+--   CPR_ENABLE_SSL: ON
+--   CPR_FORCE_OPENSSL_BACKEND: ON
+--   CPR_FORCE_WINSSL_BACKEND: OFF
+--   CPR_FORCE_DARWINSSL_BACKEND: OFF
+--   CPR_FORCE_MBEDTLS_BACKEND: OFF
+--   CPR_ENABLE_LINTING: OFF
+--   CPR_ENABLE_CPPCHECK: OFF
+--   CPR_BUILD_TESTS: OFF
+--   CPR_BUILD_TESTS_SSL: OFF
+--   CPR_BUILD_TESTS_PROXY: OFF
+--   CPR_BUILD_VERSION_OUTPUT_ONLY: OFF
+--   CPR_SKIP_CA_BUNDLE_SEARCH: OFF
+--   CPR_USE_BOOST_FILESYSTEM: OFF
+--   CPR_DEBUG_SANITIZER_FLAG_THREAD: OFF
+--   CPR_DEBUG_SANITIZER_FLAG_ADDR: OFF
+--   CPR_DEBUG_SANITIZER_FLAG_LEAK: OFF
+--   CPR_DEBUG_SANITIZER_FLAG_UB: OFF
+--   CPR_DEBUG_SANITIZER_FLAG_ALL: OFF
+-- =======================================================
+-- Disabled SSL backend auto detect since either CPR_FORCE_OPENSSL_BACKEND, CPR_FORCE_DARWINSSL_BACKEND, CPR_FORCE_MBEDTLS_BACKEND, or CPR_FORCE_WINSSL_BACKEND is enabled.
+-- Using OpenSSL.
+-- cpr skipping management of curl dependency (CPR_USE_EXISTING_CURL_TARGET is set to ON).
+-- QT_VERSION: 6.8.3, QT_DIR: C:/Qt/6.8.3/mingw_64/lib/cmake/Qt6
+-- Configuring done (7.6s)
+-- Generating done (1.0s)
+-- Build files have been written to: C:/Users/threeTeeth/workSpace/github/PortBridge/build/workflow-product
+[0/4] Re-checking globbed directories...
+[1/29] Automatic MOC for target portbridge_ui
+[2/29] Building CXX object CMakeFiles/portbridge_ui.dir/portbridge_ui_autogen/mocs_compilation.cpp.obj
+[3/29] Building CXX object CMakeFiles/portbridge_ui.dir/src/ui/http_documentation_view.cpp.obj
+C:/Users/threeTeeth/workSpace/github/PortBridge/src/ui/http_documentation_view.cpp: In lambda function:
+C:/Users/threeTeeth/workSpace/github/PortBridge/src/ui/http_documentation_view.cpp:22:9: warning: this 'if' clause does not guard... [-Wmisleading-indentation]
+   22 |         if(--budget<0)return;QString text=v.isObject()?QStringLiteral("对象"):v.isArray()?QStringLiteral("数组 (%1)").arg(v.toArray().size()):v.isString()?v.toString():QString::fromUtf8(QJsonDocument(QJsonArray{v}).toJson(QJsonDocument::Compact));
+      |         ^~
+C:/Users/threeTeeth/workSpace/github/PortBridge/src/ui/http_documentation_view.cpp:22:30: note: ...this statement, but the latter is misleadingly indented as if it were guarded by the 'if'
+   22 |         if(--budget<0)return;QString text=v.isObject()?QStringLiteral("对象"):v.isArray()?QStringLiteral("数组 (%1)").arg(v.toArray().size()):v.isString()?v.toString():QString::fromUtf8(QJsonDocument(QJsonArray{v}).toJson(QJsonDocument::Compact));
+      |                              ^~~~~~~
+C:/Users/threeTeeth/workSpace/github/PortBridge/src/ui/http_documentation_view.cpp: In member function 'void portbridge::HttpDocumentationView::setRequestAddress(const QString&, const QString&)':
+C:/Users/threeTeeth/workSpace/github/PortBridge/src/ui/http_documentation_view.cpp:58:5: warning: this 'if' clause does not guard... [-Wmisleading-indentation]
+   58 |     if(documentation_.isEmpty())return;const auto d=documentation_;const bool changed=method!=d.value("method").toString()||url!=d.value("importedUrl").toString(url);notice_->setText((changed?QStringLiteral("当前请求地址与导入定义不同。\n"):QString())+QStringLiteral("文档 %1 · 导入时快照\n%2\n%3").arg(d.value("version").toString(),d.value("source").toString(),d.value("description").toString()));
+      |     ^~
+C:/Users/threeTeeth/workSpace/github/PortBridge/src/ui/http_documentation_view.cpp:58:40: note: ...this statement, but the latter is misleadingly indented as if it were guarded by the 'if'
+   58 |     if(documentation_.isEmpty())return;const auto d=documentation_;const bool changed=method!=d.value("method").toString()||url!=d.value("importedUrl").toString(url);notice_->setText((changed?QStringLiteral("当前请求地址与导入定义不同。\n"):QString())+QStringLiteral("文档 %1 · 导入时快照\n%2\n%3").arg(d.value("version").toString(),d.value("source").toString(),d.value("description").toString()));
+      |                                        ^~~~~
+[4/29] Building CXX object CMakeFiles/portbridge_ui.dir/src/ui/backend_api_import_dialog.cpp.obj
+FAILED: CMakeFiles/portbridge_ui.dir/src/ui/backend_api_import_dialog.cpp.obj 
+C:\Qt\Tools\mingw1310_64\bin\g++.exe -DMINGW_HAS_SECURE_API=1 -DNODE_EDITOR_STATIC -DQT_CORE_LIB -DQT_GUI_LIB -DQT_NETWORK_LIB -DQT_NO_DEBUG -DQT_OPENGL_LIB -DQT_SERIALPORT_LIB -DQT_WIDGETS_LIB -DUNICODE -DWIN32 -DWIN64 -D_ENABLE_EXTENDED_ALIGNED_STORAGE -D_UNICODE -D_WIN64 -IC:/Users/threeTeeth/workSpace/github/PortBridge/build/workflow-product/portbridge_ui_autogen/include -IC:/Users/threeTeeth/workSpace/github/PortBridge/include -IC:/Users/threeTeeth/workSpace/github/PortBridge/src -IC:/Users/threeTeeth/workSpace/github/PortBridge/.deps/workflow-research/nodeeditor-7c6341a66a8e46b8988140b9e60d892b6a3560b3/include -isystem C:/Qt/6.8.3/mingw_64/include/QtCore -isystem C:/Qt/6.8.3/mingw_64/include -isystem C:/Qt/6.8.3/mingw_64/mkspecs/win32-g++ -isystem C:/Users/threeTeeth/workSpace/github/PortBridge/.deps/qtserialport-install/include/QtSerialPort -isystem C:/Users/threeTeeth/workSpace/github/PortBridge/.deps/qtserialport-install/include -isystem C:/Qt/6.8.3/mingw_64/include/QtWidgets -isystem C:/Qt/6.8.3/mingw_64/include/QtGui -isystem C:/Qt/6.8.3/mingw_64/include/QtOpenGL -isystem C:/Qt/6.8.3/mingw_64/include/QtNetwork -O3 -DNDEBUG -std=c++17 -Wall -Wextra -Wpedantic -finput-charset=UTF-8 -MD -MT CMakeFiles/portbridge_ui.dir/src/ui/backend_api_import_dialog.cpp.obj -MF CMakeFiles\portbridge_ui.dir\src\ui\backend_api_import_dialog.cpp.obj.d -o CMakeFiles/portbridge_ui.dir/src/ui/backend_api_import_dialog.cpp.obj -c C:/Users/threeTeeth/workSpace/github/PortBridge/src/ui/backend_api_import_dialog.cpp
+C:/Users/threeTeeth/workSpace/github/PortBridge/src/ui/backend_api_import_dialog.cpp: In member function 'virtual QVariant portbridge::{anonymous}::Operations::data(const QModelIndex&, int) const':
+C:/Users/threeTeeth/workSpace/github/PortBridge/src/ui/backend_api_import_dialog.cpp:47:9: warning: this 'if' clause does not guard... [-Wmisleading-indentation]
+   47 |         if(!index.isValid()||index.row()>=document.operations.size())return {};const auto &op=document.operations[index.row()];
+      |         ^~
+C:/Users/threeTeeth/workSpace/github/PortBridge/src/ui/backend_api_import_dialog.cpp:47:80: note: ...this statement, but the latter is misleadingly indented as if it were guarded by the 'if'
+   47 |         if(!index.isValid()||index.row()>=document.operations.size())return {};const auto &op=document.operations[index.row()];
+      |                                                                                ^~~~~
+C:/Users/threeTeeth/workSpace/github/PortBridge/src/ui/backend_api_import_dialog.cpp: At global scope:
+C:/Users/threeTeeth/workSpace/github/PortBridge/src/ui/backend_api_import_dialog.cpp:79:5: error: 'QSpinBox' does not name a type
+   79 |     QSpinBox *timeout;
+      |     ^~~~~~~~
+C:/Users/threeTeeth/workSpace/github/PortBridge/src/ui/backend_api_import_dialog.cpp: In member function 'void portbridge::BackendApiImportDialog::Impl::buildSource()':
+C:/Users/threeTeeth/workSpace/github/PortBridge/src/ui/backend_api_import_dialog.cpp:134:317: error: 'timeout' was not declared in this scope; did you mean 'time_t'?
+  134 |         headers=new QPlainTextEdit;headers->setObjectName("backendApiHeaders");headers->setPlaceholderText(QStringLiteral("可选请求头，每行 Name: value"));headers->setMaximumHeight(80);accessForm->addRow(QStringLiteral("请求头"),headers);ca=input("backendApiCaFile");accessForm->addRow(QStringLiteral("CA 文件"),ca);timeout=new QSpinBox;timeout->setObjectName("backendApiTimeout");timeout->setRange(1,10000);timeout->setValue(10000);timeout->setSuffix(" ms");accessForm->addRow(QStringLiteral("单次超时"),timeout);layout->addWidget(access);
+      |                                                                                                                                                                                                                                                                                                                             ^~~~~~~
+      |                                                                                                                                                                                                                                                                                                                             time_t
+C:/Users/threeTeeth/workSpace/github/PortBridge/src/ui/backend_api_import_dialog.cpp:134:329: error: 'QSpinBox' does not name a type
+  134 |         headers=new QPlainTextEdit;headers->setObjectName("backendApiHeaders");headers->setPlaceholderText(QStringLiteral("可选请求头，每行 Name: value"));headers->setMaximumHeight(80);accessForm->addRow(QStringLiteral("请求头"),headers);ca=input("backendApiCaFile");accessForm->addRow(QStringLiteral("CA 文件"),ca);timeout=new QSpinBox;timeout->setObjectName("backendApiTimeout");timeout->setRange(1,10000);timeout->setValue(10000);timeout->setSuffix(" ms");accessForm->addRow(QStringLiteral("单次超时"),timeout);layout->addWidget(access);
+      |                                                                                                                                                                                                                                                                                                                                         ^~~~~~~~
+C:/Users/threeTeeth/workSpace/github/PortBridge/src/ui/backend_api_import_dialog.cpp:138:556: error: no matching function for call to 'QWidget::scroll(QWidget*&)'
+  138 |         layout->addWidget(label(QStringLiteral("将访问的文档地址（不读取业务接口）")));candidates=new QPlainTextEdit;candidates->setReadOnly(true);candidates->setObjectName("backendApiCandidates");candidates->setFont(design::font(15,true));candidates->setMaximumHeight(108);layout->addWidget(candidates);status=label(QStringLiteral("支持 Swagger2.0/OpenAPI3.0、3.1 JSON；点击获取才通信。"),"backendApiFetchStatus");layout->addWidget(status);summary=label({},"backendApiFetchSummary");layout->addWidget(summary);layout->addStretch();steps->addWidget(scroll(page));
+      |                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                      ~~~~~~^~~~~~
+In file included from C:/Qt/6.8.3/mingw_64/include/QtWidgets/qdialog.h:8,
+                 from C:/Qt/6.8.3/mingw_64/include/QtWidgets/QDialog:1,
+                 from C:/Users/threeTeeth/workSpace/github/PortBridge/src/ui/backend_api_import_dialog.hpp:2,
+                 from C:/Users/threeTeeth/workSpace/github/PortBridge/src/ui/backend_api_import_dialog.cpp:1:
+C:/Qt/6.8.3/mingw_64/include/QtWidgets/qwidget.h:544:10: note: candidate: 'void QWidget::scroll(int, int)'
+  544 |     void scroll(int dx, int dy);
+      |          ^~~~~~
+C:/Qt/6.8.3/mingw_64/include/QtWidgets/qwidget.h:544:10: note:   candidate expects 2 arguments, 1 provided
+C:/Qt/6.8.3/mingw_64/include/QtWidgets/qwidget.h:545:10: note: candidate: 'void QWidget::scroll(int, int, const QRect&)'
+  545 |     void scroll(int dx, int dy, const QRect&);
+      |          ^~~~~~
+C:/Qt/6.8.3/mingw_64/include/QtWidgets/qwidget.h:545:10: note:   candidate expects 3 arguments, 1 provided
+C:/Users/threeTeeth/workSpace/github/PortBridge/src/ui/backend_api_import_dialog.cpp:139:475: error: 'QSpinBox' has not been declared
+  139 |         QObject::connect(sourceKind,&QComboBox::currentIndexChanged,q,[this](int i){sources->setCurrentIndex(i);invalidate();});for(auto *v:{documentUrl,serviceUrl,file,token,username,password,ca})QObject::connect(v,&QLineEdit::textChanged,q,[this]{invalidate();});QObject::connect(preset,&QComboBox::currentIndexChanged,q,[this]{invalidate();});for(auto *v:{custom,headers})QObject::connect(v,&QPlainTextEdit::textChanged,q,[this]{invalidate();});QObject::connect(timeout,&QSpinBox::valueChanged,q,[this]{invalidate();});
+      |                                                                                                                                                                                                                                                                                                                                                                                                                                                                                           ^~~~~~~~
+C:/Users/threeTeeth/workSpace/github/PortBridge/src/ui/backend_api_import_dialog.cpp: In member function 'void portbridge::BackendApiImportDialog::Impl::buildImport()':
+C:/Users/threeTeeth/workSpace/github/PortBridge/src/ui/backend_api_import_dialog.cpp:157:882: error: no matching function for call to 'QWidget::scroll(QWidget*&)'
+  157 |         confirmed=new QCheckBox(QStringLiteral("我已核对业务服务地址与环境"));confirmed->setObjectName("backendApiConfirmTarget");layout->addWidget(confirmed);auto *classification=new QFormLayout;folderMode=new QComboBox;folderMode->setObjectName("backendApiFolderMode");folderMode->addItems({QStringLiteral("按第一个 tag 分类"),QStringLiteral("统一文件夹")});folderName=input("backendApiFolderName",128);classification->addRow(QStringLiteral("分类方式"),folderMode);classification->addRow(QStringLiteral("文件夹名称"),folderName);layout->addLayout(classification);importSummary=label({},"backendApiImportSummary");importSummary->setTextInteractionFlags(Qt::TextSelectableByMouse);layout->addWidget(importSummary);layout->addWidget(label(QStringLiteral("新建独立项目；重复导入会创建副本。参数和业务认证可在导入后配置，导入不会发送。")));layout->addStretch();steps->addWidget(scroll(page));
+      |                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            ~~~~~~^~~~~~
+C:/Qt/6.8.3/mingw_64/include/QtWidgets/qwidget.h:544:10: note: candidate: 'void QWidget::scroll(int, int)'
+  544 |     void scroll(int dx, int dy);
+      |          ^~~~~~
+C:/Qt/6.8.3/mingw_64/include/QtWidgets/qwidget.h:544:10: note:   candidate expects 2 arguments, 1 provided
+C:/Qt/6.8.3/mingw_64/include/QtWidgets/qwidget.h:545:10: note: candidate: 'void QWidget::scroll(int, int, const QRect&)'
+  545 |     void scroll(int dx, int dy, const QRect&);
+      |          ^~~~~~
+C:/Qt/6.8.3/mingw_64/include/QtWidgets/qwidget.h:545:10: note:   candidate expects 3 arguments, 1 provided
+C:/Users/threeTeeth/workSpace/github/PortBridge/src/ui/backend_api_import_dialog.cpp:158:9: warning: this 'for' clause does not guard... [-Wmisleading-indentation]
+  158 |         for(auto *v:{projectName,environmentName,folderName})QObject::connect(v,&QLineEdit::textChanged,q,[this]{update();});QObject::connect(base,&QLineEdit::textChanged,q,[this]{confirmed->setChecked(false);update();});QObject::connect(targetMode,&QComboBox::currentIndexChanged,q,[this]{confirmed->setChecked(false);update();});QObject::connect(folderMode,&QComboBox::currentIndexChanged,q,[this]{update();});QObject::connect(confirmed,&QCheckBox::toggled,q,[this]{update();});QObject::connect(server,&QComboBox::currentIndexChanged,q,[this]{populateVariables();});QObject::connect(serverVariables,&QTableWidget::itemChanged,q,[this]{confirmed->setChecked(false);update();});
+      |         ^~~
+C:/Users/threeTeeth/workSpace/github/PortBridge/src/ui/backend_api_import_dialog.cpp:158:126: note: ...this statement, but the latter is misleadingly indented as if it were guarded by the 'for'
+  158 |         for(auto *v:{projectName,environmentName,folderName})QObject::connect(v,&QLineEdit::textChanged,q,[this]{update();});QObject::connect(base,&QLineEdit::textChanged,q,[this]{confirmed->setChecked(false);update();});QObject::connect(targetMode,&QComboBox::currentIndexChanged,q,[this]{confirmed->setChecked(false);update();});QObject::connect(folderMode,&QComboBox::currentIndexChanged,q,[this]{update();});QObject::connect(confirmed,&QCheckBox::toggled,q,[this]{update();});QObject::connect(server,&QComboBox::currentIndexChanged,q,[this]{populateVariables();});QObject::connect(serverVariables,&QTableWidget::itemChanged,q,[this]{confirmed->setChecked(false);update();});
+      |                                                                                                                              ^~~~~~~
+C:/Users/threeTeeth/workSpace/github/PortBridge/src/ui/backend_api_import_dialog.cpp: In member function 'void portbridge::BackendApiImportDialog::Impl::update()':
+C:/Users/threeTeeth/workSpace/github/PortBridge/src/ui/backend_api_import_dialog.cpp:168:9: warning: this 'if' clause does not guard... [-Wmisleading-indentation]
+  168 |         if(!primary)return;const bool busy=discovery->busy();progress->setVisible(busy);sourceKind->setEnabled(!busy);sources->setEnabled(!busy);access->setEnabled(!busy);group->setEnabled(!busy);groupFetch->setEnabled(!busy&&!cache.contains(group->currentData().toString()));back->setVisible(step>0);back->setEnabled(!busy);cancel->setEnabled(!committing);steps->setCurrentIndex(step);groupBar->setVisible(!groups.isEmpty());
+      |         ^~
+C:/Users/threeTeeth/workSpace/github/PortBridge/src/ui/backend_api_import_dialog.cpp:168:28: note: ...this statement, but the latter is misleadingly indented as if it were guarded by the 'if'
+  168 |         if(!primary)return;const bool busy=discovery->busy();progress->setVisible(busy);sourceKind->setEnabled(!busy);sources->setEnabled(!busy);access->setEnabled(!busy);group->setEnabled(!busy);groupFetch->setEnabled(!busy&&!cache.contains(group->currentData().toString()));back->setVisible(step>0);back->setEnabled(!busy);cancel->setEnabled(!committing);steps->setCurrentIndex(step);groupBar->setVisible(!groups.isEmpty());
+      |                            ^~~~~
+C:/Users/threeTeeth/workSpace/github/PortBridge/src/ui/backend_api_import_dialog.cpp: In member function 'void portbridge::BackendApiImportDialog::Impl::fetch(bool)':
+C:/Users/threeTeeth/workSpace/github/PortBridge/src/ui/backend_api_import_dialog.cpp:191:80: error: 'timeout' was not declared in this scope; did you mean 'time_t'?
+  191 |         const QJsonObject accessParams{{"headers",requestHeaders},{"timeoutMs",timeout->value()},{"caFile",ca->text()}};if(!discovery->start(targets,accessParams,context,&why))status->setText(why);update();
+      |                                                                                ^~~~~~~
+      |                                                                                time_t
+C:/Users/threeTeeth/workSpace/github/PortBridge/src/ui/backend_api_import_dialog.cpp:191:119: error: no matching function for call to 'QJsonObject::QJsonObject(<brace-enclosed initializer list>)'
+  191 |         const QJsonObject accessParams{{"headers",requestHeaders},{"timeoutMs",timeout->value()},{"caFile",ca->text()}};if(!discovery->start(targets,accessParams,context,&why))status->setText(why);update();
+      |                                                                                                                       ^
+In file included from C:/Qt/6.8.3/mingw_64/include/QtCore/QJsonObject:1,
+                 from C:/Users/threeTeeth/workSpace/github/PortBridge/src/ui/backend_api_import_dialog.hpp:3:
+C:/Qt/6.8.3/mingw_64/include/QtCore/qjsonobject.h:336:5: note: candidate: 'QJsonObject::QJsonObject(QCborContainerPrivate*)'
+  336 |     QJsonObject(QCborContainerPrivate *object);
+      |     ^~~~~~~~~~~
+C:/Qt/6.8.3/mingw_64/include/QtCore/qjsonobject.h:336:5: note:   candidate expects 1 argument, 3 provided
+C:/Qt/6.8.3/mingw_64/include/QtCore/qjsonobject.h:31:5: note: candidate: 'QJsonObject::QJsonObject(QJsonObject&&)'
+   31 |     QJsonObject(QJsonObject &&other) noexcept;
+      |     ^~~~~~~~~~~
+C:/Qt/6.8.3/mingw_64/include/QtCore/qjsonobject.h:31:5: note:   candidate expects 1 argument, 3 provided
+C:/Qt/6.8.3/mingw_64/include/QtCore/qjsonobject.h:28:5: note: candidate: 'QJsonObject::QJsonObject(const QJsonObject&)'
+   28 |     QJsonObject(const QJsonObject &other) noexcept;
+      |     ^~~~~~~~~~~
+C:/Qt/6.8.3/mingw_64/include/QtCore/qjsonobject.h:28:5: note:   candidate expects 1 argument, 3 provided
+C:/Qt/6.8.3/mingw_64/include/QtCore/qjsonobject.h:24:5: note: candidate: 'QJsonObject::QJsonObject(std::initializer_list<std::pair<QString, QJsonValue> >)'
+   24 |     QJsonObject(std::initializer_list<std::pair<QString, QJsonValue> > args);
+      |     ^~~~~~~~~~~
+C:/Qt/6.8.3/mingw_64/include/QtCore/qjsonobject.h:24:5: note:   candidate expects 1 argument, 3 provided
+C:/Qt/6.8.3/mingw_64/include/QtCore/qjsonobject.h:22:5: note: candidate: 'QJsonObject::QJsonObject()'
+   22 |     QJsonObject();
+      |     ^~~~~~~~~~~
+C:/Qt/6.8.3/mingw_64/include/QtCore/qjsonobject.h:22:5: note:   candidate expects 0 arguments, 3 provided
+C:/Users/threeTeeth/workSpace/github/PortBridge/src/ui/backend_api_import_dialog.cpp: At global scope:
+C:/Users/threeTeeth/workSpace/github/PortBridge/src/ui/backend_api_import_dialog.cpp:37:14: warning: 'QScrollArea* portbridge::{anonymous}::scroll(QWidget*)' defined but not used [-Wunused-function]
+   37 | QScrollArea *scroll(QWidget *child){auto *w=new QScrollArea;w->setWidget(child);w->setWidgetResizable(true);w->setFrameShape(QFrame::NoFrame);return w;}
+      |              ^~~~~~
+[5/29] Building CXX object CMakeFiles/portbridge_ui.dir/src/ui/backend_api_discovery.cpp.obj
+C:/Users/threeTeeth/workSpace/github/PortBridge/src/ui/backend_api_discovery.cpp: In member function 'void portbridge::BackendApiDiscovery::Impl::finish(const QString&)':
+C:/Users/threeTeeth/workSpace/github/PortBridge/src/ui/backend_api_discovery.cpp:95:9: warning: this 'if' clause does not guard... [-Wmisleading-indentation]
+   95 |         if(!active)return;active=false;waiting=false;parsing=false;poll.stop();deadline.stop();
+      |         ^~
+C:/Users/threeTeeth/workSpace/github/PortBridge/src/ui/backend_api_discovery.cpp:95:27: note: ...this statement, but the latter is misleadingly indented as if it were guarded by the 'if'
+   95 |         if(!active)return;active=false;waiting=false;parsing=false;poll.stop();deadline.stop();
+      |                           ^~~~~~
+C:/Users/threeTeeth/workSpace/github/PortBridge/src/ui/backend_api_discovery.cpp: In member function 'bool portbridge::BackendApiDiscovery::readFile(const QString&, const QJsonObject&, QString*)':
+C:/Users/threeTeeth/workSpace/github/PortBridge/src/ui/backend_api_discovery.cpp:137:5: warning: this 'if' clause does not guard... [-Wmisleading-indentation]
+  137 |     if(error)error->clear();if(d->active||path.isEmpty()){if(error)*error=QStringLiteral("请选择文件，并等待前一任务结束。");return false;}
+      |     ^~
+C:/Users/threeTeeth/workSpace/github/PortBridge/src/ui/backend_api_discovery.cpp:137:29: note: ...this statement, but the latter is misleadingly indented as if it were guarded by the 'if'
+  137 |     if(error)error->clear();if(d->active||path.isEmpty()){if(error)*error=QStringLiteral("请选择文件，并等待前一任务结束。");return false;}
+      |                             ^~
+[6/29] Building CXX object CMakeFiles/portbridge_ui.dir/src/ui/http_request_resolver.cpp.obj
+[7/29] Building CXX object CMakeFiles/portbridge_ui.dir/src/ui/http_project_store.cpp.obj
+ninja: build stopped: subcommand failed.

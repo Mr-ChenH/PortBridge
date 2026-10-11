@@ -1,0 +1,116 @@
+# OpenAPI Sync - Bruno Docs
+
+OpenAPI Sync keeps your Bruno collection aligned with a remote OpenAPI/Swagger spec. It tracks changes locally, removes the manual effort of re-importing when the spec changes, and helps teams stay in sync.
+
+## Connect to OpenAPI Sync
+
+There are two ways to connect to OpenAPI Sync:
+
+1. [Existing Collection](#existing-collection)
+2. [New Import](#new-import)
+
+### Existing Collection
+
+1. Click on the **context menu** (**`···`**) in your collection.
+2. Select option **OpenAPI (Beta)**.
+
+![Click context menu and select OpenAPI Sync](https://mintcdn.com/bruno-a6972042/qa2L4fEUippGcR7C/images/screenshots/open-api/openapi-sync/click-context-menu-openapi-sync.webp?fit=max&auto=format&n=qa2L4fEUippGcR7C&q=85&s=49d36d37a095090f8a1cc37aec943eab)
+
+3. You have two options:
+ * **Add URL** – Enter the remote OpenAPI spec URL, or
+ * **Upload file** – Upload an OpenAPI spec file from your machine.
+
+![Enter URL or upload file and connect](https://mintcdn.com/bruno-a6972042/qa2L4fEUippGcR7C/images/screenshots/open-api/openapi-sync/enter-url-file-connect-openapisync.webp?fit=max&auto=format&n=qa2L4fEUippGcR7C&q=85&s=7199a05c3afcafdb642e83fa9c9bb931)
+
+4. Click **Connect**.
+
+### New Import
+
+1. Import collection with OpenAPI spec file or URL.
+
+![Import new collection with OpenAPI Sync](https://mintcdn.com/bruno-a6972042/qa2L4fEUippGcR7C/images/screenshots/open-api/openapi-sync/import-new-collection-openapi-sync.webp?fit=max&auto=format&n=qa2L4fEUippGcR7C&q=85&s=0b7843f8ef604f881cbcf1b4d1e9efe5)
+
+2. Enable option **Check for Spec Updates** to automatically connect to OpenAPI Sync.
+
+![Enable Check for Spec Updates on import](https://mintcdn.com/bruno-a6972042/qa2L4fEUippGcR7C/images/screenshots/open-api/openapi-sync/enable-check-for-spec-updates.webp?fit=max&auto=format&n=qa2L4fEUippGcR7C&q=85&s=c087f6c8e176395aca61232410b6df6f) If you have the same endpoints in your OpenAPI spec and collection, you don’t need to sync. If the endpoints don’t match, then you have to perform **Initial Sync** changes with the collection. ![review and sync collection](https://mintcdn.com/bruno-a6972042/qa2L4fEUippGcR7C/images/screenshots/open-api/openapi-sync/review-and-sync-collection.webp?fit=max&auto=format&n=qa2L4fEUippGcR7C&q=85&s=5dc1e4e738d2ec6c2898276a017a06ee)
+
+## OpenAPI Sync UI at a glance
+
+The UI shows a summary of sync status: ![openapi sync ui at a glance](https://mintcdn.com/bruno-a6972042/qa2L4fEUippGcR7C/images/screenshots/open-api/openapi-sync/openapi-sync-ui.webp?fit=max&auto=format&n=qa2L4fEUippGcR7C&q=85&s=1fb97f1062c159ce15e643ab661fb3d2)
+
+### 1\. Overview
+
+Your dashboard: summary of sync status, pending spec updates, and local collection changes. Shows **last synced** time and **spec version** (or title) so you know which spec version the collection is based on.
+
+| Term | Meaning |
+| --- | --- |
+| **Total in Collection** | Total number of endpoints in your collection. |
+| **In Sync with Spec** | Endpoints where your local collection matches the OpenAPI spec. |
+| **Changed in Collection** | Changes you made locally in Bruno (URL, params, headers, body, etc.). |
+| **Spec Updated Pending** | Changes from the remote spec that are not yet applied locally. |
+
+### 2\. Collection Changes
+
+Shows **your local collection changes** in Bruno:
+
+* **Deleted** – Endpoints or fields removed in your collection.
+* **Added** – Endpoints or fields added in your collection.
+* **Modified** – Endpoints or fields modified in your collection.
+
+Only **body, URL, params, and headers** are tracked here. Tests, scripts, assertions, and request settings are not tracked. Auth config differences within the same auth mode (for example, changing an OAuth2 scope or token value) are not treated as drift. Only a change in auth mode is tracked as a modification. This means preserved auth values will not keep your collection in a permanent out-of-sync state. ![Collection Changes tab](https://mintcdn.com/bruno-a6972042/qa2L4fEUippGcR7C/images/screenshots/open-api/openapi-sync/collection-changes-tab.webp?fit=max&auto=format&n=qa2L4fEUippGcR7C&q=85&s=f904aca4bd1f6e47654b8282c8ea7985)
+
+### 3\. Spec Updated
+
+Shows when the **remote spec has been updated** and changes are pending. You can:
+
+* **Sync collection** – Apply the remote spec changes to your local collection
+* **Skip All** – Skip all the changes and continue with your local collection
+* **Accept All** – Accept all the changes
+* **Keep Current** – Keep the current changes
+
+![Spec Updated tab](https://mintcdn.com/bruno-a6972042/qa2L4fEUippGcR7C/images/screenshots/open-api/openapi-sync/view-spec-updates.webp?fit=max&auto=format&n=qa2L4fEUippGcR7C&q=85&s=178a408bfa09020bfbc8952f5e718488) Click **Confirm and Sync Collection** to apply the remote spec changes to your local collection. ![Confirm and sync collection](https://mintcdn.com/bruno-a6972042/qa2L4fEUippGcR7C/images/screenshots/open-api/openapi-sync/confirm-and-sync-collection.webp?fit=max&auto=format&n=qa2L4fEUippGcR7C&q=85&s=ac7d179038717fe324de3a59d58cb428) ![after sync updates](https://mintcdn.com/bruno-a6972042/qa2L4fEUippGcR7C/images/screenshots/open-api/openapi-sync/after-sync-updates.webp?fit=max&auto=format&n=qa2L4fEUippGcR7C&q=85&s=1f16aaf17f75dbc536623c9a8a6536ac)
+
+## Sync vs Reset
+
+OpenAPI Sync offers two ways to apply spec changes, each serving a different purpose.
+
+### Sync
+
+Sync reconciles your collection structure with the spec while keeping the values you have entered. It does not overwrite your work. **JSON body** Fields that still exist in the spec keep your values. Fields the spec adds are inserted with the spec’s example or default value. Fields the spec removes are dropped. Variable references like `{{baseUrl}}` or `{{token}}` are preserved exactly as written. **Params and headers** Entries that still exist in the spec keep your value and enabled state. New spec entries are added. Entries the spec drops are removed. **Form bodies** (URL-encoded and multipart) Same rule as params, keyed on field name. **Auth** When your request and the spec share the same auth mode, all auth field values are preserved including OAuth2 URLs, scopes, grant type, API key placement, client credentials, and any variable references. Bruno does not overwrite these. When the auth mode differs, the auth fields update to match the new mode and the difference is surfaced as a modification in the review screen.
+
+### Reset
+
+Reset is a per-endpoint action available on requests that have drifted from the spec. It replaces the spec-derived fields (URL, params, headers, body, auth) with the spec’s version. Your tests, scripts, and assertions are always kept. Use Reset when you want to deliberately discard local changes to a request and start fresh from the spec.
+
+## What the diff preview shows
+
+The Spec Updates tab shows what your collection will look like after sync, not the raw spec. Fields you have already set to the correct value do not appear as changes. Only structural additions, removals, and auth mode differences are shown. This means reviewing a sync is straightforward: if a field appears in the diff, something actually changed.
+
+## What gets preserved across both Sync and Reset
+
+* Pre-request scripts
+* Post-response scripts
+* Tests and assertions
+* Request settings
+
+The latest spec is also saved locally under `collection/resources/spec/` so sync works offline.
+
+## Connection Settings
+
+OpenAPI Sync checks for spec updates automatically **every 5 minutes**. You can control this setting as follows:
+
+1. Click the context menu (**`···`**) next to **View spec**.
+
+![Context menu next to View spec](https://mintcdn.com/bruno-a6972042/qa2L4fEUippGcR7C/images/screenshots/open-api/openapi-sync/disconnect-sync-option.webp?fit=max&auto=format&n=qa2L4fEUippGcR7C&q=85&s=e1f8d26faf41572faef15bb06515619d)
+
+2. Select **Edit connection settings**.
+
+![Edit connection settings – auto check for updates](https://mintcdn.com/bruno-a6972042/qa2L4fEUippGcR7C/images/screenshots/open-api/openapi-sync/auto-check-update-settings.webp?fit=max&auto=format&n=qa2L4fEUippGcR7C&q=85&s=d4dc35e45b2e621aed5396e7b589477e) In the connection settings you can enable or disable automatic checks, disconnect sync and adjust when Bruno looks for spec updates.
+
+## Inspect Spec
+
+To view and inspect the OpenAPI spec:
+
+1. Click **View spec** on the top right-hand side of the OpenAPI Sync UI.
+
+![view openapu spec](https://mintcdn.com/bruno-a6972042/qa2L4fEUippGcR7C/images/screenshots/open-api/openapi-sync/view-openapi-spec.webp?fit=max&auto=format&n=qa2L4fEUippGcR7C&q=85&s=f052a96a89b0c497eaf8cf1dbd04f4b1) Its **read only** SwaggerUI-like interface to the OpenAPI spec. Please share your feedback or report issues [here](https://github.com/usebruno/bruno/discussions/7401).

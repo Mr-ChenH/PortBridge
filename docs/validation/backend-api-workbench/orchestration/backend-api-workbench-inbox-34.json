@@ -1,0 +1,38 @@
+{
+  "id": "f186896d-3a7a-4bed-a230-254b6f32135e",
+  "ok": true,
+  "result": {
+    "runId": "run_567504a3704a",
+    "deliveryId": "delivery_2ef6f06b3fec",
+    "messages": [
+      {
+        "id": "msg_2aab413eb18f",
+        "run_id": "run_567504a3704a",
+        "delivery_contract": "current_delivery",
+        "from_handle": "term_5708b852-4366-4851-91cd-d2e33b5eb29b",
+        "to_handle": "run:run_567504a3704a",
+        "subject": "Reproduction confirmed; adding body CtrlK",
+        "body": "Received central-after-settlement instruction: no central rebuild receipt needed before worker_done. GDB offscreen/native both reproduce crash at workbenchNativeScreenshots +2584 dereferencing the path item after import; source now selects GET stable request id and validates row/item. Adding the requested actual visible Body-editor CtrlK route with draft/epoch/zero-network assertions, then static validation and durable report.",
+        "type": "status",
+        "priority": "normal",
+        "thread_id": null,
+        "payload": "{\"taskId\":\"task_69df566d1da3\",\"dispatchId\":\"ctx_96924439d036\"}",
+        "created_at": "2026-10-10T17:45:10Z",
+        "delivered_at": null
+      }
+    ],
+    "count": 1,
+    "replayed": false,
+    "acknowledged": "delivery_9f2d5d7241da",
+    "timedOut": false,
+    "cancelled": false,
+    "connectionLost": false,
+    "mutation": {
+      "requestId": "adb48831-3e81-4c73-ad82-a6d5b8027ed0",
+      "replayed": false
+    }
+  },
+  "_meta": {
+    "runtimeId": "275371c7-0724-40a7-8e1c-8d1af644b01c"
+  }
+}

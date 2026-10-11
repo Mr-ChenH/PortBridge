@@ -1,0 +1,8 @@
+********* Start testing of SessionTest *********
+Config: Using QtTest library 6.8.3, Qt 6.8.3 (x86_64-little_endian-llp64 shared (dynamic) release build; by GCC 13.1.0), windows 11
+PASS   : SessionTest::initTestCase()
+FAIL!  : SessionTest::captureConcurrentCatalogReadersAndRotation() 'recorder.snapshot().failures == 0' returned FALSE. (Cannot save capture catalog: ¾Ü¾ø·ÃÎÊ¡£)
+C:/Users/threeTeeth/workSpace/github/PortBridge/tests/test_session.cpp(369) : failure location
+PASS   : SessionTest::cleanupTestCase()
+Totals: 2 passed, 1 failed, 0 skipped, 0 blacklisted, 669ms
+********* Finished testing of SessionTest *********

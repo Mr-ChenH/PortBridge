@@ -1,0 +1,136 @@
+{
+  "baseline": "9ceb585e1539160f92874fcdd34b5c3f718decb2",
+  "method": "Brave Search skill; tool exit/content receipts, HTTP status not supplied by skill",
+  "results": [
+    {
+      "kind": "search",
+      "query": "OpenAPI specification 3.1 3.2 Swagger 2 paths servers security reference",
+      "file": "standards.txt",
+      "exitCode": 1,
+      "bytes": 20,
+      "sha256": "8f3739d0dc54451e98db59840e08aa85fc0d59c9f88b4cc465b0d3c8dab6d241",
+      "seconds": 26.079,
+      "error": null
+    },
+    {
+      "kind": "search",
+      "query": "springdoc api docs swagger config FastAPI openapi_url default custom",
+      "file": "frameworks-java-python.txt",
+      "exitCode": 1,
+      "bytes": 20,
+      "sha256": "8f3739d0dc54451e98db59840e08aa85fc0d59c9f88b4cc465b0d3c8dab6d241",
+      "seconds": 26.077,
+      "error": null
+    },
+    {
+      "kind": "search",
+      "query": "ASP.NET Core OpenAPI endpoint mapopenapi NestJS Swagger jsonDocumentUrl",
+      "file": "frameworks-dotnet-node.txt",
+      "exitCode": 1,
+      "bytes": 20,
+      "sha256": "8f3739d0dc54451e98db59840e08aa85fc0d59c9f88b4cc465b0d3c8dab6d241",
+      "seconds": 26.079,
+      "error": null
+    },
+    {
+      "kind": "search",
+      "query": "Postman import OpenAPI URL file collection parameters Swagger Apifox import OpenAPI",
+      "file": "tools.txt",
+      "exitCode": 1,
+      "bytes": 20,
+      "sha256": "8f3739d0dc54451e98db59840e08aa85fc0d59c9f88b4cc465b0d3c8dab6d241",
+      "seconds": 11.595,
+      "error": null
+    },
+    {
+      "kind": "content",
+      "url": "https://spec.openapis.org/oas/v3.1.1.html",
+      "file": "openapi.txt",
+      "exitCode": 0,
+      "bytes": 214942,
+      "sha256": "b717bc331cd58eba1152c68e8f1071e24739613a0d09977a370d42778f72a609",
+      "seconds": 3.778,
+      "error": null
+    },
+    {
+      "kind": "content",
+      "url": "https://swagger.io/specification/v2/",
+      "file": "swagger2.txt",
+      "exitCode": 0,
+      "bytes": 57454,
+      "sha256": "19668a07089501d8d0652ae755496ee6c98d86bd3765f03e7fd5e0612a481769",
+      "seconds": 5.368,
+      "error": null
+    },
+    {
+      "kind": "content",
+      "url": "https://springdoc.org/",
+      "file": "springdoc.txt",
+      "exitCode": 0,
+      "bytes": 45133,
+      "sha256": "5de63b8f59cfa1f8d100f6e819245bde6848096688c4eee55fdccbb44be2e682",
+      "seconds": 2.868,
+      "error": null
+    },
+    {
+      "kind": "content",
+      "url": "https://fastapi.tiangolo.com/tutorial/metadata/",
+      "file": "fastapi.txt",
+      "exitCode": 0,
+      "bytes": 7938,
+      "sha256": "60d5c09095b1b46ba113052aefab73ba539a016c93702d3ddd31ad508a732f47",
+      "seconds": 5.785,
+      "error": null
+    },
+    {
+      "kind": "content",
+      "url": "https://learn.microsoft.com/en-us/aspnet/core/fundamentals/openapi/aspnetcore-openapi?view=aspnetcore-10.0",
+      "file": "aspnet.txt",
+      "exitCode": 0,
+      "bytes": 53508,
+      "sha256": "8ac7f51b612cc238fdbd9c94bb27eeadcb977aa600373713d43b6ef64a74849a",
+      "seconds": 3.795,
+      "error": null
+    },
+    {
+      "kind": "content",
+      "url": "https://docs.nestjs.com/openapi/introduction",
+      "file": "nestjs.txt",
+      "exitCode": 1,
+      "bytes": 20,
+      "sha256": "8f3739d0dc54451e98db59840e08aa85fc0d59c9f88b4cc465b0d3c8dab6d241",
+      "seconds": 10.241,
+      "error": null
+    },
+    {
+      "kind": "content",
+      "url": "https://learning.postman.com/docs/designing-and-developing-your-api/importing-an-api/",
+      "file": "postman.txt",
+      "exitCode": 0,
+      "bytes": 2895,
+      "sha256": "3b5d6c0cdedb89514c3f0c6853c02fdf8c2c4f9910fd43007a2f641856fbd42b",
+      "seconds": 9.347,
+      "error": null
+    },
+    {
+      "kind": "content",
+      "url": "https://swagger.io/docs/specification/v3_0/using-ref/",
+      "file": "swagger-refs.txt",
+      "exitCode": 0,
+      "bytes": 5358,
+      "sha256": "b61a31d703a06363dbc04f91aafa6fe3c2b34d434ed230c92dd651577049fffc",
+      "seconds": 5.199,
+      "error": null
+    },
+    {
+      "kind": "content",
+      "url": "https://spec.openapis.org/oas/latest.html",
+      "file": "openapi-latest.txt",
+      "exitCode": 0,
+      "bytes": 294688,
+      "sha256": "f97c4be9476d53e479fa5c5e3b1d41d779168b385a8aaeba0f9b469c0561c69a",
+      "seconds": 3.612,
+      "error": null
+    }
+  ]
+}

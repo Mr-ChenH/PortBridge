@@ -1,0 +1,9 @@
+********* Start testing of BackendApiTest *********
+Config: Using QtTest library 6.8.3, Qt 6.8.3 (x86_64-little_endian-llp64 shared (dynamic) release build; by GCC 13.1.0), windows 11
+PASS   : BackendApiTest::initTestCase()
+QWARN  : BackendApiTest::realActivityOwnershipGuards() This plugin does not support propagateSizeHints()
+QWARN  : BackendApiTest::realActivityOwnershipGuards() This plugin does not support propagateSizeHints()
+PASS   : BackendApiTest::realActivityOwnershipGuards()
+PASS   : BackendApiTest::cleanupTestCase()
+Totals: 3 passed, 0 failed, 0 skipped, 0 blacklisted, 896ms
+********* Finished testing of BackendApiTest *********

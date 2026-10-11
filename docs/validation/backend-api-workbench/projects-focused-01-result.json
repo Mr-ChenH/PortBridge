@@ -1,0 +1,13 @@
+{
+  "state": "passed",
+  "label": "projects-focused-01",
+  "command": [
+    "build/workflow-product/test_http_projects.exe",
+    "sequenceHistoryUsesStepIdentityAndOriginalEnvironment",
+    "-o",
+    "docs/validation/backend-api-workbench/projects-focused-01-results.txt,txt"
+  ],
+  "log": "docs\\validation\\backend-api-workbench\\projects-focused-01-driver.txt",
+  "exitCode": 0,
+  "seconds": 0.54
+}

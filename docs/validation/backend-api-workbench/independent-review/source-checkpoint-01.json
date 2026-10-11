@@ -1,0 +1,76 @@
+{
+  "scope": "Read-only source traces before owner follow-up fixes; no product execution",
+  "capturedAt": "2026-10-10T15:52:56.170501+00:00",
+  "references": [
+    {
+      "file": "src/ui/main_window.cpp",
+      "sha256": "3b8d5627d8694bf853c3f91807db09a02540ba7f8ff774168f105daa43d2291d",
+      "start": 438,
+      "end": 444,
+      "excerpt": "438:     footer=label({},\"statusSummary\");q->statusBar()->setFixedHeight(28);q->statusBar()->setSizeGripEnabled(false);q->statusBar()->addWidget(footer,1);\n439:     auto* operations=q->menuBar()->addMenu(QStringLiteral(\"操作(&O)\"));menu->setMenu(operations);q->menuBar()->hide();\n440:     auto action=[this,operations](const QString& text,const QKeySequence& shortcut,auto fn){auto* a=new QAction(text,q);a->setShortcut(shortcut);q->addAction(a);operations->addAction(a);QObject::connect(a,&QAction::triggered,q,fn);};\n441:     action(QStringLiteral(\"搜索样本 / 聚焦请求URL\"),QKeySequence(\"Ctrl+K\"),[this]{navigate(0);if(workspaceMode==1)httpPage->focusUrl();else if(workspaceMode==2)webSocketPage->focusUrl();else{filter->setFocus();filter->selectAll();}});\n442:     action(QStringLiteral(\"发送当前内容 / 取消HTTP / 停止周期\"),QKeySequence(\"Ctrl+Return\"),[this]{send();});\n443:     action(QStringLiteral(\"开始 / 停止记录\"),QKeySequence(\"Ctrl+Shift+R\"),[this]{toggleRecording();});\n444:     action(QStringLiteral(\"停止周期 / 取消连接或请求\"),QKeySequence(Qt::Key_Escape),[this]{if(pages->currentIndex()==0&&workspaceMode>0){auto* session=(workspaceMode==1?httpPage:webSocketPage)->session();if(session->active()&&!session->connected())session->cancel();}else if(c->periodicActive())c->stopPeriodic();else if(c->connecting())c->stop();updateState();});"
+    },
+    {
+      "file": "src/ui/main_window.cpp",
+      "sha256": "3b8d5627d8694bf853c3f91807db09a02540ba7f8ff774168f105daa43d2291d",
+      "start": 1069,
+      "end": 1073,
+      "excerpt": "1069: }\n1070: void MainWindow::Impl::send() {\n1071:     if(workspaceMode>0){if(pages->currentIndex()==0)(workspaceMode==1?httpPage:webSocketPage)->triggerSend();return;}\n1072:     if((httpPage&&(httpPage->session()->active()||httpPage->backendApiSession()->active()||httpPage->authenticationSession()->active()))||(webSocketPage&&webSocketPage->session()->active())){showError(QStringLiteral(\"协议调试仍有活动，请明确结束或启动新的通信会话后发送。\"));return;}\n1073:     // The application shortcut also fires while a graph field has focus. An"
+    },
+    {
+      "file": "src/ui/protocol_debug_page.cpp",
+      "sha256": "c03338a85d5c71a7d215345281c160c7ae545267c0fee2971ff770bcde3f7ff9",
+      "start": 461,
+      "end": 489,
+      "excerpt": "461:   bool eventFilter(QObject *watched, QEvent *event) override {\n462:     if (http && watched == q && event->type() == QEvent::Show &&\n463:         !sidebarRestored) {\n464:       sidebarRestored = true;\n465:       QTimer::singleShot(0, q, [this] {\n466:         if (horizontal && !libraryCollapsed) {\n467:           const auto width = std::clamp(\n468:               settings\n469:                   ? settings->value(\"httpWorkbench/sidebarWidth\", 280).toInt()\n470:                   : 280,\n471:               220, 520);\n472:           horizontal->setSizes(\n473:               {width, std::max(240, horizontal->width() - width)});\n474:         }\n475:       });\n476:     }\n477:     if (http && workspaceModes && workspaceModes->currentIndex() == 0 &&\n478:         event->type() == QEvent::ShortcutOverride) {\n479:       auto *keyEvent = static_cast<QKeyEvent *>(event);\n480:       auto *widget = qobject_cast<QWidget *>(watched);\n481:       if (widget && (widget == q || q->isAncestorOf(widget)) &&\n482:           (keyEvent->modifiers() & Qt::ControlModifier) &&\n483:           (keyEvent->key() == Qt::Key_Return ||\n484:            keyEvent->key() == Qt::Key_Enter)) {\n485:         keyEvent->accept();\n486:         return true;\n487:       }\n488:     }\n489:     return QObject::eventFilter(watched, event);"
+    },
+    {
+      "file": "src/ui/protocol_debug_page.cpp",
+      "sha256": "c03338a85d5c71a7d215345281c160c7ae545267c0fee2971ff770bcde3f7ff9",
+      "start": 888,
+      "end": 900,
+      "excerpt": "888:            \"httpRequestAddressHelp\");\n889:   addressHelp->setProperty(\"muted\", true);\n890:   addressHelp->hide();\n891:   addressHelp->setParent(q);\n892:   if (http) {\n893:     auto *findRequest = new QShortcut(QKeySequence(Qt::CTRL | Qt::Key_K), q);\n894:     connect(findRequest, &QShortcut::activated, q, [this] {\n895:       libraryToggle->setChecked(false);\n896:       search->setFocus();\n897:       search->selectAll();\n898:     });\n899:   }\n900:   warning = text({}, \"protocolWarning\");"
+    },
+    {
+      "file": "src/ui/protocol_debug_page.cpp",
+      "sha256": "c03338a85d5c71a7d215345281c160c7ae545267c0fee2971ff770bcde3f7ff9",
+      "start": 1379,
+      "end": 1408,
+      "excerpt": "1379:     } else\n1380:       refreshLibrary();\n1381:   });\n1382:   if (http) {\n1383:     connect(httpLibrary, &HttpRequestLibrary::requestActivated, q,\n1384:             [this](const QString &id) {\n1385:               if (id == draftId)\n1386:                 return;\n1387:               if (session->active()) {\n1388:                 warn(QStringLiteral(\n1389:                     \"当前活动已保留；请先取消请求或断开连接后载入配置。\"));\n1390:                 httpLibrary->setCurrentRequestId(draftId);\n1391:                 return;\n1392:               }\n1393:               if (!agreeToReplace()) {\n1394:                 httpLibrary->setCurrentRequestId(draftId);\n1395:                 return;\n1396:               }\n1397:               for (const auto &value : saved)\n1398:                 if (value.toObject().value(\"id\").toString() == id) {\n1399:                   QString error;\n1400:                   if (!applyDraft(value.toObject(), &error))\n1401:                     warn(error);\n1402:                   return;\n1403:                 }\n1404:             });\n1405:   } else {\n1406:     connect(library, &QListWidget::itemDoubleClicked, q,\n1407:             [this](QListWidgetItem *item) {\n1408:               if (session->active()) {"
+    },
+    {
+      "file": "src/ui/protocol_debug_page.cpp",
+      "sha256": "c03338a85d5c71a7d215345281c160c7ae545267c0fee2971ff770bcde3f7ff9",
+      "start": 316,
+      "end": 337,
+      "excerpt": "316:   void refresh(const ProtocolDebugSession &session,\n317:                const SecretSamples &secrets, const QString &requestId = {},\n318:                const QHash<QString, QJsonObject> &context = {}) {\n319:     beginResetModel();\n320:     http = session.mode() == ProtocolDebugSession::Mode::Http;\n321:     rows.clear();\n322:     for (const auto &e : session.entries()) {\n323:       if (http && context.contains(e.operationId) &&\n324:           context.value(e.operationId).value(\"requestId\").toString() !=\n325:               requestId)\n326:         continue;\n327:       const auto response = e.operationId == session.latestOperation()\n328:                                 ? session.latestResponse()\n329:                                 : e.response;\n330:       rows.append({e.id,\n331:                    QDateTime::fromMSecsSinceEpoch(e.timestampMs)\n332:                        .toString(\"HH:mm:ss.zzz\"),\n333:                    e.direction, redactText(e.detail, secrets),\n334:                    response.value(\"status\").toInt()});\n335:     }\n336:     endResetModel();\n337:   }"
+    },
+    {
+      "file": "src/ui/protocol_debug_page.cpp",
+      "sha256": "c03338a85d5c71a7d215345281c160c7ae545267c0fee2971ff770bcde3f7ff9",
+      "start": 2620,
+      "end": 2670,
+      "excerpt": "2620:     if (e.id == selected) {\n2621:       item = &e;\n2622:       break;\n2623:     }\n2624:   if (http && !item && !session->active())\n2625:     status->setText(QStringLiteral(\"当前请求尚无发送记录\"));\n2626:   if (recordContext) {\n2627:     const auto context =\n2628:         item ? operationContext.value(item->operationId) : QJsonObject{};\n2629:     recordContext->setText(\n2630:         item ? QStringLiteral(\"记录环境：%1 · 当前环境：%2 · 记录请求：%3\")\n2631:                    .arg(context.value(\"environment\")\n2632:                             .toString(QStringLiteral(\"该记录未保留环境名称\")),\n2633:                         projects->environment().value(\"name\").toString(),\n2634:                         context.value(\"name\").toString(\n2635:                             QStringLiteral(\"该记录未保留请求名称\")))\n2636:              : QStringLiteral(\"当前环境：%1 · 尚无选中发送记录\")\n2637:                    .arg(projects->environment().value(\"name\").toString()));\n2638:   }\n2639:   QJsonObject r;\n2640:   if (item)\n2641:     r = item->response;\n2642:   if (item && item->operationId == session->latestOperation() &&\n2643:       !session->latestResponse().isEmpty())\n2644:     r = session->latestResponse();\n2645:   QByteArray bytes;\n2646:   int total = 0;\n2647:   const bool maskSensitive = !showSensitive->isChecked();\n2648:   auto visibleText = [&](const QString &text) {\n2649:     return maskSensitive ? redactText(text, secrets) : text;\n2650:   };\n2651:   auto visibleValue = [&](const QJsonValue &value) {\n2652:     return previewValue(value, secrets, {}, maskSensitive);\n2653:   };\n2654:   bool structured = false, hidden = maskSensitive && allMasked,\n2655:        unretained = false;\n2656:   QString bodyText, json, headerText, hex;\n2657:   if (http && !r.isEmpty() && !session->active()) {\n2658:     status->setText(QStringLiteral(\"选中响应 · HTTP %1 · %2ms · Body %3B\")\n2659:                         .arg(r.value(\"status\").toInt())\n2660:                         .arg(r.value(\"elapsedMs\").toDouble())\n2661:                         .arg(r.value(\"bodyBytes\").toDouble()));\n2662:     status->setStyleSheet(QString(\"color:%1\")\n2663:                               .arg(r.value(\"status\").toInt() >= 400\n2664:                                        ? (dark ? \"#ffbd70\" : \"#925400\")\n2665:                                        : (dark ? \"#85dec4\" : \"#176e58\")));\n2666:   }\n2667:   if (http && !r.isEmpty()) {\n2668:     total = r.value(\"bodyBytes\").toInt();\n2669:     const auto parsed = r.value(\"body\");\n2670:     structured = parsed.isObject() || parsed.isArray();"
+    },
+    {
+      "file": "src/ui/protocol_debug_page.cpp",
+      "sha256": "c03338a85d5c71a7d215345281c160c7ae545267c0fee2971ff770bcde3f7ff9",
+      "start": 3612,
+      "end": 3620,
+      "excerpt": "3612: void ProtocolDebugPage::triggerSend() {\n3613:   if (d->http) {\n3614:     d->setWorkspaceMode(1);\n3615:     d->primaryAction();\n3616:   } else if (d->session->connected())\n3617:     d->sendMessage();\n3618:   else if (!d->session->active())\n3619:     d->primaryAction();\n3620: }"
+    },
+    {
+      "file": "src/ui/http_sequence_runner.cpp",
+      "sha256": "4d13fd8fccb88f9a68bd375874c9904502d5e14f0561ba9bf0d7c15ac14dc535",
+      "start": 137,
+      "end": 161,
+      "excerpt": "137:         currentAssertions_ =\n138:             HttpAssertions::resolve(request.value(\"assertions\").toArray(), *store_, &error);\n139:     if (error.isEmpty())\n140:         currentExtraction_ = extractionRules(request, &error);\n141:     if (!error.isEmpty() || parameters.isEmpty()) {\n142:         complete(false, QStringLiteral(\"请求模板或规则验证失败；未发送。\"));\n143:         return;\n144:     }\n145:     parameters[\"httpSequenceId\"] = id_;\n146:     parameters[\"httpSequenceRequestId\"] = request.value(\"id\");\n147:     previousOperation_ = session_->latestOperation();\n148:     waiting_ = true;\n149:     startingStep_ = true;\n150:     const bool started = session_->start(parameters, &error);\n151:     startingStep_ = false;\n152:     if (!running_)\n153:         return;\n154:     if (!started) {\n155:         waiting_ = false;\n156:         complete(false, QStringLiteral(\"请求未开始：资源确认拒绝或上下文已变更。\"));\n157:         if (running_)\n158:             finish(true);\n159:         return;\n160:     }\n161:     epoch_ = session_->epoch();"
+    },
+    {
+      "file": "src/ui/http_project_store.cpp",
+      "sha256": "7aff881e4bf4f7d7417ebc8cbcc7a93a453352fb07f29aeff47c4052291cd6cb",
+      "start": 244,
+      "end": 271,
+      "excerpt": "244:         r.value(\"id\").toString().isEmpty() ||\n245:         r.value(\"id\").toString().size() > 128 ||\n246:         requestIds.contains(r.value(\"id\").toString()))\n247:       return fail(error, QStringLiteral(\"HTTP请求类型、版本或ID无效。\"));\n248:     if ((r.contains(\"assertions\") && !r.value(\"assertions\").isArray()) ||\n249:         !HttpAssertions::validate(r.value(\"assertions\").toArray()).isEmpty())\n250:       return fail(error, QStringLiteral(\"HTTP请求断言格式无效。\"));\n251:     const auto metadataError =\n252:         openapi::validateDocumentation(r.value(\"documentation\"));\n253:     const auto pathError = openapi::validatePathParameters(\n254:         r.value(\"editor\").toObject().value(\"pathParameters\"));\n255:     if (!metadataError.isEmpty() || !pathError.isEmpty())\n256:       return fail(error, metadataError + pathError);\n257:     requestIds.insert(r.value(\"id\").toString());\n258:   }\n259:   if (candidate.isEmpty() || candidate.size() > 64)\n260:     return fail(error, QStringLiteral(\"须保留1–64个项目。\"));\n261:   QSet<QString> ids;\n262:   for (const auto &v : candidate) {\n263:     const auto p = v.toObject();\n264:     const auto why = checkProject(p);\n265:     if (!why.isEmpty())\n266:       return fail(error, why);\n267:     if (ids.contains(p.value(\"id\").toString()))\n268:       return fail(error, QStringLiteral(\"项目ID重复。\"));\n269:     ids.insert(p.value(\"id\").toString());\n270:   }\n271:   for (int i = 0; i < entries.size(); ++i) {"
+    }
+  ]
+}

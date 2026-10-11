@@ -1,0 +1,42 @@
+{
+  "state": "passed",
+  "revision": "backend-api-responsive-1",
+  "archive": "PortBridge-backend-api-responsive-1-windows-x64.zip",
+  "sha256": "f444b6419b99bf94a3bd5f828cd0525efe8c29e4a82a0e36948bc703cb4a803a",
+  "archive_bytes": 244774258,
+  "files_hashed": 5367,
+  "source_inputs_verified": 109,
+  "application_sha256": "4e55785ba614c86718e2f771cb72d9d86dd615164b56658f2e8d3e8347cfb30c",
+  "zip_integrity": true,
+  "all_extracted_hashes_match": true,
+  "application_matches_build": true,
+  "deployed_startup_exit": {
+    "dark/http": 0,
+    "dark/websocket": 0,
+    "dark/workspace": 0,
+    "dark/workflow": 0,
+    "light/http": 0,
+    "light/websocket": 0,
+    "light/workspace": 0,
+    "light/workflow": 0
+  },
+  "extracted_startup_exit": {
+    "http": 0,
+    "websocket": 0,
+    "workspace": 0,
+    "workflow": 0
+  },
+  "udp_completed_received": 500,
+  "tcp_completed_received": 500,
+  "all_present_prior_release_files_preserved": true,
+  "prior_release_files_verified": 4924,
+  "not_present_before_packaging": [
+    "dist/PortBridge-backend-api-3/PortBridge.exe",
+    "dist/PortBridge-backend-api-2/PortBridge.exe",
+    "dist/PortBridge-backend-api-1/PortBridge.exe",
+    "dist/PortBridge-ui-readability-1/PortBridge.exe",
+    "dist/PortBridge-0.1.0-windows-x64.zip"
+  ],
+  "environment": "Windows system PATH only; QT* removed; extracted cwd",
+  "clean_windows_validated": false
+}

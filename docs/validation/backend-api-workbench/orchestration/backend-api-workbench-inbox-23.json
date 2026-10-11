@@ -1,0 +1,38 @@
+{
+  "id": "59382dba-77ba-4752-8744-b25ffd9a5861",
+  "ok": true,
+  "result": {
+    "runId": "run_567504a3704a",
+    "deliveryId": "delivery_fdb631fed610",
+    "messages": [
+      {
+        "id": "msg_d8bd44573054",
+        "run_id": "run_567504a3704a",
+        "delivery_contract": "current_delivery",
+        "from_handle": "term_bfe729b1-3acb-42ae-b214-3d1ade7565e6",
+        "to_handle": "run:run_567504a3704a",
+        "subject": "Build-02 observed: product compiles, test host moc blocks runtime",
+        "body": "Read central build-02 result/log directly: exit1 at test_backend_api autogen, Parse error at ':' tests/test_backend_api.cpp:154 (private slots); product portbridge_ui translation units compiled and linked before that failure. The C isolated moc probe reported the same symptom, so the four fragment slot declarations/host include arrangement needs owner B/C integration review; the existing host already uses explicit Q_MOC_RUN declarations for responsive/update fragments, and placing these four declarations in that host branch with the dialog fragment in normal-C++ branch is a candidate owning fix. No reviewer tool/compiler/test was run; runtime/native acceptance remains blocked by this real central receipt.",
+        "type": "escalation",
+        "priority": "normal",
+        "thread_id": null,
+        "payload": "{\"taskId\":\"task_125e29783e0c\",\"dispatchId\":\"ctx_76b39cb07fd6\"}",
+        "created_at": "2026-10-10T16:57:37Z",
+        "delivered_at": null
+      }
+    ],
+    "count": 1,
+    "replayed": true,
+    "acknowledged": null,
+    "timedOut": false,
+    "cancelled": false,
+    "connectionLost": false,
+    "mutation": {
+      "requestId": "16bef3cb-5af4-42e8-95be-f16f5a370850",
+      "replayed": false
+    }
+  },
+  "_meta": {
+    "runtimeId": "275371c7-0724-40a7-8e1c-8d1af644b01c"
+  }
+}

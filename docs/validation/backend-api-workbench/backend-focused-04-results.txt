@@ -1,0 +1,71 @@
+********* Start testing of BackendApiTest *********
+Config: Using QtTest library 6.8.3, Qt 6.8.3 (x86_64-little_endian-llp64 shared (dynamic) release build; by GCC 13.1.0), windows 11
+PASS   : BackendApiTest::initTestCase()
+QWARN  : BackendApiTest::workbenchDocumentationHierarchyIsReadOnlyAndLazy() This plugin does not support propagateSizeHints()
+PASS   : BackendApiTest::workbenchDocumentationHierarchyIsReadOnlyAndLazy()
+PASS   : BackendApiTest::workbenchMergePoliciesCollapseAndRefreshCurrentRow()
+PASS   : BackendApiTest::workbenchFileSourceWaitsForExplicitRead()
+QWARN  : BackendApiTest::workbenchDocumentationFormExamplesRequireUsableText() This plugin does not support propagateSizeHints()
+QWARN  : BackendApiTest::workbenchDocumentationFormExamplesRequireUsableText() This plugin does not support propagateSizeHints()
+QWARN  : BackendApiTest::workbenchDocumentationFormExamplesRequireUsableText() This plugin does not support propagateSizeHints()
+QWARN  : BackendApiTest::workbenchDocumentationFormExamplesRequireUsableText() This plugin does not support propagateSizeHints()
+PASS   : BackendApiTest::workbenchDocumentationFormExamplesRequireUsableText()
+QWARN  : BackendApiTest::workbenchRejectedLeafRestoresSelection() This plugin does not support propagateSizeHints()
+QWARN  : BackendApiTest::workbenchRejectedLeafRestoresSelection() This plugin does not support propagateSizeHints()
+QWARN  : BackendApiTest::workbenchRejectedLeafRestoresSelection() This plugin does not support propagateSizeHints()
+PASS   : BackendApiTest::workbenchRejectedLeafRestoresSelection()
+QWARN  : BackendApiTest::workbenchFileExamplesPreserveUploadSelection() This plugin does not support propagateSizeHints()
+QINFO  : BackendApiTest::workbenchFileExamplesPreserveUploadSelection() backend API import stage checker-created elapsed ms 5
+QINFO  : BackendApiTest::workbenchFileExamplesPreserveUploadSelection() backend API import stage requests-validated elapsed ms 6
+QINFO  : BackendApiTest::workbenchFileExamplesPreserveUploadSelection() backend API import stage store-imported elapsed ms 9
+QINFO  : BackendApiTest::workbenchFileExamplesPreserveUploadSelection() backend API import stage draft-loaded elapsed ms 10
+QINFO  : BackendApiTest::workbenchFileExamplesPreserveUploadSelection() backend API import stage lists-refreshed elapsed ms 10
+QWARN  : BackendApiTest::workbenchFileExamplesPreserveUploadSelection() This plugin does not support propagateSizeHints()
+QWARN  : BackendApiTest::workbenchFileExamplesPreserveUploadSelection() This plugin does not support propagateSizeHints()
+QWARN  : BackendApiTest::workbenchFileExamplesPreserveUploadSelection() This plugin does not support propagateSizeHints()
+QWARN  : BackendApiTest::workbenchFileExamplesPreserveUploadSelection() This plugin does not support propagateSizeHints()
+QWARN  : BackendApiTest::workbenchFileExamplesPreserveUploadSelection() This plugin does not support propagateSizeHints()
+QWARN  : BackendApiTest::workbenchFileExamplesPreserveUploadSelection() This plugin does not support propagateSizeHints()
+QINFO  : BackendApiTest::workbenchFileExamplesPreserveUploadSelection() backend API import stage checker-created elapsed ms 5
+QINFO  : BackendApiTest::workbenchFileExamplesPreserveUploadSelection() backend API import stage requests-validated elapsed ms 6
+QINFO  : BackendApiTest::workbenchFileExamplesPreserveUploadSelection() backend API import stage store-imported elapsed ms 8
+QINFO  : BackendApiTest::workbenchFileExamplesPreserveUploadSelection() backend API import stage draft-loaded elapsed ms 9
+QINFO  : BackendApiTest::workbenchFileExamplesPreserveUploadSelection() backend API import stage lists-refreshed elapsed ms 9
+QWARN  : BackendApiTest::workbenchFileExamplesPreserveUploadSelection() This plugin does not support propagateSizeHints()
+QWARN  : BackendApiTest::workbenchFileExamplesPreserveUploadSelection() This plugin does not support propagateSizeHints()
+QWARN  : BackendApiTest::workbenchFileExamplesPreserveUploadSelection() This plugin does not support propagateSizeHints()
+QWARN  : BackendApiTest::workbenchFileExamplesPreserveUploadSelection() This plugin does not support propagateSizeHints()
+QWARN  : BackendApiTest::workbenchFileExamplesPreserveUploadSelection() This plugin does not support propagateSizeHints()
+PASS   : BackendApiTest::workbenchFileExamplesPreserveUploadSelection()
+QWARN  : BackendApiTest::workbenchSelectedFailureCancelAndOmittedStatus() This plugin does not support propagateSizeHints()
+QWARN  : BackendApiTest::workbenchSelectedFailureCancelAndOmittedStatus() This plugin does not support propagateSizeHints()
+QWARN  : BackendApiTest::workbenchSelectedFailureCancelAndOmittedStatus() This plugin does not support propagateSizeHints()
+QWARN  : BackendApiTest::workbenchSelectedFailureCancelAndOmittedStatus() This plugin does not support propagateSizeHints()
+QWARN  : BackendApiTest::workbenchSelectedFailureCancelAndOmittedStatus() This plugin does not support propagateSizeHints()
+QWARN  : BackendApiTest::workbenchSelectedFailureCancelAndOmittedStatus() This plugin does not support propagateSizeHints()
+PASS   : BackendApiTest::workbenchSelectedFailureCancelAndOmittedStatus()
+QWARN  : BackendApiTest::workbenchMainWindowShortcutRouting() This plugin does not support propagateSizeHints()
+QINFO  : BackendApiTest::workbenchMainWindowShortcutRouting() backend API import stage checker-created elapsed ms 7
+QINFO  : BackendApiTest::workbenchMainWindowShortcutRouting() backend API import stage requests-validated elapsed ms 7
+QINFO  : BackendApiTest::workbenchMainWindowShortcutRouting() backend API import stage store-imported elapsed ms 14
+QINFO  : BackendApiTest::workbenchMainWindowShortcutRouting() backend API import stage draft-loaded elapsed ms 15
+QINFO  : BackendApiTest::workbenchMainWindowShortcutRouting() backend API import stage lists-refreshed elapsed ms 15
+QWARN  : BackendApiTest::workbenchMainWindowShortcutRouting() This plugin does not support propagateSizeHints()
+PASS   : BackendApiTest::workbenchMainWindowShortcutRouting()
+QWARN  : BackendApiTest::workbenchNavigationDraftAndHistory() This plugin does not support propagateSizeHints()
+QINFO  : BackendApiTest::workbenchNavigationDraftAndHistory() backend API import stage checker-created elapsed ms 7
+QINFO  : BackendApiTest::workbenchNavigationDraftAndHistory() backend API import stage requests-validated elapsed ms 8
+QINFO  : BackendApiTest::workbenchNavigationDraftAndHistory() backend API import stage store-imported elapsed ms 12
+QINFO  : BackendApiTest::workbenchNavigationDraftAndHistory() backend API import stage draft-loaded elapsed ms 12
+QINFO  : BackendApiTest::workbenchNavigationDraftAndHistory() backend API import stage lists-refreshed elapsed ms 12
+QWARN  : BackendApiTest::workbenchNavigationDraftAndHistory() This plugin does not support propagateSizeHints()
+QWARN  : BackendApiTest::workbenchNavigationDraftAndHistory() This plugin does not support propagateSizeHints()
+QWARN  : BackendApiTest::workbenchNavigationDraftAndHistory() This plugin does not support propagateSizeHints()
+QWARN  : BackendApiTest::workbenchNavigationDraftAndHistory() This plugin does not support propagateSizeHints()
+QWARN  : BackendApiTest::workbenchNavigationDraftAndHistory() This plugin does not support propagateSizeHints()
+QWARN  : BackendApiTest::workbenchNavigationDraftAndHistory() This plugin does not support propagateSizeHints()
+QWARN  : BackendApiTest::workbenchNavigationDraftAndHistory() This plugin does not support propagateSizeHints()
+PASS   : BackendApiTest::workbenchNavigationDraftAndHistory()
+PASS   : BackendApiTest::cleanupTestCase()
+Totals: 11 passed, 0 failed, 0 skipped, 0 blacklisted, 4459ms
+********* Finished testing of BackendApiTest *********

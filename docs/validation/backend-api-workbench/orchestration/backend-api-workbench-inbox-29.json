@@ -1,0 +1,68 @@
+{
+  "id": "25dd07bd-0a0f-4e31-a0a7-3c53067758bc",
+  "ok": true,
+  "result": {
+    "runId": "run_567504a3704a",
+    "deliveryId": "delivery_9eadc984b240",
+    "messages": [
+      {
+        "id": "msg_83319bfa4fa4",
+        "run_id": "run_567504a3704a",
+        "delivery_contract": "current_delivery",
+        "from_handle": "term_fe57b5ea-bf09-4d15-ae2b-0eb55258f456",
+        "to_handle": "run:run_567504a3704a",
+        "subject": "Stable: host moc fix ready for build-03",
+        "body": "Host edits are complete and stable: four C slots now have explicit main Q_MOC_RUN declarations and the dialog fragment is included only in normal else alongside responsive/updates. Real-source Qt 6.8.3 moc with build-02 flags reproduced the original line154 failure before patch and passes after patch, with all four C plus six B workbench slots registered. Report is .pi/backend-api-workbench-moc-fix-report.md; protected fragments and build-01/02 logs are unchanged, and central build-03/runtime tests remain coordinator-owned.",
+        "type": "status",
+        "priority": "normal",
+        "thread_id": null,
+        "payload": "{\"taskId\":\"task_a0b97c480737\",\"dispatchId\":\"ctx_4d6a93477dda\"}",
+        "created_at": "2026-10-10T17:20:30Z",
+        "delivered_at": null
+      },
+      {
+        "id": "msg_cb2025b2b601",
+        "run_id": "run_567504a3704a",
+        "delivery_contract": "current_delivery",
+        "from_handle": "term_bfe729b1-3acb-42ae-b214-3d1ade7565e6",
+        "to_handle": "run:run_567504a3704a",
+        "subject": "alive",
+        "body": "",
+        "type": "heartbeat",
+        "priority": "normal",
+        "thread_id": null,
+        "payload": "{\"taskId\":\"task_125e29783e0c\",\"dispatchId\":\"ctx_76b39cb07fd6\",\"phase\":\"waiting\"}",
+        "created_at": "2026-10-10T17:20:56Z",
+        "delivered_at": null
+      },
+      {
+        "id": "msg_a9dfc42ec6ff",
+        "run_id": "run_567504a3704a",
+        "delivery_contract": "current_delivery",
+        "from_handle": "term_fe57b5ea-bf09-4d15-ae2b-0eb55258f456",
+        "to_handle": "run:run_567504a3704a",
+        "subject": "Succeeded: host moc fix stable for build-03",
+        "body": "I applied the narrow host declaration/include fix in tests/test_backend_api.cpp and documented the exact patch and isolated validation in .pi/backend-api-workbench-moc-fix-report.md. Native Qt 6.8.3 moc on the real host with unchanged build-02 flags reproduced the original failure before the patch and passed afterward, generating metadata and dispatch calls for all four C and six B workbench slots while preserving the fragments and build-01/02 logs. The source is stable for coordinator-owned central build-03, with C++ compilation, linking, and runtime product tests still awaiting central validation.",
+        "type": "worker_done",
+        "priority": "normal",
+        "thread_id": null,
+        "payload": "{\"taskId\":\"task_a0b97c480737\",\"dispatchId\":\"ctx_4d6a93477dda\",\"outcome\":\"succeeded\",\"filesModified\":[\"tests/test_backend_api.cpp\",\".pi/backend-api-workbench-moc-fix-report.md\"],\"reportPath\":\".pi/backend-api-workbench-moc-fix-report.md\"}",
+        "created_at": "2026-10-10T17:20:57Z",
+        "delivered_at": null
+      }
+    ],
+    "count": 3,
+    "replayed": false,
+    "acknowledged": null,
+    "timedOut": false,
+    "cancelled": false,
+    "connectionLost": false,
+    "mutation": {
+      "requestId": "789e951b-4b62-4f9a-94ec-730cd9e31472",
+      "replayed": false
+    }
+  },
+  "_meta": {
+    "runtimeId": "275371c7-0724-40a7-8e1c-8d1af644b01c"
+  }
+}

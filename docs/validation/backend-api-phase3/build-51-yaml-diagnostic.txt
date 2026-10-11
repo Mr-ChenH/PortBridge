@@ -1,0 +1,4 @@
+[0/2] Re-checking globbed directories...
+[1/4] Building CXX object CMakeFiles/portbridge_ui.dir/src/ui/openapi_yaml.cpp.obj
+[2/4] Linking CXX static library libportbridge_ui.a
+[3/4] Linking CXX executable test_backend_api.exe

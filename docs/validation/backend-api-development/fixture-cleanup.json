@@ -1,0 +1,12 @@
+{
+  "stopped": [
+    {
+      "pid": 12872,
+      "fixture": "fastapi"
+    },
+    {
+      "pid": 38528,
+      "fixture": "spring"
+    }
+  ]
+}

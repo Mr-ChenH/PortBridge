@@ -1,0 +1,113 @@
+[0/2] Re-checking globbed directories...
+-- GLOB mismatch!
+-- GLOB mismatch!
+[1/2] Re-running CMake...
+-- Could NOT find WrapVulkanHeaders (missing: Vulkan_INCLUDE_DIR) 
+-- Could NOT find WrapVulkanHeaders (missing: Vulkan_INCLUDE_DIR) 
+-- Found OpenSSL: C:/Users/threeTeeth/workSpace/github/PortBridge/.deps/workflow/openssl-install/lib64/libcrypto.a (found suitable exact version "3.5.4")
+-- Looking for if_nametoindex
+-- Looking for if_nametoindex - found
+-- Using CMake version 4.1.2
+-- curl version=[8.16.0]
+-- CMake platform flags: WIN32 GCC MINGW
+-- Performing Test HAVE_WIN32_WINNT
+-- Performing Test HAVE_WIN32_WINNT - Success
+-- Found _WIN32_WINNT=0x0a00
+-- Performing Test MINGW64_VERSION
+-- Performing Test MINGW64_VERSION - Success
+-- Found MINGW64_VERSION=11.0
+-- Picky compiler options: -Werror-implicit-function-declaration -W -Wall -pedantic -Wbad-function-cast -Wconversion -Wmissing-declarations -Wmissing-prototypes -Wnested-externs -Wno-long-long -Wno-multichar -Wpointer-arith -Wshadow -Wsign-compare -Wundef -Wunused -Wwrite-strings -Waddress -Wattributes -Wcast-align -Wcast-qual -Wdeclaration-after-statement -Wdiv-by-zero -Wempty-body -Wendif-labels -Wfloat-equal -Wformat-security -Wignored-qualifiers -Wmissing-field-initializers -Wmissing-noreturn -Wno-format-nonliteral -Wno-sign-conversion -Wno-system-headers -Wold-style-definition -Wredundant-decls -Wstrict-prototypes -Wtype-limits -Wunreachable-code -Wunused-parameter -Wvla -Wclobbered -Wmissing-parameter-type -Wold-style-declaration -Wpragmas -Wstrict-aliasing=3 -ftree-vrp -Wjump-misses-init -Wno-pedantic-ms-format -Wdouble-promotion -Wformat=2 -Wtrampolines -Warray-bounds=2 -Wduplicated-cond -Wnull-dereference -fdelete-null-pointer-checks -Wshift-negative-value -Wshift-overflow=2 -Wunused-const-variable -Walloc-zero -Wduplicated-branches -Wformat-truncation=2 -Wimplicit-fallthrough -Wrestrict -Warith-conversion -Wenum-conversion -Warray-compare -Wenum-int-mismatch -Wxor-used-as-pow
+-- Found Cares (via pkg-config):  (found version "")
+-- Found OpenSSL: C:/Users/threeTeeth/workSpace/github/PortBridge/.deps/workflow/openssl-install/lib64/libcrypto.a (found version "3.5.4")
+-- Protocols: http https
+-- Features: alt-svc AsynchDNS HSTS HTTPS-proxy IPv6 Largefile NTLM SSL threadsafe TLS-SRP UnixSockets
+-- Enabled SSL backends: OpenSSL v3+
+-- CXX standard of parent project: 17
+-- CXX standard: 17
+-- C++ Requests CMake Options
+-- =======================================================
+--   CPR_GENERATE_COVERAGE: OFF
+--   CPR_CURL_NOSIGNAL: ON
+--   CURL_VERBOSE_LOGGING: OFF
+--   CPR_USE_SYSTEM_GTEST: OFF
+--   CPR_USE_SYSTEM_CURL: OFF
+--   CPR_USE_EXISTING_CURL_TARGET: ON
+--   CPR_CURL_USE_LIBPSL: OFF
+--   CPR_USE_SYSTEM_LIB_PSL: OFF
+--   CPR_ENABLE_CURL_HTTP_ONLY: ON
+--   CPR_ENABLE_SSL: ON
+--   CPR_FORCE_OPENSSL_BACKEND: ON
+--   CPR_FORCE_WINSSL_BACKEND: OFF
+--   CPR_FORCE_DARWINSSL_BACKEND: OFF
+--   CPR_FORCE_MBEDTLS_BACKEND: OFF
+--   CPR_ENABLE_LINTING: OFF
+--   CPR_ENABLE_CPPCHECK: OFF
+--   CPR_BUILD_TESTS: OFF
+--   CPR_BUILD_TESTS_SSL: OFF
+--   CPR_BUILD_TESTS_PROXY: OFF
+--   CPR_BUILD_VERSION_OUTPUT_ONLY: OFF
+--   CPR_SKIP_CA_BUNDLE_SEARCH: OFF
+--   CPR_USE_BOOST_FILESYSTEM: OFF
+--   CPR_DEBUG_SANITIZER_FLAG_THREAD: OFF
+--   CPR_DEBUG_SANITIZER_FLAG_ADDR: OFF
+--   CPR_DEBUG_SANITIZER_FLAG_LEAK: OFF
+--   CPR_DEBUG_SANITIZER_FLAG_UB: OFF
+--   CPR_DEBUG_SANITIZER_FLAG_ALL: OFF
+-- =======================================================
+-- Disabled SSL backend auto detect since either CPR_FORCE_OPENSSL_BACKEND, CPR_FORCE_DARWINSSL_BACKEND, CPR_FORCE_MBEDTLS_BACKEND, or CPR_FORCE_WINSSL_BACKEND is enabled.
+-- Using OpenSSL.
+-- cpr skipping management of curl dependency (CPR_USE_EXISTING_CURL_TARGET is set to ON).
+-- QT_VERSION: 6.8.3, QT_DIR: C:/Qt/6.8.3/mingw_64/lib/cmake/Qt6
+CMake Deprecation Warning at .deps/openapi/yaml-cpp-f7320141120f720aecc4c32be25586e7da9eb978/CMakeLists.txt:2 (cmake_minimum_required):
+  Compatibility with CMake < 3.10 will be removed from a future version of
+  CMake.
+
+  Update the VERSION argument <min> value.  Or, use the <min>...<max> syntax
+  to tell CMake that the project requires at least <min> but has been updated
+  to work with policies introduced by <max> or earlier.
+
+
+-- Configuring done (6.3s)
+-- Generating done (1.5s)
+-- Build files have been written to: C:/Users/threeTeeth/workSpace/github/PortBridge/build/workflow-product
+[0/4] Re-checking globbed directories...
+[1/59] Automatic MOC for target portbridge_workflow_protocol
+[2/57] Automatic MOC for target portbridge_session
+[3/55] Automatic MOC for target test_workflow_protocol
+[4/53] Automatic MOC for target portbridge_workflow
+[5/51] Automatic MOC for target test_session
+[6/49] Automatic MOC for target test_workflow
+[7/47] Automatic MOC for target portbridge_ui
+[8/46] Building CXX object CMakeFiles/portbridge_ui.dir/src/ui/backend_api_merge.cpp.obj
+[9/46] Building CXX object CMakeFiles/portbridge_ui.dir/src/ui/backend_api_merge_dialog.cpp.obj
+[10/46] Building CXX object CMakeFiles/portbridge_ui.dir/src/ui/backend_api_sync_dialog.cpp.obj
+[11/46] Building CXX object CMakeFiles/portbridge_ui.dir/src/ui/http_project_store.cpp.obj
+[12/46] Building CXX object CMakeFiles/portbridge_ui.dir/src/ui/openapi_document.cpp.obj
+[13/46] Building CXX object CMakeFiles/portbridge_ui.dir/src/ui/protocol_debug_page.cpp.obj
+[14/46] Linking CXX static library libportbridge_ui.a
+[15/46] Automatic MOC for target PortBridge
+[16/45] Automatic MOC for target test_ui
+[17/44] Automatic MOC for target test_workflow_integration
+[18/43] Automatic MOC for target test_workflow_ui
+[19/42] Automatic MOC for target test_workflow_e2e
+[20/41] Automatic MOC for target test_protocol_debug
+[21/40] Automatic MOC for target test_http_projects
+[22/39] Automatic MOC for target test_backend_api_advanced
+AutoMoc: C:/Users/threeTeeth/workSpace/github/PortBridge/tests/test_backend_api_advanced.cpp: note: No relevant classes found. No output generated.
+[23/39] Automatic MOC for target test_backend_api
+[24/38] Building CXX object CMakeFiles/test_backend_api_advanced.dir/test_backend_api_advanced_autogen/mocs_compilation.cpp.obj
+[25/38] Linking CXX executable PortBridge.exe
+[26/38] Linking CXX executable test_ui.exe
+[27/38] Building CXX object CMakeFiles/test_backend_api_advanced.dir/tests/test_backend_api_advanced.cpp.obj
+[28/38] Linking CXX executable test_workflow_integration.exe
+[29/38] Linking CXX executable test_workflow_ui.exe
+[30/38] Linking CXX executable test_workflow_e2e.exe
+[31/38] Linking CXX executable test_http_projects.exe
+[32/38] Linking CXX executable test_protocol_debug.exe
+[33/38] Linking CXX executable test_backend_api_advanced.exe
+FAILED: test_backend_api_advanced.exe 
+C:\WINDOWS\system32\cmd.exe /C "cd . && C:\Qt\Tools\mingw1310_64\bin\g++.exe -O3 -DNDEBUG  CMakeFiles/test_backend_api_advanced.dir/test_backend_api_advanced_autogen/mocs_compilation.cpp.obj CMakeFiles/test_backend_api_advanced.dir/tests/test_backend_api_advanced.cpp.obj -o test_backend_api_advanced.exe -Wl,--out-implib,libtest_backend_api_advanced.dll.a -Wl,--major-image-version,0,--minor-image-version,0  libportbridge_ui.a  C:/Qt/6.8.3/mingw_64/lib/libQt6Test.a  C:/Qt/6.8.3/mingw_64/lib/libQt6Network.a  libportbridge_workflow.a  libportbridge_session.a  libportbridge_network.a  C:/Users/threeTeeth/workSpace/github/PortBridge/.deps/qtserialport-install/lib/libQt6SerialPort.a  libportbridge_workflow_protocol.a  -lmswsock  workflow-deps/cpr/cpr/libcpr.a  workflow-deps/curl/lib/libcurl.a  workflow-deps/cares/src/lib/libcares.a  -ladvapi32  -liphlpapi  C:/Users/threeTeeth/workSpace/github/PortBridge/.deps/workflow/openssl-install/lib64/libssl.a  C:/Users/threeTeeth/workSpace/github/PortBridge/.deps/workflow/openssl-install/lib64/libcrypto.a  -lws2_32  -lcrypt32  -lbcrypt  lib/libQtNodes.a  C:/Qt/6.8.3/mingw_64/lib/libQt6OpenGL.a  C:/Qt/6.8.3/mingw_64/lib/libQt6Widgets.a  C:/Qt/6.8.3/mingw_64/lib/libQt6Gui.a  -ld3d11  -ldxgi  -ldxguid  -ld3d12  third-party/yaml-cpp/libyaml-cpp.a  C:/Qt/6.8.3/mingw_64/lib/libQt6Core.a  -lmpr  -luserenv  -lkernel32 -luser32 -lgdi32 -lwinspool -lshell32 -lole32 -loleaut32 -luuid -lcomdlg32 -ladvapi32 && cd ."
+C:/Qt/Tools/mingw1310_64/bin/../lib/gcc/x86_64-w64-mingw32/13.1.0/../../../../x86_64-w64-mingw32/bin/ld.exe: CMakeFiles/test_backend_api_advanced.dir/tests/test_backend_api_advanced.cpp.obj:test_backend_api_advanced.cpp:(.rdata$.refptr._ZTV22BackendApiAdvancedTest[.refptr._ZTV22BackendApiAdvancedTest]+0x0): undefined reference to `vtable for BackendApiAdvancedTest'
+collect2.exe: error: ld returned 1 exit status
+[34/38] Building CXX object CMakeFiles/test_backend_api.dir/tests/test_backend_api.cpp.obj
+ninja: build stopped: subcommand failed.

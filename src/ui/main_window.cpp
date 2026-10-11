@@ -295,7 +295,7 @@ struct MainWindow::Impl : QObject {
         deleteWorker.stop(std::chrono::seconds(1));
         sampleWorker.stop(std::chrono::seconds(1));
         storageWorker.stop(std::chrono::seconds(1));
-        if(httpPage)httpPage->session()->cancel();
+        if(httpPage){httpPage->session()->cancel();httpPage->backendApiSession()->cancel();httpPage->authenticationSession()->cancel();}
         if(webSocketPage)webSocketPage->session()->cancel();
         if(workflowPage)workflowPage->runner()->stop();
         if(parkedController)parkedController->stop();
@@ -438,8 +438,8 @@ void MainWindow::Impl::build() {
     footer=label({},"statusSummary");q->statusBar()->setFixedHeight(28);q->statusBar()->setSizeGripEnabled(false);q->statusBar()->addWidget(footer,1);
     auto* operations=q->menuBar()->addMenu(QStringLiteral("操作(&O)"));menu->setMenu(operations);q->menuBar()->hide();
     auto action=[this,operations](const QString& text,const QKeySequence& shortcut,auto fn){auto* a=new QAction(text,q);a->setShortcut(shortcut);q->addAction(a);operations->addAction(a);QObject::connect(a,&QAction::triggered,q,fn);};
-    action(QStringLiteral("搜索样本 / 聚焦请求URL"),QKeySequence("Ctrl+K"),[this]{navigate(0);if(workspaceMode==1)httpPage->focusUrl();else if(workspaceMode==2)webSocketPage->focusUrl();else{filter->setFocus();filter->selectAll();}});
-    action(QStringLiteral("发送当前内容 / 取消HTTP / 停止周期"),QKeySequence("Ctrl+Return"),[this]{send();});
+    action(QStringLiteral("搜索样本 / 搜索HTTP目录 / 聚焦WebSocket URL"),QKeySequence("Ctrl+K"),[this]{navigate(0);if(workspaceMode==1)httpPage->focusRequestSearch();else if(workspaceMode==2)webSocketPage->focusUrl();else{filter->setFocus();filter->selectAll();}});
+    action(QStringLiteral("发送当前内容 / 取消HTTP / 停止周期"),QKeySequence("Ctrl+Return"),[this]{if(workspaceMode>0){if(pages->currentIndex()==0)(workspaceMode==1?httpPage:webSocketPage)->triggerShortcutSend();}else send();});
     action(QStringLiteral("开始 / 停止记录"),QKeySequence("Ctrl+Shift+R"),[this]{toggleRecording();});
     action(QStringLiteral("停止周期 / 取消连接或请求"),QKeySequence(Qt::Key_Escape),[this]{if(pages->currentIndex()==0&&workspaceMode>0){auto* session=(workspaceMode==1?httpPage:webSocketPage)->session();if(session->active()&&!session->connected())session->cancel();}else if(c->periodicActive())c->stopPeriodic();else if(c->connecting())c->stop();updateState();});
     auto* copyAction=new QAction(QStringLiteral("复制选中原始 HEX"),table);copyAction->setShortcut(QKeySequence::Copy);copyAction->setShortcutContext(Qt::WidgetShortcut);table->addAction(copyAction);operations->addAction(copyAction);
@@ -462,24 +462,33 @@ bool MainWindow::Impl::prepareManualProtocol(ProtocolDebugSession* target,QStrin
     auto* raw=activityController();const bool rawActive=target&&(raw->connected()||raw->connecting()||raw->recording()||raw->periodicActive());
     const bool flowActive=workflowOwnsUi();
     auto* http=httpPage?httpPage->session():nullptr;auto* ws=webSocketPage?webSocketPage->session():nullptr;
+    auto* api=httpPage?httpPage->backendApiSession():nullptr;
+    auto* authentication=httpPage?httpPage->authenticationSession():nullptr;
+    const bool authenticationActive=authentication&&authentication!=target&&authentication->active();
+    const auto authenticationEpoch=authentication?authentication->epoch():0;
+    const bool apiActive=api&&api!=target&&api->active();
+    const auto apiEpoch=api?api->epoch():0;
     const bool httpActive=http&&http!=target&&http->active(),wsActive=ws&&ws!=target&&ws->active();
-    if(!rawActive&&!flowActive&&!httpActive&&!wsActive)return true;
+    if(!rawActive&&!flowActive&&!httpActive&&!wsActive&&!apiActive&&!authenticationActive)return true;
     const auto rawEpoch=raw->sessionEpoch();const auto rawConfig=workflowConnectionConfigToJson(raw->config());
     const auto httpEpoch=http?http->epoch():0,wsEpoch=ws?ws->epoch():0;
     const auto httpPhase=http?http->phase():ProtocolDebugSession::Phase::Idle,wsPhase=ws?ws->phase():ProtocolDebugSession::Phase::Idle;
     const auto flowId=workflowPage?workflowPage->runner()->runId():QString();
     QMessageBox confirm(q);confirm.setObjectName("manualProtocolResourceConfirmation");confirm.setWindowTitle(QStringLiteral("切换活动通信"));
     confirm.setText(QStringLiteral("发起新的通信前，需要结束当前活动。浏览和编辑页面不会结束活动。"));
-    QStringList activities;if(rawActive)activities<<QStringLiteral("通信方案：%1（连接、周期发送和原始记录将停止）").arg(fromStd(raw->config().name));if(flowActive)activities<<QStringLiteral("正在运行的工作流");if(httpActive)activities<<QStringLiteral("正在等待响应的HTTP请求");if(wsActive)activities<<QStringLiteral("WebSocket连接或握手");confirm.setInformativeText(activities.join('\n'));
+    QStringList activities;if(rawActive)activities<<QStringLiteral("通信方案：%1（连接、周期发送和原始记录将停止）").arg(fromStd(raw->config().name));if(flowActive)activities<<QStringLiteral("正在运行的工作流");if(httpActive)activities<<QStringLiteral("正在等待响应的HTTP请求");if(wsActive)activities<<QStringLiteral("WebSocket连接或握手");    if(apiActive)activities<<QStringLiteral("正在获取后端接口定义");if(authenticationActive)activities<<QStringLiteral("正在进行OAuth/OIDC认证");
+    confirm.setInformativeText(activities.join('\n'));
     auto* proceed=confirm.addButton(QStringLiteral("结束旧活动并继续"),QMessageBox::AcceptRole);auto* keep=confirm.addButton(QStringLiteral("保留当前活动"),QMessageBox::RejectRole);confirm.setDefaultButton(keep);confirm.exec();
     if(confirm.clickedButton()!=proceed){if(error)*error=QStringLiteral("已保留当前活动，新的通信未开始。");return false;}
-    if(raw!=activityController()||raw->sessionEpoch()!=rawEpoch||workflowConnectionConfigToJson(raw->config())!=rawConfig||(http&&http->epoch()!=httpEpoch)||(ws&&ws->epoch()!=wsEpoch)||(http&&http->phase()!=httpPhase)||(ws&&ws->phase()!=wsPhase)||workflowOwnsUi()!=flowActive||(workflowPage&&workflowPage->runner()->runId()!=flowId)){
+    if(raw!=activityController()||(authentication&&authentication->epoch()!=authenticationEpoch)||(api&&api->epoch()!=apiEpoch)||raw->sessionEpoch()!=rawEpoch||workflowConnectionConfigToJson(raw->config())!=rawConfig||(http&&http->epoch()!=httpEpoch)||(ws&&ws->epoch()!=wsEpoch)||(http&&http->phase()!=httpPhase)||(ws&&ws->phase()!=wsPhase)||workflowOwnsUi()!=flowActive||(workflowPage&&workflowPage->runner()->runId()!=flowId)){
         if(error)*error=QStringLiteral("确认期间活动状态已变更；保留现状，请重新操作。");
         return false;
     }
     if(target){const auto contextError=target->pendingContextError();if(!contextError.isEmpty()){if(error)*error=contextError;return false;}}
     if(flowActive)workflowPage->runner()->stop();
     if(httpActive)http->cancel();
+    if(apiActive)api->cancel();
+    if(authenticationActive)authentication->cancel();
     if(wsActive)ws->cancel();
     if(rawActive){raw->stopPeriodic();raw->stopRecording();raw->stop();}
     updateState();return true;
@@ -647,6 +656,14 @@ QWidget* MainWindow::Impl::buildManualWorkspace() {
     for(int i=0;i<3;++i){auto* b=button(names[i],ids[i]);b->setCheckable(true);b->setChecked(i==0);b->setProperty("segment",true);b->setFixedHeight(28);row->addWidget(b);workspaceModeButtons[i]=b;QObject::connect(b,&QPushButton::clicked,q,[this,i]{workspaceMode=i;workspaceModes->setCurrentIndex(i);for(int j=0;j<3;++j)workspaceModeButtons[j]->setChecked(j==i);navigate(0);updateState();});}
     row->addStretch();auto* create=button(QStringLiteral("新建调试项"),"createConnection");create->setProperty("textAction",true);create->setFixedHeight(28);row->addWidget(create);QObject::connect(create,&QPushButton::clicked,q,[this]{editProfile(true);});auto* note=label(QStringLiteral("编辑不通信 · 仅显式发送 / 连接"));note->setProperty("muted",true);row->addWidget(note);layout->addWidget(modes);
     workspaceModes=named(new QStackedWidget,"workspaceProtocolPages");workspaceModes->addWidget(buildWorkspace());httpPage=new ProtocolDebugPage(ProtocolDebugSession::Mode::Http,&settings,q);webSocketPage=new ProtocolDebugPage(ProtocolDebugSession::Mode::WebSocket,&settings,q);workspaceModes->addWidget(httpPage);workspaceModes->addWidget(webSocketPage);layout->addWidget(workspaceModes,1);
+    if(httpPage) {
+        auto* authentication=httpPage->authenticationSession();
+        authentication->setStartGuard([this,authentication](QString* error){return prepareManualProtocol(authentication,error);});
+        QObject::connect(authentication,&ProtocolDebugSession::changed,q,[this]{stateDirty=true;});
+        auto* session=httpPage->backendApiSession();
+        session->setStartGuard([this,session](QString* error){return prepareManualProtocol(session,error);});
+        QObject::connect(session,&ProtocolDebugSession::changed,q,[this,session]{if(!session->active()&&footer&&footer->text()==QStringLiteral("正在获取后端接口定义（业务请求未发送）"))footer->setText(QStringLiteral("后端接口定义获取已结束"));stateDirty=true;});
+    }
     for(auto* page:{httpPage,webSocketPage}){auto* session=page->session();session->setStartGuard([this,session](QString* error){return prepareManualProtocol(session,error);});QObject::connect(session,&ProtocolDebugSession::changed,q,[this]{stateDirty=true;});}
     return root;
 }
@@ -1052,7 +1069,7 @@ void MainWindow::Impl::validateSend() {
 }
 void MainWindow::Impl::send() {
     if(workspaceMode>0){if(pages->currentIndex()==0)(workspaceMode==1?httpPage:webSocketPage)->triggerSend();return;}
-    if((httpPage&&httpPage->session()->active())||(webSocketPage&&webSocketPage->session()->active())){showError(QStringLiteral("协议调试仍有活动，请明确结束或启动新的通信会话后发送。"));return;}
+    if((httpPage&&(httpPage->session()->active()||httpPage->backendApiSession()->active()||httpPage->authenticationSession()->active()))||(webSocketPage&&webSocketPage->session()->active())){showError(QStringLiteral("协议调试仍有活动，请明确结束或启动新的通信会话后发送。"));return;}
     // The application shortcut also fires while a graph field has focus. An
     // idle workflow editor must never send the hidden workbench composer.
     if(pages->currentIndex()==3){showError(QStringLiteral("工作流页面不会触发工作台发送；请返回工作台明确发送。"));return;}
@@ -1199,7 +1216,9 @@ void MainWindow::Impl::snapshot(bool forceMetrics) {
     q->findChild<QWidget*>("diagnosticsPanel")->setAccessibleDescription(diagnostics->text());
     metricNotes[3]->setText(stats.recordedBytes?QStringLiteral("累计已记录 %1 · %2 失败").arg(bytesLabel(stats.recordedBytes)).arg(stats.recordingFailures):QStringLiteral("开启后保存原始字节与索引"));
     q->findChild<QPushButton*>("dataViewTab0")->setText(QStringLiteral("数据样本  %1").arg(proxy->rowCount()));
-    if(httpPage&&httpPage->session()->active())footer->setText(QStringLiteral("HTTP手动调试  |  ")+httpPage->summary());
+    if(httpPage&&httpPage->authenticationSession()->active())footer->setText(QStringLiteral("正在进行OAuth/OIDC认证（业务请求未发送）"));
+    else if(httpPage&&httpPage->backendApiSession()->active())footer->setText(QStringLiteral("正在获取后端接口定义（业务请求未发送）"));
+    else if(httpPage&&httpPage->session()->active())footer->setText(QStringLiteral("HTTP手动调试  |  ")+httpPage->summary());
     else if(webSocketPage&&webSocketPage->session()->active())footer->setText(QStringLiteral("WebSocket手动调试  |  ")+webSocketPage->summary());
     else if(workflowPage&&workflowPage->runner()->active())footer->setText(QStringLiteral("工作流运行中  |  %1").arg(workflowPage->runner()->resourceSummary()));
     else if(pages->currentIndex()==0&&workspaceMode>0&&!activityController()->connected()&&!activityController()->connecting())footer->setText((workspaceMode==1?QStringLiteral("HTTP手动调试  |  "):QStringLiteral("WebSocket手动调试  |  "))+(workspaceMode==1?httpPage:webSocketPage)->summary());
@@ -1382,11 +1401,11 @@ void MainWindow::closeEvent(QCloseEvent* event) {
     // the draft and current operation intact until the user's decision.
     const bool untouchedExample=d->workflowPage&&d->workflowPage->document().toJson()==d->initialWorkflowDocument&&!d->workflowPage->runner()->active();
     if(d->workflowPage&&!untouchedExample&&!d->workflowPage->confirmLeave()){event->ignore();return;}
-    if((d->httpPage&&d->httpPage->session()->active())||(d->webSocketPage&&d->webSocketPage->session()->active())||d->httpPage->dirty()||d->webSocketPage->dirty()){
-        QMessageBox confirm(this);confirm.setObjectName("manualProtocolExitConfirmation");confirm.setWindowTitle(QStringLiteral("退出协议调试"));confirm.setText(QStringLiteral("退出会取消HTTP请求、释放WebSocket连接，并放弃未保存的协议编辑。已保存的请求与连接配置保留；不会自动保存凭据。"));
+    if((d->httpPage&&(d->httpPage->session()->active()||d->httpPage->backendApiSession()->active()||d->httpPage->authenticationSession()->active()))||(d->webSocketPage&&d->webSocketPage->session()->active())||d->httpPage->dirty()||d->webSocketPage->dirty()){
+        QMessageBox confirm(this);confirm.setObjectName("manualProtocolExitConfirmation");confirm.setWindowTitle(QStringLiteral("退出协议调试"));confirm.setText(QStringLiteral("退出会取消HTTP请求、后端定义读取和认证活动，释放WebSocket连接，并放弃未保存的协议编辑。已保存的请求与连接配置保留；不会自动保存凭据。"));
         auto* leave=confirm.addButton(QStringLiteral("退出并释放活动"),QMessageBox::AcceptRole);auto* keep=confirm.addButton(QStringLiteral("保留当前窗口"),QMessageBox::RejectRole);confirm.setDefaultButton(keep);confirm.exec();if(confirm.clickedButton()!=leave){event->ignore();return;}
     }
-    if(d->httpPage)d->httpPage->session()->cancel();
+    if(d->httpPage){d->httpPage->session()->cancel();d->httpPage->backendApiSession()->cancel();d->httpPage->authenticationSession()->cancel();}
     if(d->webSocketPage)d->webSocketPage->session()->cancel();
     if(d->workflowPage)d->workflowPage->runner()->stop();
     if(d->parkedController)d->parkedController->stop();

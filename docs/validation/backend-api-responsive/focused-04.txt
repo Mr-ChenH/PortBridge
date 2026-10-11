@@ -1,0 +1,23 @@
+********* Start testing of BackendApiTest *********
+Config: Using QtTest library 6.8.3, Qt 6.8.3 (x86_64-little_endian-llp64 shared (dynamic) release build; by GCC 13.1.0), windows 11
+PASS   : BackendApiTest::initTestCase()
+QINFO  : BackendApiTest::largeDefinitionResponsiveImport() large stage fixture ready 5554794
+QINFO  : BackendApiTest::largeDefinitionResponsiveImport() large stage fetch
+QINFO  : BackendApiTest::largeDefinitionResponsiveImport() large stage preview
+QINFO  : BackendApiTest::largeDefinitionResponsiveImport() large stage selected 2
+QINFO  : BackendApiTest::largeDefinitionResponsiveImport() large stage preparing 6
+QINFO  : BackendApiTest::largeDefinitionResponsiveImport() large stage submit
+QINFO  : BackendApiTest::largeDefinitionResponsiveImport() large stage submitted true ""
+QINFO  : BackendApiTest::largeDefinitionResponsiveImport() large import bytes 5554794 select ms 2 settings ms 6 max GUI heartbeat gap ms 761 ticks 75
+PASS   : BackendApiTest::largeDefinitionResponsiveImport()
+FAIL!  : BackendApiTest::asynchronousImportCancellationAndContext() 'get<QLabel>(dialog, "backendApiFooterStatus") ->text() .contains(QStringLiteral("未提交"))' returned FALSE. ()
+C:/Users/threeTeeth/workSpace/github/PortBridge/tests/test_backend_api_responsive.hpp(166) : failure location
+PASS   : BackendApiTest::documentationTabsRenderOnDemand()
+PASS   : BackendApiTest::credentialOriginIsolation()
+QWARN  : BackendApiTest::nativeDialogFlowAndScreenshots() This plugin does not support propagateSizeHints()
+PASS   : BackendApiTest::nativeDialogFlowAndScreenshots()
+QWARN  : BackendApiTest::nativeMergeFlowAndScreenshots() This plugin does not support propagateSizeHints()
+PASS   : BackendApiTest::nativeMergeFlowAndScreenshots()
+PASS   : BackendApiTest::cleanupTestCase()
+Totals: 7 passed, 1 failed, 0 skipped, 0 blacklisted, 6667ms
+********* Finished testing of BackendApiTest *********

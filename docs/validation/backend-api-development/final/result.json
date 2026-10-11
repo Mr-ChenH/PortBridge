@@ -1,0 +1,67 @@
+{
+  "state": "passed",
+  "revision": "backend-api-1",
+  "checks": [
+    {
+      "name": "backend-api",
+      "exitCode": 0,
+      "seconds": 5.77
+    },
+    {
+      "name": "native-1",
+      "exitCode": 0,
+      "seconds": 4.82
+    },
+    {
+      "name": "native-1.25",
+      "exitCode": 0,
+      "seconds": 4.44
+    },
+    {
+      "name": "native-1.5",
+      "exitCode": 0,
+      "seconds": 4.56
+    },
+    {
+      "name": "framework-fastapi",
+      "exitCode": 0,
+      "seconds": 0.58
+    },
+    {
+      "name": "framework-springdoc",
+      "exitCode": 0,
+      "seconds": 0.53
+    },
+    {
+      "name": "ctest-affected",
+      "exitCode": 0,
+      "seconds": 167.48
+    }
+  ],
+  "sourceUnchanged": true,
+  "sourceInputs": 111,
+  "applicationSha256": "94d5175d0a39083b4675e65ed176b9f51b247645ddaaef12dea75a3fa72b227b",
+  "testExecutables": {
+    "test_backend_api.exe": "d3d84c0ab62f4bc6fc18e844a175f0d3c9e3df275c382a44bca9a0702750d163",
+    "test_http_projects.exe": "710f409b050b1bc8f3c9bf92190207f34a25f9f211e8bb72cc789f2e03a7b12d",
+    "test_network.exe": "6c163a48a5170627da904bfe9f33f4968842115b973df52f0b133536f6cab330",
+    "test_protocol_debug.exe": "4166f87963fcd12bc0ede37f99daf84db5e60ff7abc5cb0ba595eefbead9e234",
+    "test_session.exe": "d1614cb59d49ade6013f75df24f6d4c245319959d68075732a4d48d648bd3399",
+    "test_ui.exe": "49395bb6982f85cd3bd88d51b918ba4804cd94cd58edbc99fbd63a5e9458b6ab",
+    "test_workflow.exe": "c717d4bc912ae7a42b8f609cf772565bd6c6aba61abd560f8afa5d18850bed27",
+    "test_workflow_e2e.exe": "1fcc6d1b9ff7cc14a036e5a3bb41144ed4e679d38e80f6319bcb7ddd6eb12afc",
+    "test_workflow_integration.exe": "147bb53b56109c8b7d38cf1fd4fdbc556ed602925421b67441c16ca3705644b0",
+    "test_workflow_protocol.exe": "62f3c5dbe2187d9064598e9933ac1fc2b4e98f43cf4f63d591b99e817420b5d7",
+    "test_workflow_ui.exe": "f248c8c5abfd54473021eadb8421de32cce76647c48bf8d10dbe7ac01f8178a8"
+  },
+  "softwareScaleFactors": [
+    1,
+    1.25,
+    1.5
+  ],
+  "fullSuiteCheckpoint": "../before-footer-width-fix/ctest-all-driver.txt",
+  "fullSuiteClean": false,
+  "sessionIndependentReplay": "../session-independent-replay.txt",
+  "physicalDpiCertified": false,
+  "physicalSerialCertified": false
+}

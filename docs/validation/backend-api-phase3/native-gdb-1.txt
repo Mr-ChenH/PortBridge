@@ -1,0 +1,66 @@
+[New Thread 34064.0x48e4]
+[New Thread 34064.0x9ab0]
+[New Thread 34064.0x2a14]
+[New Thread 34064.0xcd8]
+[New Thread 34064.0x6308]
+warning: ********* Start testing of BackendApiAdvancedTest *********
+Config: Using QtTest library 6.8.3, Qt 6.8.3 (x86_64-little_endian-llp64 shared (dynamic) release build; by GCC 13.1.0), windows 11
+warning: PASS   : BackendApiAdvancedTest::initTestCase()
+[New Thread 34064.0x620c]
+[New Thread 34064.0x4d8c]
+warning: onecore\windows\directx\database\helperlibrary\lib\perappusersettingsqueryimpl.cpp(135)\directxdatabasehelper.dll!00007FFC1ABCA476: (caller: 00007FFC1ABCA32C) ReturnHr(1) tid(797c) 80070002 系统找不到指定的文件。
+warning: onecore\windows\directx\database\helperlibrary\lib\directxdatabasehelper.cpp(2290)\directxdatabasehelper.dll!00007FFC1ABC2A1A: (caller: 00007FFC1EC24C8A) ReturnHr(2) tid(797c) 80070002 系统找不到指定的文件。
+warning: onecore\windows\directx\database\helperlibrary\lib\perappusersettingsqueryimpl.cpp(135)\directxdatabasehelper.dll!00007FFC1ABCA476: (caller: 00007FFC1ABCA32C) ReturnHr(3) tid(797c) 80070002 系统找不到指定的文件。
+warning: onecore\windows\directx\database\helperlibrary\lib\perappusersettingsqueryimpl.cpp(135)\directxdatabasehelper.dll!00007FFC1ABCA476: (caller: 00007FFC1ABCA32C) ReturnHr(4) tid(797c) 80070002 系统找不到指定的文件。
+warning: onecore\windows\directx\database\helperlibrary\lib\perappusersettingsqueryimpl.cpp(135)\directxdatabasehelper.dll!00007FFC1ABCA476: (caller: 00007FFC1ABCA32C) ReturnHr(5) tid(797c) 80070002 系统找不到指定的文件。
+warning: onecore\windows\directx\database\helperlibrary\lib\perappusersettingsqueryimpl.cpp(135)\directxdatabasehelper.dll!00007FFC1ABCA476: (caller: 00007FFC1ABCA32C) ReturnHr(6) tid(797c) 80070002 系统找不到指定的文件。
+warning: onecore\windows\directx\database\helperlibrary\lib\perappusersettingsqueryimpl.cpp(135)\directxdatabasehelper.dll!00007FFC1ABCA476: (caller: 00007FFC1ABCA32C) ReturnHr(7) tid(797c) 80070002 系统找不到指定的文件。
+warning: onecore\windows\directx\database\helperlibrary\lib\perappusersettingsqueryimpl.cpp(135)\directxdatabasehelper.dll!00007FFC1ABCA476: (caller: 00007FFC1ABCA32C) ReturnHr(8) tid(797c) 80070002 系统找不到指定的文件。
+warning: onecore\windows\directx\database\helperlibrary\lib\perappusersettingsqueryimpl.cpp(135)\directxdatabasehelper.dll!00007FFC1ABCA476: (caller: 00007FFC1ABCA32C) ReturnHr(9) tid(797c) 80070002 系统找不到指定的文件。
+warning: onecore\windows\directx\database\helperlibrary\lib\perappusersettingsqueryimpl.cpp(135)\directxdatabasehelper.dll!00007FFC1ABCA476: (caller: 00007FFC1ABCA32C) ReturnHr(10) tid(797c) 80070002 系统找不到指定的文件。
+warning: onecore\windows\directx\database\helperlibrary\lib\perappusersettingsqueryimpl.cpp(135)\directxdatabasehelper.dll!00007FFC1ABCA476: (caller: 00007FFC1ABCA32C) ReturnHr(11) tid(797c) 80070002 系统找不到指定的文件。
+warning: onecore\windows\directx\database\helperlibrary\lib\perappusersettingsqueryimpl.cpp(135)\directxdatabasehelper.dll!00007FFC1ABCA476: (caller: 00007FFC1ABCA32C) ReturnHr(12) tid(797c) 80070002 系统找不到指定的文件。
+warning: onecore\windows\directx\database\helperlibrary\lib\perappusersettingsqueryimpl.cpp(135)\directxdatabasehelper.dll!00007FFC1ABCA476: (caller: 00007FFC1ABCA32C) ReturnHr(13) tid(797c) 80070002 系统找不到指定的文件。
+warning: onecore\windows\directx\database\helperlibrary\lib\perappusersettingsqueryimpl.cpp(135)\directxdatabasehelper.dll!00007FFC1ABCA476: (caller: 00007FFC1ABCA32C) ReturnHr(14) tid(797c) 80070002 系统找不到指定的文件。
+warning: onecore\windows\directx\database\helperlibrary\lib\perappusersettingsqueryimpl.cpp(135)\directxdatabasehelper.dll!00007FFC1ABCA476: (caller: 00007FFC1ABCA32C) ReturnHr(15) tid(797c) 80070002 系统找不到指定的文件。
+warning: onecore\windows\directx\database\helperlibrary\lib\perappusersettingsqueryimpl.cpp(135)\directxdatabasehelper.dll!00007FFC1ABCA476: (caller: 00007FFC1ABCA32C) ReturnHr(16) tid(797c) 80070002 系统找不到指定的文件。
+warning: onecore\windows\directx\database\helperlibrary\lib\perappusersettingsqueryimpl.cpp(135)\directxdatabasehelper.dll!00007FFC1ABCA476: (caller: 00007FFC1ABCA32C) ReturnHr(17) tid(797c) 80070002 系统找不到指定的文件。
+warning: onecore\windows\directx\database\helperlibrary\lib\perappusersettingsqueryimpl.cpp(135)\directxdatabasehelper.dll!00007FFC1ABCA476: (caller: 00007FFC1ABCA32C) ReturnHr(18) tid(797c) 80070002 系统找不到指定的文件。
+warning: onecore\windows\directx\database\helperlibrary\lib\perappusersettingsqueryimpl.cpp(135)\directxdatabasehelper.dll!00007FFC1ABCA476: (caller: 00007FFC1ABCA32C) ReturnHr(19) tid(797c) 80070002 系统找不到指定的文件。
+[New Thread 34064.0x32cc]
+[New Thread 34064.0xfb4]
+[New Thread 34064.0x4850]
+[New Thread 34064.0x1b7c]
+[New Thread 34064.0x5960]
+[New Thread 34064.0x4330]
+[New Thread 34064.0x7b78]
+[New Thread 34064.0x8d04]
+warning: mincore\com\oleaut32\dispatch\ups.cpp(2126)\OLEAUT32.dll!00007FFC2205D72D: (caller: 00007FFC2205DDB2) ReturnHr(1) tid(797c) 8002801D 库没有注册。
+[New Thread 34064.0x98d8]
+[New Thread 34064.0x2230]
+[New Thread 34064.0x8e50]
+[New Thread 34064.0x60a4]
+
+Thread 1 received signal SIGSEGV, Segmentation fault.
+0x00007ffac5711152 in QLabel::setText(QString const&) () from C:\Qt\6.8.3\mingw_64\bin\Qt6Widgets.dll
+#0  0x00007ffac5711152 in QLabel::setText(QString const&) () from C:\Qt\6.8.3\mingw_64\bin\Qt6Widgets.dll
+#1  0x00007ff6cc8a677c in QtPrivate::QCallableObject<portbridge::showBackendApiSync(QWidget*, portbridge::HttpProjectStore*, portbridge::ProtocolDebugSession*, std::function<bool (QJsonObject const&, QString*)> const&)::{lambda()#7}, QtPrivate::List<>, void>::impl(int, QtPrivate::QSlotObjectBase*, QObject*, void**, bool*) ()
+#2  0x00007ffac810bfae in z_adler32_combine () from C:\Qt\6.8.3\mingw_64\bin\Qt6Core.dll
+#3  0x00007ff6cc8a6531 in portbridge::BackendApiSyncController::~BackendApiSyncController() ()
+#4  0x00007ffac7e054bf in QObjectPrivate::deleteChildren() () from C:\Qt\6.8.3\mingw_64\bin\Qt6Core.dll
+#5  0x00007ffac5612b39 in QWidget::~QWidget() () from C:\Qt\6.8.3\mingw_64\bin\Qt6Widgets.dll
+#6  0x00007ffac57e2d6d in QDialog::~QDialog() () from C:\Qt\6.8.3\mingw_64\bin\Qt6Widgets.dll
+#7  0x00007ffac7dff627 in QObject::event(QEvent*) () from C:\Qt\6.8.3\mingw_64\bin\Qt6Core.dll
+#8  0x00007ffac55c6355 in QApplicationPrivate::notify_helper(QObject*, QEvent*) () from C:\Qt\6.8.3\mingw_64\bin\Qt6Widgets.dll
+#9  0x00007ffac7dc29ea in QCoreApplication::notifyInternal2(QObject*, QEvent*) () from C:\Qt\6.8.3\mingw_64\bin\Qt6Core.dll
+#10 0x00007ffac7dc6c2b in QCoreApplicationPrivate::sendPostedEvents(QObject*, int, QThreadData*) () from C:\Qt\6.8.3\mingw_64\bin\Qt6Core.dll
+#11 0x00007ff6cd0236ec in BackendApiAdvancedTest::nativeAdvancedDialogs() ()
+#12 0x00007ffac7dd7ebf in QMetaMethodInvoker::invokeImpl(QMetaMethod, void*, Qt::ConnectionType, long long, void const* const*, char const* const*, QtPrivate::QMetaTypeInterface const* const*) () from C:\Qt\6.8.3\mingw_64\bin\Qt6Core.dll
+#13 0x00007ffac7dd9387 in QMetaMethod::invokeImpl(QMetaMethod, void*, Qt::ConnectionType, long long, void const* const*, char const* const*, QtPrivate::QMetaTypeInterface const* const*) () from C:\Qt\6.8.3\mingw_64\bin\Qt6Core.dll
+#14 0x00007ffac840e274 in QTestPrivate::parseBlackList() () from C:\Qt\6.8.3\mingw_64\bin\Qt6Test.dll
+#15 0x00007ffac84161d5 in QTest::qInit(QObject*, int, char**) () from C:\Qt\6.8.3\mingw_64\bin\Qt6Test.dll
+#16 0x00007ffac8416feb in QTest::qInit(QObject*, int, char**) () from C:\Qt\6.8.3\mingw_64\bin\Qt6Test.dll
+#17 0x00007ffac8417837 in QTest::qInit(QObject*, int, char**) () from C:\Qt\6.8.3\mingw_64\bin\Qt6Test.dll
+#18 0x00007ffac84183d1 in QTest::qRun() () from C:\Qt\6.8.3\mingw_64\bin\Qt6Test.dll
+#19 0x00007ffac8418635 in QTest::qExec(QObject*, int, char**) () from C:\Qt\6.8.3\mingw_64\bin\Qt6Test.dll
+#20 0x00007ff6cd22f5e9 in main ()

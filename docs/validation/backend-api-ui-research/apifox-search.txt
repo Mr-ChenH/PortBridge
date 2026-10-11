@@ -1,0 +1,692 @@
+--- Result 1 ---
+Title: 开发和调试 API - Apifox 帮助文档
+Link: https://docs.apifox.com/5220261m0
+Snippet: 把已调试好的接口请求直接保存，转换为可重复使用的接口用例，方便构建测试集合，编排测试场景。
+Content:
+Apifox 旨在简化和高效地进行 API 调试，优化测试和开发流程。以下是 Apifox 核心调试功能的概述。
+
+## 自动生成请求
+
+Apifox 可以根据你的 API 定义自动生成请求参数和请求体，从而提高调试过程的准确性和效率。
+
+[**自动生成请求参数与请求体**](https://docs.apifox.com/request-params-and-body)
+
+根据你定义的接口自动生成对应的请求参数和请求体，不需要手动输入，减少人为错误，确保发送的请求与接口定义完全一致。
+
+[**将请求保存为接口用例**](https://docs.apifox.com/api-test-cases)
+
+把已调试好的接口请求直接保存，转换为可重复使用的接口用例，方便构建测试集合，编排测试场景。
+
+## 便捷的可视化调试
+
+通过 Apifox，你可以直观的调试你的接口，无需手动设置，确保 API 在不同场景下按预期工作。
+
+[**自动校验响应**](https://docs.apifox.com/validate-response)
+
+自动检查接口返回的响应，校验响应是否符合预先定义的数据结构，快速发现接口返回与预期不符的情况。
+
+[**兼容 Postman 脚本**](https://docs.apifox.com/scripts)
+
+完全支持并兼容 Postman 格式的脚本，可以直接导入现有的 Postman 脚本，让熟悉 Postman 的团队无缝切换。
+
+## 独特功能
+
+Apifox 提供独特的功能组件，使其在同类产品中脱颖而出，能够进行更全面的 API 测试，特别适合复杂项目。
+
+[**执行数据库操作**](https://docs.apifox.com/database)
+
+可以直接连接数据库，并在测试接口时执行数据库操作，支持数据库的增删改查功能。
+
+[**调用外部程序**](https://docs.apifox.com/call-external-programs)
+
+支持与多种编程语言集成，帮助团队根据需求扩展功能，自定义工作流程。
+
+[**兼容微服务场景**](https://docs.apifox.com/environments-and-services)
+
+适配微服务系统，帮助管理复杂的分布式 API，支持微服务间的切换测试。
+
+## 其他功能
+
+Apifox 还提供额外的功能组件和调试模式，以提升你的调试体验和 API 开发工作流。
+
+**[文档/调试模式](https://docs.apifox.com/design-and-request-mode)**
+
+支持在文档模式与调试模式之间自由切换，方便专注于撰写 API 定义或调试 API。
+
+**[代码生成](https://docs.apifox.com/generate-code)**
+
+根据 API 定义自动生成请求代码和业务逻辑代码。
+
+## 不同团队的最佳实践
+
+### 对于以 API 设计为先的团队
+
+一旦 API 设计完成，后端开发团队可以利用 API 定义 _（API specification）_ 进行 API 的开发与调试。Apifox 提供以下开发和调试功能：
+
+#### 开发前
+
+**[代码生成](https://docs.apifox.com/generate-code)**
+
+根据 API 定义自动生成请求代码和业务逻辑代码。
+
+#### 开发后
+
+**[环境与服务](https://docs.apifox.com/environments-and-services)**
+
+支持不同环境和服务的配置，允许开发者在开发、测试和生产环境之间切换。该功能为在各种条件下测试 API 提供了灵活性。
+
+[**自动校验响应**](https://docs.apifox.com/validate-response)
+
+自动检查接口返回的响应，校验响应是否符合预先定义的数据结构，快速发现接口返回与预期不符的情况。
+
+**[前后置操作](https://docs.apifox.com/pre-post-processors)**
+
+允许定义在发送 API 请求前后可以执行的脚本、断言、提取响应数据等操作。这些操作可以包括数据处理、错误处理或 API 响应处理等。
+
+**[使用脚本](https://docs.apifox.com/scripts)**
+
+开发者可以编写和执行脚本，实现高级定制和自动化的 API 开发与测试任务。脚本可用于执行复杂操作、与外部系统交互，或增强 API 请求和响应的功能。
+
+**[接口用例](https://docs.apifox.com/api-test-cases)**
+
+Apifox 中的接口用例是针对特定 API 接口预定义的测试用例，用于简化创建、管理和执行 API 测试的过程，以及将其集成到自动化测试工作流中。
+
+### 对于以代码为先的团队
+
+如果你的团队采用代码优先的开发方法，Apifox 提供了一系列支持这一工作流程的工具：
+
+**[IDEA 插件](https://docs.apifox.com/apifox-idea-plugin)**
+
+可以在 IDEA 环境中识别本地 Java、Kotlin 后端项目的源代码，自动生成 API 文档并一键同步到 Apifox 的项目中。
+
+**[定时导入](https://docs.apifox.com/scheduled-import)**
+
+提供自动从 Swagger 同步的功能，确保你的 API 文档与代码中的修改保持最新。
+
+**[调试模式](https://docs.apifox.com/design-and-request-mode)**
+
+借助调试模式特性，可以在调试过程中实时修改 API 定义，支持在开发和测试代码时对 API 进行迭代。
+
+**[动态值](https://docs.apifox.com/dynamic-values)**
+
+向请求中注入真实的动态值，模拟实际场景，帮助识别数据变更处理中的潜在问题。
+
+**[环境与服务](https://docs.apifox.com/environments-and-services)**
+
+支持不同环境和服务的配置，允许开发者在开发、测试和生产环境之间切换。该功能为在各种条件下测试 API 提供了灵活性。
+
+**[前后置操作](https://docs.apifox.com/pre-post-processors)**
+
+允许定义在发送 API 请求前后可以执行的脚本、断言、提取响应数据等操作。这些操作可以包括数据处理、错误处理或 API 响应处理等。
+
+**[使用脚本](https://docs.apifox.com/scripts)**
+
+开发者可以编写和执行脚本，实现高级定制和自动化的 API 开发与测试任务。脚本可用于执行复杂操作、与外部系统交互，或增强 API 请求和响应的功能。
+
+**[接口用例](https://docs.apifox.com/api-test-cases)**
+
+Apifox 中的接口用例是针对特定 API 接口预定义的测试用例，用于简化创建、管理和执行 API 测试的过程，以及将其集成到自动化测试工作流中。
+
+--- Result 2 ---
+Title: apifox.com
+Link: https://apifox.com/
+Snippet: We cannot provide a description for this page right now
+Content:
+* 产 品
+* [API Hub](https://apifox.com/apihub)
+* [价 格](https://apifox.com/pricing)
+* 帮 助
+* [交流群](https://apifox.com/help/overview/contact-us#%E7%94%A8%E6%88%B7%E7%BE%A4/)
+* [私有化部署](https://apifox.com/siyouhua)
+
+Apifox = Postman + Swagger + Mock + JMeter
+
+[使用 Web 版](https://app.apifox.com/?c=2938.9698411255163)[免费注册](https://app.apifox.com/?c=8597.5149562455)
+
+数万家先进研发团队在使用
+
+![Trusted by leading teams](https://cdn.apifox.cn/uploads/help/logo_20260622_171648_483_8N5DVt.png)
+
+![高效 & 零学习成本](https://cdn.apifox.com/www/assets/image/index/feature-api-design-1.png)
+
+![一键调试，无需复制黏贴](https://cdn.apifox.com/www/assets/image/index/feature-api-debug-1.png)
+
+API 自动化测试
+
+### 零门槛实现自动化测试
+
+支持可视化地编排自动化测试步骤，无需手写脚本代码。
+
+![可视化编排测试步骤，零代码](https://cdn.apifox.com/www/assets/image/index/feature-api-testing-2.png)
+
+API 文档
+
+### 分享&发布 API 文档
+
+设计完（或导入） 的API 文档，一键分享给合作伙伴，接口变更实时同步，支持公开或加密发布。
+
+[查看 demo](https://openapi.huoban.com/)
+
+![一键发布&分享](https://cdn.apifox.com/www/assets/image/index/feature-api-doc-1.png)
+
+API MOCK
+
+### 零配置 Mock 数据
+
+只要定义好 API 文档，“零配置”即可自动 mock 出非常“人性化”的数据（根据数据结构及字段名智能 mock），参考右图 👉
+
+![无需手写 Mock 规则](https://cdn.apifox.com/www/assets/image/index/feature-api-mock-1.png)
+
+AI 时代 API 协作
+
+## 打造面向 AI 时代 的 API 协作平台
+
+打通 AI 工作流、MCP 协议与智能体调试，让 API 开发与协作更高效
+
+* ### CI/CD 持续集成
+ 
+ * 支持命令行方式运行 API 测试 (Apifox CLI)。
+ * 支持集成 Jenkins 等持续集成工具。
+* ### 数据库操作
+ 
+ * 支持读取数据库数据，作为 API 请求参数使用。
+ * 支持读取数据库数据，用来校验(断言) API 请求是否成功。
+* ### 团队协作
+ 
+ * 接口数据云端同步，实时更新。
+ * 成熟的团队与项目权限管理，支持管理员、普通成员、只读成员等角色设置，满足各类企业的需求。
+* ### 支持 HTTP、TCP、RPC
+ 
+ * 支持 HTTP(s) 接口管理。
+ * 支持 Socket (TCP) 接口管理。
+ * 支持 GraphQL、Dubbo、gRPC、WebSocket 等协议接口。
+* ### 数据导入/导出
+ 
+ * 支持导出 OpenAPI (Swagger)、Markdown、Html 等数据格式。
+ * 支持导入 OpenAPI (Swagger)、Postman、HAR、RAP2、JMeter、YApi、Eolinker、NEI、RAML、DOClever 、Apizza 、DOCWAY、ShowDoc、apiDoc、I/O Docs、WADL、Google Discovery 等数据格式。
+* ### 自动生成代码
+ 
+ * 根据接口/模型定义，自动生成各种语言/框架的业务代码和 API 请求代码。
+ * 支持 TypeScript、Java、Go、Swift、ObjectiveC、Kotlin、Dart、C++、C#、Rust 等 130 种语言及框架。
+ * 支持自定义代码模板，自动生成符合自己团队的架构规范的代码，满足各种个性化的需求。
+
+[更多功能介绍](https://apifox.com/help/app/introduce/)
+
+## API Hub
+
+探索及调试一切你想要的 API 公开项目，开放 API 共享平台，发现更多公开 API 项目
+
+价格表
+
+免费公网 SaaS 版
+
+中小团队 / 个人开发者
+
+不限团队人数
+
+不限项目数
+
+不限接口数
+
+付费私有化部署版
+
+大型研发团队，专人服务。
+
+部署在企业内部
+
+按使用人数收费
+
+不限项目数
+
+不限接口数
+
+[立即咨询](https://apifox.com/siyouhua/)
+
+## 私有部署优势 数据最安全，服务更稳定
+
+专为企业安全设计，内置企业级安全保障和访问控制。
+
+### 数据安全与合规
+
+始终将用户数据安全、隐私保护与行业合规置于首位。
+
+### 企业级权限管控
+
+支持多租户、多团队架构及 SSO 单点登录，实现细粒度控制。
+
+### 端到端加密防护
+
+采用全链路加密传输与严格的访问控制策略，保障数据不泄露。
+
+### 灵活的部署方式
+
+支持本地服务器、公有云、虚拟私有云（VPC）等多种环境部署。
+
+### 高可用架构
+
+基于坚实稳定的基础设施设计，全面保障企业业务的连续性。
+
+### 弹性可扩展
+
+提供卓越的计算性能支撑，轻松应对企业未来业务的快速增长。
+
+[获取部署方案](https://apifox666.feishu.cn/share/base/form/shrcniijlivQc3CygVmav7LiMjc?from=navigation)[了解更多](https://apifox.com/siyouhua/)
+
+## 先进开发者正在使用 Apifox
+
+来自用户的真实反馈，Apifox 您的信赖之选
+
+* Apifox 在国内算做得很好很好了，对于接口文档，无论是从美观还是使用的角度，得非常方便非常优秀，导入功能特别好，比 P\*\*\*\*\*n 好用太多了。继续加油！
+ 
+ ![🐳](https://cdn.apifox.cn/www/assets/image/index/developers/developer-avatar-1.png)
+ 
+ 🐳
+ 
+ API 设计者
+ 
+* Apifox 真的牛，想要的排序功能提出没多久就加上了，而且测试了下和预期的效果完全一致，我之前还因为 Jackson 默认的排序规则和预期有出入专门写了个 AnnotationIntrospector 来矫正，现在 Apifox 直接能满足需求了！
+ 
+ ![何易于](https://cdn.apifox.cn/www/assets/image/index/developers/developer-avatar-2.png)
+ 
+ 何易于
+ 
+ 全栈开发者
+ 
+* 每次有问题都能在群里直接找到技术人员，不仅给出了最佳解决方案，还进行了耐心的讲解。再次为你们的专业技能和敬业精神点赞👍🏻你们是国产之光
+ 
+ ![花满楼](https://cdn.apifox.cn/www/assets/image/index/developers/developer-avatar-3.png)
+ 
+ 花满楼
+ 
+ 测试工程师
+ 
+* 不知不觉发现公司很多后端都被我带动用上 Apifox 了，平常分享接口文档都是丢个在线文档出去，大家发现者真方便，都跟着我用了哈哈哈哈，现在越来越离不开 Apifox 啦
+ 
+ ![vate](https://cdn.apifox.cn/www/assets/image/index/developers/developer-avatar-4.png)
+ 
+ vate
+ 
+ 后端工程师
+ 
+* P\*\*\*\*\*n 能干的 Apifox 能干，P\*\*\*\*\*n 不能干的 Apifox 还是能干，而且 Apifox 作为国产工具，几乎整合了大部分 API 相关功能，真就一个代替所有。最主要是对小团队协作免费，有格局。
+ 
+ ![我是光](https://cdn.apifox.cn/www/assets/image/index/developers/developer-avatar-5.png)
+ 
+ 我是光
+ 
+ 产品经理
+ 
+* 你们的 UI 真不错，是国内 UI 交互做的最好的。做产品就应该这样精致，这样才会有好的产品体验！我每天用 Apifox ，看着这个 UI 交互心情就很好，效率也会好哈哈。
+ 
+ ![多喝热水](https://cdn.apifox.cn/www/assets/image/index/developers/developer-avatar-6.png)
+ 
+ 多喝热水
+ 
+ 前端工程师
+ 
+
+## 常见问题
+
+没找到想要的答案？您还可以通过以下方式联系我们，或查看 Apifox 产品使用帮助文档。
+
+[联系我们](https://apifox.com/help/overview/contact-us#%E7%94%A8%E6%88%B7%E7%BE%A4/)[帮助文档](https://apifox.com/help/paid-service)
+
+释放开发者生产力，节省研发团队的每一分钟
+
+打造极致的 API 开发体验，释放研发人员生产力
+
+--- Result 3 ---
+Title: 《API 接口文档》模版与说明
+Link: https://apifox.com/apiskills/api-interface-documentation/
+Age: May 29, 2026
+Snippet: 本文详细介绍了 API 接口文档的内容，提供了一份标准的模板，希望能够帮助大家更好地编写 API 接口文档。 用 Apifox，节省研发团队的每一分钟 · 免费使用 Apifox · 相关推荐 · 最新文章 · API · 一体化协作平台 · API 设计 · API 文档 · API 调试 ·
+Content:
+相关推荐
+
+最新文章
+
+API
+
+一体化协作平台
+
+API 设计
+
+API 文档
+
+API 调试
+
+自动化测试
+
+API Mock
+
+API Hub
+
+[立即体验 Apifox](https://app.apifox.com/)
+
+目录
+
+随着信息技术的迅速发展，**[API 接口](http://apifox.com/apiskills/understanding-apis/)**已经成为许多软件系统的核心组件之一。API 接口的设计和文档编写至关重要，因为这关系到软件系统的可维护性和可扩展性。在本文中，我们将为大家介绍一份完整的《API 接口文档》模板，并详细说明每个部分应该包含的内容，希望能够帮助大家更好地编写 API 接口文档。
+
+💡
+
+文末附有模版文件下载！
+
+## 1\. 介绍
+
+在 API 接口文档的开头，应该有一部分介绍。这部分可以包括以下内容：
+
+* API 接口的名称和版本号
+* API 接口的功能和用途
+* API 接口的设计目的和原则
+* API 接口的适用范围和限制
+
+这部分的目的是为了让读者了解该 API 接口的基本情况和背景信息。
+
+## 2\. 接口列表
+
+接着，在 API 接口文档中，我们需要列出所有的接口。每个接口应该包含以下信息：
+
+* 接口名称和描述
+* 请求方法（GET、POST、PUT、DELETE 等）
+* 请求路径（URL）
+* 请求参数（包括 Query 参数和 Body 参数）
+* 请求示例（可以包含请求头和请求体的完整示例）
+* 响应状态码和描述
+* 响应参数（包括 Header 参数和 Body 参数）
+* 响应示例（可以包含响应头和响应体的完整示例）
+
+这部分的目的是为了让读者能够快速了解每个接口的基本信息，并且能够根据文档中的示例来正确地使用接口。
+
+## 3\. 请求参数和响应参数说明
+
+在接口列表之后，我们需要详细说明每个接口的请求参数和响应参数。这部分应该包括以下信息：
+
+* 参数名称和描述
+* 参数类型和格式
+* 是否必填和默认值
+* 参数示例
+
+对于参数类型和格式，可以使用标准的数据类型和格式，也可以根据具体情况定义自己的数据类型和格式。对于是否必填和默认值，需要根据实际情况来确定。
+
+## 4\. 错误码说明
+
+在使用 API 接口时，有时候会发生错误，此时需要返回一个错误码来说明错误的类型和原因。因此，在 API 接口文档中，我们需要详细说明所有可能的错误码。这部分应该包括以下信息：
+
+* 错误码和描述
+* 错误类型和原因
+* 接口返回的错误码示例
+
+这部分的目的是为了让读者了解所有可能的错误类型和原因，并且能够根据文档中的示例来正确地处理错误。
+
+## 5\. 接口安全
+
+在 API 接口文档中，我们需要详细说明接口的安全性。这部分应该包括以下信息：
+
+* 接口访问权限（公开访问或需要授权）
+* 授权方式和流程
+* 安全措施和防范措施
+
+这部分的目的是为了让读者了解如何安全地使用接口，并且能够正确地进行授权和认证。
+
+## 6\. 历史变更
+
+在 API 接口文档的末尾，我们需要详细记录所有的历史变更。这部分应该包括以下信息：
+
+* 版本号和更新时间
+* 变更描述和原因
+* 变更人和审核人
+
+这部分的目的是为了让读者了解该 API 接口的演进历史，以及每个版本的变更情况和原因。
+
+## 最佳实践
+
+**[Apifox](https://apifox.com/?ref=apifox.com)** 是一款优秀的 API 接口管理工具，可以帮助开发人员更加高效地管理和维护 API 接口。使用 Apifox 可以轻松创建和发布 API 文档，而且 Apifox 还提供了一些非常实用的功能，例如自动生成文档、接口测试、自定义模板等等。
+
+![Apifox](http://apifox.com/apiskills/content/images/2024/01/image-30.png)
+
+在使用 Apifox 创建 API 接口文档时，我们可以基于上述模板进行设计。Apifox 的可视化页面非常易用，可以帮助我们快速创建一个标准的 API 接口文档，并且可以根据具体需求进行个性化的定制。
+
+使用 Apifox 还有一个非常方便的功能是自动生成文档。只需编写好接口的请求和响应，Apifox 就会自动为你生成 API 接口文档。这个功能不仅可以帮助我们节省大量的时间和精力，而且还可以避免由于手动编写文档而产生的错误和遗漏。
+
+综上所述，使用 Apifox 可以让我们更加高效地管理和维护 API 接口，并且可以帮助我们创建清晰明了的 API 接口文档。如果你正在寻找一款**[优秀的 API 接口管理](http://apifox.com/apiskills/interface-debugging-tools/)**工具，不妨试试 Apifox。
+
+![Apifox 新版](http://apifox.com/apiskills/content/images/2023/12/02_apifox.png)
+
+Apifox 
+
+## 总结
+
+以上就是一个完整的《API 接口文档》模板和说明。在编写 API 接口文档时，需要考虑读者的使用场景和需求，尽可能详细地记录每个接口的参数、错误码、安全性等信息，以便读者能够正确地使用该接口。同时，还需要及时更新和记录文档的变更情况，以确保文档始终保持最新和准确的状态。
+
+以下是《API 接口文档》模版附件，可直接下载并使用。
+
+--- Result 4 ---
+Title: 接口设计 (接口文档) | Apifox 帮助文档
+Link: https://apifox.aosom.com/help/app/api-manage/api-design/
+Snippet: <strong>接口路径 建议不要包含 HTTP 协议及域名，这部分建议在 环境管理 的前置 URL里设置，接口调试时的 URL 会自动加上当前环境的前置 URL</strong>。
+Content:
+## 接口设计 (接口文档)
+
+接口设计即定义接口文档规范（如接口路径、参数、返回值、数据结构等）。
+
+新人注意
+
+和 Postman 不一样，[Apifox](https://apifox.com/) 是区分`接口设计`和`接口运行`两个概念的。
+
+* **接口设计**：即 **新建接口** 界面或接口详情里的 **编辑** 界面，用途是 **定义接口文档规范**，而不是 **运行** 接口，所以该界面是只能定义接口基本信息、`参数名`及参数说明等，而不能设置`参数值`。**参数值**、**前置脚本/后置脚本** 等信息请在`接口运行`界面或`接口用例`界面填写。
+* **接口运行**：即接口详情里的 **运行** 界面，用途是 **临时调试接口**，**运行** 完后，需要点击`保存为用例`，才能将填写的 **参数值**、**前置脚本/后置脚本** 等信息保存下来；否则关闭 tab 后，这些信息将会丢失。
+
+新人常见问题
+
+* **如何像 Postman 那样不用提前设计接口就能快速调试？** 使用 [快捷请求](https://apifox.aosom.com/help/app/api-manage/quick-debug/) 功能。
+* **如何固定 tab，避免新打开接口的时候覆盖掉已打开的 tab？** `双击 tab 头`或者`双击树形菜单的对应内容`，用法和 `VS Code`完全一样。（修改 tab 里的内容后，会自动固定 tab）
+
+## 快速上手[​](#快速上手 "快速上手的直接链接")
+
+1. 点击左侧搜索框旁边的 `+` 号按钮即可打开新建窗口，也可使用 [快捷键](https://apifox.aosom.com/help/app/shortcuts/) Ctrl(⌘) + N。
+ 
+ ![](https://apifox.aosom.com/help/assets/images/api-detail-1-9a565b63e706df9e25a8a5f004b1b732.png)
+2. 在打开的窗口中，直接定义接口相关信息。
+ 
+ ![](https://apifox.aosom.com/help/assets/images/api-detail-2-fe7a5c4643d85861b610f05522093eed.png)
+
+## 接口路径[​](#接口路径 "接口路径的直接链接")
+
+以斜杠`/`起始的接口 path 部分，如`/pets`、`/pets/{id}`。
+
+注意
+
+1. **接口路径** 建议`不要包含 HTTP 协议及域名`，这部分建议在 [环境管理](https://apifox.aosom.com/help/app/api-manage/environments/) 的`前置 URL`里设置，接口调试时的 URL 会自动加上当前环境的`前置 URL`。
+ 
+2. 特殊情况需在接口路径要带上`HTTP 协议及域名`的，系统也能支持，但不建议这么做。接口调试时，系统如检测到接口路径是以`http://`或`https://`起始的，会自动忽略当前环境里前置 URL。
+ 
+3. Apifox 中的 `Path 参数`是以大括号包裹起来表示，而非冒号起始表示。**正确示例**：`/pets/{id}`，**错误示例**`/pets/:id`。
+ 
+4. **接口路径** 不可包含`Query 参数`（即 URL 中 `?`后的参数），Query 参数在下方`请求参数`部分填写。
+ 
+
+## 基础信息[​](#基础信息 "基础信息的直接链接")
+
+这部分比较简单，一看就懂，不再赘述。
+
+## 请求参数[​](#请求参数 "请求参数的直接链接")
+
+### Params 参数[​](#params-参数 "Params 参数的直接链接")
+
+包含 `Query 参数`和 `Path 参数`两部分。
+
+* **Query 参数**：即 URL 中 `?`后的参数。
+* **Path 参数**：自动提取`接口路径`中大括号包裹起来的参数，如`/pets/{id}`中的的`{id}`即表示名为`id`的 Path 参数。
+
+### Body 参数[​](#body-参数 "Body 参数的直接链接")
+
+![](https://apifox.aosom.com/help/assets/images/api-detail-body-1-6832ebf4d0b6b1d532b9982faf27caed.png)
+
+#### Body 参数类型[​](#body-参数类型 "Body 参数类型的直接链接")
+
+* **none**：无 body 参数。
+* **form-data**：即 Content-Type 为`multipart/form-data`。
+* **x-www-form-urlencoded**：即 Content-Type 为`application/x-www-form-urlencoded`。
+* **json**：即 Content-Type 为 `application/json`。
+* **xml**：即 Content-Type 为 `application/xml`。
+* **binary**：发送文件类数据时使用。
+* **raw**：发送其他文本类数据时使用。
+
+注意
+
+* Body 参数类型为`json`或`xml`时，需要设置数据结构，并且数据结构可以引用`数据模型`，详细说明请查看文档：[数据结构/数据模型](https://apifox.aosom.com/help/app/api-manage/api-schema/)。
+
+注意
+
+* 接口发送请求的时候会根据`Body 参数类型`自动在请求`Header`加上对应的`Content-Type`，无需手动设置。
+* 若需要手动设置`Header`中的`Content-Type`，则其值必须和`Body 参数类型`相匹配，否则系统会自动忽略掉手动设置的`Content-Type`。
+ 1. 示例：如 Body 参数类型为`form-data`，手动设置`Content-Type`的值为`multipart/form-data; charset=GBK`是有效的；但如果把值设置为`application/json`则会被系统忽略掉，因为和参数类型不匹配。
+ 2. Body 参数类型为`raw`时，手动设置`Content-Type`的值不受限制。
+
+## 参数中使用环境变量（或全局变量/临时变量）[​](#参数中使用环境变量-或全局变量-临时变量 "参数中使用环境变量（或全局变量/临时变量）的直接链接")
+
+所有参数都可以使用变量，使用方式为双大括号包裹变量名，如`{{my_variable}}`，表示引用名为`my_variable`的变量。
+
+参数值使用变量时可以包含变量以外的字符串，如：参数值设置为`prefix-{{my_variable}}-surfix`，假设运行时变量`my_variable`的值为`123`，则实际请求时参数的值为`prefix-123-surfix`。
+
+更多关于变量的说明请查看文档：[环境变量/全局变量/临时变量](https://apifox.aosom.com/help/app/api-manage/variables/)。
+
+## 返回响应[​](#返回响应 "返回响应的直接链接")
+
+![](https://apifox.aosom.com/help/assets/images/api-detail-response-1-4eb6bb7495e1cef97030b8ae50a3c429.png)
+
+返回响应定义主要包含以下几部分
+
+* 接口返回的 HTTP 状态码
+* 返回内容的数据格式：`JSON`、`XML`、`HTML`、`Raw`、`Binary`
+* 数据结构：仅`JSON`、`XML`可配置数据结构，关于数据结构详细说明，请查看文档：[数据结构/数据模型](https://apifox.aosom.com/help/app/api-manage/api-schema/)
+
+注意
+
+* 当一个接口在不同情况下会返回不同数据结构时，可设置多个`返回响应`。点击`返回响应`模块右上方的`+ 新建`即可添加。
+* 定义好数据结构后，`接口调试`时，系统会自动校验返回的数据是否符合定义的数据结构，非常方便，更多说明请查看文档：[接口调试/接口用例](https://apifox.aosom.com/help/app/api-manage/api-case/)。
+* 定义好数据结构后，`使用 mock 功能`时，系统会自动根据定义的数据结构 mock 出非常人性化的数据，非常方便，更多说明请查看文档：[Mock 数据](https://apifox.aosom.com/help/app/mock/)
+
+## 公共响应[​](#公共响应 "公共响应的直接链接")
+
+`公共响应`主要用来实现返回响应的复用。
+
+通常不同接口在某些情况下会返回相同的数据结构，如`资源不存在(404)`、`没有访问权限(401)`等，这些建议设置为`公共响应`，避免重复编写，方便统一管理。
+
+设置方法：打开`项目设置`\->`公共响应`，在这里管理公共响应。
+
+![](https://apifox.aosom.com/help/assets/images/api-detail-response-2-7cee11bff0910aabde3bfa4541712ed9.png)
+
+## 响应示例[​](#响应示例 "响应示例的直接链接")
+
+![](https://apifox.aosom.com/help/assets/images/api-detail-response-example-1-3f315099f0dd0a354b2d90e19991b047.png)
+
+设置返回响应的示例数据，方便查阅接口文档的人快速了解数据结构。
+
+返回 Response 的示例数据也可以设置多次，点击`响应示例`模块右上方的`+ 新建`即可添加。建议至少设置两个示例：`成功示例`、`失败示例`。
+
+## 其他[​](#其他 "其他的直接链接")
+
+### OperationID[​](#operationid "OperationID的直接链接")
+
+支持设置 `OperationId`属性，导出`OpenAPI` 格式时会将此处的值导出到 Operation 对象的 OperationId 里
+
+![截屏 2022-01-14 下午 8.45.12](https://apifox.aosom.com/help/assets/images/operationld-0ce0589dea470445d25bc482f9f16c15.png)
+
+--- Result 5 ---
+Title: 快速上手接口调试 | Apifox 帮助文档
+Link: https://apifox.com/help/debugging-api/getting-started/
+Snippet: 接口路径、参数名会自动从 修改文档 读取，无需手动输入 · 参数值默认读取 修改文档 里的 示例值，也可手动修改，进行调试
+Content:
+在创建或导入 API 之后，可以生成并发送请求以进行调试和校验。
+
+## 生成请求参数
+
+在 Apifox 的 `文档模式` 中，一旦你在 `修改接口` 标签中指定了一个接口，可以点击 `运行` 标签切换到发送请求的界面。在这里，系统会根据你定义的接口自动生成相应的请求。
+
+对于 Path 参数、Query 参数、Headers 信息以及类型为 `form-data` 或 `x-www-form-urlencoded` 的请求体，如果你指定了示例值，这个示例会自动填充到 `运行` 界面的 `参数值` 字段，作为初始请求参数值。
+
+![image.png](https://apifox.com/raiz5jee8eiph0eeFooV/api/v1/projects/5097254/resources/477593/image-preview?onlineShareType=apidoc&locale=zh-CN)
+
+![image.png](https://apifox.com/raiz5jee8eiph0eeFooV/api/v1/projects/5097254/resources/477594/image-preview?onlineShareType=apidoc&locale=zh-CN)
+
+如果在 `修改接口` 标签页中修改并保存了参数名称、描述、类型或示例等内容，`运行` 标签页中的相应字段也会随之更新。`修改接口` 标签页中的任何更改都会在整个开发过程中反映出来，保持一致性和准确性。
+
+## 生成请求体
+
+在 Apifox 中，你可以为 `JSON`、`XML` 等类型的请求体自动生成数据，无需手动构建。
+
+### 请求体示例与初始内容
+
+当你在 `修改接口` 标签页中定义了请求体示例时，这些示例会在 `运行` 标签页中作为初始请求体内容出现。如果没有定义示例，请求体字段将保持空白，但你可以通过点击 `自动生成` 来创建符合要求的请求体结构。
+
+![image.png](https://apifox.com/raiz5jee8eiph0eeFooV/api/v1/projects/5097254/resources/500009/image-preview?onlineShareType=apidoc&locale=zh-CN)
+
+### 自动生成选项
+
+> Apifox 版本需大于 `2.7.0`
+
+Apifox 提供了多种数据生成选项，以满足不同场景的需求。你可以在 `自动生成功能` 的下拉菜单中选择不同的生成方式：
+
+![image.png](https://apifox.com/raiz5jee8eiph0eeFooV/api/v1/projects/5097254/resources/500010/image-preview?onlineShareType=apidoc&locale=zh-CN)
+
+**1\. 使用请求示例**
+
+**行为**：随机选择一个预定义的请求示例
+
+**适用场景**：快速切换不同业务场景（如正常/异常请求）
+
+**2\. 发送时自动变化**
+
+**行为**：每次发送请求时重新生成 Mock 数据
+
+**适用场景**：动态数据需求
+
+**注意**：启用后请求体将不可编辑，请求体内容将锁定为只读状态
+
+![image.png](https://apifox.com/raiz5jee8eiph0eeFooV/api/v1/projects/5097254/resources/500019/image-preview?onlineShareType=apidoc&locale=zh-CN)
+
+**3\. 优先使用字段示例值**
+
+**行为**：优先填充字段级示例值，无示例时使用 Mock 数据
+
+**适用场景**：部分字段需要固定值，其他字段动态生成
+
+![image.png](https://apifox.com/raiz5jee8eiph0eeFooV/api/v1/projects/5097254/resources/500012/image-preview?onlineShareType=apidoc&locale=zh-CN)
+
+**4\. 优先使用字段默认值**
+
+**行为**：优先填充字段级默认值，无默认值时使用 Mock 数据
+
+**适用场景**：需要保留预设值的调试场景
+
+![image.png](https://apifox.com/raiz5jee8eiph0eeFooV/api/v1/projects/5097254/resources/500013/image-preview?onlineShareType=apidoc&locale=zh-CN)
+
+**5\. 使用 Mock 生成值**
+
+**行为**：完全基于智能 Mock 规则生成
+
+**适用场景**：快速生成完整测试数据
+
+**6\. 仅生成字段名**
+
+**行为**：仅生成字段结构，值留空
+
+**适用场景**：需要手动填写特定值的测试场景
+
+## 插入动态值
+
+可以使用 `动态值` 为请求参数和请求体生成值。这允许动态值在每次发送请求时自动 Mock 并插入到请求中。
+
+在每个请求参数的输入框旁边，你会看到一个 **魔法棒** 图标，点击这个图标将插入一个动态值。
+
+![image.png](https://apifox.com/raiz5jee8eiph0eeFooV/api/v1/projects/5097254/resources/477610/image-preview?onlineShareType=apidoc&locale=zh-CN)
+
+同样，在请求体中，你可以点击 **插入动态值** 按钮，在 JSON 或 XML 请求体中插入动态值。
+
+![](https://apifox.com/raiz5jee8eiph0eeFooV/api/v1/projects/5097254/resources/477612/image-preview?onlineShareType=apidoc&locale=zh-CN)
+
+## 发送请求
+
+点击 `发送` 来发送请求。
+

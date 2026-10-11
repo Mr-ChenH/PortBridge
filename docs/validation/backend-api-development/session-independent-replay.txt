@@ -1,0 +1,66 @@
+Test project C:/Users/threeTeeth/workSpace/github/PortBridge/build/workflow-product
+    Start 2: session
+1/1 Test #2: session ..........................***Failed   80.06 sec
+CMake Error at C:/Users/threeTeeth/workSpace/github/PortBridge/cmake/RunQtTest.cmake:19 (message):
+  Qt Test failed (Process terminated due to timeout).
+
+  ********* Start testing of SessionTest *********
+
+  Config: Using QtTest library 6.8.3, Qt 6.8.3 (x86_64-little_endian-llp64
+  shared (dynamic) release build; by GCC 13.1.0), windows 11
+
+  PASS : SessionTest::initTestCase()
+
+  PASS : SessionTest::codec()
+
+  PASS : SessionTest::profilesAndCommands()
+
+  PASS : SessionTest::configSizePreservesPriorFile()
+
+  PASS : SessionTest::periodicFiniteAndStop()
+
+  PASS : SessionTest::captureRotationAndDecoder()
+
+  PASS : SessionTest::captureQueueDurationAndFailures()
+
+  PASS : SessionTest::displayPauseSequenceAndOverflow()
+
+  PASS : SessionTest::normalDisplayByteBoundAndSwitch()
+
+  FAIL! : SessionTest::captureCatalogBoundKeepsFilesAndReloads() Compared
+  values are not the same
+
+     Actual   (recorder.snapshot().records): 407
+     Expected (std::uint64_t(1028))        : 1028
+
+  C:/Users/threeTeeth/workSpace/github/PortBridge/tests/test_session.cpp(174)
+  : failure location
+
+  PASS : SessionTest::captureCompletenessPublicationObserver()
+
+  PASS : SessionTest::tcpCaptureBackpressureAndStableClientIds()
+
+  PASS : SessionTest::sequenceLittleEndianOffsetAndLargeGap()
+
+  PASS : SessionTest::sequenceWrapAndSourceEviction()
+
+  PASS : SessionTest::retainedCapacityAdmission()
+
+  PASS :
+  SessionTest::udpReceiveOnlyResolutionErrorAndStreamSequenceRejected()
+
+
+
+
+
+
+
+
+
+0% tests passed, 1 tests failed out of 1
+
+Total Test time (real) =  80.07 sec
+
+The following tests FAILED:
+	  2 - session (Failed)
+Errors while running CTest

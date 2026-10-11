@@ -1,0 +1,88 @@
+Catchpoint 1 (throw)
+[New Thread 10216.0x84ec]
+[New Thread 10216.0x2ce8]
+[New Thread 10216.0x8d9c]
+warning: ********* Start testing of BackendApiTest *********
+Config: Using QtTest library 6.8.3, Qt 6.8.3 (x86_64-little_endian-llp64 shared (dynamic) release build; by GCC 13.1.0), windows 11
+warning: PASS   : BackendApiTest::initTestCase()
+
+Thread 1 hit Catchpoint 1 (exception thrown), 0x00007ffac8afef77 in libstdc++-6!.cxa_throw () from C:\Qt\Tools\mingw1310_64\bin\libstdc++-6.dll
+#0  0x00007ffac8afef77 in libstdc++-6!.cxa_throw () from C:\Qt\Tools\mingw1310_64\bin\libstdc++-6.dll
+#1  0x00007ff632da3ad7 in portbridge::openapi::(anonymous namespace)::Events::fail(char const*) [clone .isra.0] ()
+#2  0x0000001d935fdfa7 in ?? ()
+Backtrace stopped: previous frame inner to this frame (corrupt stack?)
+rcx            0x1c649925eb0       1951149481648
+rdx            0x7ff632f454f0      140695393555696
+0x1c649925eb0:	0x00007ffac8b5cda0	0x000001c6499276c8
+0x1c649925ec0:	0xabababababababab	0xabababababababab
+From                To                  Syms Read   Shared Object Library
+0x00007ffc24141000  0x00007ffc243a67f8  Yes (*)     C:\WINDOWS\SYSTEM32\ntdll.dll
+0x00007ffc23191000  0x00007ffc2325a6bc  Yes (*)     C:\WINDOWS\System32\kernel32.dll
+0x00007ffc214a1000  0x00007ffc218a1c24  Yes (*)     C:\WINDOWS\System32\KernelBase.dll
+0x00007ffc23c81000  0x00007ffc23d3bad8  Yes (*)     C:\WINDOWS\System32\advapi32.dll
+0x00007ffc227e1000  0x00007ffc228885f4  Yes (*)     C:\WINDOWS\System32\msvcrt.dll
+0x00007ffc22731000  0x00007ffc227d85e0  Yes (*)     C:\WINDOWS\System32\sechost.dll
+0x00007ffc21ed1000  0x00007ffc21fe7858  Yes (*)     C:\WINDOWS\System32\rpcrt4.dll
+0x00007ffac7b41000  0x00007ffac7d3229c  Yes (*)     C:\Qt\6.8.3\mingw_64\bin\Qt6Network.dll
+0x00007ffac7d41000  0x00007ffac83f2194  Yes (*)     C:\Qt\6.8.3\mingw_64\bin\Qt6Core.dll
+0x00007ffac6911000  0x00007ffac73ac538  Yes (*)     C:\Qt\6.8.3\mingw_64\bin\Qt6Gui.dll
+0x00007ffc21b61000  0x00007ffc21cdd210  Yes (*)     C:\WINDOWS\System32\crypt32.dll
+0x00007ffc22591000  0x00007ffc22729724  Yes (*)     C:\WINDOWS\System32\ole32.dll
+0x00007ffc228d1000  0x00007ffc2306702c  Yes (*)     C:\WINDOWS\System32\shell32.dll
+0x00007ffc21db1000  0x00007ffc21e52894  Yes (*)     C:\WINDOWS\System32\msvcp_win.dll
+0x00007ffc21a01000  0x00007ffc21b4bec0  Yes (*)     C:\WINDOWS\System32\ucrtbase.dll
+0x00007ffc23d51000  0x00007ffc23d7a51c  Yes (*)     C:\WINDOWS\System32\gdi32.dll
+0x00007ffc21341000  0x00007ffc21366028  Yes (*)     C:\WINDOWS\System32\win32u.dll
+0x00007ffc23f21000  0x00007ffc240ee590  Yes (*)     C:\WINDOWS\System32\user32.dll
+0x00007ffc23261000  0x00007ffc235e46dc  Yes (*)     C:\WINDOWS\System32\combase.dll
+0x00007ffc23e11000  0x00007ffc23e8f208  Yes (*)     C:\WINDOWS\System32\ws2_32.dll
+0x00007ffc21371000  0x00007ffc21498704  Yes (*)     C:\WINDOWS\System32\gdi32full.dll
+0x00007ffac55c1000  0x00007ffac5c7830c  Yes (*)     C:\Qt\6.8.3\mingw_64\bin\Qt6Widgets.dll
+0x00007ffc1fa71000  0x00007ffc1fbc7690  Yes (*)     C:\WINDOWS\SYSTEM32\dnsapi.dll
+0x00007ffac8401000  0x00007ffac8472428  Yes (*)     C:\Qt\6.8.3\mingw_64\bin\Qt6Test.dll
+0x00007ffc1f9d1000  0x00007ffc1fa1f354  Yes (*)     C:\WINDOWS\SYSTEM32\authz.dll
+0x00007ffc21231000  0x00007ffc212591b4  Yes (*)     C:\WINDOWS\SYSTEM32\bcrypt.dll
+0x00007ffbe7e51000  0x00007ffbe7e71060  Yes (*)     C:\Qt\Tools\mingw1310_64\bin\libgcc_s_seh-1.dll
+0x00007ffc1fa31000  0x00007ffc1fa62128  Yes (*)     C:\WINDOWS\SYSTEM32\IPHLPAPI.DLL
+0x00007ffc0a011000  0x00007ffc0a0290b8  Yes (*)     C:\WINDOWS\SYSTEM32\netapi32.dll
+0x00007ffbfc461000  0x00007ffbfc48010c  Yes (*)     C:\WINDOWS\SYSTEM32\mpr.dll
+0x00007ffc1e931000  0x00007ffc1eb8fb54  Yes (*)     C:\WINDOWS\SYSTEM32\d3d11.dll
+0x00007ffc1e141000  0x00007ffc1e3a9d7c  Yes (*)     C:\WINDOWS\SYSTEM32\DWrite.dll
+0x00007ffc1eba1000  0x00007ffc1ecdaa64  Yes (*)     C:\WINDOWS\SYSTEM32\dxgi.dll
+0x00007ffc198b1000  0x00007ffc198c5060  Yes (*)     C:\Qt\Tools\mingw1310_64\bin\libwinpthread-1.dll
+0x00007ffc20571000  0x00007ffc205db1d0  Yes (*)     C:\WINDOWS\SYSTEM32\mswsock.dll
+0x00007ffc20621000  0x00007ffc20653274  Yes (*)     C:\WINDOWS\SYSTEM32\userenv.dll
+0x00007ffc0a3c1000  0x00007ffc0a3f52b4  Yes (*)     C:\WINDOWS\SYSTEM32\winmm.dll
+0x00007ffc0cfe1000  0x00007ffc0cfea084  Yes (*)     C:\WINDOWS\SYSTEM32\version.dll
+0x00007ffac89d1000  0x00007ffac8bf9fec  Yes (*)     C:\Qt\Tools\mingw1310_64\bin\libstdc++-6.dll
+0x00007ffc1d2c1000  0x00007ffc1d2cc098  Yes (*)     C:\WINDOWS\SYSTEM32\secur32.dll
+0x00007ffba2d41000  0x00007ffba2d6731c  Yes         C:\Users\threeTeeth\workSpace\github\PortBridge\.deps\qtserialport-install\bin\Qt6SerialPort.dll
+0x00007ffc236e1000  0x00007ffc23b66d20  Yes (*)     C:\WINDOWS\System32\setupapi.dll
+0x00007ffc1acb1000  0x00007ffc1add9d8c  Yes (*)     C:\WINDOWS\SYSTEM32\winhttp.dll
+0x00007ffc1d491000  0x00007ffc1d537200  Yes (*)     C:\WINDOWS\SYSTEM32\uxtheme.dll
+0x00007ffc1d5b1000  0x00007ffc1d5de1c0  Yes (*)     C:\WINDOWS\SYSTEM32\dwmapi.dll
+0x00007ffc20371000  0x00007ffc2037c090  Yes (*)     C:\WINDOWS\SYSTEM32\dsparse.dll
+0x00007ffc211a1000  0x00007ffc211fd2dc  Yes (*)     C:\WINDOWS\SYSTEM32\powrprof.dll
+0x00007ffc20291000  0x00007ffc202d8428  Yes (*)     C:\WINDOWS\SYSTEM32\sspicli.dll
+0x00007ffc20f11000  0x00007ffc20f61398  Yes (*)     C:\WINDOWS\SYSTEM32\cfgmgr32.dll
+0x00007ffc20961000  0x00007ffc2096b044  Yes (*)     C:\WINDOWS\SYSTEM32\cryptbase.dll
+0x00007ffc1f8b1000  0x00007ffc1f8bc090  Yes (*)     C:\WINDOWS\SYSTEM32\netutils.dll
+0x00007ffc0b581000  0x00007ffc0b5a87c0  Yes (*)     C:\WINDOWS\SYSTEM32\srvcli.dll
+0x00007ffc22891000  0x00007ffc228c01f4  Yes (*)     C:\WINDOWS\System32\imm32.dll
+0x00007ffc218b1000  0x00007ffc2195b860  Yes (*)     C:\WINDOWS\System32\bcryptprimitives.dll
+0x00007ffc21181000  0x00007ffc211940bc  Yes (*)     C:\WINDOWS\SYSTEM32\umpdc.dll
+0x00007ffc23c71000  0x00007ffc23c79028  Yes (*)     C:\WINDOWS\System32\nsi.dll
+0x00007ffc1ed61000  0x00007ffc1f60da64  Yes (*)     C:\WINDOWS\SYSTEM32\windows.storage.dll
+0x00007ffc23b71000  0x00007ffc23c6a270  Yes (*)     C:\WINDOWS\System32\SHCore.dll
+0x00007ffc21e61000  0x00007ffc21ec5824  Yes (*)     C:\WINDOWS\System32\shlwapi.dll
+0x00007ffc21261000  0x00007ffc21288130  Yes (*)     C:\WINDOWS\SYSTEM32\profapi.dll
+0x00007ffba2ab1000  0x00007ffba2ad12f8  Yes (*)     C:\Qt\6.8.3\mingw_64\plugins\platforms\qoffscreen.dll
+(*): Shared library is missing debugging information.
+
+Thread 1 hit Catchpoint 1 (exception thrown), 0x00007ffac8afef77 in libstdc++-6!.cxa_throw () from C:\Qt\Tools\mingw1310_64\bin\libstdc++-6.dll
+#0  0x00007ffac8afef77 in libstdc++-6!.cxa_throw () from C:\Qt\Tools\mingw1310_64\bin\libstdc++-6.dll
+#1  0x00007ff632da3ad7 in portbridge::openapi::(anonymous namespace)::Events::fail(char const*) [clone .isra.0] ()
+#2  0x000001c649ad0000 in ?? ()
+Backtrace stopped: previous frame inner to this frame (corrupt stack?)
+0x1c649922b00:	0x00007ffac8b5cda0	0x000001c649927298
+0x1c649922b10:	0xabababababababab	0xabababababababab

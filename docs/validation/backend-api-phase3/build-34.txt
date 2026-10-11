@@ -1,0 +1,27 @@
+[0/2] Re-checking globbed directories...
+[1/19] Automatic MOC for target portbridge_ui
+[2/18] Building CXX object CMakeFiles/portbridge_ui.dir/src/ui/backend_api_import_dialog.cpp.obj
+[3/18] Building CXX object CMakeFiles/portbridge_ui.dir/src/ui/openapi_document.cpp.obj
+[4/18] Building CXX object CMakeFiles/portbridge_ui.dir/src/ui/protocol_debug_page.cpp.obj
+[5/18] Linking CXX static library libportbridge_ui.a
+[6/18] Automatic MOC for target test_backend_api_advanced
+[7/17] Linking CXX executable PortBridge.exe
+[8/17] Linking CXX executable test_workflow_ui.exe
+[9/17] Linking CXX executable test_ui.exe
+[10/17] Building CXX object CMakeFiles/test_backend_api_advanced.dir/tests/test_backend_api_advanced.cpp.obj
+FAILED: CMakeFiles/test_backend_api_advanced.dir/tests/test_backend_api_advanced.cpp.obj 
+C:\Qt\Tools\mingw1310_64\bin\g++.exe -DMINGW_HAS_SECURE_API=1 -DNODE_EDITOR_STATIC -DQT_CORE_LIB -DQT_GUI_LIB -DQT_NETWORK_LIB -DQT_NO_DEBUG -DQT_OPENGL_LIB -DQT_SERIALPORT_LIB -DQT_TESTCASE_BUILDDIR=\"C:/Users/threeTeeth/workSpace/github/PortBridge/build/workflow-product\" -DQT_TESTCASE_SOURCEDIR=\"C:/Users/threeTeeth/workSpace/github/PortBridge\" -DQT_TESTLIB_LIB -DQT_WIDGETS_LIB -DUNICODE -DWIN32 -DWIN64 -D_ENABLE_EXTENDED_ALIGNED_STORAGE -D_UNICODE -D_WIN64 -IC:/Users/threeTeeth/workSpace/github/PortBridge/build/workflow-product/test_backend_api_advanced_autogen/include -IC:/Users/threeTeeth/workSpace/github/PortBridge/include -IC:/Users/threeTeeth/workSpace/github/PortBridge/src -IC:/Users/threeTeeth/workSpace/github/PortBridge/.deps/workflow-research/nodeeditor-7c6341a66a8e46b8988140b9e60d892b6a3560b3/include -isystem C:/Qt/6.8.3/mingw_64/include/QtCore -isystem C:/Qt/6.8.3/mingw_64/include -isystem C:/Qt/6.8.3/mingw_64/mkspecs/win32-g++ -isystem C:/Users/threeTeeth/workSpace/github/PortBridge/.deps/qtserialport-install/include/QtSerialPort -isystem C:/Users/threeTeeth/workSpace/github/PortBridge/.deps/qtserialport-install/include -isystem C:/Qt/6.8.3/mingw_64/include/QtWidgets -isystem C:/Qt/6.8.3/mingw_64/include/QtGui -isystem C:/Qt/6.8.3/mingw_64/include/QtOpenGL -isystem C:/Qt/6.8.3/mingw_64/include/QtNetwork -isystem C:/Qt/6.8.3/mingw_64/include/QtTest -O3 -DNDEBUG -std=c++17 -MD -MT CMakeFiles/test_backend_api_advanced.dir/tests/test_backend_api_advanced.cpp.obj -MF CMakeFiles\test_backend_api_advanced.dir\tests\test_backend_api_advanced.cpp.obj.d -o CMakeFiles/test_backend_api_advanced.dir/tests/test_backend_api_advanced.cpp.obj -c C:/Users/threeTeeth/workSpace/github/PortBridge/tests/test_backend_api_advanced.cpp
+C:/Users/threeTeeth/workSpace/github/PortBridge/tests/test_backend_api_advanced.cpp: In member function 'void BackendApiAdvancedTest::nestedFileRefsAndCancellation()':
+C:/Users/threeTeeth/workSpace/github/PortBridge/tests/test_backend_api_advanced.cpp:185:35: error: too few arguments to function 'QJsonObject portbridge::openapi::project(const Document&, const QSet<int>&, const ImportOptions&, QString*)'
+  185 |     const auto generated = project(sensitive);
+      |                            ~~~~~~~^~~~~~~~~~~
+In file included from C:/Users/threeTeeth/workSpace/github/PortBridge/src/ui/backend_api_external_refs.hpp:2,
+                 from C:/Users/threeTeeth/workSpace/github/PortBridge/src/ui/backend_api_discovery.hpp:2,
+                 from C:/Users/threeTeeth/workSpace/github/PortBridge/tests/test_backend_api_advanced.cpp:1:
+C:/Users/threeTeeth/workSpace/github/PortBridge/src/ui/openapi_document.hpp:35:13: note: declared here
+   35 | QJsonObject project(const Document &document, const QSet<int> &selected,
+      |             ^~~~~~~
+[11/17] Linking CXX executable test_workflow_integration.exe
+[12/17] Linking CXX executable test_workflow_e2e.exe
+[13/17] Linking CXX executable test_protocol_debug.exe
+ninja: build stopped: subcommand failed.

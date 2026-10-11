@@ -1,0 +1,10 @@
+AssertionError [ERR_ASSERTION]: discarded path draft does not leak to next endpoint
+    at check (C:\Users\threeTeeth\workSpace\github\PortBridge\.pi\api-ui-workbench-check.cjs:10:29)
+    at C:\Users\threeTeeth\workSpace\github\PortBridge\.pi\api-ui-workbench-check.cjs:31:295 {
+  generatedMessage: false,
+  code: 'ERR_ASSERTION',
+  actual: false,
+  expected: true,
+  operator: '==',
+  diff: 'simple'
+}

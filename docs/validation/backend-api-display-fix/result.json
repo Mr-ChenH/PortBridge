@@ -1,0 +1,17 @@
+{
+  "revision": "backend-api-display-fix-1",
+  "deliveryComplete": true,
+  "packageVerified": true,
+  "validation": "final/result.json",
+  "packageReceipt": "package-receipt.json",
+  "sourceInputs": 115,
+  "applicationSha256": "37e6da1f885cd5dc95b1857449b88593d1cb31745d0bcf49e8b8bdceaa63472f",
+  "archive": "PortBridge-backend-api-display-fix-1-windows-x64.zip",
+  "archiveBytes": 467018393,
+  "archiveSha256": "d7b148e0556191bba11d78280b3ef08b6a7b0a446e29b34c02cb94fcdf0e2ec1",
+  "filesHashed": 9252,
+  "priorReleaseFilesVerified": 13836,
+  "rawDocumentationTypes": true,
+  "sensitiveDisplayPreferenceSavedLocallyPerProject": true,
+  "credentialPersistenceAndExportRulesUnchanged": true
+}

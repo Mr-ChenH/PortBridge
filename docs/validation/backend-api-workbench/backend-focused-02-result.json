@@ -1,0 +1,21 @@
+{
+  "state": "failed",
+  "label": "backend-focused-02",
+  "command": [
+    "build/workflow-product/test_backend_api.exe",
+    "workbenchDocumentationHierarchyIsReadOnlyAndLazy",
+    "workbenchMergePoliciesCollapseAndRefreshCurrentRow",
+    "workbenchFileSourceWaitsForExplicitRead",
+    "workbenchDocumentationFormExamplesRequireUsableText",
+    "workbenchRejectedLeafRestoresSelection",
+    "workbenchFileExamplesPreserveUploadSelection",
+    "workbenchSelectedFailureCancelAndOmittedStatus",
+    "workbenchMainWindowShortcutRouting",
+    "workbenchNavigationDraftAndHistory",
+    "-o",
+    "docs/validation/backend-api-workbench/backend-focused-02-results.txt,txt"
+  ],
+  "log": "docs\\validation\\backend-api-workbench\\backend-focused-02-driver.txt",
+  "exitCode": 1,
+  "seconds": 4.23
+}

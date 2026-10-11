@@ -1,0 +1,12 @@
+ninja: Entering directory `build/workflow-product'
+[0/2] Re-checking globbed directories...
+[1/18] Automatic MOC for target portbridge_ui
+[2/17] Building CXX object CMakeFiles/portbridge_ui.dir/src/ui/protocol_debug_page.cpp.obj
+FAILED: CMakeFiles/portbridge_ui.dir/src/ui/protocol_debug_page.cpp.obj 
+C:\Qt\Tools\mingw1310_64\bin\g++.exe -DMINGW_HAS_SECURE_API=1 -DNODE_EDITOR_STATIC -DQT_CORE_LIB -DQT_GUI_LIB -DQT_NETWORK_LIB -DQT_NO_DEBUG -DQT_OPENGL_LIB -DQT_SERIALPORT_LIB -DQT_WIDGETS_LIB -DUNICODE -DWIN32 -DWIN64 -DYAML_CPP_STATIC_DEFINE -D_ENABLE_EXTENDED_ALIGNED_STORAGE -D_UNICODE -D_WIN64 -IC:/Users/threeTeeth/workSpace/github/PortBridge/build/workflow-product/portbridge_ui_autogen/include -IC:/Users/threeTeeth/workSpace/github/PortBridge/include -IC:/Users/threeTeeth/workSpace/github/PortBridge/src -IC:/Users/threeTeeth/workSpace/github/PortBridge/.deps/workflow-research/nodeeditor-7c6341a66a8e46b8988140b9e60d892b6a3560b3/include -IC:/Users/threeTeeth/workSpace/github/PortBridge/.deps/openapi/yaml-cpp-f7320141120f720aecc4c32be25586e7da9eb978/include -isystem C:/Qt/6.8.3/mingw_64/include/QtCore -isystem C:/Qt/6.8.3/mingw_64/include -isystem C:/Qt/6.8.3/mingw_64/mkspecs/win32-g++ -isystem C:/Users/threeTeeth/workSpace/github/PortBridge/.deps/qtserialport-install/include/QtSerialPort -isystem C:/Users/threeTeeth/workSpace/github/PortBridge/.deps/qtserialport-install/include -isystem C:/Qt/6.8.3/mingw_64/include/QtWidgets -isystem C:/Qt/6.8.3/mingw_64/include/QtGui -isystem C:/Qt/6.8.3/mingw_64/include/QtOpenGL -isystem C:/Qt/6.8.3/mingw_64/include/QtNetwork -O3 -DNDEBUG -std=c++17 -Wall -Wextra -Wpedantic -finput-charset=UTF-8 -MD -MT CMakeFiles/portbridge_ui.dir/src/ui/protocol_debug_page.cpp.obj -MF CMakeFiles\portbridge_ui.dir\src\ui\protocol_debug_page.cpp.obj.d -o CMakeFiles/portbridge_ui.dir/src/ui/protocol_debug_page.cpp.obj -c C:/Users/threeTeeth/workSpace/github/PortBridge/src/ui/protocol_debug_page.cpp
+C:/Users/threeTeeth/workSpace/github/PortBridge/src/ui/protocol_debug_page.cpp: In member function 'bool portbridge::ProtocolDebugPage::Impl::saveDraft(QString*)':
+C:/Users/threeTeeth/workSpace/github/PortBridge/src/ui/protocol_debug_page.cpp:3369:75: error: expected ':' before ')' token
+ 3369 |                              "数与Body，切换接口不会丢失；不会自动发送。"))
+      |                                                                           ^
+C:/Users/threeTeeth/workSpace/github/PortBridge/src/ui/protocol_debug_page.cpp:3369:75: error: expected primary-expression before ')' token
+ninja: build stopped: subcommand failed.

@@ -1,0 +1,82 @@
+{
+  "passed": true,
+  "flow": "source → select operations → confirm import",
+  "sensitiveValuesControlledByUser": true,
+  "defaultSensitiveValuesHidden": true,
+  "loginTokenActualWireReuseVerified": true,
+  "copyAndPreviewExportFollowVisibleValues": true,
+  "latestRequestSnapshotIdentityBound": true,
+  "olderRequestSnapshotsNotRetained": true,
+  "savedPortableDefinitionsRemainMasked": true,
+  "fullCtestPassed": true,
+  "ctestSuites": 12,
+  "nativeSoftwareScales": [
+    "1",
+    "1.25",
+    "1.5"
+  ],
+  "frameworkFastapi": true,
+  "sourceInputsVerified": 109,
+  "applicationSha256": "4e55785ba614c86718e2f771cb72d9d86dd615164b56658f2e8d3e8347cfb30c",
+  "sourceUnchanged": true,
+  "responsiveness": {
+    "offscreen": {
+      "operations": 2000,
+      "importedRequests": 512,
+      "definitionBytes": 5554794,
+      "bulkSelectionMs": 2,
+      "settingsEditsMs": 4,
+      "maximumGuiHeartbeatGapMs": 311,
+      "maximumGapStage": "prepare-and-submit",
+      "commitMs": 308,
+      "heartbeatTicks": 54
+    },
+    "native-1": {
+      "operations": 2000,
+      "importedRequests": 512,
+      "definitionBytes": 5554794,
+      "bulkSelectionMs": 2,
+      "settingsEditsMs": 8,
+      "maximumGuiHeartbeatGapMs": 486,
+      "maximumGapStage": "prepare-and-submit",
+      "commitMs": 476,
+      "heartbeatTicks": 64
+    },
+    "native-1.25": {
+      "operations": 2000,
+      "importedRequests": 512,
+      "definitionBytes": 5554794,
+      "bulkSelectionMs": 2,
+      "settingsEditsMs": 7,
+      "maximumGuiHeartbeatGapMs": 481,
+      "maximumGapStage": "prepare-and-submit",
+      "commitMs": 472,
+      "heartbeatTicks": 61
+    },
+    "native-1.5": {
+      "operations": 2000,
+      "importedRequests": 512,
+      "definitionBytes": 5554794,
+      "bulkSelectionMs": 2,
+      "settingsEditsMs": 8,
+      "maximumGuiHeartbeatGapMs": 470,
+      "maximumGapStage": "prepare-and-submit",
+      "commitMs": 461,
+      "heartbeatTicks": 59
+    }
+  },
+  "baselineFailureMaximumGuiHeartbeatGapMs": 39222,
+  "evidenceFailuresPreserved": true,
+  "oldPackagesPreservedBySeparateOutputPaths": true,
+  "physicalDpiValidated": false,
+  "cleanWindowsValidated": false,
+  "originalPhase3PlanComplete": false,
+  "noCommitPushOrExternalPublication": true,
+  "deliveryComplete": true,
+  "packageVerified": true,
+  "packageReceipt": "package-receipt.json",
+  "packageFilesVerified": 5367,
+  "priorPresentReleaseFilesHashVerified": 4924,
+  "archive": "../../../dist/PortBridge-backend-api-responsive-1-windows-x64.zip",
+  "archiveSha256": "f444b6419b99bf94a3bd5f828cd0525efe8c29e4a82a0e36948bc703cb4a803a"
+}

@@ -1,0 +1,44 @@
+{
+  "revision": "backend-api-update-1",
+  "implementationComplete": true,
+  "validationComplete": true,
+  "deliveryComplete": true,
+  "packageVerified": true,
+  "sourceInputs": 111,
+  "applicationSha256": "6088c3a008f75980854c53bd303bd3585bea3990a7510f1175426d25855c069a",
+  "performance": {
+    "offscreen": {
+      "definitionBytes": 5554794,
+      "importMaxGapMs": 396,
+      "updateRequests": 512,
+      "updateMaxGapMs": 537
+    },
+    "1": {
+      "definitionBytes": 5554794,
+      "importMaxGapMs": 489,
+      "updateRequests": 512,
+      "updateMaxGapMs": 530
+    },
+    "1.25": {
+      "definitionBytes": 5554794,
+      "importMaxGapMs": 431,
+      "updateRequests": 512,
+      "updateMaxGapMs": 487
+    },
+    "1.5": {
+      "definitionBytes": 5554794,
+      "importMaxGapMs": 480,
+      "updateRequests": 512,
+      "updateMaxGapMs": 423
+    }
+  },
+  "validation": "final/result.json",
+  "framework": "framework-fastapi/result.json",
+  "originalPhase3PlanComplete": false,
+  "packageReceipt": "package-receipt.json",
+  "archive": "PortBridge-backend-api-update-1-windows-x64.zip",
+  "archiveSha256": "817021b86d5166dd1ede1714c3c74d8ccab093f5c936e37cb9cab41b285c4273",
+  "archiveBytes": 251974510,
+  "filesHashed": 5538,
+  "priorReleaseFilesVerified": 10294
+}

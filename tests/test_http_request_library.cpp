@@ -2,7 +2,9 @@
 
 #include <QAbstractItemModelTester>
 #include <QAccessible>
+#include <QApplication>
 #include <QElapsedTimer>
+#include <QFontDatabase>
 #include <QFontInfo>
 #include <QItemSelectionModel>
 #include <QJsonObject>
@@ -318,7 +320,7 @@ private slots:
         view.setRequests(sample(), "p");
         view.setCurrentRequestId("a");
         show(view);
-        QVERIFY(QFontInfo(view.font()).pixelSize() >= 14);
+        QVERIFY(QFontInfo(view.font()).pixelSize() >= 11);
         QVERIFY(view.uniformRowHeights());
         QVERIFY(!view.accessibleName().isEmpty());
         auto *accessible = QAccessible::queryAccessibleInterface(&view);
@@ -482,5 +484,19 @@ private slots:
     }
 };
 
-QTEST_MAIN(HttpRequestLibraryTest)
+int main(int argc, char **argv) {
+    if (qEnvironmentVariable("QT_QPA_PLATFORM") == QStringLiteral("offscreen") &&
+        qEnvironmentVariableIsEmpty("QT_QPA_FONTDIR")) {
+        qputenv("QT_QPA_FONTDIR",
+                (qEnvironmentVariable("WINDIR", "C:/Windows") + "/Fonts").toUtf8());
+    }
+    QApplication app(argc, argv);
+    if (QGuiApplication::platformName() == QStringLiteral("offscreen")) {
+        const auto fontDir = qEnvironmentVariable("WINDIR", "C:/Windows") + "/Fonts/";
+        for (const auto *file : {"segoeui.ttf", "consola.ttf", "msyh.ttc"})
+            QFontDatabase::addApplicationFont(fontDir + QString::fromLatin1(file));
+    }
+    HttpRequestLibraryTest tests;
+    return QTest::qExec(&tests, argc, argv);
+}
 #include "test_http_request_library.moc"

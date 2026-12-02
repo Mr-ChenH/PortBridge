@@ -6,22 +6,19 @@ inline void styleBackendDialog(QDialog *dialog, QWidget *parent) {
   const bool dark = dialog->property("darkTheme").isValid()
                         ? dialog->property("darkTheme").toBool()
                         : parent && parent->property("darkTheme").toBool();
-  dialog->setFont(design::font(16));
+  dialog->setFont(design::font(13));
   dialog->setPalette(design::textPalette(dialog->palette(), dark));
-  const QString background = dark ? "#171c1f" : "#f6f8f8",
-                input = dark ? "#101719" : "#ffffff",
-                text = dark ? "#e7f0f2" : "#163039",
-                border = dark ? "#39484e" : "#c5d0d4",
-                muted = dark ? "#a9bac2" : "#536c77",
-                accent = dark ? "#85dec4" : "#176e58",
-                accentText = dark ? "#10221d" : "#ffffff",
-                selection = dark ? "#28433b" : "#d5eee5";
-  dialog->setStyleSheet(
+  const auto theme=design::soft::colors(dark);
+  const QString background=theme.background.name(),input=theme.well.name(),
+                text=theme.ink.name(),border=theme.border.name(),muted=theme.muted.name(),
+                accent=theme.accent.name(),accentText=theme.accentInk.name(),selection=theme.selection.name();
+  design::soft::enable(dialog, dark);
+  dialog->setStyleSheet(design::soft::restyle(
       QString(
-          "QDialog,QWidget{background:%1;color:%3;font-size:16px;} "
+          "QDialog,QWidget{background:%1;color:%3;font-size:13px;} "
           "QLabel{background:transparent;} "
-          "QLabel[auxiliary=true]{font-size:14px;color:%5;} "
-          "QLabel[heading=true]{font-size:20px;font-weight:600;} "
+          "QLabel[auxiliary=true]{font-size:12px;color:%5;} "
+          "QLabel[heading=true]{font-size:18px;font-weight:600;} "
           "QLineEdit,QPlainTextEdit,QComboBox,QSpinBox,QTableView,QTreeView{"
           "background:%2;color:%3;border:1px solid %4;border-radius:4px;"
           "selection-background-color:%8;selection-color:%3;} "
@@ -45,6 +42,6 @@ inline void styleBackendDialog(QDialog *dialog, QWidget *parent) {
           "QTabBar::tab{padding:8px 12px;} "
           "QTabBar::tab:selected{border-bottom:2px solid %6;}")
           .arg(background, input, text, border, muted, accent, accentText,
-               selection));
+               selection), dark) + design::soft::chrome(dark));
 }
 } // namespace portbridge

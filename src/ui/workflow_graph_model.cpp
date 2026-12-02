@@ -109,8 +109,9 @@ bool WorkflowGraphModel::connectionPossible(ConnectionId c) const {
         c.outPortIndex >= PortIndex(outputs(c.outNodeId).size()) || m_document.edges.size() >= 512 ||
         !connections(c.outNodeId, PortType::Out, c.outPortIndex).empty())
         return false;
-    // Every directed cycle must pass a finite-loop node; ordinary cycles are rejected.
-    if (a->type == "loop" || b->type == "loop")
+    // Every directed cycle must pass a finite-loop controller; ordinary cycles are rejected.
+    const auto isLoop = [](const QString &t) { return t == "loop" || t == "forEach"; };
+    if (isLoop(a->type) || isLoop(b->type))
         return true;
     QSet<QString> seen;
     std::function<bool(QString)> reaches = [&](QString sid) {
@@ -120,7 +121,7 @@ bool WorkflowGraphModel::connectionPossible(ConnectionId c) const {
             return false;
         seen.insert(sid);
         for (const auto &n : m_document.nodes)
-            if (n.id == sid && n.type == "loop")
+            if (n.id == sid && isLoop(n.type))
                 return false;
         for (const auto &e : m_document.edges)
             if (e.from == sid && reaches(e.to))

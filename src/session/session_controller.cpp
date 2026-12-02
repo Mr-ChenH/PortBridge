@@ -100,6 +100,33 @@ struct SessionController::Impl {
     detail::Recorder recorder;
     std::unique_ptr<NetworkEngine> network;
     std::unique_ptr<detail::SerialEngine> serial;
+    struct StreamFrameBuffer {
+        Bytes bytes;
+        DataRecord prototype;
+        std::uint64_t lastRxUs = 0;
+    };
+    std::map<std::uint64_t, StreamFrameBuffer> frameBuffers;
+    QByteArray framingDelimiterBytes;
+    QTimer frameTimer;
+    struct CompiledAutoReply {
+        AutoReplyRule source;
+        QByteArray matchBytes;
+        QByteArray responseBytes;
+    };
+    struct PendingAutoReply {
+        QByteArray payload;
+        std::uint64_t dueUs = 0;
+        std::uint64_t publicClientId = 0;
+        Endpoint peer;
+        TransportKind transport = TransportKind::Udp;
+        std::uint64_t token = 0;
+    };
+    bool autoReplyOn = false;
+    QVector<CompiledAutoReply> autoReplyCompiled;
+    std::deque<PendingAutoReply> pendingAutoReplies;
+    std::uint64_t autoRepliesSent = 0;
+    bool reconnectScheduled = false;
+    std::uint64_t reconnectDueUs = 0;
     struct Engines { std::unique_ptr<NetworkEngine> network; std::unique_ptr<detail::SerialEngine> serial; };
     struct CleanupState {
         std::mutex mutex;
@@ -137,16 +164,18 @@ struct SessionController::Impl {
         createEngines();
         pump.setInterval(50); pump.setTimerType(Qt::PreciseTimer);
         QObject::connect(&pump, &QTimer::timeout, q, [this] { poll(); });
+        frameTimer.setInterval(10); frameTimer.setTimerType(Qt::PreciseTimer);
+        QObject::connect(&frameTimer, &QTimer::timeout, q, [this] { flushTimedOutFrames(); });
         periodic.setTimerType(Qt::PreciseTimer);
         QObject::connect(&periodic, &QTimer::timeout, q, [this] {
             if (!owner->connected() || !owner->send(periodicPayload, target, broadcast, periodicUdpTarget)) { owner->stopPeriodic(); return; }
             if (sent < std::numeric_limits<int>::max()) ++sent;
             emit owner->periodicChanged(); if (count && sent >= count) owner->stopPeriodic();
         });
-        rateTimer.start(); pump.start();
+        rateTimer.start(); pump.start(); frameTimer.start();
     }
     ~Impl() {
-        pump.stop(); periodic.stop();
+        pump.stop(); frameTimer.stop(); periodic.stop();
         { std::lock_guard<std::mutex> lock(callbackGate->mutex); callbackGate->alive = false; }
         retireEngines();
         bool finished;
@@ -206,11 +235,22 @@ struct SessionController::Impl {
         switch (e.kind) {
         case EventKind::Connecting: isConnecting = true; isConnected = false; status = detail::text(e.message); break;
         case EventKind::Connected: case EventKind::Bound: case EventKind::Listening:
+            reconnectScheduled = false;
             isConnecting = false; isConnected = true; local = e.local; status = detail::text(e.message); break;
         case EventKind::Disconnected:
-            isConnected = isConnecting = false; status = detail::text(e.message); clientMap.clear(); tcpIds.clear(); finishSequences(); clientsDirty = true; break;
+            flushAllFrames();
+            clientMap.clear(); tcpIds.clear(); finishSequences(); clientsDirty = true;
+            if (wanted && configuration.kind == TransportKind::TcpClient && configuration.autoReconnect) {
+                isConnected = false; isConnecting = true;
+                reconnectScheduled = true;
+                reconnectDueUs = detail::nowUs() + std::uint64_t(std::clamp(configuration.reconnectIntervalMs, 200, 60000)) * 1000ull;
+                status = QStringLiteral("等待自动重连…");
+            } else {
+                isConnected = isConnecting = false; status = detail::text(e.message);
+            }
+            break;
         case EventKind::ClientAdded: clientMap[e.connectionId] = {e.connectionId, e.peer}; clientsDirty = true; break;
-        case EventKind::ClientRemoved: clientMap.erase(e.connectionId); tcpIds.erase(source.connectionId); clientsDirty = true; break;
+        case EventKind::ClientRemoved: flushConnectionFrame(source.connectionId); clientMap.erase(e.connectionId); tcpIds.erase(source.connectionId); clientsDirty = true; break;
         case EventKind::Error:
             addError(detail::text(e.message));
             // Only terminal transport events change connection state; UDP may remain receive-only.
@@ -274,10 +314,121 @@ struct SessionController::Impl {
         }
         state.seen.insert(position); ++sequenceEntries;
     }
+    void emitFrameSlice(const DataRecord& proto, const std::uint8_t* begin, std::size_t length) {
+        if (!length) return;
+        DataRecord framed = proto;
+        framed.timestampUs = detail::nowUs();
+        framed.payload = std::make_shared<const Bytes>(begin, begin + length);
+        store(std::move(framed));
+    }
+    void flushConnectionFrame(std::uint64_t rawKey) {
+        auto it = frameBuffers.find(rawKey);
+        if (it == frameBuffers.end()) return;
+        if (!it->second.bytes.empty())
+            emitFrameSlice(it->second.prototype, it->second.bytes.data(), it->second.bytes.size());
+        frameBuffers.erase(it);
+    }
+    void flushAllFrames() {
+        for (auto& entry : frameBuffers) {
+            if (!entry.second.bytes.empty())
+                emitFrameSlice(entry.second.prototype, entry.second.bytes.data(), entry.second.bytes.size());
+        }
+        frameBuffers.clear();
+    }
+    void flushTimedOutFrames() {
+        bool readyData = false;
+        std::uint64_t token = 0;
+        std::vector<PendingAutoReply> dueReplies;
+        {
+            std::lock_guard<std::mutex> lock(mutex);
+            const auto now = detail::nowUs();
+            if (wanted && configuration.framingMode == "timeout" && !frameBuffers.empty()) {
+                const auto thresholdUs = std::uint64_t(std::clamp(configuration.framingTimeoutMs, 5, 5000)) * 1000ull;
+                for (auto it = frameBuffers.begin(); it != frameBuffers.end();) {
+                    if (!it->second.bytes.empty() && now >= it->second.lastRxUs && (now - it->second.lastRxUs) >= thresholdUs) {
+                        emitFrameSlice(it->second.prototype, it->second.bytes.data(), it->second.bytes.size());
+                        it = frameBuffers.erase(it);
+                    } else {
+                        ++it;
+                    }
+                }
+            }
+            if (wanted && isConnected && autoReplyOn && !pendingAutoReplies.empty()) {
+                for (auto it = pendingAutoReplies.begin(); it != pendingAutoReplies.end();) {
+                    if (it->token != generation) {
+                        it = pendingAutoReplies.erase(it);
+                    } else if (now >= it->dueUs) {
+                        dueReplies.push_back(std::move(*it));
+                        it = pendingAutoReplies.erase(it);
+                    } else {
+                        ++it;
+                    }
+                }
+            }
+            token = generation;
+            if (dataDirty && !paused) { readyData = true; dataDirty = false; }
+        }
+        if (readyData) {
+            bool stillCurrent = false;
+            { std::lock_guard<std::mutex> lock(mutex); stillCurrent = (generation == token); }
+            if (stillCurrent) emit owner->dataAvailable();
+        }
+        for (const auto& reply : dueReplies) {
+            if (owner->sessionEpoch() != reply.token || !owner->connected()) continue;
+            bool sentOk = false;
+            if (reply.transport == TransportKind::Udp) {
+                std::optional<Endpoint> udpDest;
+                if (!reply.peer.address.empty() && reply.peer.port > 0) udpDest = reply.peer;
+                sentOk = owner->send(reply.payload, 0, false, udpDest);
+            } else if (reply.transport == TransportKind::TcpServer) {
+                sentOk = owner->send(reply.payload, reply.publicClientId, reply.publicClientId == 0);
+            } else {
+                sentOk = owner->send(reply.payload);
+            }
+            if (sentOk) {
+                std::lock_guard<std::mutex> lock(mutex);
+                ++autoRepliesSent;
+            }
+        }
+    }
     bool ingest(const DataRecord& source, std::uint64_t token) {
         std::lock_guard<std::mutex> lock(mutex);
         if (token != generation || !wanted) return true;
-        return store(source);
+        const bool streamRx = source.direction == Direction::Receive && source.transport != TransportKind::Udp && source.payload && !source.payload->empty();
+        if (!streamRx || configuration.framingMode.empty() || configuration.framingMode == "none")
+            return store(source);
+        constexpr std::size_t maxAssembledBytes = 65536;
+        const std::uint64_t key = source.transport == TransportKind::Serial ? 0ull : source.connectionId;
+        if (!frameBuffers.count(key) && frameBuffers.size() >= 256)
+            flushConnectionFrame(frameBuffers.begin()->first);
+        auto& buf = frameBuffers[key];
+        buf.prototype = source;
+        buf.lastRxUs = detail::nowUs();
+        const auto& incoming = *source.payload;
+        std::size_t offset = 0;
+        while (offset < incoming.size()) {
+            const std::size_t room = maxAssembledBytes - std::min(maxAssembledBytes, buf.bytes.size());
+            const std::size_t take = std::min(room ? room : maxAssembledBytes, incoming.size() - offset);
+            buf.bytes.insert(buf.bytes.end(), incoming.begin() + std::ptrdiff_t(offset), incoming.begin() + std::ptrdiff_t(offset + take));
+            offset += take;
+            if (configuration.framingMode == "delimiter" && !framingDelimiterBytes.isEmpty()) {
+                const auto* delimBegin = reinterpret_cast<const std::uint8_t*>(framingDelimiterBytes.constData());
+                const auto* delimEnd = delimBegin + framingDelimiterBytes.size();
+                for (;;) {
+                    auto found = std::search(buf.bytes.begin(), buf.bytes.end(), delimBegin, delimEnd);
+                    if (found == buf.bytes.end()) break;
+                    const auto frameLen = std::size_t(std::distance(buf.bytes.begin(), found)) + std::size_t(framingDelimiterBytes.size());
+                    emitFrameSlice(buf.prototype, buf.bytes.data(), frameLen);
+                    buf.bytes.erase(buf.bytes.begin(), buf.bytes.begin() + std::ptrdiff_t(frameLen));
+                }
+            }
+            if (buf.bytes.size() >= maxAssembledBytes) {
+                emitFrameSlice(buf.prototype, buf.bytes.data(), buf.bytes.size());
+                buf.bytes.clear();
+            }
+        }
+        if (buf.bytes.empty()) frameBuffers.erase(key);
+        return true;
     }
     bool store(DataRecord r, bool normalizedIdentity = false) {
         if (!r.payload) r.payload = std::make_shared<const Bytes>();
@@ -308,6 +459,23 @@ struct SessionController::Impl {
         // Publish only after recording admission/retry is resolved, before display
         // omission. Returning false above never exposes a retry block twice.
         observeRecord(r);
+        if (autoReplyOn && r.direction == Direction::Receive && !r.payload->empty() && pendingAutoReplies.size() < 128) {
+            for (const auto& rule : autoReplyCompiled) {
+                if (!rule.source.enabled || rule.matchBytes.isEmpty() || rule.responseBytes.isEmpty()) continue;
+                const auto* mBegin = reinterpret_cast<const std::uint8_t*>(rule.matchBytes.constData());
+                const auto* mEnd = mBegin + rule.matchBytes.size();
+                bool hit = false;
+                if (rule.source.matchMode == QStringLiteral("hex_exact"))
+                    hit = (r.payload->size() == std::size_t(rule.matchBytes.size())) && std::equal(r.payload->begin(), r.payload->end(), mBegin);
+                else
+                    hit = std::search(r.payload->begin(), r.payload->end(), mBegin, mEnd) != r.payload->end();
+                if (hit) {
+                    const auto delayUs = std::uint64_t(std::clamp(rule.source.delayMs, 0, 10000)) * 1000ull;
+                    pendingAutoReplies.push_back({rule.responseBytes, detail::nowUs() + delayUs, r.transport == TransportKind::TcpServer ? r.connectionId : 0ull, r.peer, r.transport, generation});
+                    break;
+                }
+            }
+        }
         if (overflow && r.transport == TransportKind::Udp && r.direction == Direction::Receive) { ++stats.applicationDroppedRecords; stats.applicationDroppedBytes += size; }
         const size_t byteLimit = high ? 2 * 1024 * 1024 : 10 * 1024 * 1024;
         const size_t recordLimit = high ? 2000 : 50000;
@@ -319,12 +487,20 @@ struct SessionController::Impl {
     }
     size_t recordingBudget = 0;
     void poll() {
-        bool state, clients, data, active;
+        bool state, clients, data, active, doReconnect = false;
+        ConnectionConfig reconnectCfg;
         std::uint64_t token;
         std::deque<QString> messages;
         {
             std::lock_guard<std::mutex> lock(mutex);
             token = generation;
+            if (wanted && reconnectScheduled && detail::nowUs() >= reconnectDueUs) {
+                reconnectScheduled = false;
+                doReconnect = true;
+                reconnectCfg = configuration;
+                status = QStringLiteral("正在自动重连…");
+                stateDirty = true;
+            }
             state = stateDirty; clients = clientsDirty; data = dataDirty && !paused; active = isConnected;
             stateDirty = clientsDirty = dataDirty = false; intervalSamples = 0; messages.swap(errors);
             const auto elapsed = rateTimer.restart();
@@ -334,6 +510,11 @@ struct SessionController::Impl {
                 stats.datagramsPerSecond = double(stats.rxDatagrams - previousDatagrams) * 1000 / double(elapsed);
             }
             previousRx = stats.rxBytes; previousTx = stats.txBytes; previousDatagrams = stats.rxDatagrams;
+        }
+        if (doReconnect) {
+            bool stillCurrent = false;
+            { std::lock_guard<std::mutex> lock(mutex); stillCurrent = (generation == token && wanted); }
+            if (stillCurrent && network) network->start(reconnectCfg);
         }
         const auto recording = recorder.snapshot();
         if (!active) { if (periodic.isActive()) owner->stopPeriodic(); if (recording.active) recorder.stop(); }
@@ -365,7 +546,7 @@ void SessionController::start(const ConnectionConfig& c) {
     }
     std::uint64_t startGeneration;
     {
-        std::lock_guard<std::mutex> lock(d->mutex); startGeneration = d->generation; d->configuration = c; d->isConnecting = d->wanted = true; d->isConnected = false; d->local = {}; d->error.clear(); d->status = "Connecting"; d->sequences.clear(); d->sequenceEntries = 0; d->stats.sequenceEnabled = c.sequenceAnalysis; if (c.kind == TransportKind::Udp) ++d->udpSession;
+        std::lock_guard<std::mutex> lock(d->mutex); startGeneration = d->generation; d->configuration = c; d->isConnecting = d->wanted = true; d->isConnected = false; d->reconnectScheduled = false; d->pendingAutoReplies.clear(); d->local = {}; d->error.clear(); d->status = "Connecting"; d->sequences.clear(); d->sequenceEntries = 0; d->frameBuffers.clear(); d->framingDelimiterBytes = c.framingMode == "delimiter" ? encodePayload(detail::text(c.framingDelimiter), true, "UTF-8", "none") : QByteArray(); d->stats.sequenceEnabled = c.sequenceAnalysis; if (c.kind == TransportKind::Udp) ++d->udpSession;
     }
     // OS name resolution can finish slowly after cancellation; retire old engines outside the GUI.
     d->retireEngines(); d->createEngines();
@@ -392,6 +573,9 @@ void SessionController::selectConfiguration(const ConnectionConfig& c) {
 void SessionController::stop() {
     stopPeriodic();
     { std::lock_guard<std::mutex> lock(d->mutex);
+      d->flushAllFrames();
+      d->reconnectScheduled = false;
+      d->pendingAutoReplies.clear();
       if (d->wanted || d->isConnected || d->isConnecting) {
           TransportEvent stopped; stopped.kind = EventKind::Disconnected; stopped.message = "Stopped by user or profile switch"; stopped.local = d->local;
           d->recordEvent(stopped, 0);
@@ -455,6 +639,66 @@ void SessionController::disconnectClient(std::uint64_t id) {
     { std::lock_guard<std::mutex> lock(d->mutex); for (const auto& entry : d->tcpIds) if (entry.second == id) raw = entry.first; }
     if (raw) d->network->disconnectClient(raw);
 }
+void SessionController::setSerialLines(bool dtr, bool rts) {
+    { std::lock_guard<std::mutex> lock(d->mutex); d->configuration.dtr = dtr; d->configuration.rts = rts; }
+    if (d->serial) d->serial->setLines(dtr, rts);
+}
+bool SessionController::serialDtr() const {
+    std::lock_guard<std::mutex> lock(d->mutex);
+    return d->serial && d->isConnected && d->configuration.kind == TransportKind::Serial ? d->serial->dtr() : d->configuration.dtr;
+}
+bool SessionController::serialRts() const {
+    std::lock_guard<std::mutex> lock(d->mutex);
+    return d->serial && d->isConnected && d->configuration.kind == TransportKind::Serial ? d->serial->rts() : d->configuration.rts;
+}
+ModemSignals SessionController::modemSignals() const {
+    std::lock_guard<std::mutex> lock(d->mutex);
+    if (!d->serial || !d->isConnected || d->configuration.kind != TransportKind::Serial) return {};
+    return d->serial->modemSignals();
+}
+void SessionController::setAutoReplyEnabled(bool enabled) {
+    {
+        std::lock_guard<std::mutex> lock(d->mutex);
+        d->autoReplyOn = enabled;
+        if (!enabled) d->pendingAutoReplies.clear();
+    }
+    emit stateChanged();
+}
+bool SessionController::autoReplyEnabled() const {
+    std::lock_guard<std::mutex> lock(d->mutex);
+    return d->autoReplyOn;
+}
+void SessionController::setAutoReplyRules(const QVector<AutoReplyRule>& rules) {
+    QVector<Impl::CompiledAutoReply> compiled;
+    compiled.reserve(rules.size());
+    for (const auto& r : rules) {
+        Impl::CompiledAutoReply item;
+        item.source = r;
+        const bool matchHex = r.matchMode != QStringLiteral("text_contains");
+        QString err;
+        item.matchBytes = encodePayload(r.pattern, matchHex, QStringLiteral("UTF-8"), QStringLiteral("none"), &err);
+        if (!err.isEmpty()) item.matchBytes.clear();
+        item.responseBytes = encodePayload(r.response.input, r.response.hex, r.response.encoding, r.response.eol, &err);
+        if (err.isEmpty()) item.responseBytes = appendChecksum(item.responseBytes, r.response.checksum, &err);
+        if (!err.isEmpty()) item.responseBytes.clear();
+        compiled.push_back(std::move(item));
+    }
+    {
+        std::lock_guard<std::mutex> lock(d->mutex);
+        d->autoReplyCompiled = std::move(compiled);
+    }
+}
+QVector<AutoReplyRule> SessionController::autoReplyRules() const {
+    std::lock_guard<std::mutex> lock(d->mutex);
+    QVector<AutoReplyRule> out;
+    out.reserve(d->autoReplyCompiled.size());
+    for (const auto& item : d->autoReplyCompiled) out.push_back(item.source);
+    return out;
+}
+std::uint64_t SessionController::autoReplyCount() const {
+    std::lock_guard<std::mutex> lock(d->mutex);
+    return d->autoRepliesSent;
+}
 std::uint64_t SessionController::sessionEpoch() const { std::lock_guard<std::mutex> lock(d->mutex); return d->generation; }
 std::uint64_t SessionController::observeRaw(std::size_t queueBytes, QString* error) {
     if (error) error->clear();
@@ -487,7 +731,7 @@ void SessionController::setDisplayPaused(bool paused) { { std::lock_guard<std::m
 bool SessionController::displayPaused() const { std::lock_guard<std::mutex> lock(d->mutex); return d->paused; }
 void SessionController::clearDisplay() { { std::lock_guard<std::mutex> lock(d->mutex); d->samples.clear(); d->sampleBytes = 0; d->dataDirty = false; } emit dataAvailable(); }
 void SessionController::resetStatistics() {
-    { std::lock_guard<std::mutex> lock(d->mutex); d->stats = {}; d->stats.sequenceEnabled = d->configuration.sequenceAnalysis; d->sequences.clear(); d->sequenceEntries = 0; d->previousRx = d->previousTx = d->previousDatagrams = 0; }
+    { std::lock_guard<std::mutex> lock(d->mutex); d->stats = {}; d->stats.sequenceEnabled = d->configuration.sequenceAnalysis; d->sequences.clear(); d->sequenceEntries = 0; d->previousRx = d->previousTx = d->previousDatagrams = 0; d->autoRepliesSent = 0; }
     d->recorder.resetStatistics(); d->previousFailures = 0; emit statisticsChanged();
 }
 Statistics SessionController::statistics() const {

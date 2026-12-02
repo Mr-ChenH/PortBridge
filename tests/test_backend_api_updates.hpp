@@ -454,7 +454,7 @@ void workbenchMainWindowShortcutRouting() {
   const auto epoch = page->session()->epoch();
   // These controls are outside the page's descendant ShortcutOverride filter.
   for (const auto *id : {"themeButton", "workspaceNavigation",
-                         "railNavigation0", "httpWorkspaceMode"}) {
+                         "httpWorkspaceMode"}) {
     auto *control = get<QPushButton>(window, id);
     QVERIFY(!page->isAncestorOf(control));
     control->setFocus();
@@ -1252,9 +1252,16 @@ void workbenchNativeScreenshots() {
                 .adjusted(20, 20, -20, -20);
         dialog->resize(std::min(size.width() - 40, bounds.width() - 20),
                        std::min(size.height() - 60, bounds.height() - 40));
-        dialog->move(bounds.center() -
-                     QPoint(dialog->frameGeometry().width() / 2,
-                            dialog->frameGeometry().height() / 2));
+        const auto frame=dialog->frameGeometry().size();
+        auto position=bounds.center()-QPoint(frame.width()/2,frame.height()/2);
+        // On multiple monitors the parent may straddle work areas. Keep this
+        // deliberately positioned capture dialog inside its actual screen,
+        // even when its minimum width exceeds the visible parent fragment.
+        position.setX(std::clamp(position.x(),available.left(),
+                                std::max(available.left(),available.right()-frame.width()+1)));
+        position.setY(std::clamp(position.y(),available.top(),
+                                std::max(available.top(),available.bottom()-frame.height()+1)));
+        dialog->move(position);
         QCoreApplication::processEvents();
         captureOverlay(dialog, "workbench-source");
         const auto targetsBefore = server.targets.size();

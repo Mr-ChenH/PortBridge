@@ -1227,6 +1227,7 @@ private slots:
   }
   void mainWindowResourceConfirmPreservesAndReplaces() {
     HttpFixture server;
+    WsFixture wsServer;
     SessionController c;
     MainWindow w(&c);
     w.show();
@@ -1236,43 +1237,37 @@ private slots:
     config.localPort = 0;
     c.start(config);
     QTRY_VERIFY_WITH_TIMEOUT(c.connected(), 3000);
+    // Phase 3: Raw UDP, HTTP, and WebSocket run concurrently without disconnecting each other.
     widget<QPushButton>(w, "httpWorkspaceMode")->click();
     auto *h = widget<ProtocolDebugPage>(w, "httpDebugPage");
     url(*h, server.url());
-    {
-      auto decision =
-          answer("manualProtocolResourceConfirmation", QMessageBox::RejectRole);
-      h->triggerSend();
-    }
-    QVERIFY(c.connected());
-    QCOMPARE(server.requests.size(), 0);
-    {
-      auto decision =
-          answer("manualProtocolResourceConfirmation", QMessageBox::AcceptRole);
-      h->triggerSend();
-    }
+    h->triggerSend();
     QTRY_COMPARE_WITH_TIMEOUT(server.requests.size(), 1, 3000);
     QTRY_VERIFY_WITH_TIMEOUT(!h->session()->active(), 3000);
-    QVERIFY(!c.connected());
+    QVERIFY(c.connected());
+
+    widget<QPushButton>(w, "webSocketWorkspaceMode")->click();
+    auto *s = widget<ProtocolDebugPage>(w, "webSocketDebugPage");
+    url(*s, wsServer.url());
+    s->triggerSend();
+    QTRY_VERIFY_WITH_TIMEOUT(s->session()->connected(), 3000);
+    QVERIFY(c.connected());
+    s->session()->cancel();
   }
   void confirmationFencesChangedEpoch() {
     HttpFixture server;
-    WsFixture ws;
     SessionController c;
     MainWindow w(&c);
     w.show();
-    auto *s = widget<ProtocolDebugPage>(w, "webSocketDebugPage");
-    widget<QPushButton>(w, "webSocketWorkspaceMode")->click();
-    url(*s, ws.url());
-    s->triggerSend();
-    QTRY_VERIFY_WITH_TIMEOUT(s->session()->connected(), 3000);
     widget<QPushButton>(w, "httpWorkspaceMode")->click();
     auto *h = widget<ProtocolDebugPage>(w, "httpDebugPage");
+    QString err;
+    QVERIFY(h->authenticationSession()->acquireActivity("oauth-hold", {}, &err));
     url(*h, server.url());
     {
       auto decision =
           answer("manualProtocolResourceConfirmation", QMessageBox::AcceptRole,
-                 [&] { s->session()->cancel(); });
+                 [&] { h->authenticationSession()->cancel(); });
       h->triggerSend();
     }
     QTest::qWait(100);
@@ -1302,13 +1297,15 @@ private slots:
     widget<QPushButton>(w, "workspaceNavigation")->click();
     widget<QPushButton>(w, "rawWorkspaceMode")->click();
     QVERIFY(s->session()->connected());
-    {
-      auto decision =
-          answer("manualProtocolResourceConfirmation", QMessageBox::RejectRole);
-      widget<QPushButton>(w, "connectButton")->click();
-    }
+    // Phase 3: connecting a raw UDP session keeps WebSocket connected concurrently.
+    widget<QListWidget>(w, "profileList")->setCurrentRow(3);
+    widget<QComboBox>(w, "localAddress")->setCurrentText("127.0.0.1");
+    widget<QSpinBox>(w, "localPort")->setValue(0);
+    widget<QPushButton>(w, "connectButton")->click();
+    QTRY_VERIFY_WITH_TIMEOUT(c.connected(), 3000);
     QVERIFY(s->session()->connected());
-    QVERIFY(!c.connected());
+    c.stop();
+    s->session()->cancel();
   }
   void workflowRequiresExplicitReleaseOfManualWs() {
     WsFixture server;

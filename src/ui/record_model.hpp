@@ -25,6 +25,10 @@ public:
     void append(const std::vector<DataRecord>& records, bool sampled);
     void clear();
     void setText(bool enabled);
+    void setTextEncoding(const QString& encoding);
+    QString textEncoding() const { return encoding_; }
+    void setPureStream(bool pure);
+    bool pureStream() const { return pureStream_; }
     const DataRecord* record(int row) const;
     QString textPreview(int row) const;
     struct TextSegment { Direction direction; QString text; };
@@ -40,11 +44,15 @@ private:
     std::deque<Row> rows_;
     using DecoderKey = std::tuple<std::uint64_t, int, std::string, std::uint16_t>;
     std::map<DecoderKey, std::unique_ptr<QStringDecoder>> decoders_;
+    std::map<DecoderKey, std::uint8_t> gbkPending_;
     std::optional<DecoderKey> lastStreamKey_;
+    std::optional<Direction> lastStreamDirection_;
     std::size_t byteLimit_, bytes_ = 0;
     int rowLimit_;
     std::uint64_t omitted_ = 0;
     bool text_ = false;
+    bool pureStream_ = false;
+    QString encoding_ = QStringLiteral("UTF-8");
     int streamFormat_ = 0;
     std::deque<TextSegment> stream_;
     qsizetype streamCharacters_ = 0;

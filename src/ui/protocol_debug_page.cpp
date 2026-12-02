@@ -300,12 +300,13 @@ public:
              : index.column() == 1 ? state
                                    : row.detail;
     }
+    if (role == Qt::ForegroundRole && row.direction == "PENDING")
+      return design::soft::colors(dark).accent;
     if (role == Qt::ForegroundRole)
       return QColor(
           row.direction == "HTTP" && row.status >= 400
               ? (dark ? "#ffbd70" : "#925400")
           : row.direction == "HTTP"    ? (dark ? "#68ed9d" : "#116b35")
-          : row.direction == "PENDING" ? (dark ? "#85dec4" : "#176e58")
           : row.direction == "TX"      ? (dark ? "#ffad5c" : "#9a4300")
           : row.direction == "RX"      ? (dark ? "#68ed9d" : "#116b35")
           : row.direction == "ERROR"   ? (dark ? "#ef7e7e" : "#a93731")
@@ -543,9 +544,9 @@ struct ProtocolDebugPage::Impl : QObject {
   }
   void warn(const QString &value, bool failure = true) {
     warningError = failure;
+    const auto theme=design::soft::colors(dark);
     warning->setStyleSheet(QString("color:%1;padding:4px 0")
-                               .arg(failure ? (dark ? "#ef7e7e" : "#a93731")
-                                            : (dark ? "#85dec4" : "#176e58")));
+                               .arg((failure?theme.error:theme.accent).name()));
     warning->setText(redactText(value.left(4096), secrets));
     warning->setVisible(!value.isEmpty());
   }
@@ -950,9 +951,10 @@ void ProtocolDebugPage::Impl::build() {
   vertical->setChildrenCollapsible(false);
   vertical->setHandleWidth(5);
   layout->addWidget(vertical, 1);
-  auto *request = new QWidget;
+  auto *request = new design::soft::Panel;
+  request->setObjectName("protocolRequestCard");
   auto *requestLayout = new QVBoxLayout(request);
-  requestLayout->setContentsMargins(0, 0, 0, 0);
+  requestLayout->setContentsMargins(8, 6, 8, 8);
   requestLayout->setSpacing(6);
   requestTabs = new QTabWidget;
   requestTabs->setObjectName("protocolRequestTabs");
@@ -1139,9 +1141,10 @@ void ProtocolDebugPage::Impl::build() {
   else
     composer->hide();
   vertical->addWidget(request);
-  auto *response = new QWidget;
+  auto *response = new design::soft::Panel;
+  response->setObjectName("protocolResponseCard");
   auto *responseLayout = new QVBoxLayout(response);
-  responseLayout->setContentsMargins(0, 0, 0, 0);
+  responseLayout->setContentsMargins(12, 10, 12, 8);
   responseLayout->setSpacing(6);
   auto *statusRow = new QHBoxLayout;
   status = text({}, "protocolStatus");
@@ -2670,13 +2673,12 @@ void ProtocolDebugPage::Impl::controls() {
     value = QStringLiteral("操作错误 · ") +
             redactText(session->lastError().left(2048), secrets);
   status->setText(value);
+  const auto theme=design::soft::colors(dark);
   status->setStyleSheet(
       QString("color:%1")
-          .arg(!session->lastError().isEmpty() ? (dark ? "#ef7e7e" : "#a93731")
-               : http &&
-                       session->latestResponse().value("status").toInt() >= 400
-                   ? (dark ? "#ffbd70" : "#925400")
-                   : (dark ? "#85dec4" : "#176e58")));
+          .arg((!session->lastError().isEmpty()?theme.error
+               :http&&session->latestResponse().value("status").toInt()>=400?theme.warning
+               :theme.accent).name()));
   if (http && !active) {
     const ProtocolDebugEntry *item = nullptr;
     for (const auto &entry : session->entries())
@@ -2690,7 +2692,7 @@ void ProtocolDebugPage::Impl::controls() {
 void ProtocolDebugPage::Impl::showHttpRecordStatus(
     const ProtocolDebugEntry *item) {
   QString value = QStringLiteral("当前请求尚无发送记录");
-  QString color = dark ? "#85dec4" : "#176e58";
+  QString color = design::soft::colors(dark).accent.name();
   if (item) {
     const auto response = item->operationId == session->latestOperation()
                               ? session->latestResponse()
@@ -3856,7 +3858,9 @@ void ProtocolDebugPage::setDarkTheme(bool dark) {
   setFont(design::font(16));
   setPalette(design::textPalette(palette(), dark));
   d->warn(d->warning->text(), d->warningError);
-  setStyleSheet(
+  const auto theme=design::soft::colors(dark);
+  design::soft::enable(this, dark);
+  setStyleSheet(design::soft::restyle(
       QString("#protocolLibraryPanel {background:%1;border-right:1px "
               "solid %2;} #protocolTitle "
               "{font-size:20px;font-weight:600;} "
@@ -3868,14 +3872,13 @@ void ProtocolDebugPage::setDarkTheme(bool dark) {
               "QToolButton#httpDocumentationMode:checked, "
               "QToolButton#httpDebugMode:checked {background:%5;"
               "color:%4;border-bottom:2px solid %4;font-weight:600;}")
-          .arg(dark ? "#171c1f" : "#f6f8f8", dark ? "#2b3438" : "#d5dfe1",
-               dark ? "#b5c4cb" : "#435960", dark ? "#85dec4" : "#176e58",
-               dark ? "#243c35" : "#e0f0eb"));
+          .arg(theme.side.name(),theme.border.name(),theme.muted.name(),theme.accent.name(),
+               theme.selection.name()), dark) + design::soft::chrome(dark));
   if (d->http) {
     // Apply after stylesheet polish, which can restore the old content palette.
     // setWidget() enables content auto-fill; theme its surface explicitly too.
     auto *scroll = findChild<QScrollArea *>("httpParametersScroll");
-    const QColor surface(dark ? "#171c1f" : "#ffffff");
+    const QColor surface = design::soft::colors(dark).surface;
     for (auto *widget : {scroll->viewport(), scroll->widget()}) {
       auto colors = design::textPalette(widget->palette(), dark);
       colors.setColor(QPalette::Window, surface);

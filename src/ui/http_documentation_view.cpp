@@ -345,15 +345,13 @@ HttpDocumentationView::HttpDocumentationView(bool examples, QWidget *parent)
   setDocumentation({});
 }
 void HttpDocumentationView::setDarkTheme(bool dark) {
-  const auto input =
-      dark ? QStringLiteral("#101719") : QStringLiteral("#ffffff");
-  const auto text =
-      dark ? QStringLiteral("#e7f0f2") : QStringLiteral("#163039");
-  const auto raised =
-      dark ? QStringLiteral("#1d282b") : QStringLiteral("#eef4f5");
-  const auto selected =
-      dark ? QStringLiteral("#28433b") : QStringLiteral("#d5eee5");
-  setStyleSheet(
+  const auto input = design::soft::colors(dark).well.name();
+  const auto theme=design::soft::colors(dark);
+  const auto text=theme.ink.name();
+  const auto raised=theme.raised.name();
+  const auto selected=theme.selection.name();
+  design::soft::enable(this, dark);
+  setStyleSheet(design::soft::restyle(
       QStringLiteral(
           "QTreeView,QTableView,QPlainTextEdit "
           "{background:%1;color:%2;border:1px solid %5;border-radius:4px;} "
@@ -366,7 +364,7 @@ void HttpDocumentationView::setDarkTheme(bool dark) {
           "{background:%3;color:%2;font-size:14px;padding:8px;border:0;} "
           "QTabWidget::pane {border:0;} QTabBar::tab {padding:8px 12px;}")
           .arg(input, text, raised, selected,
-               dark ? QStringLiteral("#39484e") : QStringLiteral("#c5d0d4")));
+               theme.border.name()), dark) + design::soft::chrome(dark));
   auto p = design::textPalette(palette(), dark);
   p.setColor(QPalette::Base, QColor(input));
   p.setColor(QPalette::Text, QColor(text));

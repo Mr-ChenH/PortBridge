@@ -1,6 +1,7 @@
 #include "ui/main_window.hpp"
 #include <QCloseEvent>
 #include "ui/protocol_debug_page.hpp"
+#include "ui/port_bridge_page.hpp"
 #include "ui/http_project_store.hpp"
 #include "ui/workflow_page.hpp"
 #include "ui/record_model.hpp"
@@ -9,10 +10,13 @@
 #include "ui/background_worker.hpp"
 #include "ui/connection_dialog.hpp"
 #include "ui/design_widgets.hpp"
+#include "ui/workspace_project_dialogs.hpp"
 #include <QStyleFactory>
 #include <QFrame>
 #include "portbridge/session_controller.hpp"
+#include "portbridge/workspace_project.hpp"
 #include <QApplication>
+#include <QInputDialog>
 #include <QAction>
 #include <QCheckBox>
 #include <QClipboard>
@@ -56,6 +60,7 @@
 #include <QTableView>
 #include <QTabWidget>
 #include <QTabBar>
+#include <QPlainTextDocumentLayout>
 #include <QTextDocumentFragment>
 #include <QTextBlock>
 #include <QTextBlockUserData>
@@ -94,11 +99,35 @@ QComboBox* combo(const QStringList& items, const char* name) { auto* c = named(n
 QString eolText(const QString& value) { return value == QStringLiteral("none") ? QStringLiteral("无") : value; }
 QComboBox* eolCombo(const char* name) { auto* c = combo({QStringLiteral("无"),"CR","LF","CRLF"},name); for(int i=0;i<c->count();++i)c->setItemData(i,i?c->itemText(i):QStringLiteral("none")); return c; }
 void selectEol(QComboBox* c,const QString& value) { c->setCurrentIndex(std::max(0,c->findData(value))); }
+QComboBox* makeChecksumCombo(const char* name) {
+    auto* c = combo({QStringLiteral("无"), QStringLiteral("Modbus CRC16"), QStringLiteral("CRC16-CCITT"), QStringLiteral("CRC32"), QStringLiteral("XOR 异或"), QStringLiteral("Sum8 累加和")}, name);
+    const QStringList ids{QStringLiteral("none"), QStringLiteral("ModbusCRC16"), QStringLiteral("CRC16CCITT"), QStringLiteral("CRC32"), QStringLiteral("XOR"), QStringLiteral("Sum8")};
+    for (int i = 0; i < ids.size(); ++i) c->setItemData(i, ids[i]);
+    return c;
+}
+void selectData(QComboBox* c, const QString& value) { c->setCurrentIndex(std::max(0, c->findData(value))); }
+QString checksumLabel(const QString& value) {
+    if (value == QStringLiteral("ModbusCRC16")) return QStringLiteral("CRC16-MB");
+    if (value == QStringLiteral("CRC16CCITT")) return QStringLiteral("CRC16-CCITT");
+    if (value == QStringLiteral("CRC32")) return QStringLiteral("CRC32");
+    if (value == QStringLiteral("XOR")) return QStringLiteral("XOR");
+    if (value == QStringLiteral("Sum8")) return QStringLiteral("SUM8");
+    return {};
+}
+class SerialPortItemDelegate final : public QStyledItemDelegate {
+public:
+    using QStyledItemDelegate::QStyledItemDelegate;
+    void initStyleOption(QStyleOptionViewItem* option, const QModelIndex& index) const override {
+        QStyledItemDelegate::initStyleOption(option, index);
+        const auto desc = index.data(Qt::UserRole + 1).toString().trimmed();
+        if (!desc.isEmpty()) option->text = option->text + QStringLiteral("  ·  ") + desc;
+    }
+};
 void chineseButtons(QDialogButtonBox* buttons,const QString& save) { buttons->button(QDialogButtonBox::Save)->setText(save); buttons->button(QDialogButtonBox::Cancel)->setText(QStringLiteral("取消")); }
 QSpinBox* spin(int min, int max, int value, const char* name) { auto* s = named(new QSpinBox,name); s->setRange(min,max); s->setValue(value); return s; }
 QWidget* panel(QLayout* l) { auto* w = new QWidget; w->setLayout(l); return w; }
 QScrollArea* scrollPanel(QWidget* w) { auto* s = new QScrollArea; s->setWidgetResizable(true); s->setHorizontalScrollBarPolicy(Qt::ScrollBarAlwaysOff); s->setFrameShape(QFrame::NoFrame); s->setWidget(w); return s; }
-QFont fixedFont() { return design::font(16, true); }
+QFont fixedFont() { return design::font(13, true); }
 QHBoxLayout* rowLayout() { auto* l = new QHBoxLayout; l->setContentsMargins(0,0,0,0); l->setSpacing(7); return l; }
 void buddy(QFormLayout* f, const QString& text, QWidget* field) { auto* l = label(text); l->setBuddy(field); field->setAccessibleName(text); f->addRow(l,field); }
 
@@ -111,7 +140,8 @@ public:
 protected:
     void paintEvent(QPaintEvent*) override {
         QPainter p(this); p.setRenderHint(QPainter::Antialiasing);
-        const QColor muted(dark ? "#b5c4cb" : "#435960"), line(dark ? "#2b3438" : "#d5dfe1"), accent(dark ? "#85dec4" : "#176e58");
+        const auto theme=design::soft::colors(dark);
+        const QColor muted=theme.muted,line=theme.border,accent=theme.accent;
         p.setFont(design::font(11));p.setPen(muted);p.drawText(0,18,QStringLiteral("接收吞吐"));
         p.setFont(design::font(16,true,true));p.setPen(accent);p.drawText(0,43,QStringLiteral("%1 MB/s").arg(points.empty()?0:points.back().second/1e6,0,'f',3));
         p.setFont(design::font(9,true));p.setPen(muted);p.drawText(0,61,QStringLiteral("最近 60 秒 · 实测"));
@@ -174,6 +204,7 @@ struct MainWindow::Impl : QObject {
     QSettings settings;
     QVector<ConnectionConfig> profiles;
     QVector<Command> commands;
+    QVector<AutoReplyRule> autoReplyRules;
     QVector<Command> history;
     bool loading=false, dark=true, stateDirty=true;
     int profileIndex=0, ticks=0;
@@ -185,22 +216,57 @@ struct MainWindow::Impl : QObject {
     QStackedWidget *pages=nullptr,*transportForms=nullptr,*workspaceModes=nullptr;
     QJsonObject initialWorkflowDocument;
     ProtocolDebugPage *httpPage=nullptr,*webSocketPage=nullptr;
-    QPushButton* workspaceModeButtons[3]{};
+    PortBridgePage* bridgePage=nullptr;
+    QPushButton* workspaceModeButtons[4]{};
     int workspaceMode=0;
-    QListWidget *profileList=nullptr,*commandList=nullptr,*captureList=nullptr;
+    SessionController* rootController=nullptr;
+    struct SessionTabState {
+        std::shared_ptr<SessionController> ownedBase;
+        SessionController* c=nullptr;
+        SessionController *parkedController=nullptr,*browseController=nullptr;
+        int profileIndex=0,parkedProfile=-1;
+        RecordModel *model=nullptr,*parkedModel=nullptr;
+        QTextDocument *streamDoc=nullptr,*parkedDocument=nullptr;
+        std::uint64_t lastDisplaySequence=0,streamOmittedCharacters=0;
+        std::uint64_t parkedOrdinal=0,parkedOmitted=0;
+        QString parkedError,bannerText;
+        int textFormatIdx=0,parkedTextFormat=0;
+        Command composer,parkedComposer;
+        QString recordDir,parkedRecordDirectory;
+        int recRot=1024,recDur=0,recQueue=128;
+        int parkedRotation=0,parkedDuration=0,parkedRecordQueue=0;
+    };
+    std::vector<SessionTabState> sessionTabs;
+    int currentSessionTab=0;
+    QTabBar* sessionTabBar=nullptr;
+    QToolButton* addSessionTabBtn=nullptr;
+    QComboBox* projectSelector=nullptr;
+    QPushButton* newProjectButton=nullptr;
+    QToolButton* projectMenuButton=nullptr;
+    QAction* deleteProjectAction=nullptr;
+    QListWidget *profileList=nullptr,*commandList=nullptr,*captureList=nullptr,*autoReplyList=nullptr;
+    QCheckBox *autoReplyMasterCheck=nullptr,*tcpKeepAliveCheck=nullptr,*autoReconnectCheck=nullptr;
+    QSpinBox* reconnectIntervalSpin=nullptr;
+    QLineEdit* multicastGroupEdit=nullptr;
+    QWidget* tcpOptionsWidget=nullptr;
+    QFormLayout* tcpOptionsForm=nullptr;
+    QLabel* autoReplyCountLabel=nullptr;
     design::ProfilePicker* profilePicker=nullptr;
     QMenu* profilesPopup=nullptr;
     QLineEdit* profileSearch=nullptr;
     QLabel* noProfileMatches=nullptr;
     QPushButton* returnActiveProfile=nullptr;
-    QWidget *connectionFields=nullptr,*serialFields=nullptr,*remoteFields=nullptr,*localFields=nullptr,*recordFields=nullptr,*sendFields=nullptr,*periodicFields=nullptr;
-    QComboBox *localAddress=nullptr,*serialPort=nullptr,*baud=nullptr,*dataBits=nullptr,*parity=nullptr,*stopBits=nullptr,*flow=nullptr,*sendFormat=nullptr,*encoding=nullptr,*eol=nullptr,*filterKind=nullptr,*displayFormat=nullptr,*clientTarget=nullptr,*historyBox=nullptr,*quickBox=nullptr;
-    QLineEdit *remoteAddress=nullptr,*filter=nullptr,*recordDirectory=nullptr;
-    QSpinBox *localPort=nullptr,*remotePort=nullptr,*timeout=nullptr,*rxBuffer=nullptr,*txBuffer=nullptr,*sendQueue=nullptr,*seqOffset=nullptr,*seqWindow=nullptr,*interval=nullptr,*count=nullptr,*rotation=nullptr,*duration=nullptr,*recordQueue=nullptr;
-    QCheckBox *sequence=nullptr,*seqBigEndian=nullptr,*high=nullptr,*paused=nullptr,*autoScroll=nullptr,*periodic=nullptr,*broadcast=nullptr;
+    QWidget *connectionFields=nullptr,*serialFields=nullptr,*framingWidget=nullptr,*remoteFields=nullptr,*localFields=nullptr,*recordFields=nullptr,*sendFields=nullptr,*periodicFields=nullptr;
+    QComboBox *localAddress=nullptr,*serialPort=nullptr,*baud=nullptr,*dataBits=nullptr,*parity=nullptr,*stopBits=nullptr,*flow=nullptr,*framingMode=nullptr,*sendFormat=nullptr,*encoding=nullptr,*eol=nullptr,*checksumCombo=nullptr,*filterKind=nullptr,*displayFormat=nullptr,*receiveEncoding=nullptr,*clientTarget=nullptr,*historyBox=nullptr,*quickBox=nullptr;
+    QLineEdit *remoteAddress=nullptr,*framingDelimiter=nullptr,*filter=nullptr,*recordDirectory=nullptr;
+    QSpinBox *localPort=nullptr,*remotePort=nullptr,*framingTimeout=nullptr,*timeout=nullptr,*rxBuffer=nullptr,*txBuffer=nullptr,*sendQueue=nullptr,*seqOffset=nullptr,*seqWindow=nullptr,*interval=nullptr,*count=nullptr,*rotation=nullptr,*duration=nullptr,*recordQueue=nullptr;
+    QCheckBox *dtrCheck=nullptr,*rtsCheck=nullptr,*udpBroadcastCheck=nullptr,*sequence=nullptr,*seqBigEndian=nullptr,*high=nullptr,*paused=nullptr,*pureStream=nullptr,*autoScroll=nullptr,*periodic=nullptr,*broadcast=nullptr;
     QPushButton *connectButton=nullptr,*sendButton=nullptr,*recordButton=nullptr,*disconnectClient=nullptr,*themeButton=nullptr;
-    QPlainTextEdit *sendInput=nullptr,*byteView=nullptr,*byteOffsets=nullptr,*byteAscii=nullptr,*byteUtf8=nullptr,*streamView=nullptr;
-    QLabel *byteRange=nullptr,*txRate=nullptr;
+    QToolButton *toggleMetrics=nullptr,*toggleInspector=nullptr;
+    bool metricsExpanded=false;
+    QListWidget* quickDrawerList=nullptr;
+    QPlainTextEdit *sendInput=nullptr,*byteView=nullptr,*byteOffsets=nullptr,*byteAscii=nullptr,*byteUtf8=nullptr,*byteGbk=nullptr,*streamView=nullptr;
+    QLabel *byteRange=nullptr,*txRate=nullptr,*headerScope=nullptr,*inlineStats=nullptr,*modemStatus=nullptr;
     QLabel *title=nullptr,*state=nullptr,*endpoint=nullptr,*connectionError=nullptr,*validation=nullptr,*byteSummary=nullptr,*notice=nullptr,*banner=nullptr,*diagnostics=nullptr,*queueStatus=nullptr,*capacity=nullptr,*storage=nullptr,*footer=nullptr,*rxMetric=nullptr,*ppsMetric=nullptr,*lossMetric=nullptr,*recordMetric=nullptr,*retained=nullptr;
     QTableView* table=nullptr;
     RecordModel* model=nullptr;
@@ -237,24 +303,33 @@ struct MainWindow::Impl : QObject {
     detail::BackgroundWorker deleteWorker;
 
 
-    explicit Impl(MainWindow* owner, SessionController* controller) : QObject(owner),q(owner),c(controller) {
+    explicit Impl(MainWindow* owner, SessionController* controller) : QObject(owner),q(owner),c(controller),rootController(controller) {
         QString error; profiles=loadProfiles(&error); QString startupError=error;
-        const auto configDirectory=settings.value("storage/directory",QStandardPaths::writableLocation(QStandardPaths::AppDataLocation)).toString();
-        if(!QFileInfo::exists(QDir(configDirectory).filePath("profiles.json"))) {
-            for(auto& profile:profiles) { profile.localAddress="127.0.0.1"; profile.name=toStd(transportText(profile.kind)+QStringLiteral(" 调试")); }
+        const auto activeProjDir=workspaceProjectDirectory(activeWorkspaceProjectId());
+        if(!QFileInfo::exists(QDir(activeProjDir).filePath("profiles.json"))) {
+            for(auto& profile:profiles) {
+                profile.localAddress = profile.kind == TransportKind::TcpClient ? "0.0.0.0" : "127.0.0.1";
+                if (profile.kind == TransportKind::TcpClient) profile.localPort = 0;
+                profile.name=toStd(transportText(profile.kind)+QStringLiteral(" 调试"));
+            }
         }
         commands=loadCommands(&error); if (!error.isEmpty()) startupError += '\n'+error;
+        autoReplyRules=loadAutoReplyRules(&error); if (!error.isEmpty()) startupError += '\n'+error;
         if (profiles.isEmpty()) {
             for (auto kind : {TransportKind::Udp,TransportKind::Serial,TransportKind::TcpClient,TransportKind::TcpServer}) {
-                ConnectionConfig cfg; cfg.kind=kind; cfg.name=toStd(transportText(kind)+QStringLiteral(" 调试")); cfg.localAddress="127.0.0.1"; profiles.push_back(cfg);
+                ConnectionConfig cfg; cfg.kind=kind; cfg.name=toStd(transportText(kind)+QStringLiteral(" 调试"));
+                cfg.localAddress = kind == TransportKind::TcpClient ? "0.0.0.0" : "127.0.0.1";
+                if (kind == TransportKind::TcpClient) { cfg.localPort = 0; cfg.remotePort = 9000; }
+                profiles.push_back(cfg);
             }
         }
         if(QApplication::style()->objectName()!=QStringLiteral("fusion")) QApplication::setStyle(QStyleFactory::create("Fusion"));
         build();
-        refreshProfiles(); refreshCommands(); enumerate();
+        refreshProfiles(); refreshCommands(); refreshAutoReplyRules(); enumerate();
         profileIndex=std::clamp(settings.value("ui/profile",0).toInt(),0,int(profiles.size())-1);
         {const QSignalBlocker block(profileList);profileList->setCurrentRow(profileIndex);}
         activateProfile(profileIndex);
+        initPrimarySessionTab();
         autoScroll->setChecked(settings.value("ui/autoScroll",true).toBool());
         displayFormat->setCurrentIndex(settings.value("ui/displayFormat",0).toInt()==1?1:0);
         high->setChecked(settings.value("ui/highSpeed",false).toBool());
@@ -268,20 +343,77 @@ struct MainWindow::Impl : QObject {
         if (settings.contains("ui/shell")) shell->restoreState(settings.value("ui/shell").toByteArray());
         if (settings.contains("ui/data")) dataSplitter->restoreState(settings.value("ui/data").toByteArray());
         if(settings.contains("ui/workspaceSplit"))workspaceSplitter->restoreState(settings.value("ui/workspaceSplit").toByteArray());
-        else QTimer::singleShot(0,this,[this]{workspaceSplitter->setSizes({220,360});});
+        else QTimer::singleShot(0,this,[this]{workspaceSplitter->setSizes({480,260});});
         connectController(c);
+        c->setAutoReplyRules(autoReplyRules);
+        refreshProjectSelector();
+        if(activeWorkspaceProjectId()!=QStringLiteral("default")){
+            const auto wb=loadProjectWorkbenchState();
+            if(wb.valid)applyWorkbenchSnapshot(wb);
+            if(workflowPage){
+                workflowPage->refreshProjectContext(true);
+                initialWorkflowDocument=workflowPage->document().toJson();
+            }
+        }
         timer=named(new QTimer(q),"uiSnapshotTimer"); timer->setInterval(50);
         QObject::connect(timer,&QTimer::timeout,q,[this]{ snapshot(false); }); timer->start();
         q->installEventFilter(this);
-        trendPanel->setVisible(q->height()>=850);
+        q->findChild<QWidget*>("workspacePage")->installEventFilter(this);
+        refreshDensity();
         updateState(); snapshot(); if (!startupError.trimmed().isEmpty()) showError(startupError.trimmed());
     }
+    bool shouldShowMetrics() const {
+        return metricsExpanded && q->height() >= 760 && !expandComposer->isChecked();
+    }
+    void refreshDensity() {
+        const bool detailed=shouldShowMetrics();
+        if(trendPanel->isHidden()==detailed)trendPanel->setVisible(detailed);
+        auto* metrics=q->findChild<QWidget*>("metricsContainer");
+        if(metrics->isHidden()==detailed)metrics->setVisible(detailed);
+        if(inlineStats&&inlineStats->isHidden()!=detailed)inlineStats->setVisible(!detailed);
+        auto* heading=q->findChild<QWidget*>("rawSessionHeading")->layout();
+        const bool roomy=q->height()>=850;
+        const QMargins headingInset(18,roomy?8:4,18,roomy?8:4);
+        if(heading->contentsMargins()!=headingInset)heading->setContentsMargins(headingInset);
+        auto* titles=q->findChild<QVBoxLayout*>("rawSessionTitles");
+        if(titles->spacing()!=(roomy?3:2))titles->setSpacing(roomy?3:2);
+        auto* composer=q->findChild<QWidget*>("composer")->layout();
+        const QMargins composerInset(18,roomy?7:4,18,roomy?6:4);
+        if(composer->contentsMargins()!=composerInset)composer->setContentsMargins(composerInset);
+        auto* body=q->findChild<QVBoxLayout*>("rawComposerBody");
+        if(body->spacing()!=(roomy?6:4))body->setSpacing(roomy?6:4);
+    }
+    void reflowWorkspace() {
+        refreshDensity();
+        auto* workspace=q->findChild<QWidget*>("workspacePage");
+        workspace->layout()->invalidate();
+        workspace->layout()->setGeometry(workspace->rect());
+        workspaceSplitter->refresh();
+    }
+    bool workspaceReflowPending=false;
+    void scheduleWorkspaceReflow() {
+        if(workspaceReflowPending)return;
+        workspaceReflowPending=true;
+        QTimer::singleShot(0,this,[this]{
+            workspaceReflowPending=false;
+            reflowWorkspace();
+        });
+    }
     bool eventFilter(QObject* watched,QEvent* event) override {
-        if(watched==q&&event->type()==QEvent::Resize&&trendPanel){
-            const bool detailed=q->height()>=850&&!expandComposer->isChecked();
-            trendPanel->setVisible(detailed);
-            q->findChild<QWidget*>("metricsStrip")->setVisible(detailed);
+        auto* workspace=q->findChild<QWidget*>("workspacePage");
+        if(watched==workspace&&event->type()==QEvent::Paint&&workspaceSplitter){
+            auto* composer=q->findChild<QWidget*>("composer");
+            // Windows may constrain a resize after the normal layout pass.
+            // Repair stale allocation before painting any child controls.
+            const bool overflow=!workspaceSplitter->rect().contains(composer->geometry());
+            const bool staleDensity=q->findChild<QWidget*>("metricsContainer")->isHidden()==shouldShowMetrics();
+            if(overflow||staleDensity)reflowWorkspace();
         }
+        if(watched==q&&(event->type()==QEvent::Resize||event->type()==QEvent::LayoutRequest)&&trendPanel)
+            refreshDensity();
+        if((watched==q&&event->type()==QEvent::Resize)||
+           (watched==q->findChild<QWidget*>("workspacePage")&&(event->type()==QEvent::Show||event->type()==QEvent::Resize)))
+            scheduleWorkspaceReflow();
         return QObject::eventFilter(watched,event);
     }
     ~Impl() {
@@ -295,14 +427,25 @@ struct MainWindow::Impl : QObject {
         deleteWorker.stop(std::chrono::seconds(1));
         sampleWorker.stop(std::chrono::seconds(1));
         storageWorker.stop(std::chrono::seconds(1));
+        if(bridgePage)bridgePage->stopBridge();
         if(httpPage){httpPage->session()->cancel();httpPage->backendApiSession()->cancel();httpPage->authenticationSession()->cancel();}
         if(webSocketPage)webSocketPage->session()->cancel();
         if(workflowPage)workflowPage->runner()->stop();
+        saveCurrentTabState();
+        if(activeWorkspaceProjectId()!=QStringLiteral("default")){
+            saveProjectWorkbenchState(captureWorkbenchSnapshot());
+        }
+        for(auto& tab:sessionTabs){
+            if(tab.parkedController){tab.parkedController->stopPeriodic();tab.parkedController->stopRecording();tab.parkedController->stop();}
+            if(tab.c){tab.c->stopPeriodic();tab.c->stopRecording();tab.c->stop();}
+        }
         if(parkedController)parkedController->stop();
+        c = rootController;
         c->stopPeriodic(); c->stopRecording(); c->stop();
         QString error;
         ConnectionConfig cfg; if (readConfig(&cfg,&error) && profileIndex >= 0 && profileIndex < profiles.size()) profiles[profileIndex]=cfg;
-        saveProfiles(profiles,&error); saveCommands(commands,&error);
+        saveProfiles(profiles,&error); saveCommands(commands,&error); saveAutoReplyRules(autoReplyRules,&error);
+        sessionTabs.clear();
         settings.setValue("ui/profile",profileIndex); settings.setValue("ui/dark",dark);
         settings.setValue("ui/geometry",q->saveGeometry()); settings.setValue("ui/size",q->size()); settings.setValue("ui/shell",q->findChild<QWidget*>("connectionSidebar")->isHidden()&&!communicationShellState.isEmpty()?communicationShellState:shell->saveState()); settings.setValue("ui/data",dataSplitter->saveState());
         if(expandComposer->isChecked())setComposerExpanded(false);
@@ -333,11 +476,12 @@ struct MainWindow::Impl : QObject {
     QWidget* buildInspector();
     QWidget* buildComposer();
     void setComposerExpanded(bool expanded){
-        q->findChild<QWidget*>("metricsStrip")->setVisible(q->height()>=850&&!expanded);
+        q->findChild<QWidget*>("metricsContainer")->setVisible(metricsExpanded&&q->height()>=760&&!expanded);
         q->findChild<QWidget*>("workspacePage")->layout()->activate();
-        trendPanel->setVisible(q->height()>=850&&!expanded);
+        trendPanel->setVisible(metricsExpanded&&q->height()>=760&&!expanded);
+        if(inlineStats)inlineStats->setVisible(!(metricsExpanded&&q->height()>=760&&!expanded));
         if(expanded){composerSplitSizes=workspaceSplitter->sizes();workspaceSplitter->setSizes({0,workspaceSplitter->height()});}
-        else workspaceSplitter->setSizes(composerSplitSizes.isEmpty()?QList<int>{220,360}:composerSplitSizes);
+        else workspaceSplitter->setSizes(composerSplitSizes.isEmpty()?QList<int>{480,260}:composerSplitSizes);
         expandComposer->setText(expanded?QStringLiteral("收起编辑"):QStringLiteral("展开编辑"));
         expandComposer->setArrowType(expanded?Qt::DownArrow:Qt::UpArrow);
         sendInput->setFocus();
@@ -375,7 +519,7 @@ struct MainWindow::Impl : QObject {
         QObject::connect(controller,&SessionController::errorOccurred,this,[this,controller](const QString& error){if(controller==c)showError(error);else if(controller==parkedController)parkedError=error;});
     }
     void restoreParked();
-    QColor textInk(Direction direction) const {return QColor(direction==Direction::Receive?(dark?"#68ED9D":"#116B35"):direction==Direction::Transmit?(dark?"#FFAD5C":"#9A4300"):(dark?"#8b9a9f":"#5e7379"));}
+    QColor textInk(Direction direction) const {return direction==Direction::Receive?QColor(dark?"#68ED9D":"#116B35"):direction==Direction::Transmit?QColor(dark?"#FFAD5C":"#9A4300"):design::soft::colors(dark).muted;}
     QColor textFill(Direction direction) const {return QColor(direction==Direction::Receive?(dark?"#142C20":"#E5F5EA"):direction==Direction::Transmit?(dark?"#392817":"#FFF0DD"):(dark?"#171c1f":"#ffffff"));}
     void recolorText();
     void renderTextPreview();
@@ -385,7 +529,26 @@ struct MainWindow::Impl : QObject {
     void refreshCommands();
     void editCommand(bool add);
     void loadCommand(const Command&);
+    void sendCommandDirect(const Command&);
     void persistCommands();
+    void refreshAutoReplyRules();
+    void editAutoReplyRule(bool add);
+    void syncAutoReplyToControllers();
+    void startCurrentProfileSession(const ConnectionConfig& cfg);
+    void bindModelSignals(RecordModel* m);
+    void initPrimarySessionTab();
+    void saveCurrentTabState();
+    void loadTabState(int index);
+    void addSessionTab(int preferredProfile = -1);
+    void closeSessionTab(int index);
+    void refreshSessionTabs();
+    void pumpBackgroundTabs();
+    QVector<QPair<QString, SessionController*>> collectActiveSessions();
+    void refreshProjectSelector();
+    LiveWorkspaceStateInput buildLiveWorkspaceStateInput();
+    WorkbenchStateSnapshot captureWorkbenchSnapshot();
+    void applyWorkbenchSnapshot(const WorkbenchStateSnapshot& snap);
+    bool switchToProject(const QString& targetProjectId, bool confirmActive = true);
     void validateSend();
     void send();
     void updateState();
@@ -410,26 +573,173 @@ struct MainWindow::Impl : QObject {
 void MainWindow::Impl::build() {
     q->setWindowTitle(QStringLiteral("PortBridge · 通信调试工作台")); q->setObjectName("mainWindow");
     auto* central=new QWidget;auto* outer=new QVBoxLayout(central);outer->setContentsMargins(0,0,0,0);outer->setSpacing(0);
-    auto* header=named(new QWidget,"appHeader");header->setFixedHeight(60);auto* nav=new QHBoxLayout(header);nav->setContentsMargins(16,0,22,0);nav->setSpacing(0);
-    auto* mark=named(new QLabel,"brandMark");mark->setFixedSize(30,32);nav->addWidget(mark);nav->addSpacing(9);
-    auto* brand=label(QStringLiteral("PortBridge"),"brandLabel");nav->addWidget(brand);nav->addSpacing(14);
-    auto* version=label(QStringLiteral("/  LAB"),"brandVersion");version->setProperty("muted",true);nav->addWidget(version);nav->addSpacing(38);
+    auto* header=named(new QWidget,"appHeader");header->setFixedHeight(48);auto* nav=new QHBoxLayout(header);nav->setContentsMargins(16,0,18,0);nav->setSpacing(0);
+    auto* mark=named(new QLabel,"brandMark");mark->setFixedSize(26,26);nav->addWidget(mark);nav->addSpacing(8);
+    auto* brand=label(QStringLiteral("PortBridge"),"brandLabel");nav->addWidget(brand);nav->addSpacing(18);
+    auto* version=label(QStringLiteral("/  LAB"),"brandVersion");version->setProperty("muted",true);version->hide();nav->addWidget(version);
     const QString names[]={QStringLiteral("调试工作台"),QStringLiteral("采集文件"),QStringLiteral("命令库"),QStringLiteral("工作流")};
     const char* ids[]={"workspaceNavigation","capturesNavigation","commandsNavigation","workflowNavigation"};
-    for(int i=0;i<4;++i){auto* b=button(names[i],ids[i]);b->setCheckable(true);b->setProperty("navigation",true);b->setFixedHeight(60);navigation[i]=b;nav->addWidget(b);if(i!=3)nav->addSpacing(24);QObject::connect(b,&QPushButton::clicked,q,[this,i]{navigate(i);});}
-    nav->addStretch();auto* scope=label(QStringLiteral("●  一个活动会话 · 本地调试"),"headerScope");scope->setProperty("muted",true);nav->addWidget(scope);nav->addSpacing(16);
-    auto* menu=named(new QToolButton,"operationsMenu");menu->setToolTip(QStringLiteral("操作与快捷键"));menu->setAccessibleName(menu->toolTip());menu->setProperty("iconOnly",true);menu->setFixedSize(28,28);menu->setPopupMode(QToolButton::InstantPopup);nav->addWidget(menu);nav->addSpacing(7);
+    for(int i=0;i<4;++i){auto* b=button(names[i],ids[i]);b->setCheckable(true);b->setProperty("navigation",true);b->setFixedHeight(48);navigation[i]=b;nav->addWidget(b);if(i!=3)nav->addSpacing(10);QObject::connect(b,&QPushButton::clicked,q,[this,i]{navigate(i);});}
+    nav->addSpacing(14);
+    auto* projDiv=named(new QFrame,"headerProjectDivider");projDiv->setFixedSize(1,18);projDiv->setStyleSheet(QStringLiteral("background:rgba(128,140,150,0.35);border:0;"));nav->addWidget(projDiv);
+    nav->addSpacing(10);
+    auto* projCaption=label(QStringLiteral("工程"),"projectHeaderCaption");projCaption->setProperty("muted",true);projCaption->setProperty("small",true);nav->addWidget(projCaption);nav->addSpacing(6);
+    projectSelector=named(new QComboBox,"projectSelector");projectSelector->setAccessibleName(QStringLiteral("切换联调工程"));projectSelector->setMinimumWidth(115);projectSelector->setMaximumWidth(185);projectSelector->setFixedHeight(28);
+    projectSelector->setToolTip(QStringLiteral("切换当前联调工程（自动保存并恢复专属连接方案、多会话标签、收发编码/CRC、快捷指令、自动应答与工作流）"));
+    nav->addWidget(projectSelector);nav->addSpacing(6);
+    newProjectButton=button(QStringLiteral("+ 新建工程"),"newProjectButton");newProjectButton->setFixedHeight(28);newProjectButton->setToolTip(QStringLiteral("从 Modbus / MCU / AT / 物联网网关蓝图新建独立联调工程"));
+    nav->addWidget(newProjectButton);nav->addSpacing(4);
+    projectMenuButton=named(new QToolButton,"projectMenuButton");projectMenuButton->setText(QStringLiteral("工程管理"));projectMenuButton->setFixedHeight(28);projectMenuButton->setPopupMode(QToolButton::InstantPopup);
+    projectMenuButton->setToolTip(QStringLiteral("保存工程现场、公共变量、克隆或导入导出 .pbproj.json 工程包"));
+    auto* projMenu=new QMenu(projectMenuButton);
+    auto* openHubAct=projMenu->addAction(QStringLiteral("工程管理中心…"));openHubAct->setObjectName("openProjectHubAction");
+    auto* saveLiveAsNewAct=projMenu->addAction(QStringLiteral("将当前工作台现场存为新工程…"));saveLiveAsNewAct->setObjectName("saveLiveAsNewProjectAction");
+    projMenu->addSeparator();
+    auto* saveSnapAct=projMenu->addAction(QStringLiteral("保存当前工作台现场"));saveSnapAct->setObjectName("saveProjectSnapshotAction");
+    auto* editMetaAct=projMenu->addAction(QStringLiteral("工程信息与公共变量…"));editMetaAct->setObjectName("editProjectMetaAction");
+    auto* cloneProjAct=projMenu->addAction(QStringLiteral("克隆当前工程…"));cloneProjAct->setObjectName("cloneProjectAction");
+    projMenu->addSeparator();
+    auto* exportProjAct=projMenu->addAction(QStringLiteral("导出单文件工程包 (.pbproj.json)…"));exportProjAct->setObjectName("exportProjectBundleAction");
+    auto* importProjAct=projMenu->addAction(QStringLiteral("导入单文件工程包 (.pbproj.json)…"));importProjAct->setObjectName("importProjectBundleAction");
+    projMenu->addSeparator();
+    deleteProjectAction=projMenu->addAction(QStringLiteral("删除当前工程…"));deleteProjectAction->setObjectName("deleteProjectAction");
+    projectMenuButton->setMenu(projMenu);
+    nav->addWidget(projectMenuButton);
+    nav->addStretch();headerScope=label(QStringLiteral("空闲 · 本地就绪"),"headerScope");headerScope->setProperty("muted",true);nav->addWidget(headerScope);nav->addSpacing(14);
+    auto* menu=named(new QToolButton,"operationsMenu");menu->setToolTip(QStringLiteral("操作与快捷键"));menu->setAccessibleName(menu->toolTip());menu->setProperty("iconOnly",true);menu->setFixedSize(28,28);menu->setPopupMode(QToolButton::InstantPopup);nav->addWidget(menu);nav->addSpacing(6);
     themeButton=button(QStringLiteral("浅色主题"),"themeButton");themeButton->setFixedSize(28,28);themeButton->setProperty("iconOnly",true);nav->addWidget(themeButton);outer->addWidget(header);
     auto* body=new QWidget;auto* bodyLayout=new QHBoxLayout(body);bodyLayout->setContentsMargins(0,0,0,0);bodyLayout->setSpacing(0);
     auto* rail=named(new QWidget,"activityRail");rail->setFixedWidth(54);auto* rl=new QVBoxLayout(rail);rl->setContentsMargins(9,16,9,14);rl->setSpacing(15);
     for(int i=0;i<4;++i){auto* b=button(names[i],("railNavigation"+QByteArray::number(i)).constData());b->setText({});b->setToolTip(names[i]);b->setCheckable(true);b->setProperty("rail",true);b->setFixedSize(36,36);b->setIconSize(QSize(20,20));railNavigation[i]=b;rl->addWidget(b);QObject::connect(b,&QPushButton::clicked,q,[this,i]{navigate(i);});}
-    rl->addStretch();auto* avatar=label(QStringLiteral("PB"),"railAvatar");avatar->setAlignment(Qt::AlignCenter);avatar->setFixedSize(28,28);rl->addWidget(avatar,0,Qt::AlignHCenter);bodyLayout->addWidget(rail);
+    rl->addStretch();auto* avatar=label(QStringLiteral("PB"),"railAvatar");avatar->setAlignment(Qt::AlignCenter);avatar->setFixedSize(28,28);rl->addWidget(avatar,0,Qt::AlignHCenter);rail->hide();bodyLayout->addWidget(rail);
     shell=named(new QSplitter(Qt::Horizontal),"mainSplitter");shell->setHandleWidth(1);shell->addWidget(buildSidebar());
     pages=named(new QStackedWidget,"mainPages");pages->addWidget(buildManualWorkspace());pages->addWidget(buildCaptures());pages->addWidget(buildCommands());
     workflowPage=new WorkflowPage(q);initialWorkflowDocument=workflowPage->document().toJson();pages->addWidget(workflowPage);
     workflowPage->setSessionProvider([this]{return activityController();});
+    workflowPage->setNamedSessionProvider([this](const QString& handle)->SessionController*{
+        const QString h=handle.trimmed();
+        if(h.isEmpty()||h==QStringLiteral("default"))return activityController();
+        if(h.startsWith(QStringLiteral("tab"),Qt::CaseInsensitive)){
+            bool ok=false;const int num=h.mid(3).toInt(&ok);
+            if(ok&&num>=1&&num<=int(sessionTabs.size())){
+                const int idx=num-1;
+                if(idx==currentSessionTab)return parkedController?parkedController:c;
+                auto& tab=sessionTabs[std::size_t(idx)];
+                return tab.parkedController?tab.parkedController:tab.c;
+            }
+        }
+        const auto activeList=collectActiveSessions();
+        for(const auto& item:activeList){
+            if(item.second&&QString::fromStdString(item.second->config().name)==h)return item.second;
+        }
+        return nullptr;
+    });
+    workflowPage->setNamedSessionsListingProvider([this]{
+        QStringList handles{QStringLiteral("default")};
+        for(int i=0;i<int(sessionTabs.size());++i)
+            handles.append(QStringLiteral("tab%1").arg(i+1));
+        return handles;
+    });
     workflowPage->setProfilesProvider([this]{return profiles;});
     workflowPage->setRunPreparation([this](const WorkflowDocument& document,QString* error){return prepareWorkflowRun(document,error);});
+    workflowPage->setProjectSwitchCallback([this](const QString& projectId){return switchToProject(projectId);});
+    workflowPage->setNewProjectCallback([this]{newProjectButton->click();});
+    QObject::connect(projectSelector,&QComboBox::currentIndexChanged,q,[this](int idx){
+        if(loading||idx<0)return;
+        const QString targetId=projectSelector->itemData(idx).toString();
+        if(!targetId.isEmpty()&&targetId!=activeWorkspaceProjectId()){
+            if(!switchToProject(targetId))refreshProjectSelector();
+        }
+    });
+    QObject::connect(newProjectButton,&QPushButton::clicked,q,[this]{
+        QString why;
+        auto created=projectUi::showNewProjectWizard(q,&why,[this]{return buildLiveWorkspaceStateInput();},0);
+        if(created)switchToProject(created->id);
+        else if(!why.isEmpty())showError(why);
+    });
+    QObject::connect(openHubAct,&QAction::triggered,q,[this]{
+        projectUi::showProjectManagerDialog(
+            q,
+            [this](const QString& id){return switchToProject(id);},
+            [this]{return buildLiveWorkspaceStateInput();});
+    });
+    QObject::connect(saveLiveAsNewAct,&QAction::triggered,q,[this]{
+        QString why;
+        auto created=projectUi::showNewProjectWizard(q,&why,[this]{return buildLiveWorkspaceStateInput();},2);
+        if(created)switchToProject(created->id);
+        else if(!why.isEmpty())showError(why);
+    });
+    QObject::connect(saveSnapAct,&QAction::triggered,q,[this]{
+        QString err;
+        ConnectionConfig cfg;
+        if(profileIndex>=0&&profileIndex<profiles.size()&&readConfig(&cfg,&err))profiles[profileIndex]=cfg;
+        saveProfiles(profiles,&err);
+        saveCommands(commands,&err);
+        saveAutoReplyRules(autoReplyRules,&err);
+        if(workflowPage&&!workflowPage->currentWorkflowFilePath().isEmpty()&&workflowPage->isDirty()){
+            QString wfErr;workflowPage->saveFile(workflowPage->currentWorkflowFilePath(),&wfErr);
+        }
+        if(saveProjectWorkbenchState(captureWorkbenchSnapshot(),{},&err)){
+            q->statusBar()->showMessage(QStringLiteral("已保存工程「%1」的完整工作台现场（连接方案、多会话标签、收发编码、CRC与指令）。").arg(activeWorkspaceProject().name),5000);
+        }else{
+            showError(err);
+        }
+    });
+    QObject::connect(editMetaAct,&QAction::triggered,q,[this]{
+        auto proj=activeWorkspaceProject();
+        if(projectUi::showEditProjectMetaDialog(q,&proj)){
+            refreshProjectSelector();
+            if(workflowPage)workflowPage->refreshProjectContext(false);
+            q->statusBar()->showMessage(QStringLiteral("已更新工程「%1」信息与公共环境变量。").arg(proj.name),4000);
+        }
+    });
+    QObject::connect(cloneProjAct,&QAction::triggered,q,[this]{
+        const auto cur=activeWorkspaceProject();
+        bool ok=false;
+        const QString newName=QInputDialog::getText(q,QStringLiteral("克隆当前联调工程"),QStringLiteral("新工程名称："),QLineEdit::Normal,cur.name+QStringLiteral(" 副本"),&ok);
+        if(!ok||newName.trimmed().isEmpty())return;
+        saveProjectWorkbenchState(captureWorkbenchSnapshot());
+        QString err;WorkspaceProjectInfo cloned;
+        if(!cloneWorkspaceProject(cur.id,newName.trimmed(),&cloned,&err)){showError(err);return;}
+        switchToProject(cloned.id);
+    });
+    QObject::connect(exportProjAct,&QAction::triggered,q,[this]{
+        const auto cur=activeWorkspaceProject();
+        ConnectionConfig cfg;QString err;
+        if(profileIndex>=0&&profileIndex<profiles.size()&&readConfig(&cfg,&err))profiles[profileIndex]=cfg;
+        saveProfiles(profiles,&err);saveCommands(commands,&err);saveAutoReplyRules(autoReplyRules,&err);
+        saveProjectWorkbenchState(captureWorkbenchSnapshot());
+        const QString out=QFileDialog::getSaveFileName(q,QStringLiteral("导出联调工程包"),cur.name+QStringLiteral(".pbproj.json"),QStringLiteral("PortBridge 联调工程包 (*.pbproj.json)"));
+        if(out.isEmpty())return;
+        if(exportWorkspaceProjectBundle(cur.id,out,&err))
+            q->statusBar()->showMessage(QStringLiteral("已导出工程包：%1").arg(QFileInfo(out).fileName()),5000);
+        else
+            showError(err);
+    });
+    QObject::connect(importProjAct,&QAction::triggered,q,[this]{
+        const QString in=QFileDialog::getOpenFileName(q,QStringLiteral("导入联调工程包"),{},QStringLiteral("PortBridge 联调工程包 (*.pbproj.json);;JSON (*.json)"));
+        if(in.isEmpty())return;
+        QString err;WorkspaceProjectInfo imported;
+        if(!importWorkspaceProjectBundle(in,&imported,&err)){showError(err);return;}
+        switchToProject(imported.id);
+    });
+    QObject::connect(deleteProjectAction,&QAction::triggered,q,[this]{
+        const auto cur=activeWorkspaceProject();
+        if(cur.id==QStringLiteral("default")){showError(QStringLiteral("默认工作区不能删除。"));return;}
+        QMessageBox confirm(q);confirm.setObjectName("deleteProjectConfirmation");
+        confirm.setWindowTitle(QStringLiteral("删除联调工程"));
+        confirm.setText(QStringLiteral("确定删除工程「%1」及其专属连接方案、指令与工程流程吗？此操作不可撤销。").arg(cur.name));
+        auto* delBtn=confirm.addButton(QStringLiteral("确认删除"),QMessageBox::DestructiveRole);
+        auto* keepBtn=confirm.addButton(QStringLiteral("取消"),QMessageBox::RejectRole);
+        confirm.setDefaultButton(keepBtn);confirm.exec();
+        if(confirm.clickedButton()!=delBtn)return;
+        const QString toDelete=cur.id;
+        if(!switchToProject(QStringLiteral("default"),false))return;
+        QString err;
+        if(!deleteWorkspaceProject(toDelete,&err))showError(err);
+        refreshProjectSelector();
+        if(workflowPage)workflowPage->refreshProjectContext(false);
+    });
     QObject::connect(workflowPage->runner(),&WorkflowRunner::stateChanged,q,[this]{updateState();});
     QObject::connect(workflowPage->runner(),&WorkflowRunner::resourceChanged,q,[this]{synchronizeWorkflowResource();updateState();});
     shell->addWidget(pages);shell->setChildrenCollapsible(false);
@@ -454,33 +764,45 @@ void MainWindow::Impl::navigate(int index) {
     else if(!hideSide&&side->isHidden()){side->show();if(!communicationShellState.isEmpty())shell->restoreState(communicationShellState);}
     q->setMinimumSize(hideSide?QSize(1024,768):QSize(1100,760));
     pages->setCurrentIndex(index);
-    for(int i=0;i<4;++i){navigation[i]->setChecked(i==index);railNavigation[i]->setChecked(i==index);railNavigation[i]->setIcon(design::icon(i==0?design::Icon::Workspace:i==1?design::Icon::Folder:i==2?design::Icon::Terminal:design::Icon::Workflow,QColor(i==index?(dark?"#85dec4":"#176e58"):(dark?"#8b9a9f":"#5e7379")),20));}
+    if(index==0&&workspaceMode==0)scheduleWorkspaceReflow();
+    for(int i=0;i<4;++i){navigation[i]->setChecked(i==index);railNavigation[i]->setChecked(i==index);railNavigation[i]->setIcon(design::icon(i==0?design::Icon::Workspace:i==1?design::Icon::Folder:i==2?design::Icon::Terminal:design::Icon::Workflow,QColor(i==index?design::soft::colors(dark).accent:design::soft::colors(dark).muted),20));}
 }
 
 bool MainWindow::Impl::prepareManualProtocol(ProtocolDebugSession* target,QString* error) {
     if(error)error->clear();
-    auto* raw=activityController();const bool rawActive=target&&(raw->connected()||raw->connecting()||raw->recording()||raw->periodicActive());
-    const bool flowActive=workflowOwnsUi();
-    auto* http=httpPage?httpPage->session():nullptr;auto* ws=webSocketPage?webSocketPage->session():nullptr;
-    auto* api=httpPage?httpPage->backendApiSession():nullptr;
-    auto* authentication=httpPage?httpPage->authenticationSession():nullptr;
-    const bool authenticationActive=authentication&&authentication!=target&&authentication->active();
-    const auto authenticationEpoch=authentication?authentication->epoch():0;
-    const bool apiActive=api&&api!=target&&api->active();
-    const auto apiEpoch=api?api->epoch():0;
-    const bool httpActive=http&&http!=target&&http->active(),wsActive=ws&&ws!=target&&ws->active();
-    if(!rawActive&&!flowActive&&!httpActive&&!wsActive&&!apiActive&&!authenticationActive)return true;
-    const auto rawEpoch=raw->sessionEpoch();const auto rawConfig=workflowConnectionConfigToJson(raw->config());
-    const auto httpEpoch=http?http->epoch():0,wsEpoch=ws?ws->epoch():0;
-    const auto httpPhase=http?http->phase():ProtocolDebugSession::Phase::Idle,wsPhase=ws?ws->phase():ProtocolDebugSession::Phase::Idle;
-    const auto flowId=workflowPage?workflowPage->runner()->runId():QString();
+    const bool forWorkflow = (target == nullptr);
+    const bool flowActive = workflowOwnsUi();
+    auto* http = httpPage ? httpPage->session() : nullptr;
+    auto* ws = webSocketPage ? webSocketPage->session() : nullptr;
+    auto* api = httpPage ? httpPage->backendApiSession() : nullptr;
+    auto* authentication = httpPage ? httpPage->authenticationSession() : nullptr;
+    const bool targetIsHttpFamily = (target == http || target == api || target == authentication);
+    const bool targetIsWs = (target == ws && ws != nullptr);
+    const bool checkHttpFamily = forWorkflow || targetIsHttpFamily;
+    const bool checkWs = forWorkflow || targetIsWs;
+    const bool authenticationActive = checkHttpFamily && authentication && authentication != target && authentication->active();
+    const auto authenticationEpoch = authentication ? authentication->epoch() : 0;
+    const bool apiActive = checkHttpFamily && api && api != target && api->active();
+    const auto apiEpoch = api ? api->epoch() : 0;
+    const bool httpActive = checkHttpFamily && http && http != target && http->active();
+    const bool wsActive = checkWs && ws && ws != target && ws->active();
+    if(!flowActive && !httpActive && !wsActive && !apiActive && !authenticationActive) return true;
+    const auto httpEpoch = http ? http->epoch() : 0, wsEpoch = ws ? ws->epoch() : 0;
+    const auto httpPhase = http ? http->phase() : ProtocolDebugSession::Phase::Idle;
+    const auto wsPhase = ws ? ws->phase() : ProtocolDebugSession::Phase::Idle;
+    const auto flowId = workflowPage ? workflowPage->runner()->runId() : QString();
     QMessageBox confirm(q);confirm.setObjectName("manualProtocolResourceConfirmation");confirm.setWindowTitle(QStringLiteral("切换活动通信"));
-    confirm.setText(QStringLiteral("发起新的通信前，需要结束当前活动。浏览和编辑页面不会结束活动。"));
-    QStringList activities;if(rawActive)activities<<QStringLiteral("通信方案：%1（连接、周期发送和原始记录将停止）").arg(fromStd(raw->config().name));if(flowActive)activities<<QStringLiteral("正在运行的工作流");if(httpActive)activities<<QStringLiteral("正在等待响应的HTTP请求");if(wsActive)activities<<QStringLiteral("WebSocket连接或握手");    if(apiActive)activities<<QStringLiteral("正在获取后端接口定义");if(authenticationActive)activities<<QStringLiteral("正在进行OAuth/OIDC认证");
+    confirm.setText(QStringLiteral("发起新的操作前，需要结束冲突的同域或工作流活动。串口/TCP/UDP、HTTP 与 WebSocket 可独立并发运行。"));
+    QStringList activities;if(flowActive)activities<<QStringLiteral("正在运行的工作流");if(httpActive)activities<<QStringLiteral("正在等待响应的HTTP请求");if(wsActive)activities<<QStringLiteral("WebSocket连接或握手");if(apiActive)activities<<QStringLiteral("正在获取后端接口定义");if(authenticationActive)activities<<QStringLiteral("正在进行OAuth/OIDC认证");
     confirm.setInformativeText(activities.join('\n'));
-    auto* proceed=confirm.addButton(QStringLiteral("结束旧活动并继续"),QMessageBox::AcceptRole);auto* keep=confirm.addButton(QStringLiteral("保留当前活动"),QMessageBox::RejectRole);confirm.setDefaultButton(keep);confirm.exec();
+    auto* proceed=confirm.addButton(QStringLiteral("结束冲突活动并继续"),QMessageBox::AcceptRole);auto* keep=confirm.addButton(QStringLiteral("保留当前活动"),QMessageBox::RejectRole);confirm.setDefaultButton(keep);confirm.exec();
     if(confirm.clickedButton()!=proceed){if(error)*error=QStringLiteral("已保留当前活动，新的通信未开始。");return false;}
-    if(raw!=activityController()||(authentication&&authentication->epoch()!=authenticationEpoch)||(api&&api->epoch()!=apiEpoch)||raw->sessionEpoch()!=rawEpoch||workflowConnectionConfigToJson(raw->config())!=rawConfig||(http&&http->epoch()!=httpEpoch)||(ws&&ws->epoch()!=wsEpoch)||(http&&http->phase()!=httpPhase)||(ws&&ws->phase()!=wsPhase)||workflowOwnsUi()!=flowActive||(workflowPage&&workflowPage->runner()->runId()!=flowId)){
+    if((checkHttpFamily && authentication && authentication->epoch()!=authenticationEpoch) ||
+       (checkHttpFamily && api && api->epoch()!=apiEpoch) ||
+       (checkHttpFamily && http && (http->epoch()!=httpEpoch || http->phase()!=httpPhase)) ||
+       (checkWs && ws && (ws->epoch()!=wsEpoch || ws->phase()!=wsPhase)) ||
+       workflowOwnsUi()!=flowActive ||
+       (workflowPage && workflowPage->runner()->runId()!=flowId)){
         if(error)*error=QStringLiteral("确认期间活动状态已变更；保留现状，请重新操作。");
         return false;
     }
@@ -490,7 +812,6 @@ bool MainWindow::Impl::prepareManualProtocol(ProtocolDebugSession* target,QStrin
     if(apiActive)api->cancel();
     if(authenticationActive)authentication->cancel();
     if(wsActive)ws->cancel();
-    if(rawActive){raw->stopPeriodic();raw->stopRecording();raw->stop();}
     updateState();return true;
 }
 
@@ -499,39 +820,63 @@ bool MainWindow::Impl::prepareWorkflowRun(const WorkflowDocument& document,QStri
     if(workflowOwnsUi()){if(error)*error=QStringLiteral("已有工作流正在执行。");return false;}
     const auto issues=document.validate();
     if(!issues.isEmpty()){if(error)*error=issues.front().message;return false;}
-    bool borrowed=false,hasWs=false,hasHttp=false;std::optional<ConnectionConfig> ownedConfig;
+    bool borrowedDefault=false;std::optional<ConnectionConfig> ownedDefaultConfig;
     QVector<ConnectionConfig> ownedSnapshots;
+    QVector<SessionController*> borrowedControllers;
+    auto resolveHandleController=[&](const QString& handle)->SessionController*{
+        if(handle.isEmpty()||handle==QStringLiteral("default"))return activityController();
+        if(handle.startsWith(QStringLiteral("tab"),Qt::CaseInsensitive)){
+            bool ok=false;const int num=handle.mid(3).toInt(&ok);
+            if(ok&&num>=1&&num<=int(sessionTabs.size())){
+                const int idx=num-1;
+                if(idx==currentSessionTab)return parkedController?parkedController:c;
+                auto& tab=sessionTabs[std::size_t(idx)];
+                return tab.parkedController?tab.parkedController:tab.c;
+            }
+        }
+        for(const auto& item:collectActiveSessions())
+            if(item.second&&QString::fromStdString(item.second->config().name)==handle)return item.second;
+        return activityController();
+    };
     for(const auto& node:document.nodes){
-        hasWs|=node.type==QStringLiteral("ws");hasHttp|=node.type==QStringLiteral("http");
         if(node.type!=QStringLiteral("raw"))continue;
+        const QString handle=node.parameters.value("handle").toString().trimmed();
+        const bool isDefault=(handle.isEmpty()||handle==QStringLiteral("default"));
         const auto ownership=node.parameters.value("ownership").toString(QStringLiteral("borrow"));
         if(ownership==QStringLiteral("owned")||ownership==QStringLiteral("流程建立并释放")){
             ConnectionConfig config;QString why;
             if(!workflowConnectionConfigFromJson(node.parameters.value("config").toObject(),&config,&why)){if(error)*error=why;return false;}
-            if(!ownedConfig)ownedConfig=config;
-            ownedSnapshots.push_back(config);
-        }else borrowed=true;
-    }
-    auto* active=activityController();
-    if(borrowed&&(hasWs||hasHttp||ownedConfig)){if(error)*error=QStringLiteral("借用连接的流程不能同时切换到其他持久资源；请使用流程建立的连接并显式关闭后切换。");return false;}
-    if(borrowed&&!active->connected()){if(error)*error=QStringLiteral("此流程需要借用已连接的调试会话，请先在工作台建立连接。");return false;}
-    if(borrowed)for(const auto& node:document.nodes)if(node.type==QStringLiteral("raw")&&node.parameters.value("config").isObject()){
-        ConnectionConfig expected;QString why;
-        if(!workflowConnectionConfigFromJson(node.parameters.value("config").toObject(),&expected,&why)||workflowConnectionConfigToJson(expected)!=workflowConnectionConfigToJson(active->config())){
-            if(error)*error=QStringLiteral("借用的活动会话与工作流配置快照不一致，原任务已保留。");
-            return false;
+            if(isDefault){
+                if(!ownedDefaultConfig)ownedDefaultConfig=config;
+                ownedSnapshots.push_back(config);
+            }
+        }else{
+            if(isDefault)borrowedDefault=true;
+            auto* target=resolveHandleController(handle);
+            if(!target||!target->connected()){if(error)*error=QStringLiteral("此流程需要借用已连接的调试会话，请先在工作台建立连接。");return false;}
+            if(!borrowedControllers.contains(target))borrowedControllers.push_back(target);
+            if(node.parameters.value("config").isObject()){
+                ConnectionConfig expected;QString why;
+                if(!workflowConnectionConfigFromJson(node.parameters.value("config").toObject(),&expected,&why)||workflowConnectionConfigToJson(expected)!=workflowConnectionConfigToJson(target->config())){
+                    if(error)*error=QStringLiteral("借用的活动会话与工作流配置快照不一致，原任务已保留。");
+                    return false;
+                }
+            }
         }
     }
+    auto* active=activityController();
+    if(borrowedDefault&&ownedDefaultConfig){if(error)*error=QStringLiteral("默认句柄不能同时借用连接又替换为流程拥有的连接；请为第二连接指定独立资源句柄（handle）。");return false;}
     if(!prepareManualProtocol(nullptr,error))return false;
     const auto activityEpoch=active->sessionEpoch();
     const auto activitySnapshot=workflowConnectionConfigToJson(active->config());
     const bool occupied=active->connected()||active->connecting();
-    const bool replace=occupied&&(hasWs||hasHttp||ownedConfig.has_value());
-    const bool stopPeriodic=borrowed&&active->periodicActive();
+    const bool replace=occupied&&ownedDefaultConfig.has_value();
+    bool stopPeriodic=false;
+    for(auto* bc:borrowedControllers)if(bc&&bc->periodicActive())stopPeriodic=true;
     if(replace||stopPeriodic){
         QMessageBox confirm(q);confirm.setObjectName("workflowResourceConfirmation");confirm.setWindowTitle(QStringLiteral("工作流资源计划"));
         confirm.setIcon(QMessageBox::Information);
-        confirm.setText(replace?QStringLiteral("运行此流程将停止当前连接、周期发送和记录，再建立流程所需的资源。"):
+        confirm.setText(replace?QStringLiteral("运行此流程将停止当前默认会话的连接、周期发送和记录，再建立流程拥有的默认连接。"):
                               QStringLiteral("流程将借用当前连接，需要先停止周期发送。已有连接和记录会保留。"));
         confirm.setInformativeText(QStringLiteral("当前方案：%1\n周期发送：%2 · 原始记录：%3")
             .arg(fromStd(active->config().name),active->periodicActive()?QStringLiteral("运行中"):QStringLiteral("未开启"),active->recording()?QStringLiteral("记录中"):QStringLiteral("未开启")));
@@ -539,12 +884,13 @@ bool MainWindow::Impl::prepareWorkflowRun(const WorkflowDocument& document,QStri
         auto* cancel=confirm.addButton(QStringLiteral("保留当前任务"),QMessageBox::RejectRole);confirm.setDefaultButton(cancel);confirm.exec();
         if(confirm.clickedButton()!=proceed){if(error)*error=QStringLiteral("已保留当前任务，流程未启动。");return false;}
         if(active!=activityController()||active->sessionEpoch()!=activityEpoch||workflowConnectionConfigToJson(active->config())!=activitySnapshot){if(error)*error=QStringLiteral("确认期间活动会话已变更，原任务已保留；请重新运行并确认。");return false;}
-        active->stopPeriodic();if(replace){active->stopRecording();active->stop();}
+        for(auto* bc:borrowedControllers)if(bc)bc->stopPeriodic();
+        if(replace){active->stopPeriodic();active->stopRecording();active->stop();}
     }
-    if(ownedConfig){
-        const auto snapshot=workflowConnectionConfigToJson(*ownedConfig);int index=-1;
+    if(ownedDefaultConfig){
+        const auto snapshot=workflowConnectionConfigToJson(*ownedDefaultConfig);int index=-1;
         for(int i=0;i<profiles.size();++i)if(workflowConnectionConfigToJson(profiles[i])==snapshot){index=i;break;}
-        if(index<0){profiles.push_back(*ownedConfig);index=profiles.size()-1;}
+        if(index<0){profiles.push_back(*ownedDefaultConfig);index=profiles.size()-1;}
         activateProfile(index);
     }
     workflowOwnedConfigs=std::move(ownedSnapshots);
@@ -603,17 +949,41 @@ QWidget* MainWindow::Impl::buildSidebar() {
     auto* configHeader=rowLayout();auto* configHeading=label(QStringLiteral("连接配置"),"connectionConfigHeading");configHeading->setProperty("sectionHeading",true);configHeader->addWidget(configHeading,1);transportTag=label({},"connectionTransportTag");transportTag->setProperty("small",true);transportTag->setFont(design::font(9,true));configHeader->addWidget(transportTag);l->addLayout(configHeader);
     connectionFields=named(new QWidget,"connectionFields"); auto* fields=new QVBoxLayout(connectionFields);connectionLayout=fields;fields->setContentsMargins(0,0,0,0);fields->setSpacing(10);
     serialFields=new QWidget; auto* sf=new QFormLayout(serialFields);sf->setContentsMargins(0,0,0,0);
-    serialPort=combo({},"serialPort");serialPort->setEditable(true);serialPort->lineEdit()->setPlaceholderText(QStringLiteral("无设备；可输入端口"));serialPort->setToolTip(QStringLiteral("真实串口枚举；无设备时可手动输入端口名称。"));
+    serialPort=combo({},"serialPort");serialPort->setEditable(true);serialPort->setItemDelegate(new SerialPortItemDelegate(serialPort));serialPort->view()->setMinimumWidth(260);serialPort->lineEdit()->setPlaceholderText(QStringLiteral("选择或输入串口"));serialPort->setToolTip(QStringLiteral("真实串口枚举；无设备时可手动输入端口名称。"));
     auto* serialRow=rowLayout();serialRow->addWidget(serialPort,1);auto* refresh=button(QStringLiteral("刷新"),"refreshPorts");serialRow->addWidget(refresh);buddy(sf,QStringLiteral("串口设备"),panel(serialRow));
-    baud=combo({"9600","19200","38400","57600","115200","230400","460800","921600"},"baudRate");baud->setEditable(true);baud->setCurrentText("115200");buddy(sf,QStringLiteral("波特率"),baud);
+    baud=combo({"9600","19200","38400","57600","115200","230400","460800","921600","1000000","2000000"},"baudRate");baud->setEditable(true);baud->setCurrentText("115200");buddy(sf,QStringLiteral("波特率"),baud);
     dataBits=combo({"5","6","7","8"},"dataBits");dataBits->setCurrentText("8");
     parity=combo({"None","Even","Odd","Space","Mark"},"parity");
     stopBits=combo({"1","1.5","2"},"stopBits");flow=combo({"None","Hardware","Software"},"flowControl");
-    auto pair=[&](const QString& a,QWidget* first,const QString& b,QWidget* second){auto* r=rowLayout();for(const auto& entry:{qMakePair(a,first),qMakePair(b,second)}){auto* column=new QVBoxLayout;column->setSpacing(5);auto* caption=label(entry.first);caption->setBuddy(entry.second);caption->setProperty("fieldCaption",true);entry.second->setAccessibleName(entry.first);column->addWidget(caption);column->addWidget(entry.second);r->addLayout(column,1);}sf->addRow(panel(r));};
-    pair(QStringLiteral("数据位"),dataBits,QStringLiteral("校验"),parity);pair(QStringLiteral("停止位"),stopBits,QStringLiteral("流控"),flow);fields->addWidget(serialFields);
+    auto pair=[&](const QString& a,QWidget* first,const QString& b,QWidget* second){auto* r=rowLayout();for(const auto& entry:{qMakePair(a,first),qMakePair(b,second)}){auto* column=new QVBoxLayout;column->setSpacing(4);auto* caption=label(entry.first);caption->setBuddy(entry.second);caption->setProperty("fieldCaption",true);entry.second->setAccessibleName(entry.first);column->addWidget(caption);column->addWidget(entry.second);r->addLayout(column,1);}sf->addRow(panel(r));};
+    pair(QStringLiteral("数据位"),dataBits,QStringLiteral("校验"),parity);pair(QStringLiteral("停止位"),stopBits,QStringLiteral("流控"),flow);
+    auto* linesRow=rowLayout();dtrCheck=named(new QCheckBox("DTR"),"serialDtr");dtrCheck->setToolTip(QStringLiteral("控制串口 DTR 引脚电平；可在连接中实时切换"));rtsCheck=named(new QCheckBox("RTS"),"serialRts");rtsCheck->setToolTip(QStringLiteral("控制串口 RTS 引脚电平（硬件流控关闭时有效）"));modemStatus=label(QStringLiteral("CTS - · DSR -"),"serialModemStatus");modemStatus->setProperty("small",true);modemStatus->setProperty("muted",true);linesRow->addWidget(dtrCheck);linesRow->addWidget(rtsCheck);linesRow->addStretch();linesRow->addWidget(modemStatus);
+    auto* serialPins=named(panel(linesRow),"serialPinsPanel");
+    QObject::connect(dtrCheck,&QCheckBox::toggled,q,[this]{if(!loading){c->setSerialLines(dtrCheck->isChecked(),rtsCheck->isChecked());if(profileIndex>=0&&profileIndex<profiles.size()){profiles[profileIndex].dtr=dtrCheck->isChecked();profiles[profileIndex].rts=rtsCheck->isChecked();}}});
+    QObject::connect(rtsCheck,&QCheckBox::toggled,q,[this]{if(!loading){c->setSerialLines(dtrCheck->isChecked(),rtsCheck->isChecked());if(profileIndex>=0&&profileIndex<profiles.size()){profiles[profileIndex].dtr=dtrCheck->isChecked();profiles[profileIndex].rts=rtsCheck->isChecked();}}});
+    fields->addWidget(serialFields);
+    fields->addWidget(serialPins);
     localFields=new QWidget;auto* lf=new QFormLayout(localFields);localForm=lf;lf->setContentsMargins(0,0,0,0);
     localAddress=combo({},"localAddress");localAddress->setEditable(true);buddy(lf,QStringLiteral("本地 IPv4"),localAddress);
-    localPort=spin(0,65535,9000,"localPort");localPort->setSpecialValueText(QStringLiteral("系统分配"));localPortCaption=label(QStringLiteral("本地端口"));localPortCaption->setBuddy(localPort);localPort->setAccessibleName(localPortCaption->text());lf->addRow(localPortCaption,localPort);fields->addWidget(localFields);
+    localPort=spin(0,65535,9000,"localPort");localPort->setSpecialValueText(QStringLiteral("系统分配"));localPortCaption=label(QStringLiteral("本地端口"));localPortCaption->setBuddy(localPort);localPort->setAccessibleName(localPortCaption->text());lf->addRow(localPortCaption,localPort);
+    udpBroadcastCheck=named(new QCheckBox(QStringLiteral("允许 UDP 广播")),"udpBroadcastEnabled");udpBroadcastCheck->setToolTip(QStringLiteral("启用 SO_BROADCAST，允许向 255.255.255.255 或子网广播地址发送数据报"));lf->addRow(udpBroadcastCheck);
+    multicastGroupEdit=named(new QLineEdit,"multicastGroupEdit");multicastGroupEdit->setPlaceholderText(QStringLiteral("例如 239.255.0.1（可选）"));multicastGroupEdit->setClearButtonEnabled(true);buddy(lf,QStringLiteral("UDP 组播组"),multicastGroupEdit);
+    fields->addWidget(localFields);
+    tcpOptionsWidget=named(new QWidget,"tcpOptionsWidget");tcpOptionsForm=new QFormLayout(tcpOptionsWidget);tcpOptionsForm->setContentsMargins(0,0,0,0);tcpOptionsForm->setRowWrapPolicy(QFormLayout::WrapAllRows);tcpOptionsForm->setVerticalSpacing(6);
+    tcpKeepAliveCheck=named(new QCheckBox(QStringLiteral("TCP KeepAlive 保活")),"tcpKeepAliveEnabled");tcpOptionsForm->addRow(tcpKeepAliveCheck);
+    autoReconnectCheck=named(new QCheckBox(QStringLiteral("断线自动重连")),"autoReconnectEnabled");tcpOptionsForm->addRow(autoReconnectCheck);
+    reconnectIntervalSpin=spin(200,60000,3000,"reconnectIntervalMs");reconnectIntervalSpin->setSuffix(" ms");buddy(tcpOptionsForm,QStringLiteral("重连间隔"),reconnectIntervalSpin);
+    QObject::connect(autoReconnectCheck,&QCheckBox::toggled,q,[this](bool on){tcpOptionsForm->setRowVisible(reconnectIntervalSpin,on&&profiles[profileIndex].kind==TransportKind::TcpClient);});
+    fields->addWidget(tcpOptionsWidget);
+    framingWidget=named(new QWidget,"framingWidget");auto* ff=new QFormLayout(framingWidget);ff->setContentsMargins(0,0,0,0);ff->setRowWrapPolicy(QFormLayout::WrapAllRows);ff->setVerticalSpacing(6);
+    framingMode=combo({QStringLiteral("无分帧（原始读取块）"),QStringLiteral("超时合包（串口推荐）"),QStringLiteral("分隔符断帧（HEX帧尾）")},"framingMode");
+    framingMode->setItemData(0,QStringLiteral("none"));framingMode->setItemData(1,QStringLiteral("timeout"));framingMode->setItemData(2,QStringLiteral("delimiter"));
+    buddy(ff,QStringLiteral("接收分帧"),framingMode);
+    framingTimeout=spin(5,5000,20,"framingTimeoutMs");framingTimeout->setSuffix(" ms");buddy(ff,QStringLiteral("空闲超时"),framingTimeout);
+    framingDelimiter=named(new QLineEdit("0D 0A"),"framingDelimiter");framingDelimiter->setPlaceholderText(QStringLiteral("例如 0D 0A 或 7E"));buddy(ff,QStringLiteral("帧尾 HEX"),framingDelimiter);
+    auto updateFramingVisibility=[ff,this]{const int idx=framingMode->currentIndex();ff->setRowVisible(framingTimeout,idx==1);ff->setRowVisible(framingDelimiter,idx==2);};
+    QObject::connect(framingMode,&QComboBox::currentIndexChanged,q,updateFramingVisibility);updateFramingVisibility();
+    fields->addWidget(framingWidget);
     remoteFields=new QWidget;remoteLayout=new QGridLayout(remoteFields);remoteLayout->setContentsMargins(0,0,0,0);remoteLayout->setHorizontalSpacing(7);remoteLayout->setVerticalSpacing(5);
     remoteAddress=named(new QLineEdit("127.0.0.1"),"remoteAddress");remoteAddressCaption=label(QStringLiteral("目标 IP / 域名"));remoteAddressCaption->setBuddy(remoteAddress);remoteAddress->setAccessibleName(remoteAddressCaption->text());
     remotePort=spin(0,65535,9001,"remotePort");remotePortCaption=label(QStringLiteral("目标端口"));remotePortCaption->setBuddy(remotePort);remotePort->setAccessibleName(remotePortCaption->text());fields->addWidget(remoteFields);
@@ -634,10 +1004,9 @@ QWidget* MainWindow::Impl::buildSidebar() {
     auto* seqNote=label(QStringLiteral("仅分析 UDP 数据报内指定位置的 uint64 序号；内部记录 # 不是远端序号。"),"sequenceHelp");seqNote->setWordWrap(true);af->addRow(seqNote);
     advancedWidget->hide();fields->addWidget(advancedWidget);fields->addStretch(1);
     for(auto* form:{sf,lf,af}){form->setRowWrapPolicy(QFormLayout::WrapAllRows);form->setVerticalSpacing(7);}
-    QObject::connect(advanced,&QToolButton::toggled,advancedWidget,&QWidget::setVisible);QObject::connect(advanced,&QToolButton::toggled,q,[this,advanced](bool expanded){advanced->setIcon(design::icon(expanded?design::Icon::Down:design::Icon::Right,QColor(dark?"#8b9a9f":"#5e7379"),12));});
+    QObject::connect(advanced,&QToolButton::toggled,advancedWidget,&QWidget::setVisible);QObject::connect(advanced,&QToolButton::toggled,q,[this,advanced](bool expanded){advanced->setIcon(design::icon(expanded?design::Icon::Down:design::Icon::Right,design::soft::colors(dark).muted,12));});
     l->addWidget(scrollPanel(connectionFields),1);
-    auto* interfaceRow=rowLayout();auto* interfaceIcon=named(new QLabel,"interfaceIcon");interfaceIcon->setFixedSize(18,18);interfaceRow->addWidget(interfaceIcon);interfaceInfo=label({},"interfaceInfo");interfaceInfo->setProperty("muted",true);interfaceRow->addWidget(interfaceInfo,1);l->addLayout(interfaceRow);
-    auto* note=label(QStringLiteral("一个活动通信会话\n浏览方案保持当前通信"));note->setWordWrap(true);note->setProperty("muted",true);note->setProperty("small",true);note->setToolTip(QStringLiteral("浏览方案不停止通信；启动另一方案会替换当前会话。UDP绑定不表示对端在线。"));l->addWidget(note);
+    auto* interfaceRow=rowLayout();auto* interfaceIcon=named(new QLabel,"interfaceIcon");interfaceIcon->setFixedSize(16,16);interfaceRow->addWidget(interfaceIcon);interfaceInfo=label({},"interfaceInfo");interfaceInfo->setProperty("muted",true);interfaceInfo->setProperty("small",true);interfaceRow->addWidget(interfaceInfo,1);l->addLayout(interfaceRow);
     QObject::connect(profileList,&QListWidget::currentRowChanged,q,[this](int i){if(!loading)selectProfile(i);});
     QObject::connect(add,&QPushButton::clicked,q,[this]{editProfile(true);});QObject::connect(edit,&QPushButton::clicked,q,[this]{editProfile(false);});
     QObject::connect(remove,&QPushButton::clicked,q,[this]{if(protectWorkflowProfiles())return;if(profiles.size()<=1){showError(QStringLiteral("至少保留一个连接方案。"));return;}const int removed=profileIndex;profiles.removeAt(removed);if(parkedController&&removed<parkedProfile)--parkedProfile;activateProfile(std::min(removed,int(profiles.size())-1),parkedController!=nullptr);persistProfiles();});
@@ -645,17 +1014,43 @@ QWidget* MainWindow::Impl::buildSidebar() {
     QObject::connect(imp,&QPushButton::clicked,q,[this]{if(protectWorkflowProfiles(true))return;const auto path=QFileDialog::getOpenFileName(q,QStringLiteral("导入版本化连接方案"),{},"JSON (*.json)");if(path.isEmpty())return;QVector<ConnectionConfig> loaded;QString error;if(!importProfiles(path,&loaded,&error)||loaded.isEmpty()){showError(error.isEmpty()?QStringLiteral("导入文件没有连接方案。"):error);return;}profiles=loaded;activateProfile(0);persistProfiles();});
     QObject::connect(exp,&QPushButton::clicked,q,[this]{const auto path=QFileDialog::getSaveFileName(q,QStringLiteral("导出版本化连接方案"),"profiles.json","JSON (*.json)");if(path.isEmpty())return;ConnectionConfig cfg;QString error;if(!readConfig(&cfg,&error)){showError(error);return;}auto saved=profiles;saved[profileIndex]=cfg;if(!exportProfiles(path,saved,&error))showError(error);});
     QObject::connect(refresh,&QPushButton::clicked,q,[this]{enumerate();});
-    QObject::connect(connectButton,&QPushButton::clicked,q,[this]{if(c->connected()||c->connecting()){if(workflowPage->runner()->active())workflowPage->runner()->stop();c->stopPeriodic();c->stopRecording();c->stop();}else{ConnectionConfig cfg;QString error;if(!readConfig(&cfg,&error)){connectionError->setText(error);return;}if(!prepareManualProtocol(nullptr,&error)){connectionError->setText(error);return;}connectionError->clear();banner->hide();profiles[profileIndex]=cfg;if(parkedController)activateProfile(profileIndex);c->start(cfg);}updateState();});
+    QObject::connect(connectButton,&QPushButton::clicked,q,[this]{if(c->connected()||c->connecting()){if(workflowPage->runner()->active())workflowPage->runner()->stop();c->stopPeriodic();c->stopRecording();c->stop();}else{ConnectionConfig cfg;QString error;if(!readConfig(&cfg,&error)){connectionError->setText(error);return;}if(workflowOwnsUi()){QMessageBox confirm(q);confirm.setObjectName("manualProtocolResourceConfirmation");confirm.setWindowTitle(QStringLiteral("切换活动通信"));confirm.setText(QStringLiteral("当前有工作流正在运行，建立手动连接前需先停止工作流。"));auto* proceed=confirm.addButton(QStringLiteral("停止工作流并连接"),QMessageBox::AcceptRole);auto* keep=confirm.addButton(QStringLiteral("保留工作流"),QMessageBox::RejectRole);confirm.setDefaultButton(keep);confirm.exec();if(confirm.clickedButton()!=proceed){connectionError->setText(QStringLiteral("已保留正在运行的工作流。"));return;}workflowPage->runner()->stop();}connectionError->clear();banner->hide();profiles[profileIndex]=cfg;startCurrentProfileSession(cfg);}updateState();});
     return side;
 }
 
 QWidget* MainWindow::Impl::buildManualWorkspace() {
     auto* root=named(new QWidget,"manualWorkspacePage");auto* layout=new QVBoxLayout(root);layout->setContentsMargins(0,0,0,0);layout->setSpacing(0);
     auto* modes=named(new QWidget,"workspaceProtocolBar");modes->setFixedHeight(36);auto* row=new QHBoxLayout(modes);row->setContentsMargins(16,4,16,4);row->setSpacing(6);
-    const QString names[]={QStringLiteral("通信调试"),QStringLiteral("HTTP"),QStringLiteral("WebSocket")};const char* ids[]={"rawWorkspaceMode","httpWorkspaceMode","webSocketWorkspaceMode"};
-    for(int i=0;i<3;++i){auto* b=button(names[i],ids[i]);b->setCheckable(true);b->setChecked(i==0);b->setProperty("segment",true);b->setFixedHeight(28);row->addWidget(b);workspaceModeButtons[i]=b;QObject::connect(b,&QPushButton::clicked,q,[this,i]{workspaceMode=i;workspaceModes->setCurrentIndex(i);for(int j=0;j<3;++j)workspaceModeButtons[j]->setChecked(j==i);navigate(0);updateState();});}
-    row->addStretch();auto* create=button(QStringLiteral("新建调试项"),"createConnection");create->setProperty("textAction",true);create->setFixedHeight(28);row->addWidget(create);QObject::connect(create,&QPushButton::clicked,q,[this]{editProfile(true);});auto* note=label(QStringLiteral("编辑不通信 · 仅显式发送 / 连接"));note->setProperty("muted",true);row->addWidget(note);layout->addWidget(modes);
-    workspaceModes=named(new QStackedWidget,"workspaceProtocolPages");workspaceModes->addWidget(buildWorkspace());httpPage=new ProtocolDebugPage(ProtocolDebugSession::Mode::Http,&settings,q);webSocketPage=new ProtocolDebugPage(ProtocolDebugSession::Mode::WebSocket,&settings,q);workspaceModes->addWidget(httpPage);workspaceModes->addWidget(webSocketPage);layout->addWidget(workspaceModes,1);
+    struct ModeDef { int mode; QString name; const char* id; };
+    const ModeDef defs[]={
+        {0, QStringLiteral("通信调试"), "rawWorkspaceMode"},
+        {3, QStringLiteral("端口桥接"), "bridgeWorkspaceMode"},
+        {1, QStringLiteral("HTTP"), "httpWorkspaceMode"},
+        {2, QStringLiteral("WebSocket"), "webSocketWorkspaceMode"}
+    };
+    for(const auto& def:defs){
+        auto* b=button(def.name,def.id);b->setCheckable(true);b->setChecked(def.mode==0);b->setProperty("segment",true);b->setFixedHeight(28);row->addWidget(b);
+        workspaceModeButtons[def.mode]=b;
+        QObject::connect(b,&QPushButton::clicked,q,[this,m=def.mode]{
+            workspaceMode=m;workspaceModes->setCurrentIndex(m);
+            for(int j=0;j<4;++j)if(workspaceModeButtons[j])workspaceModeButtons[j]->setChecked(j==m);
+            if(m==3&&bridgePage)bridgePage->refreshEndpoints();
+            navigate(0);updateState();
+        });
+    }
+    row->addStretch();auto* create=button(QStringLiteral("＋ 新建调试项"),"createConnection");create->setProperty("textAction",true);create->setFixedHeight(26);row->addWidget(create);QObject::connect(create,&QPushButton::clicked,q,[this]{editProfile(true);});layout->addWidget(modes);
+    workspaceModes=named(new QStackedWidget,"workspaceProtocolPages");
+    workspaceModes->addWidget(buildWorkspace());
+    httpPage=new ProtocolDebugPage(ProtocolDebugSession::Mode::Http,&settings,q);
+    webSocketPage=new ProtocolDebugPage(ProtocolDebugSession::Mode::WebSocket,&settings,q);
+    bridgePage=new PortBridgePage(q);
+    bridgePage->setProfilesProvider([this]{return profiles;});
+    bridgePage->setActiveSessionsProvider([this]{return collectActiveSessions();});
+    QObject::connect(bridgePage,&PortBridgePage::stateChanged,q,[this]{stateDirty=true;});
+    workspaceModes->addWidget(httpPage);
+    workspaceModes->addWidget(webSocketPage);
+    workspaceModes->addWidget(bridgePage);
+    layout->addWidget(workspaceModes,1);
     if(httpPage) {
         auto* authentication=httpPage->authenticationSession();
         authentication->setStartGuard([this,authentication](QString* error){return prepareManualProtocol(authentication,error);});
@@ -670,46 +1065,66 @@ QWidget* MainWindow::Impl::buildManualWorkspace() {
 
 QWidget* MainWindow::Impl::buildWorkspace() {
     auto* w=named(new QWidget,"workspacePage");auto* l=new QVBoxLayout(w);l->setContentsMargins(0,0,0,0);l->setSpacing(0);
-    auto* header=new QWidget;auto* head=new QHBoxLayout(header);head->setContentsMargins(25,19,25,17);head->setSpacing(14);
-    auto* titles=new QVBoxLayout;titles->setSpacing(6);eyebrow=label({},"sessionEyebrow");titles->addWidget(eyebrow);
-    auto* titleRow=rowLayout();title=label({},"sessionTitle");title->setSizePolicy(QSizePolicy::Ignored,QSizePolicy::Preferred);titleRow->addWidget(title,1);state=label(QStringLiteral("未连接"),"connectionState");state->setFixedHeight(28);titleRow->addWidget(state);titleRow->addStretch();titles->addLayout(titleRow);
-    endpoint=label(QStringLiteral("实际本地端点：未建立"),"actualEndpoint");endpoint->setProperty("muted",true);endpoint->setSizePolicy(QSizePolicy::Ignored,QSizePolicy::Preferred);titles->addWidget(endpoint);head->addLayout(titles,1);
-    auto* modes=named(new QWidget,"modeSwitch");modes->setFixedHeight(38);auto* modeRow=rowLayout();modeRow->setSpacing(0);modeRow->setContentsMargins(3,3,3,3);modes->setLayout(modeRow);
+    auto* tabStrip=named(new QWidget,"rawSessionTabStrip");tabStrip->setFixedHeight(32);auto* tabRow=new QHBoxLayout(tabStrip);tabRow->setContentsMargins(16,2,16,0);tabRow->setSpacing(6);
+    sessionTabBar=named(new QTabBar,"rawSessionTabBar");sessionTabBar->setExpanding(false);sessionTabBar->setDrawBase(false);sessionTabBar->setElideMode(Qt::ElideNone);
+    tabRow->addWidget(sessionTabBar);
+    addSessionTabBtn=named(new QToolButton,"addSessionTabButton");addSessionTabBtn->setText(QStringLiteral("＋ 新建会话"));addSessionTabBtn->setToolTip(QStringLiteral("新建独立并发调试会话标签页（可同时连接多个串口 / TCP / UDP）"));
+    tabRow->addWidget(addSessionTabBtn);tabRow->addStretch(1);
+    l->addWidget(tabStrip);
+    QObject::connect(addSessionTabBtn,&QToolButton::clicked,q,[this]{addSessionTab();});
+    QObject::connect(sessionTabBar,&QTabBar::currentChanged,q,[this](int idx){if(!loading&&idx>=0&&idx<int(sessionTabs.size())&&idx!=currentSessionTab)loadTabState(idx);});
+    QObject::connect(sessionTabBar,&QTabBar::tabCloseRequested,q,[this](int idx){closeSessionTab(idx);});
+    auto* header=named(new QWidget,"rawSessionHeading");auto* head=new QHBoxLayout(header);head->setContentsMargins(18,8,18,8);head->setSpacing(10);
+    auto* titles=named(new QVBoxLayout,"rawSessionTitles");titles->setSpacing(2);eyebrow=label({},"sessionEyebrow");eyebrow->hide();titles->addWidget(eyebrow);
+    auto* titleRow=rowLayout();title=label({},"sessionTitle");title->setSizePolicy(QSizePolicy::Ignored,QSizePolicy::Preferred);titleRow->addWidget(title);state=label(QStringLiteral("未连接"),"connectionState");state->setFixedHeight(24);titleRow->addWidget(state);
+    endpoint=label(QStringLiteral("实际本地端点：未建立"),"actualEndpoint");endpoint->setProperty("muted",true);endpoint->setSizePolicy(QSizePolicy::Ignored,QSizePolicy::Preferred);titleRow->addSpacing(6);titleRow->addWidget(endpoint,1);
+    inlineStats=label(QStringLiteral("RX 0 B · TX 0 B"),"inlineStatsSummary");inlineStats->setProperty("small",true);inlineStats->setProperty("muted",true);titleRow->addWidget(inlineStats);
+    titles->addLayout(titleRow);head->addLayout(titles,1);
+    toggleMetrics=named(new QToolButton,"toggleMetricsButton");toggleMetrics->setText(QStringLiteral("监控指标"));toggleMetrics->setCheckable(true);toggleMetrics->setChecked(false);toggleMetrics->setToolTip(QStringLiteral("展开或收起实时速率指标卡与60秒吞吐曲线"));head->addWidget(toggleMetrics);
+    QObject::connect(toggleMetrics,&QToolButton::toggled,q,[this](bool on){metricsExpanded=on;scheduleWorkspaceReflow();});
+    auto* modes=named(new QWidget,"modeSwitch");modes->setFixedHeight(32);auto* modeRow=rowLayout();modeRow->setSpacing(0);modeRow->setContentsMargins(2,2,2,2);modes->setLayout(modeRow);
     ordinaryMode=button(QStringLiteral("普通调试"),"ordinaryModeButton");fastMode=button(QStringLiteral("高速采集"),"highSpeedModeButton");for(auto* b:{ordinaryMode,fastMode}){b->setCheckable(true);b->setProperty("segment",true);modeRow->addWidget(b);}head->addWidget(modes);
     high=named(new QCheckBox(QStringLiteral("高速采集 / 抽样")),"highSpeedMode");high->hide();head->addWidget(high);
     recordButton=button(QStringLiteral("开始记录"),"recordButton");recordButton->setProperty("primary",true);head->addWidget(recordButton);l->addWidget(header);
-    QObject::connect(ordinaryMode,&QPushButton::clicked,q,[this]{high->setChecked(false);updateState();});QObject::connect(fastMode,&QPushButton::clicked,q,[this]{high->setChecked(true);updateState();});
-    auto* strip=named(new QWidget,"metricsStrip");auto* metrics=new QHBoxLayout(strip);metrics->setContentsMargins(0,14,0,17);metrics->setSpacing(0);
-    int metricIndex=0;auto metric=[&](const QString& heading,const char* name,const QString& note){auto* column=named(new QWidget,"metricColumn");auto* col=new QVBoxLayout(column);col->setContentsMargins(metricIndex?22:0,0,metricIndex==3?0:22,0);col->setSpacing(4);auto* headingRow=rowLayout();auto* caption=label(heading);caption->setObjectName(QString::fromLatin1(name)+"Caption");caption->setProperty("muted",true);caption->setProperty("fieldCaption",true);headingRow->addWidget(caption,1);metricTags[metricIndex]=label({},(QByteArray(name)+"Tag").constData());metricTags[metricIndex]->setProperty("metricTag",true);headingRow->addWidget(metricTags[metricIndex]);col->addLayout(headingRow);auto* v=label("0",name);v->setMinimumWidth(0);v->setSizePolicy(QSizePolicy::Ignored,QSizePolicy::Preferred);v->setMinimumHeight(39);col->addWidget(v);metricNotes[metricIndex]=label(note);metricNotes[metricIndex]->setProperty("small",true);metricNotes[metricIndex]->setProperty("muted",true);col->addWidget(metricNotes[metricIndex]);metrics->addWidget(column,1);if(++metricIndex<4){auto* separator=named(new QFrame,"metricDivider");separator->setFixedWidth(1);metrics->addWidget(separator);}return v;};
+    QObject::connect(ordinaryMode,&QPushButton::clicked,q,[this]{high->setChecked(false);updateState();});QObject::connect(fastMode,&QPushButton::clicked,q,[this]{high->setChecked(true);if(!toggleMetrics->isChecked())toggleMetrics->setChecked(true);updateState();});
+    auto* strip=named(new QWidget,"metricsStrip");auto* metrics=new QHBoxLayout(strip);metrics->setContentsMargins(0,10,0,12);metrics->setSpacing(0);
+    int metricIndex=0;auto metric=[&](const QString& heading,const char* name,const QString& note){auto* column=named(new QWidget,"metricColumn");auto* col=new QVBoxLayout(column);col->setContentsMargins(14,0,14,0);col->setSpacing(3);auto* headingRow=rowLayout();auto* caption=label(heading);caption->setObjectName(QString::fromLatin1(name)+"Caption");caption->setProperty("muted",true);caption->setProperty("fieldCaption",true);headingRow->addWidget(caption,1);metricTags[metricIndex]=label({},(QByteArray(name)+"Tag").constData());metricTags[metricIndex]->setProperty("metricTag",true);headingRow->addWidget(metricTags[metricIndex]);col->addLayout(headingRow);auto* v=label("0",name);v->setMinimumWidth(0);v->setSizePolicy(QSizePolicy::Ignored,QSizePolicy::Preferred);v->setMinimumHeight(32);col->addWidget(v);metricNotes[metricIndex]=label(note);metricNotes[metricIndex]->setProperty("small",true);metricNotes[metricIndex]->setProperty("muted",true);col->addWidget(metricNotes[metricIndex]);metrics->addWidget(column,1);if(++metricIndex<4){auto* separator=named(new QFrame,"metricDivider");separator->setFixedWidth(1);metrics->addWidget(separator);}return v;};
     rxMetric=metric(QStringLiteral("接收速率"),"rxRate",QStringLiteral("有效负载 · 实时统计"));rxMetric->setTextFormat(Qt::RichText);txRate=named(metricNotes[0],"txRate");txRate->setAccessibleName(QStringLiteral("发送速率"));
     ppsMetric=metric(QStringLiteral("累计接收字节"),"packetRate",QStringLiteral("应用实际收到的数据"));ppsMetric->setTextFormat(Qt::RichText);
     lossMetric=metric(QStringLiteral("测试序号缺失"),"sequenceMetric",QStringLiteral("未配置协议序号"));recordMetric=metric(QStringLiteral("原始记录"),"recordingMetric",QStringLiteral("开启后保存原始字节与索引"));
-    auto* metricsInset=new QHBoxLayout;metricsInset->setContentsMargins(25,0,25,0);metricsInset->addWidget(strip);l->addLayout(metricsInset);
-    trendPanel=named(new QWidget,"throughputTrendPanel");auto* trendRow=new QHBoxLayout(trendPanel);trendRow->setContentsMargins(25,13,25,13);trendRow->setSpacing(22);trend=new Trend;trendRow->addWidget(trend,1);
-    auto* health=named(new QWidget,"queueHealth");health->setFixedWidth(215);auto* healthLayout=new QVBoxLayout(health);healthLayout->setContentsMargins(20,0,0,0);healthLayout->setSpacing(7);
+    auto* metricsContainer=named(new QWidget,"metricsContainer");auto* metricsInset=new QHBoxLayout(metricsContainer);metricsInset->setContentsMargins(18,0,18,0);metricsInset->addWidget(strip);metricsContainer->hide();l->addWidget(metricsContainer);
+    trendPanel=named(new QWidget,"throughputTrendPanel");auto* trendRow=new QHBoxLayout(trendPanel);trendRow->setContentsMargins(18,8,18,8);trendRow->setSpacing(18);trend=new Trend;trendRow->addWidget(trend,1);
+    auto* health=named(new QWidget,"queueHealth");health->setFixedWidth(205);auto* healthLayout=new QVBoxLayout(health);healthLayout->setContentsMargins(16,0,0,0);healthLayout->setSpacing(5);
     healthTitle=label(QStringLiteral("●  接收管线待命"),"queueHealthTitle");healthLayout->addWidget(healthTitle);
     queueStatus=label({},"queueStatus");queueStatus->setProperty("small",true);queueStatus->setProperty("muted",true);healthLayout->addWidget(queueStatus);
     queueMeter=named(new QProgressBar,"queueFill");queueMeter->setRange(0,1000);queueMeter->setTextVisible(false);queueMeter->setFixedHeight(3);healthLayout->addWidget(queueMeter);
-    healthDetail=label(QStringLiteral("显示抽样不等于接收丢失"));healthDetail->setProperty("small",true);healthDetail->setProperty("muted",true);healthLayout->addWidget(healthDetail);trendRow->addWidget(health);l->addWidget(trendPanel);
-    auto* toolbar=named(new QWidget,"dataToolbar");auto* tools=new QHBoxLayout(toolbar);tools->setContentsMargins(22,0,18,0);tools->setSpacing(7);
+    healthDetail=label(QStringLiteral("显示抽样不等于接收丢失"));healthDetail->setProperty("small",true);healthDetail->setProperty("muted",true);healthLayout->addWidget(healthDetail);trendRow->addWidget(health);trendPanel->hide();l->addWidget(trendPanel);
+    auto* toolbar=named(new QWidget,"dataToolbar");auto* tools=new QHBoxLayout(toolbar);tools->setContentsMargins(18,0,14,0);tools->setSpacing(6);
     QPushButton* tabs[3];const QString tabNames[]={QStringLiteral("数据样本"),QStringLiteral("文本流"),QStringLiteral("接收诊断")};
-    for(int i=0;i<3;++i){tabs[i]=button(tabNames[i],("dataViewTab"+QByteArray::number(i)).constData());tabs[i]->setProperty("viewTab",true);tabs[i]->setCheckable(true);tabs[i]->setFixedHeight(42);tools->addWidget(tabs[i]);}tools->addStretch();
-    filterKind=combo({QStringLiteral("来源"),QStringLiteral("HEX"),QStringLiteral("文本")},"filterKind");filterKind->setFixedWidth(86);filterKind->setToolTip(QStringLiteral("搜索条件：来源 / ID、HEX字节、解码文本"));tools->addWidget(filterKind);
-    filter=named(new QLineEdit,"recordFilter");filter->setAccessibleName(QStringLiteral("搜索保留数据样本"));filter->setPlaceholderText(QStringLiteral("搜索字节或来源     Ctrl K"));filter->setClearButtonEnabled(true);filter->setMinimumWidth(100);filter->setMaximumWidth(225);tools->addWidget(filter,1);
-    displayFormat=combo({"HEX",QStringLiteral("文本")},"displayFormat");displayFormat->setFixedWidth(86);
+    for(int i=0;i<3;++i){tabs[i]=button(tabNames[i],("dataViewTab"+QByteArray::number(i)).constData());tabs[i]->setProperty("viewTab",true);tabs[i]->setCheckable(true);tabs[i]->setFixedHeight(36);tools->addWidget(tabs[i]);}tools->addStretch();
+    displayFormat=combo({"HEX",QStringLiteral("文本")},"displayFormat");displayFormat->setFixedWidth(74);displayFormat->setToolTip(QStringLiteral("列表数据预览格式：HEX 或解码文本"));tools->addWidget(displayFormat);
+    receiveEncoding=combo({"UTF-8","GBK","Latin-1"},"receiveEncoding");receiveEncoding->setFixedWidth(82);receiveEncoding->setToolTip(QStringLiteral("接收文本预览与文本流的字符解码编码"));tools->addWidget(receiveEncoding);
+    filterKind=combo({QStringLiteral("来源"),QStringLiteral("HEX"),QStringLiteral("文本")},"filterKind");filterKind->setFixedWidth(74);filterKind->setToolTip(QStringLiteral("搜索条件：来源 / ID、HEX字节、解码文本"));tools->addWidget(filterKind);
+    filter=named(new QLineEdit,"recordFilter");filter->setAccessibleName(QStringLiteral("搜索保留数据样本"));filter->setPlaceholderText(QStringLiteral("搜索字节或来源  Ctrl+K"));filter->setClearButtonEnabled(true);filter->setMinimumWidth(90);filter->setMaximumWidth(200);tools->addWidget(filter,1);
     paused=named(new QCheckBox(QStringLiteral("暂停")),"pauseDisplay");paused->setAccessibleName(QStringLiteral("暂停显示"));paused->setToolTip(QStringLiteral("暂停显示，接收与记录继续"));tools->addWidget(paused);
-    auto* clear=button(QStringLiteral("清空显示"),"clearDisplay");auto* reset=button(QStringLiteral("重置统计"),"resetStatistics");for(auto* b:{clear,reset}){b->setProperty("iconOnly",true);b->setFixedSize(26,26);tools->addWidget(b);}l->addWidget(toolbar);
+    auto* clear=button(QStringLiteral("清空显示"),"clearDisplay");auto* reset=button(QStringLiteral("重置统计"),"resetStatistics");for(auto* b:{clear,reset}){b->setProperty("iconOnly",true);b->setFixedSize(26,26);tools->addWidget(b);}
+    toggleInspector=named(new QToolButton,"toggleInspectorButton");toggleInspector->setText(QStringLiteral("侧栏"));toggleInspector->setCheckable(true);toggleInspector->setChecked(true);toggleInspector->setToolTip(QStringLiteral("显示或收起右侧字节详情 / 快捷指令 / 采集设置面板"));tools->addWidget(toggleInspector);
+    l->addWidget(toolbar);
     banner=label({},"runtimeBanner");banner->setWordWrap(true);banner->setProperty("error",true);banner->hide();l->addWidget(banner);
     dataSplitter=named(new QSplitter(Qt::Horizontal),"dataSplitter");dataSplitter->setHandleWidth(1);dataSplitter->setChildrenCollapsible(false);
     auto* recordsPanel=new QWidget;auto* recordLayout=new QVBoxLayout(recordsPanel);recordLayout->setContentsMargins(0,0,0,0);recordLayout->setSpacing(0);
-    auto* noticeRow=rowLayout();noticeRow->setSpacing(6);notice=label({},"displayNotice");notice->setSizePolicy(QSizePolicy::Ignored,QSizePolicy::Preferred);notice->setWordWrap(true);noticeRow->addWidget(notice,1);noticeRow->addWidget(displayFormat);recordLayout->addLayout(noticeRow);
+    notice=label({},"displayNotice");notice->setSizePolicy(QSizePolicy::Ignored,QSizePolicy::Preferred);notice->setWordWrap(true);notice->hide();recordLayout->addWidget(notice);
     dataTabs=named(new QTabWidget,"dataTabs");dataTabs->tabBar()->hide();
-    table=named(new design::RecordView,"recordTable");table->setAccessibleName(QStringLiteral("真实收发记录"));model=new RecordModel(q);proxy=new RecordFilter(q);proxy->setSourceModel(model);table->setModel(proxy);table->setItemDelegate(new design::RecordDelegate(table));table->setMouseTracking(true);table->setSelectionBehavior(QAbstractItemView::SelectRows);table->setSelectionMode(QAbstractItemView::SingleSelection);table->setEditTriggers(QAbstractItemView::NoEditTriggers);table->setShowGrid(false);table->setAlternatingRowColors(false);table->verticalHeader()->hide();table->verticalHeader()->setDefaultSectionSize(32);
-    table->horizontalHeader()->setStretchLastSection(true);table->horizontalHeader()->setDefaultAlignment(Qt::AlignLeft|Qt::AlignVCenter);table->horizontalHeader()->setFixedHeight(34);table->setColumnWidth(0,58);table->setColumnWidth(1,138);table->setColumnWidth(2,65);table->setColumnWidth(3,180);table->setColumnWidth(4,84);dataTabs->addTab(table,QStringLiteral("数据样本"));
+    table=named(new design::RecordView,"recordTable");table->setAccessibleName(QStringLiteral("真实收发记录"));model=new RecordModel(q);proxy=new RecordFilter(q);proxy->setSourceModel(model);table->setModel(proxy);table->setItemDelegate(new design::RecordDelegate(table));table->setMouseTracking(true);table->setSelectionBehavior(QAbstractItemView::SelectRows);table->setSelectionMode(QAbstractItemView::SingleSelection);table->setEditTriggers(QAbstractItemView::NoEditTriggers);table->setShowGrid(false);table->setAlternatingRowColors(false);table->verticalHeader()->hide();table->verticalHeader()->setDefaultSectionSize(28);
+    table->horizontalHeader()->setStretchLastSection(true);table->horizontalHeader()->setDefaultAlignment(Qt::AlignLeft|Qt::AlignVCenter);table->horizontalHeader()->setFixedHeight(30);table->setMinimumHeight(100);table->setColumnWidth(0,50);table->setColumnWidth(1,112);table->setColumnWidth(2,56);table->setColumnWidth(3,145);table->setColumnWidth(4,68);dataTabs->addTab(table,QStringLiteral("数据样本"));
     auto* textPanel=new QWidget;auto* textLayout=new QVBoxLayout(textPanel);textLayout->setContentsMargins(12,6,12,6);auto* textTools=rowLayout();
-    auto* rxLegend=label(QStringLiteral("▼ RX 接收"),"textRxLegend");auto* txLegend=label(QStringLiteral("▲ TX 发送"),"textTxLegend");textTools->addWidget(rxLegend);textTools->addWidget(txLegend);textTools->addStretch();textFormat=combo({QStringLiteral("UTF-8 原文"),QStringLiteral("HEX · 16字节/行"),QStringLiteral("JSON 格式化")},"textPreviewFormat");textFormat->setMinimumWidth(165);textFormat->setToolTip(QStringLiteral("格式化保留的样本。JSON 仅格式化完整有效的对象/数组；无效或跨读取块内容保留原文。"));textTools->addWidget(textFormat);textLayout->addLayout(textTools);
+    auto* rxLegend=label(QStringLiteral("▼ RX 接收"),"textRxLegend");auto* txLegend=label(QStringLiteral("▲ TX 发送"),"textTxLegend");textTools->addWidget(rxLegend);textTools->addWidget(txLegend);textTools->addStretch();
+    pureStream=named(new QCheckBox(QStringLiteral("纯净终端")),"pureStreamMode");pureStream->setToolTip(QStringLiteral("隐藏每块接收/发送包头，连续拼接终端输出（适合串口 Shell / AT 日志）"));textTools->addWidget(pureStream);
+    textFormat=combo({QStringLiteral("文本原文"),QStringLiteral("HEX · 16字节/行"),QStringLiteral("JSON 格式化")},"textPreviewFormat");textFormat->setMinimumWidth(145);textFormat->setToolTip(QStringLiteral("格式化保留的样本。JSON 仅格式化完整有效的对象/数组；无效或跨读取块内容保留原文。"));textTools->addWidget(textFormat);textLayout->addLayout(textTools);
     streamView=named(new QPlainTextEdit,"normalStreamView");streamView->setAccessibleName(QStringLiteral("收发分色文本预览"));streamView->setReadOnly(true);streamView->setFont(fixedFont());streamView->document()->setMaximumBlockCount(10000);streamView->setPlaceholderText(QStringLiteral("接收或发送后显示内容；RX 为绿色，TX 为橙色。"));textLayout->addWidget(streamView);dataTabs->addTab(textPanel,QStringLiteral("文本预览"));
     QObject::connect(textFormat,&QComboBox::currentIndexChanged,q,[this]{renderTextPreview();});
+    QObject::connect(pureStream,&QCheckBox::toggled,q,[this](bool on){model->setPureStream(on);renderTextPreview();});
+    QObject::connect(receiveEncoding,&QComboBox::currentTextChanged,q,[this](const QString& enc){model->setTextEncoding(enc);streamView->clear();streamOmittedCharacters=0;if(!c->highSpeed())appendTextSegments(model->takeStreamSegments());else model->takeStreamSegments();proxy->invalidate();});
     auto* diagnosticPanel=named(new QWidget,"diagnosticsPanel");auto* dl=new QVBoxLayout(diagnosticPanel);dl->setContentsMargins(22,10,22,10);dl->setSpacing(3);auto* diagnosticHeading=label(QStringLiteral("接收与记录诊断"));diagnosticHeading->setProperty("diagnosticHeading",true);dl->addWidget(diagnosticHeading);auto* diagnosticNote=label(QStringLiteral("核对实际接收、截断、记录与显示。只有启用报文序号分析才能检查序号缺失。"));diagnosticNote->setProperty("muted",true);diagnosticNote->setWordWrap(true);dl->addWidget(diagnosticNote);
     const QString stages[]={QStringLiteral("应用接收"),QStringLiteral("接收截断"),QStringLiteral("应用队列"),QStringLiteral("原始记录"),QStringLiteral("显示抽样")};const QString descriptions[]={QStringLiteral("本地实际读到的字节"),QStringLiteral("UDP 接收缓冲不足事件，独立累计"),QStringLiteral("明确归因的应用丢弃"),QStringLiteral("队列与磁盘写入结果"),QStringLiteral("有界保留，省略不代表网络丢失")};
     for(int i=2;i<7;++i){auto* stage=named(new QWidget,"diagnosticStage");auto* row=new QHBoxLayout(stage);row->setContentsMargins(2,2,2,2);row->setSpacing(10);auto* ordinal=label(QString::number(i-1).rightJustified(2,'0'));ordinal->setProperty("muted",true);ordinal->setFont(design::font(10,true));row->addWidget(ordinal);auto* caption=new QVBoxLayout;caption->setSpacing(0);caption->addWidget(label(stages[i-2]));auto* description=label(descriptions[i-2]);description->setProperty("small",true);caption->addWidget(description);row->addLayout(caption,1);diagnosticValues[i]=label(QStringLiteral("未知"),("diagnosticValue"+QByteArray::number(i)).constData());diagnosticValues[i]->setAlignment(Qt::AlignRight|Qt::AlignVCenter);diagnosticValues[i]->setFont(design::font(11,true));row->addWidget(diagnosticValues[i]);dl->addWidget(stage);}
@@ -717,10 +1132,12 @@ QWidget* MainWindow::Impl::buildWorkspace() {
     for(int i=0;i<3;++i){QObject::connect(tabs[i],&QPushButton::clicked,q,[this,i,b=tabs[i]]{dataTabs->setCurrentIndex(i);b->setChecked(true);});}QObject::connect(dataTabs,&QTabWidget::currentChanged,q,[this](int current){for(int i=0;i<3;++i)q->findChild<QPushButton*>(QStringLiteral("dataViewTab%1").arg(i))->setChecked(current==i);});tabs[0]->setChecked(true);
     auto* bottomWidget=named(new QWidget,"recordFooter");auto* bottom=new QHBoxLayout(bottomWidget);bottom->setContentsMargins(22,0,16,0);bottom->setSpacing(10);bottomWidget->setMinimumHeight(31);
     retained=label({},"retainedSamples");retained->setSizePolicy(QSizePolicy::Ignored,QSizePolicy::Preferred);bottom->addWidget(retained,1);autoScroll=named(new QCheckBox(QStringLiteral("自动滚动")),"autoScroll");autoScroll->setChecked(true);bottom->addWidget(autoScroll);auto* copy=button(QStringLiteral("复制原始 HEX"),"copyRecord");copy->setProperty("iconOnly",true);copy->setFixedSize(24,24);bottom->addWidget(copy);auto* exportButton=button(QStringLiteral("导出显示样本"),"exportSamples");exportButton->setProperty("textAction",true);bottom->addWidget(exportButton);sampleExportButton=exportButton;cancelSamples=button(QStringLiteral("取消样本导出"),"cancelSampleExport");cancelSamples->hide();bottom->addWidget(cancelSamples);QObject::connect(cancelSamples,&QPushButton::clicked,q,[this]{if(sampleJob)sampleJob->cancel.store(true,std::memory_order_relaxed);});recordLayout->addWidget(bottomWidget);
-    dataSplitter->addWidget(recordsPanel);dataSplitter->addWidget(buildInspector());dataSplitter->setStretchFactor(0,1);dataSplitter->setStretchFactor(1,0);dataSplitter->setSizes({858,340});
-    workspaceSplitter=named(new QSplitter(Qt::Vertical),"workspaceSplitter");workspaceSplitter->setHandleWidth(7);workspaceSplitter->setAccessibleName(QStringLiteral("拖动调整接收区和发送编辑区高度"));workspaceSplitter->setToolTip(QStringLiteral("拖动分隔条调整发送编辑区大小"));
-    dataSplitter->setMinimumHeight(100);workspaceSplitter->addWidget(dataSplitter);workspaceSplitter->addWidget(buildComposer());workspaceSplitter->setCollapsible(0,true);workspaceSplitter->setCollapsible(1,false);workspaceSplitter->setStretchFactor(0,1);workspaceSplitter->setStretchFactor(1,1);workspaceSplitter->setSizes({220,360});l->addWidget(workspaceSplitter,1);
-    QObject::connect(workspaceSplitter,&QSplitter::splitterMoved,this,[this]{const bool expanded=workspaceSplitter->sizes().front()==0;const QSignalBlocker block(expandComposer);expandComposer->setChecked(expanded);expandComposer->setText(expanded?QStringLiteral("收起编辑"):QStringLiteral("展开编辑"));expandComposer->setArrowType(expanded?Qt::DownArrow:Qt::UpArrow);if(!expanded)composerSplitSizes=workspaceSplitter->sizes();trendPanel->setVisible(q->height()>=850&&!expanded);q->findChild<QWidget*>("metricsStrip")->setVisible(q->height()>=850&&!expanded);});
+    auto* inspectorWidget=buildInspector();
+    dataSplitter->addWidget(recordsPanel);dataSplitter->addWidget(inspectorWidget);dataSplitter->setCollapsible(0,false);dataSplitter->setCollapsible(1,true);dataSplitter->setStretchFactor(0,1);dataSplitter->setStretchFactor(1,0);dataSplitter->setSizes({920,295});
+    QObject::connect(toggleInspector,&QToolButton::toggled,q,[this,inspectorWidget](bool visible){inspectorWidget->setVisible(visible);});
+    workspaceSplitter=named(new QSplitter(Qt::Vertical),"workspaceSplitter");workspaceSplitter->setHandleWidth(6);workspaceSplitter->setAccessibleName(QStringLiteral("拖动调整接收区和发送编辑区高度"));workspaceSplitter->setToolTip(QStringLiteral("拖动分隔条调整发送编辑区大小"));
+    dataSplitter->setMinimumHeight(100);workspaceSplitter->addWidget(dataSplitter);workspaceSplitter->addWidget(buildComposer());workspaceSplitter->setCollapsible(0,true);workspaceSplitter->setCollapsible(1,false);workspaceSplitter->setStretchFactor(0,3);workspaceSplitter->setStretchFactor(1,1);workspaceSplitter->setSizes({480,260});l->addWidget(workspaceSplitter,1);
+    QObject::connect(workspaceSplitter,&QSplitter::splitterMoved,this,[this]{const bool expanded=workspaceSplitter->sizes().front()==0;const QSignalBlocker block(expandComposer);expandComposer->setChecked(expanded);expandComposer->setText(expanded?QStringLiteral("收起编辑"):QStringLiteral("展开编辑"));expandComposer->setArrowType(expanded?Qt::DownArrow:Qt::UpArrow);if(!expanded)composerSplitSizes=workspaceSplitter->sizes();const bool detailed=metricsExpanded&&q->height()>=760&&!expanded;trendPanel->setVisible(detailed);q->findChild<QWidget*>("metricsContainer")->setVisible(detailed);if(inlineStats)inlineStats->setVisible(!detailed);});
     QObject::connect(filter,&QLineEdit::textChanged,q,[this]{proxy->setQuery(filter->text(),filterKind->currentIndex());inspect();});QObject::connect(filterKind,&QComboBox::currentIndexChanged,q,[this]{proxy->setQuery(filter->text(),filterKind->currentIndex());inspect();});
     QObject::connect(displayFormat,&QComboBox::currentIndexChanged,q,[this](int i){model->setText(i==1);});
     QObject::connect(paused,&QCheckBox::toggled,q,[this](bool v){c->setDisplayPaused(v);if(!v)model->resetDecoders();updateState();});
@@ -728,35 +1145,36 @@ QWidget* MainWindow::Impl::buildWorkspace() {
     QObject::connect(clear,&QPushButton::clicked,q,[this]{c->clearDisplay();model->clear();streamView->clear();lastDisplaySequence=0;streamOmittedCharacters=0;inspect();snapshot();});
     QObject::connect(reset,&QPushButton::clicked,q,[this]{c->resetStatistics();trend->clear();snapshot();});QObject::connect(table->selectionModel(),&QItemSelectionModel::currentRowChanged,q,[this]{inspect();});
     QObject::connect(table->selectionModel(),&QItemSelectionModel::selectionChanged,q,[this]{inspect();});
-    for(auto* observed:{static_cast<QAbstractItemModel*>(model),static_cast<QAbstractItemModel*>(proxy)}) {
-        QObject::connect(observed,&QAbstractItemModel::modelReset,q,[this]{table->clearSelection();table->setCurrentIndex({});inspect();});
-        QObject::connect(observed,&QAbstractItemModel::rowsRemoved,q,[this]{inspect();});
-        QObject::connect(observed,&QAbstractItemModel::layoutChanged,q,[this]{inspect();});
-    }
+    bindModelSignals(model);
+    QObject::connect(proxy,&QAbstractItemModel::modelReset,q,[this]{table->clearSelection();table->setCurrentIndex({});inspect();});
+    QObject::connect(proxy,&QAbstractItemModel::rowsRemoved,q,[this]{inspect();});
+    QObject::connect(proxy,&QAbstractItemModel::layoutChanged,q,[this]{inspect();});
     QObject::connect(copy,&QPushButton::clicked,q,[this]{const auto* r=model->record(proxy->mapToSource(table->currentIndex()).row());if(r)QApplication::clipboard()->setText(hexBytes(recordBytes(*r)));});
     QObject::connect(exportButton,&QPushButton::clicked,q,[this]{exportSamples();});QObject::connect(recordButton,&QPushButton::clicked,q,[this]{toggleRecording();});return w;
 }
 
 QWidget* MainWindow::Impl::buildInspector() {
-    auto* tabs=named(new QTabWidget,"inspectorTabs");tabs->setMinimumWidth(340);tabs->setMaximumWidth(640);
-    auto* bytes=named(new QWidget,"bytePanel");auto* bl=new QVBoxLayout(bytes);bl->setContentsMargins(16,12,16,12);bl->setSpacing(7);
+    auto* tabs=named(new QTabWidget,"inspectorTabs");tabs->setMinimumWidth(275);tabs->setMaximumWidth(580);
+    auto* bytes=named(new QWidget,"bytePanel");auto* bl=new QVBoxLayout(bytes);bl->setContentsMargins(12,10,12,10);bl->setSpacing(6);
     byteSummary=label(QStringLiteral("未选择记录"),"selectedByteSummary");byteSummary->setTextFormat(Qt::RichText);byteSummary->setWordWrap(true);bl->addWidget(byteSummary);
     auto* contentHeading=rowLayout();contentHeading->addWidget(label(QStringLiteral("字节页")));bytePage=spin(1,1,1,"bytePage");bytePage->setEnabled(false);bytePage->setAccessibleName(QStringLiteral("完整字节分页，每页 4096 字节"));contentHeading->addWidget(bytePage,1);auto* copyBytes=button(QStringLiteral("复制所选记录完整原始 HEX"),"copyInspectorBytes");copyBytes->setProperty("iconOnly",true);copyBytes->setFixedSize(24,24);copyBytes->setEnabled(false);contentHeading->addWidget(copyBytes);bl->addLayout(contentHeading);
-    auto* views=named(new QTabWidget,"byteFormatTabs");views->setFixedHeight(180);
+    auto* views=named(new QTabWidget,"byteFormatTabs");views->setFixedHeight(190);
     auto* hexPanel=new QWidget;auto* hexLayout=new QHBoxLayout(hexPanel);hexLayout->setContentsMargins(0,4,0,0);hexLayout->setSpacing(4);
-    auto byteEditor=[&](const char* name){auto* view=named(new QPlainTextEdit,name);view->setReadOnly(true);view->setLineWrapMode(QPlainTextEdit::NoWrap);view->setFont(design::font(10,true));return view;};
-    byteOffsets=byteEditor("byteOffsets");byteOffsets->setFixedWidth(68);byteOffsets->setVerticalScrollBarPolicy(Qt::ScrollBarAlwaysOff);byteOffsets->setAccessibleName(QStringLiteral("当前页字节偏移"));hexLayout->addWidget(byteOffsets);
+    auto byteEditor=[&](const char* name){auto* view=named(new QPlainTextEdit,name);view->setReadOnly(true);view->setLineWrapMode(QPlainTextEdit::NoWrap);view->setFont(design::font(12,true));return view;};
+    byteOffsets=byteEditor("byteOffsets");byteOffsets->setFixedWidth(52);byteOffsets->setVerticalScrollBarPolicy(Qt::ScrollBarAlwaysOff);byteOffsets->setAccessibleName(QStringLiteral("当前页字节偏移"));hexLayout->addWidget(byteOffsets);
     byteView=byteEditor("byteInspector");byteView->setAccessibleName(QStringLiteral("完整 HEX，按 4096 字节分页，页内可滚动"));hexLayout->addWidget(byteView,1);views->addTab(hexPanel,"HEX");
-    byteAscii=byteEditor("byteAscii");byteAscii->setLineWrapMode(QPlainTextEdit::WidgetWidth);byteAscii->setAccessibleName(QStringLiteral("完整 ASCII，按 4096 字节分页，页内可滚动；非可打印字节显示点"));byteAscii->setToolTip(QStringLiteral("ASCII 只显示可打印单字节字符；中文请切换 UTF-8 页签。"));views->addTab(byteAscii,"ASCII");
-    byteUtf8=byteEditor("byteUtf8");byteUtf8->setLineWrapMode(QPlainTextEdit::WidgetWidth);byteUtf8->setAccessibleName(QStringLiteral("UTF-8 文本，中文与完整字符分页；无效字节提示编码错误"));views->addTab(byteUtf8,"UTF-8");views->setTabToolTip(1,QStringLiteral("逐字节 ASCII，中文等非 ASCII 字节显示点"));views->setTabToolTip(2,QStringLiteral("UTF-8 解码，可阅读中文；不改变原始字节"));views->setCurrentIndex(1);bl->addWidget(views);
-    byteTextStatus=label(QStringLiteral("中文请查看 UTF-8；ASCII 的点表示非可打印字节。"),"byteTextStatus");byteTextStatus->setWordWrap(true);byteTextStatus->setProperty("small",true);bl->addWidget(byteTextStatus);
+    byteAscii=byteEditor("byteAscii");byteAscii->setLineWrapMode(QPlainTextEdit::WidgetWidth);byteAscii->setAccessibleName(QStringLiteral("完整 ASCII，按 4096 字节分页，页内可滚动；非可打印字节显示点"));byteAscii->setToolTip(QStringLiteral("ASCII 只显示可打印单字节字符；中文请切换 UTF-8 或 GBK 页签。"));views->addTab(byteAscii,"ASCII");
+    byteUtf8=byteEditor("byteUtf8");byteUtf8->setLineWrapMode(QPlainTextEdit::WidgetWidth);byteUtf8->setAccessibleName(QStringLiteral("UTF-8 文本，中文与完整字符分页；无效字节提示编码错误"));views->addTab(byteUtf8,"UTF-8");
+    byteGbk=byteEditor("byteGbk");byteGbk->setLineWrapMode(QPlainTextEdit::WidgetWidth);byteGbk->setAccessibleName(QStringLiteral("GBK (CP936) 文本，适合国内工控与单片机中文输出"));views->addTab(byteGbk,"GBK");
+    views->setTabToolTip(1,QStringLiteral("逐字节 ASCII，中文等非 ASCII 字节显示点"));views->setTabToolTip(2,QStringLiteral("UTF-8 解码，可阅读中文；不改变原始字节"));views->setTabToolTip(3,QStringLiteral("GBK (CP936) 解码，适合 MCU / 工控串口中文"));views->setCurrentIndex(1);bl->addWidget(views);
+    byteTextStatus=label(QStringLiteral("中文请查看 UTF-8 或 GBK；ASCII 的点表示非可打印字节。"),"byteTextStatus");byteTextStatus->setWordWrap(true);byteTextStatus->setProperty("small",true);bl->addWidget(byteTextStatus);
     QObject::connect(byteView->verticalScrollBar(),&QScrollBar::valueChanged,byteOffsets->verticalScrollBar(),&QScrollBar::setValue);
     byteRange=label(QStringLiteral("选择记录后显示字节范围"),"byteRange");byteRange->setWordWrap(true);bl->addWidget(byteRange);
     QObject::connect(byteOffsets->verticalScrollBar(),&QScrollBar::valueChanged,byteView->verticalScrollBar(),&QScrollBar::setValue);
     QObject::connect(bytePage,&QSpinBox::valueChanged,q,[this]{inspect();revealByteText();});
     QObject::connect(views,&QTabWidget::currentChanged,q,[this](int index){if(index==2)revealByteText();});bl->addStretch();tabs->addTab(named(scrollPanel(bytes),"byteDetailsScroll"),QStringLiteral("字节详情"));
     QObject::connect(copyBytes,&QPushButton::clicked,q,[this]{const auto* r=model->record(proxy->mapToSource(table->currentIndex()).row());if(r)QApplication::clipboard()->setText(hexBytes(recordBytes(*r)));});
-    auto* capture=named(new QWidget,"capturePanel");auto* cl=new QVBoxLayout(capture);cl->setContentsMargins(12,12,12,12);auto* text=label(QStringLiteral("原始二进制记录\n保留来源、方向及 UDP 边界。记录独立于显示。"));text->setWordWrap(true);cl->addWidget(text);
+    auto* capture=named(new QWidget,"capturePanel");auto* cl=new QVBoxLayout(capture);cl->setContentsMargins(12,10,12,10);auto* text=label(QStringLiteral("原始二进制记录\n保留来源、方向及 UDP 边界。记录独立于显示。"));text->setWordWrap(true);cl->addWidget(text);
     recordFields=new QWidget;auto* f=new QFormLayout(recordFields);f->setContentsMargins(0,0,0,0);f->setRowWrapPolicy(QFormLayout::WrapAllRows);f->setVerticalSpacing(8);
     const auto defaultDir=QDir(QStandardPaths::writableLocation(QStandardPaths::DocumentsLocation)).filePath("PortBridge/Captures");
     recordDirectory=named(new QLineEdit(settings.value("capture/directory",defaultDir).toString()),"recordDirectory");auto* dirRow=rowLayout();dirRow->addWidget(recordDirectory,1);auto* pick=button(QStringLiteral("…"),"chooseRecordDirectory");pick->setToolTip(QStringLiteral("选择真实采集目录"));dirRow->addWidget(pick);buddy(f,QStringLiteral("保存目录"),panel(dirRow));
@@ -765,13 +1183,29 @@ QWidget* MainWindow::Impl::buildInspector() {
     auto* strategy=rowLayout();for(const auto& entry:{qMakePair(QStringLiteral("文件轮转"),static_cast<QWidget*>(rotation)),qMakePair(QStringLiteral("采集时长"),static_cast<QWidget*>(duration))}){auto* col=new QVBoxLayout;col->setSpacing(5);auto* caption=label(entry.first);caption->setBuddy(entry.second);entry.second->setAccessibleName(entry.first);col->addWidget(caption);col->addWidget(entry.second);strategy->addLayout(col,1);}f->addRow(panel(strategy));
     recordQueue=spin(1,1024,settings.value("capture/queueMiB",128).toInt(),"recordQueueMiB");recordQueue->setSuffix(" MiB");buddy(f,QStringLiteral("记录队列上限"),recordQueue);cl->addWidget(recordFields);
     capacity=label({},"recordCapacityEstimate");capacity->setWordWrap(true);cl->addWidget(capacity);storage=label({},"storageFacts");storage->setWordWrap(true);cl->addWidget(storage);
-    auto* warning=label(QStringLiteral("持续写入能力：未知（未测量）\n容量按当前有效负载估算，未计文件索引开销。未开启记录不能据失败计数为 0 推断完整。"));warning->setWordWrap(true);warning->setProperty("muted",true);cl->addWidget(warning);cl->addStretch();tabs->addTab(scrollPanel(capture),QStringLiteral("采集设置"));
+    auto* warning=label(QStringLiteral("持续写入能力：未知（未测量）\n容量按当前有效负载估算，未计文件索引开销。"));warning->setWordWrap(true);warning->setProperty("muted",true);warning->setProperty("small",true);cl->addWidget(warning);cl->addStretch();tabs->addTab(scrollPanel(capture),QStringLiteral("采集设置"));
+    auto* quickDrawer=named(new QWidget,"quickSendPanel");auto* qdl=new QVBoxLayout(quickDrawer);qdl->setContentsMargins(10,10,10,10);qdl->setSpacing(8);
+    auto* qdHead=rowLayout();auto* qdNote=label(QStringLiteral("常用指令一键直发或填入编辑器"));qdNote->setProperty("small",true);qdNote->setProperty("muted",true);qdHead->addWidget(qdNote,1);
+    auto* qdAdd=button(QStringLiteral("＋ 添加"),"quickDrawerAdd");qdAdd->setProperty("textAction",true);qdHead->addWidget(qdAdd);qdl->addLayout(qdHead);
+    QObject::connect(qdAdd,&QPushButton::clicked,q,[this]{editCommand(true);});
+    quickDrawerList=named(new design::LibraryList(design::Icon::Terminal,QStringLiteral("暂无快捷指令"),QStringLiteral("点击右上角“＋ 添加”保存常用指令")),"quickDrawerList");
+    quickDrawerList->setAccessibleName(QStringLiteral("工作台快捷指令列表"));qdl->addWidget(quickDrawerList,1);
+    tabs->addTab(quickDrawer,QStringLiteral("快捷指令"));
+    auto* autoReplyPanel=named(new QWidget,"autoReplyPanel");auto* arl=new QVBoxLayout(autoReplyPanel);arl->setContentsMargins(10,10,10,10);arl->setSpacing(8);
+    auto* arHead=rowLayout();autoReplyMasterCheck=named(new QCheckBox(QStringLiteral("启用自动应答")),"autoReplyEnabled");autoReplyMasterCheck->setToolTip(QStringLiteral("按顺序匹配收到的完整数据帧，自动回发指定报文（适合模拟从机 / 心跳应答）"));arHead->addWidget(autoReplyMasterCheck);
+    autoReplyCountLabel=label(QStringLiteral("已应答 0"),"autoReplyCountLabel");autoReplyCountLabel->setProperty("small",true);autoReplyCountLabel->setProperty("muted",true);arHead->addWidget(autoReplyCountLabel,1);
+    auto* arAdd=button(QStringLiteral("＋ 规则"),"autoReplyAdd");arAdd->setProperty("textAction",true);arHead->addWidget(arAdd);arl->addLayout(arHead);
+    QObject::connect(autoReplyMasterCheck,&QCheckBox::toggled,q,[this]{syncAutoReplyToControllers();updateState();});
+    QObject::connect(arAdd,&QPushButton::clicked,q,[this]{editAutoReplyRule(true);});
+    autoReplyList=named(new design::LibraryList(design::Icon::Terminal,QStringLiteral("暂无自动应答规则"),QStringLiteral("点击“＋ 规则”配置特征帧匹配与延时自动回复")),"autoReplyList");
+    autoReplyList->setAccessibleName(QStringLiteral("自动应答规则列表"));arl->addWidget(autoReplyList,1);
+    tabs->addTab(autoReplyPanel,QStringLiteral("自动应答"));
     QObject::connect(pick,&QPushButton::clicked,q,[this]{const auto path=QFileDialog::getExistingDirectory(q,QStringLiteral("采集目录"),recordDirectory->text());if(!path.isEmpty())recordDirectory->setText(path);});
     QObject::connect(recordDirectory,&QLineEdit::textChanged,q,[this]{updateStorage();});return tabs;
 }
 
 QWidget* MainWindow::Impl::buildComposer() {
-    auto* w=new QWidget;w->setObjectName("composer");auto* l=new QVBoxLayout(w);l->setContentsMargins(22,8,22,6);l->setSpacing(4);l->setSizeConstraint(QLayout::SetMinimumSize);
+    auto* w=new design::soft::Panel;w->setObjectName("composer");auto* l=new QVBoxLayout(w);l->setContentsMargins(22,8,22,6);l->setSpacing(4);l->setSizeConstraint(QLayout::SetMinimumSize);
     auto* heading=rowLayout();auto* composerIcon=named(new QLabel,"composerIcon");composerIcon->setFixedSize(14,14);heading->addWidget(composerIcon);heading->addWidget(label(QStringLiteral("发送数据")),1);
     clientTarget=combo({},"serverClientTarget");clientTarget->setMinimumWidth(140);heading->addWidget(clientTarget);
     broadcast=named(new QCheckBox(QStringLiteral("广播所有客户端")),"serverBroadcast");heading->addWidget(broadcast);disconnectClient=button(QStringLiteral("断开客户端"),"disconnectClient");heading->addWidget(disconnectClient);
@@ -781,23 +1215,25 @@ QWidget* MainWindow::Impl::buildComposer() {
     auto* targetCaption=label(QStringLiteral("UDP 发送目标"));targetCaption->setProperty("sectionHeading",true);udpTargetLayout->addWidget(targetCaption);
     udpTargetStatus=label({},"udpTargetStatus");udpTargetStatus->setWordWrap(true);udpTargetStatus->setMinimumWidth(110);udpTargetStatus->setMaximumWidth(160);udpTargetStatus->setProperty("muted",true);udpTargetLayout->addWidget(udpTargetStatus);l->addWidget(udpSendFields);
     QObject::connect(remoteAddress,&QLineEdit::textChanged,q,[this]{if(sendButton)validateSend();});QObject::connect(remotePort,&QSpinBox::valueChanged,q,[this]{if(sendButton)validateSend();});
-    auto* body=new QVBoxLayout;body->setSpacing(8);sendFields=named(new QWidget,"sendEditor");sendFields->setMinimumHeight(120);auto* editorLayout=new QVBoxLayout(sendFields);editorLayout->setContentsMargins(0,0,0,0);editorLayout->setSpacing(0);
-    sendInput=named(new QPlainTextEdit,"sendInput");sendInput->setAccessibleName(QStringLiteral("待发送原文"));sendInput->setMinimumHeight(96);sendInput->setSizePolicy(QSizePolicy::Expanding,QSizePolicy::Expanding);sendInput->setFont(design::font(16,true));sendInput->setPlaceholderText(QStringLiteral("输入待发送数据 · 支持多行编辑"));editorLayout->addWidget(sendInput,1);
-    validation=label(QStringLiteral("0 字节"),"sendValidation");validation->setSizePolicy(QSizePolicy::Ignored,QSizePolicy::Preferred);validation->setMinimumHeight(24);validation->setToolTip(QStringLiteral("Ctrl+Enter发送 / 停止；本地写出不等于对端确认"));editorLayout->addWidget(validation);body->addWidget(sendFields,1);
-    auto* settingsPanel=named(new QWidget,"sendSettings");auto* settingsLayout=new QHBoxLayout(settingsPanel);settingsLayout->setContentsMargins(0,0,0,0);settingsLayout->setSpacing(18);
-    auto* formats=rowLayout();formats->setSpacing(9);sendFormat=combo({"HEX",QStringLiteral("文本")},"sendFormat");encoding=combo({"UTF-8","ASCII"},"sendEncoding");eol=eolCombo("sendEol");sendFormat->setAccessibleName(QStringLiteral("发送格式"));encoding->setAccessibleName(QStringLiteral("文本编码"));eol->setAccessibleName(QStringLiteral("附加换行"));
-    auto* formatColumn=new QVBoxLayout;formatColumn->setSpacing(4);auto* formatCaption=label(QStringLiteral("发送格式"));formatCaption->setProperty("small",true);formatColumn->addWidget(formatCaption);auto* choices=rowLayout();choices->setSpacing(4);choices->addWidget(sendFormat,1);choices->addWidget(encoding,1);formatColumn->addLayout(choices);formats->addLayout(formatColumn,1);
-    auto* eolColumn=new QVBoxLayout;eolColumn->setSpacing(4);auto* eolCaption=label(QStringLiteral("附加换行"));eolCaption->setProperty("small",true);eolColumn->addWidget(eolCaption);eolColumn->addWidget(eol);formats->addLayout(eolColumn,1);settingsLayout->addLayout(formats,1);
+    auto* body=named(new QVBoxLayout,"rawComposerBody");body->setSpacing(8);sendFields=named(new QWidget,"sendEditor");sendFields->setMinimumHeight(120);auto* editorLayout=new QVBoxLayout(sendFields);editorLayout->setContentsMargins(0,0,0,0);editorLayout->setSpacing(0);
+    sendInput=named(new QPlainTextEdit,"sendInput");sendInput->setAccessibleName(QStringLiteral("待发送原文"));sendInput->setMinimumHeight(96);sendInput->setSizePolicy(QSizePolicy::Expanding,QSizePolicy::Expanding);sendInput->setFont(design::font(13,true));sendInput->setPlaceholderText(QStringLiteral("输入待发送数据 · 支持多行编辑"));editorLayout->addWidget(sendInput,1);
+    validation=label(QStringLiteral("0 字节"),"sendValidation");validation->setSizePolicy(QSizePolicy::Ignored,QSizePolicy::Preferred);validation->setMinimumHeight(22);validation->setToolTip(QStringLiteral("Ctrl+Enter发送 / 停止；本地写出不等于对端确认"));editorLayout->addWidget(validation);body->addWidget(sendFields,1);
+    auto* settingsPanel=named(new QWidget,"sendSettings");auto* settingsLayout=new QHBoxLayout(settingsPanel);settingsLayout->setContentsMargins(0,0,0,0);settingsLayout->setSpacing(12);
+    auto* formats=rowLayout();formats->setSpacing(8);sendFormat=combo({"HEX",QStringLiteral("文本")},"sendFormat");encoding=combo({"UTF-8","GBK","ASCII","Latin-1"},"sendEncoding");eol=eolCombo("sendEol");checksumCombo=makeChecksumCombo("sendChecksum");sendFormat->setAccessibleName(QStringLiteral("发送格式"));encoding->setAccessibleName(QStringLiteral("文本编码"));eol->setAccessibleName(QStringLiteral("附加换行"));checksumCombo->setAccessibleName(QStringLiteral("附加校验"));
+    auto* formatColumn=new QVBoxLayout;formatColumn->setSpacing(3);auto* formatCaption=label(QStringLiteral("发送格式"));formatCaption->setProperty("small",true);formatColumn->addWidget(formatCaption);auto* choices=rowLayout();choices->setSpacing(4);choices->addWidget(sendFormat,1);choices->addWidget(encoding,1);formatColumn->addLayout(choices);formats->addLayout(formatColumn,1);
+    auto* eolColumn=new QVBoxLayout;eolColumn->setSpacing(3);auto* eolCaption=label(QStringLiteral("附加换行"));eolCaption->setProperty("small",true);eolColumn->addWidget(eolCaption);eolColumn->addWidget(eol);formats->addLayout(eolColumn);
+    auto* crcColumn=new QVBoxLayout;crcColumn->setSpacing(3);auto* crcCaption=label(QStringLiteral("附加校验"));crcCaption->setProperty("small",true);crcColumn->addWidget(crcCaption);crcColumn->addWidget(checksumCombo);formats->addLayout(crcColumn);
+    settingsLayout->addLayout(formats,1);
     auto* sendRow=rowLayout();sendRow->setSpacing(6);periodicFields=new QWidget;auto* pf=rowLayout();pf->setSpacing(4);periodicFields->setLayout(pf);
     periodic=named(new QCheckBox(QStringLiteral("周期")),"periodicEnabled");periodic->setAccessibleName(QStringLiteral("有限或持续周期发送"));periodic->setToolTip(QStringLiteral("运行中锁定内容、格式、换行、间隔及次数"));pf->addWidget(periodic);
-    interval=spin(1,86400000,1000,"periodicInterval");interval->setSuffix(" ms");interval->setFixedWidth(106);interval->setAccessibleName(QStringLiteral("周期发送间隔"));interval->setToolTip(QStringLiteral("1000 ms · 允许 1–86,400,000 ms"));QObject::connect(interval,&QSpinBox::valueChanged,q,[this](int value){interval->setToolTip(QStringLiteral("%1 ms · 允许 1–86,400,000 ms").arg(value));});pf->addWidget(interval);
-    count=spin(0,1000000,10,"periodicCount");count->setSpecialValueText(QStringLiteral("持续"));count->setSuffix(QStringLiteral(" 次"));count->setFixedWidth(94);count->setAccessibleName(QStringLiteral("发送次数，0 为持续"));count->setToolTip(QStringLiteral("0：持续，直到停止、断线或启动其他方案；其他值：有限次数"));pf->addWidget(count);sendRow->addWidget(periodicFields);
+    interval=spin(1,86400000,1000,"periodicInterval");interval->setSuffix(" ms");interval->setFixedWidth(98);interval->setAccessibleName(QStringLiteral("周期发送间隔"));interval->setToolTip(QStringLiteral("1000 ms · 允许 1–86,400,000 ms"));QObject::connect(interval,&QSpinBox::valueChanged,q,[this](int value){interval->setToolTip(QStringLiteral("%1 ms · 允许 1–86,400,000 ms").arg(value));});pf->addWidget(interval);
+    count=spin(0,1000000,10,"periodicCount");count->setSpecialValueText(QStringLiteral("持续"));count->setSuffix(QStringLiteral(" 次"));count->setFixedWidth(90);count->setAccessibleName(QStringLiteral("发送次数，0 为持续"));count->setToolTip(QStringLiteral("0：持续，直到停止、断线或启动其他方案；其他值：有限次数"));pf->addWidget(count);sendRow->addWidget(periodicFields);
     sendButton=button(QStringLiteral("发送"),"sendButton");sendButton->setProperty("primary",true);sendRow->addWidget(sendButton,1);settingsLayout->addLayout(sendRow);body->addWidget(settingsPanel);l->addLayout(body,1);
     auto* quickRow=rowLayout();auto* chipsCaption=label(QStringLiteral("快捷命令"));chipsCaption->setProperty("small",true);quickRow->addWidget(chipsCaption);quickChips=named(new QWidget,"quickCommandChips");quickChipLayout=rowLayout();quickChips->setLayout(quickChipLayout);quickRow->addWidget(quickChips,1);
     auto* overflow=named(new QToolButton,"quickCommandOverflow");overflow->setText(QStringLiteral("更多 / 历史"));overflow->setProperty("quickMenu",true);overflow->setPopupMode(QToolButton::InstantPopup);overflow->setAccessibleName(QStringLiteral("所有快捷命令与发送历史"));quickRow->addWidget(overflow);l->addLayout(quickRow);
     auto* quick=new QVBoxLayout;quick->setContentsMargins(10,10,10,10);auto* quickCaption=label(QStringLiteral("全部快捷命令（仅载入）"));quick->addWidget(quickCaption);quickBox=combo({},"quickCommands");quick->addWidget(quickBox);auto* loadQuick=button(QStringLiteral("载入"),"loadQuickCommand");quick->addWidget(loadQuick);auto* historyCaption=label(QStringLiteral("发送历史（仅载入）"));quick->addWidget(historyCaption);historyBox=combo({},"sendHistory");quick->addWidget(historyBox);auto* loadHistory=button(QStringLiteral("载入"),"loadHistory");quick->addWidget(loadHistory);
     auto* quickMenu=new QMenu(overflow);auto* quickAction=new QWidgetAction(quickMenu);quickAction->setDefaultWidget(panel(quick));quickMenu->addAction(quickAction);overflow->setMenu(quickMenu);QObject::connect(loadQuick,&QPushButton::clicked,quickMenu,&QMenu::close);QObject::connect(loadHistory,&QPushButton::clicked,quickMenu,&QMenu::close);
-    for(auto* cb:{sendFormat,encoding,eol}) { QObject::connect(cb,&QComboBox::currentIndexChanged,q,[this]{validateSend();}); }
+    for(auto* cb:{sendFormat,encoding,eol,checksumCombo}) { QObject::connect(cb,&QComboBox::currentIndexChanged,q,[this]{validateSend();}); }
     QObject::connect(sendInput,&QPlainTextEdit::textChanged,q,[this]{validateSend();});QObject::connect(sendButton,&QPushButton::clicked,q,[this]{send();});
     QObject::connect(loadQuick,&QPushButton::clicked,q,[this]{const int i=quickBox->currentIndex();if(i>=0&&i<commands.size())loadCommand(commands[i]);});
     QObject::connect(loadHistory,&QPushButton::clicked,q,[this]{const int i=historyBox->currentIndex();if(i>=0&&i<history.size())loadCommand(history[i]);});
@@ -833,29 +1269,36 @@ QWidget* MainWindow::Impl::buildCaptures() {
 
 void MainWindow::Impl::enumerate() {
     const QString selected=serialPort->currentText();const QSignalBlocker block(serialPort);serialPort->clear();
-    for(const auto& p:QSerialPortInfo::availablePorts()){serialPort->addItem(p.portName());serialPort->setItemData(serialPort->count()-1,p.description()+" · "+p.manufacturer()+" · "+p.systemLocation(),Qt::ToolTipRole);}serialPort->setCurrentText(selected);
+    for(const auto& p:QSerialPortInfo::availablePorts()){
+        serialPort->addItem(p.portName());
+        const int idx = serialPort->count() - 1;
+        serialPort->setItemData(idx, p.description(), Qt::UserRole + 1);
+        serialPort->setItemData(idx, p.description() + " · " + p.manufacturer() + " · " + p.systemLocation(), Qt::ToolTipRole);
+    }
+    serialPort->setCurrentText(selected);
     const QString address=localAddress->currentText();const QSignalBlocker blockAddress(localAddress);localAddress->clear();localAddress->addItem("127.0.0.1");localAddress->addItem("0.0.0.0");
     for(const auto& nic:QNetworkInterface::allInterfaces())for(const auto& e:nic.addressEntries())if(e.ip().protocol()==QAbstractSocket::IPv4Protocol){const auto ip=e.ip().toString();if(localAddress->findText(ip)<0){localAddress->addItem(ip);localAddress->setItemData(localAddress->count()-1,nic.humanReadableName(),Qt::ToolTipRole);}}
     localAddress->setCurrentText(address.isEmpty()?QStringLiteral("127.0.0.1"):address);
 }
 void MainWindow::Impl::applyTheme() {
-    const QString bg=dark?"#101416":"#edf1f1",surface=dark?"#171c1f":"#ffffff",side=dark?"#14191c":"#f7f9f9",input=dark?"#111719":"#ffffff",raised=dark?"#1d2428":"#f3f6f6",text=dark?"#e5edee":"#213336",muted=dark?"#b5c4cb":"#435960",dim=dark?"#a4b6be":"#536b75",line=dark?"#2b3438":"#d5dfe1",soft=dark?"#232b2f":"#e7eded",accent=dark?"#85dec4":"#176e58",accentBg=dark?"#243c35":"#dff1e9",selection=dark?"#21352f":"#e3f1eb",error=dark?"#ed9693":"#b04040";
-    QPalette pal;pal.setColor(QPalette::Window,QColor(surface));pal.setColor(QPalette::WindowText,QColor(text));pal.setColor(QPalette::Base,QColor(input));pal.setColor(QPalette::AlternateBase,QColor(surface));pal.setColor(QPalette::Text,QColor(text));pal.setColor(QPalette::Button,QColor(raised));pal.setColor(QPalette::ButtonText,QColor(text));pal.setColor(QPalette::Highlight,QColor(selection));pal.setColor(QPalette::HighlightedText,QColor(text));pal.setColor(QPalette::ToolTipBase,QColor(raised));pal.setColor(QPalette::ToolTipText,QColor(text));pal.setColor(QPalette::Disabled,QPalette::Text,QColor(dim));pal.setColor(QPalette::Disabled,QPalette::ButtonText,QColor(dim));q->setPalette(design::textPalette(pal,dark));q->setFont(design::font(16));q->setProperty("darkTheme",dark);
+    const auto theme=design::soft::colors(dark);
+    const QString bg=theme.background.name(),surface=theme.surface.name(),side=theme.side.name(),input=theme.well.name(),raised=theme.raised.name(),text=theme.ink.name(),muted=theme.muted.name(),dim=theme.disabled.name(),line=theme.border.name(),soft=theme.divider.name(),accent=theme.accent.name(),accentBg=theme.selection.name(),selection=theme.selection.name(),error=theme.error.name();
+    QPalette pal;pal.setColor(QPalette::Window,QColor(surface));pal.setColor(QPalette::WindowText,QColor(text));pal.setColor(QPalette::Base,QColor(input));pal.setColor(QPalette::AlternateBase,QColor(surface));pal.setColor(QPalette::Text,QColor(text));pal.setColor(QPalette::Button,QColor(raised));pal.setColor(QPalette::ButtonText,QColor(text));pal.setColor(QPalette::Highlight,QColor(selection));pal.setColor(QPalette::HighlightedText,QColor(text));pal.setColor(QPalette::ToolTipBase,QColor(raised));pal.setColor(QPalette::ToolTipText,QColor(text));pal.setColor(QPalette::Disabled,QPalette::Text,QColor(dim));pal.setColor(QPalette::Disabled,QPalette::ButtonText,QColor(dim));q->setPalette(design::textPalette(pal,dark));q->setFont(design::font(13));q->setProperty("darkTheme",dark);
     QString css=QStringLiteral(R"CSS(
 QMainWindow {background:@bg;} QDialog, #workspacePage, #capturesPage, #commandsPage, #appHeader, #diagnosticsPanel {background:@surface;}
 QProgressBar {border:0;background:@line;border-radius:2px;} QProgressBar::chunk {background:@accent;border-radius:2px;}
-QWidget {color:@text;font-size:16px;} QLabel {background:transparent;} QLabel[muted=true] {color:@muted;}
-QLabel[small=true], #profileCount, #headerScope {font-size:14px;color:@muted;}
-QLabel[pageTitle=true] {font-size:24px;font-weight:600;} QLabel[diagnosticHeading=true] {font-size:17px;font-weight:600;}
+QWidget {color:@text;font-size:13px;} QLabel {background:transparent;} QLabel[muted=true] {color:@muted;}
+QLabel[small=true], #profileCount, #headerScope {font-size:12px;color:@muted;}
+QLabel[pageTitle=true] {font-size:20px;font-weight:600;} QLabel[diagnosticHeading=true] {font-size:15px;font-weight:600;}
 #diagnosticStage {background:transparent;border:0;border-bottom:1px solid @line;}
-QLabel[fieldCaption=true], QLabel[sectionHeading=true], #connectionSidebar QLabel {font-size:14px;}
-QLabel[metricTag=true] {font-family:'Consolas';font-size:14px;color:@muted;border:1px solid @line;border-radius:2px;padding:0 3px;}
+QLabel[fieldCaption=true], QLabel[sectionHeading=true], #connectionSidebar QLabel {font-size:12px;}
+QLabel[metricTag=true] {font-family:'Consolas';font-size:11px;color:@muted;border:1px solid @line;border-radius:2px;padding:0 3px;}
 QLabel[sectionHeading=true] {color:@muted;font-weight:600;} QLabel[error=true] {color:@error;}
-#appHeader {border-bottom:1px solid @line;} #brandLabel {font-size:18px;font-weight:600;}
-#brandVersion {font-size:14px;color:@muted;} #activityRail, #connectionSidebar {background:@side;border-right:1px solid @line;}
-#railAvatar {border:1px solid @line;border-radius:5px;font-size:14px;color:@muted;}
+#appHeader {border-bottom:1px solid @line;} #brandLabel {font-size:16px;font-weight:600;}
+#brandVersion {font-size:12px;color:@muted;} #activityRail, #connectionSidebar {background:@side;border-right:1px solid @line;}
+#railAvatar {border:1px solid @line;border-radius:5px;font-size:12px;color:@muted;}
 #sidebarDivider {background:@line;} #connectionSidebar QScrollArea, #connectionSidebar QScrollArea > QWidget, #connectionFields {background:@side;}
-QPushButton, QToolButton {background:@raised;border:1px solid @line;border-radius:4px;padding:5px 10px;min-height:18px;}
+QPushButton, QToolButton {background:@raised;border:1px solid @line;border-radius:4px;padding:4px 9px;min-height:18px;}
 QPushButton:hover, QToolButton:hover {border-color:@muted;} QPushButton:focus, QToolButton:focus {border-color:@accent;}
 QPushButton[primary=true] {background:@accent;border-color:@accent;color:@primaryText;}
 QPushButton:disabled {background:@raised;color:@dim;border-color:@line;}
@@ -866,53 +1309,55 @@ QPushButton[iconOnly=true]:hover, QToolButton[iconOnly=true]:hover {background:@
 QPushButton[iconOnly=true]:focus, QToolButton[iconOnly=true]:focus {background:@selection;}
 QPushButton[rail=true] {background:transparent;border:0;border-radius:7px;padding:0;min-height:36px;max-height:36px;min-width:36px;max-width:36px;}
 QPushButton[rail=true]:hover {background:@raised;} QPushButton[rail=true]:checked {background:@accentBg;}
-QPushButton[textAction=true] {background:transparent;border:0;color:@muted;padding:2px 4px;min-height:0;font-size:14px;}
+QPushButton[textAction=true] {background:transparent;border:0;color:@muted;padding:2px 4px;min-height:0;font-size:12px;}
 QPushButton[textAction=true]:hover {color:@accent;} QToolButton::menu-indicator {image:none;}
-QPushButton[quickChip=true] {background:@raised;border:1px solid @line;border-radius:3px;padding:2px 7px;min-height:20px;font-size:14px;color:@muted;}
+QPushButton[quickChip=true] {background:@raised;border:1px solid @line;border-radius:3px;padding:2px 7px;min-height:20px;font-size:12px;color:@muted;}
 QPushButton[quickChip=true]:hover {color:@accent;border-color:@accent;}
-QToolButton[quickMenu=true] {background:transparent;border:0;padding:2px 4px;min-height:20px;font-size:14px;color:@muted;}
+QToolButton[quickMenu=true] {background:transparent;border:0;padding:2px 4px;min-height:20px;font-size:12px;color:@muted;}
 #modeSwitch {background:@input;border:1px solid @line;border-radius:5px;}
-QPushButton[segment=true] {background:transparent;border:0;min-height:0;padding:4px 9px;font-size:14px;color:@muted;}
+QPushButton[segment=true] {background:transparent;border:0;min-height:0;padding:3px 8px;font-size:12px;color:@muted;}
 QPushButton[segment=true]:checked {background:@raised;color:@text;}
-#sessionTitle {font-size:24px;font-weight:600;} #sessionEyebrow {font-size:14px;color:@muted;}
-#connectionState {font-size:14px;border:1px solid @line;border-radius:3px;padding:1px 6px;color:@muted;}
-#connectionState[connected=true] {color:@accent;border-color:@accent;} #actualEndpoint {font-size:14px;color:@muted;}
+#sessionTitle {font-size:18px;font-weight:600;} #sessionEyebrow {font-size:11px;color:@muted;}
+#connectionState {font-size:12px;border:1px solid @line;border-radius:3px;padding:1px 6px;color:@muted;}
+#connectionState[connected=true] {color:@accent;border-color:@accent;} #actualEndpoint {font-size:12px;color:@muted;}
 #metricsStrip {border-top:1px solid @line;border-bottom:1px solid @line;} #metricDivider {background:@line;}
-#rxRate, #packetRate {font-family:'Consolas';font-size:29px;font-weight:600;} #rxRate {color:@accent;} #sequenceMetric, #recordingMetric {font-size:21px;}
-#queueHealth {border-left:1px solid @line;} #queueHealthTitle {font-size:14px;}
+#rxRate, #packetRate {font-family:'Consolas';font-size:24px;font-weight:600;} #rxRate {color:@accent;} #sequenceMetric, #recordingMetric {font-size:17px;}
+#queueHealth {border-left:1px solid @line;} #queueHealthTitle {font-size:12px;}
 #queueFill {border:0;background:@line;border-radius:1px;} #queueFill::chunk {background:@accent;}
 #dataToolbar {border-top:1px solid @line;border-bottom:1px solid @line;}
-QPushButton[viewTab=true] {background:transparent;border:0;border-bottom:2px solid transparent;border-radius:0;padding:0 6px;font-size:14px;color:@muted;min-height:0;}
+QPushButton[viewTab=true] {background:transparent;border:0;border-bottom:2px solid transparent;border-radius:0;padding:0 6px;font-size:13px;color:@muted;min-height:0;}
 QPushButton[viewTab=true]:checked {color:@text;border-bottom-color:@accent;}
-#displayNotice {background:@input;border-bottom:1px solid @soft;color:@muted;font-size:14px;padding:7px 22px;}
-#runtimeBanner {background:@accentBg;color:@error;padding:8px 22px;border-bottom:1px solid @line;}
+#displayNotice {background:@input;border-bottom:1px solid @soft;color:@muted;font-size:12px;padding:5px 18px;}
+#runtimeBanner {background:@accentBg;color:@error;padding:6px 18px;border-bottom:1px solid @line;}
 QLineEdit, QPlainTextEdit, QComboBox, QSpinBox {placeholder-text-color:@muted;}
-QLineEdit, QComboBox, QSpinBox {background:@input;border:1px solid @line;border-radius:4px;padding:3px 9px;min-height:22px;}
+QLineEdit, QComboBox, QSpinBox {background:@input;border:1px solid @line;border-radius:4px;padding:2px 7px;min-height:20px;}
 QLineEdit:focus, QComboBox:focus, QSpinBox:focus {border-color:@accent;} QLineEdit:disabled, QComboBox:disabled, QSpinBox:disabled {color:@dim;}
-QComboBox, QSpinBox {padding-right:3px;} QComboBox::drop-down {subcontrol-origin:border;subcontrol-position:top right;width:20px;border:0;background:transparent;}
+QComboBox, QSpinBox {padding-right:3px;} QComboBox::drop-down {subcontrol-origin:border;subcontrol-position:top right;width:18px;border:0;background:transparent;}
 QComboBox::down-arrow {image:url("@down");width:10px;height:10px;} QComboBox QAbstractItemView {background:@surface;selection-background-color:@selection;color:@text;border:1px solid @line;outline:0;}
 QSpinBox::up-button {subcontrol-origin:border;subcontrol-position:top right;width:13px;border:0;background:transparent;}
 QSpinBox::down-button {subcontrol-origin:border;subcontrol-position:bottom right;width:13px;border:0;background:transparent;}
 QSpinBox::up-arrow {image:url("@up");width:8px;height:8px;} QSpinBox::down-arrow {image:url("@down");width:8px;height:8px;}
-QPlainTextEdit {background:@input;border:1px solid @line;border-radius:4px;padding:7px 10px;selection-background-color:@selection;}
+QPlainTextEdit {background:@input;border:1px solid @line;border-radius:4px;padding:6px 8px;selection-background-color:@selection;}
 QPlainTextEdit:focus {border-color:@accent;} QListWidget, QTableView {background:@surface;border:0;outline:0;selection-background-color:@selection;selection-color:@text;}
-#profileList {background:@side;} QListWidget::item {padding:12px;border-bottom:1px solid @line;} #profileList::item {padding:0;border:0;}
-QListWidget::item:selected {background:@selection;} QHeaderView::section {background:@surface;color:@muted;border:0;border-bottom:1px solid @line;font-size:14px;padding:5px 10px;}
-QTabWidget::pane {border:0;} QTabBar::tab {background:@side;color:@muted;padding:8px 13px;border-bottom:2px solid transparent;font-size:14px;}
+#profileList {background:@side;} QListWidget::item {padding:10px;border-bottom:1px solid @line;} #profileList::item, #quickDrawerList::item, #autoReplyList::item {padding:0;border:0;}
+QListWidget::item:selected {background:@selection;} QHeaderView::section {background:@surface;color:@muted;border:0;border-bottom:1px solid @line;font-size:12px;padding:4px 8px;}
+QTabWidget::pane {border:0;} QTabBar::tab {background:@side;color:@muted;padding:7px 10px;border-bottom:2px solid transparent;font-size:12px;}
 QTabBar::tab:selected {color:@text;border-bottom-color:@accent;}
+#rawSessionTabStrip {background:@side;border-bottom:1px solid @line;}
+#rawSessionTabBar::tab {padding:4px 12px;font-size:12px;}
 QTabBar QToolButton {background:@raised;border:1px solid @line;padding:0;min-height:0;min-width:20px;}
 #inspectorTabs {background:@side;border-left:1px solid @line;}
-#inspectorTabs QScrollArea, #inspectorTabs QScrollArea > QWidget, #bytePanel, #capturePanel {background:@side;} #byteInspector, #byteOffsets, #byteAscii, #byteUtf8 {border:0;background:@side;padding:0;}
-#byteRange {font-size:14px;color:@muted;border-bottom:1px solid @line;padding-bottom:9px;}
-#recordCapacityEstimate {background:@accentBg;color:@accent;padding:12px;border:1px solid @line;border-radius:4px;font-size:16px;font-weight:600;}
-#recordFooter {border-top:1px solid @line;} #retainedSamples, #recordFooter QCheckBox {font-size:14px;color:@muted;}
+#inspectorTabs QScrollArea, #inspectorTabs QScrollArea > QWidget, #bytePanel, #capturePanel, #quickSendPanel, #quickDrawerList, #autoReplyPanel, #autoReplyList {background:@side;} #byteInspector, #byteOffsets, #byteAscii, #byteUtf8, #byteGbk {border:0;background:@side;padding:0;}
+#byteRange {font-size:12px;color:@muted;border-bottom:1px solid @line;padding-bottom:7px;}
+#recordCapacityEstimate {background:@accentBg;color:@accent;padding:10px;border:1px solid @line;border-radius:4px;font-size:13px;font-weight:600;}
+#recordFooter {border-top:1px solid @line;} #retainedSamples, #recordFooter QCheckBox {font-size:12px;color:@muted;}
 #composer {border-top:1px solid @line;} #sendEditor {background:@input;border:1px solid @line;border-radius:4px;}
-#sendInput {border:0;background:transparent;padding:8px 10px;} #sendValidation {border-top:1px solid @soft;font-size:14px;color:@muted;padding:3px 10px;}
-#sendValidation[error=true] {color:@error;} #sendSettings QComboBox {min-height:22px;font-size:14px;}
-#periodicInterval, #periodicCount {font-size:14px;min-height:22px;padding-left:4px;padding-right:2px;} #periodicEnabled {font-size:14px;spacing:4px;}
-#sendButton {font-size:16px;min-height:22px;padding:4px 8px;} #quickCommands, #sendHistory {font-size:14px;min-height:22px;padding:2px 7px;}
-#advancedSettings {background:transparent;border:0;border-top:1px solid @line;border-radius:0;padding:12px 0;color:@muted;font-size:14px;text-align:left;}
-QCheckBox {spacing:7px;} QCheckBox::indicator {width:16px;height:16px;border:1px solid @dim;border-radius:2px;background:transparent;}
+#sendInput {border:0;background:transparent;padding:6px 8px;} #sendValidation {border-top:1px solid @soft;font-size:12px;color:@muted;padding:2px 8px;}
+#sendValidation[error=true] {color:@error;} #sendSettings QComboBox {min-height:20px;font-size:12px;}
+#periodicInterval, #periodicCount {font-size:12px;min-height:20px;padding-left:4px;padding-right:2px;} #periodicEnabled {font-size:12px;spacing:4px;}
+#sendButton {font-size:13px;min-height:22px;padding:4px 10px;} #quickCommands, #sendHistory {font-size:12px;min-height:20px;padding:2px 7px;}
+#advancedSettings {background:transparent;border:0;border-top:1px solid @line;border-radius:0;padding:10px 0;color:@muted;font-size:12px;text-align:left;}
+QCheckBox {spacing:6px;} QCheckBox::indicator {width:15px;height:15px;border:1px solid @dim;border-radius:2px;background:transparent;}
 QCheckBox::indicator:checked {background:@accent;border-color:@accent;image:url("@check");} QCheckBox::indicator:disabled {border-color:@line;}
 QScrollArea {border:0;background:@surface;} QScrollBar:vertical {background:transparent;width:6px;margin:0;}
 QScrollBar::handle:vertical {background:@line;border-radius:3px;min-height:24px;} QScrollBar::handle:vertical:hover {background:@dim;}
@@ -920,35 +1365,64 @@ QScrollBar::add-line:vertical, QScrollBar::sub-line:vertical {height:0;} QScroll
 QScrollBar:horizontal {background:transparent;height:6px;margin:0;} QScrollBar::handle:horizontal {background:@line;border-radius:3px;min-width:24px;}
 QScrollBar::add-line:horizontal, QScrollBar::sub-line:horizontal {width:0;} QScrollBar::add-page:horizontal, QScrollBar::sub-page:horizontal {background:transparent;}
 QSplitter::handle {background:@line;} #workspaceSplitter::handle:vertical {background:@soft;border-top:1px solid @line;border-bottom:1px solid @line;} #workspaceSplitter::handle:vertical:hover {background:@accentBg;} QStatusBar {background:@side;border-top:1px solid @line;padding:0 15px;} QStatusBar::item {border:0;}
-#statusSummary {font-size:14px;color:@muted;} QMenu {background:@surface;border:1px solid @line;padding:5px;}
-QMenu::item {padding:7px 20px;} QMenu::item:selected {background:@selection;} QToolTip {background:@raised;color:@text;border:1px solid @line;padding:5px;}
+#statusSummary {font-size:12px;color:@muted;} QMenu {background:@surface;border:1px solid @line;padding:5px;}
+QMenu::item {padding:6px 16px;} QMenu::item:selected {background:@selection;} QToolTip {background:@raised;color:@text;border:1px solid @line;padding:5px;}
 )CSS");
-    const QList<QPair<QString,QString>> tokens={{"@primaryText",dark?"#142721":"#ffffff"},{"@accentBg",accentBg},{"@selection",selection},{"@surface",surface},{"@raised",raised},{"@accent",accent},{"@muted",muted},{"@input",input},{"@error",error},{"@text",text},{"@side",side},{"@soft",soft},{"@line",line},{"@dim",dim},{"@bg",bg},{"@down",assets.file(design::Icon::Down,QColor(muted),dark)},{"@up",assets.file(design::Icon::Up,QColor(muted),dark)},{"@check",assets.file(design::Icon::Check,QColor(dark?"#142721":"#ffffff"),dark)}};
+    const QList<QPair<QString,QString>> tokens={{"@primaryText",theme.accentInk.name()},{"@accentBg",accentBg},{"@selection",selection},{"@surface",surface},{"@raised",raised},{"@accent",accent},{"@muted",muted},{"@input",input},{"@error",error},{"@text",text},{"@side",side},{"@soft",soft},{"@line",line},{"@dim",dim},{"@bg",bg},{"@down",assets.file(design::Icon::Down,QColor(muted),dark)},{"@up",assets.file(design::Icon::Up,QColor(muted),dark)},{"@check",assets.file(design::Icon::Check,theme.accentInk,dark)}};
     for(const auto& token:tokens) css.replace(token.first,token.second);
-    q->setStyleSheet(css);
-    title->setFont(design::font(24,false,true));q->findChild<QLabel*>("brandLabel")->setFont(design::font(18,false,true));eyebrow->setFont(design::font(9,true));endpoint->setFont(design::font(10,true));lossMetric->setFont(design::font(21));recordMetric->setFont(design::font(21));
-    q->findChild<QLabel*>("brandMark")->setPixmap(design::icon(design::Icon::Brand,QColor(accent),30).pixmap(30,30));q->findChild<QLabel*>("interfaceIcon")->setPixmap(design::icon(design::Icon::Network,QColor(muted)).pixmap(18,18));q->findChild<QLabel*>("composerIcon")->setPixmap(design::icon(design::Icon::Terminal,QColor(muted),14).pixmap(14,14));
+    q->setStyleSheet(design::soft::restyle(css,dark)+design::soft::chrome(dark));
+    design::soft::enable(q,dark);
+    auto softPalette=design::soft::palette(q->palette(),dark);const auto softColors=design::soft::colors(dark);
+    softPalette.setColor(QPalette::Window,softColors.surface);softPalette.setColor(QPalette::Base,softColors.well);
+    softPalette.setColor(QPalette::Button,softColors.raised);softPalette.setColor(QPalette::AlternateBase,softColors.surface);
+    softPalette.setColor(QPalette::Highlight,softColors.selection);q->setPalette(softPalette);
+    title->setFont(design::font(18,false,true));q->findChild<QLabel*>("brandLabel")->setFont(design::font(16,false,true));eyebrow->setFont(design::font(11,true));endpoint->setFont(design::font(12,true));lossMetric->setFont(design::font(17));recordMetric->setFont(design::font(17));
+    q->findChild<QLabel*>("brandMark")->setPixmap(design::icon(design::Icon::Brand,QColor(accent),26).pixmap(26,26));q->findChild<QLabel*>("interfaceIcon")->setPixmap(design::icon(design::Icon::Network,QColor(muted),16).pixmap(16,16));q->findChild<QLabel*>("composerIcon")->setPixmap(design::icon(design::Icon::Terminal,QColor(muted),14).pixmap(14,14));
     const QPair<const char*,design::Icon> icons[]={{"addProfile",design::Icon::Plus},{"editProfile",design::Icon::Edit},{"removeProfile",design::Icon::Trash},{"saveProfiles",design::Icon::Save},{"importProfiles",design::Icon::Import},{"exportProfiles",design::Icon::Export},{"clearDisplay",design::Icon::Trash},{"resetStatistics",design::Icon::Reset},{"copyRecord",design::Icon::Copy},{"copyInspectorBytes",design::Icon::Copy}};
     for(const auto& entry:icons){auto* b=q->findChild<QPushButton*>(entry.first);if(!b->text().isEmpty())b->setToolTip(b->text());b->setText({});b->setIcon(design::icon(entry.second,QColor(muted),16));}
     themeButton->setToolTip(dark?QStringLiteral("切换浅色主题"):QStringLiteral("切换深色主题"));themeButton->setAccessibleName(themeButton->toolTip());themeButton->setText({});themeButton->setIcon(design::icon(dark?design::Icon::Sun:design::Icon::Moon,QColor(muted)));
     auto* profileMore=q->findChild<QToolButton*>("profileMoreMenu");profileMore->setText({});profileMore->setIcon(design::icon(design::Icon::More,QColor(muted),18));
     q->findChild<QToolButton*>("operationsMenu")->setIcon(design::icon(design::Icon::Menu,QColor(muted)));
     q->findChild<QToolButton*>("advancedSettings")->setIcon(design::icon(q->findChild<QToolButton*>("advancedSettings")->isChecked()?design::Icon::Down:design::Icon::Right,QColor(muted),12));
-    sendButton->setIcon(design::icon(c->periodicActive()?design::Icon::Stop:design::Icon::Send,QColor(dark?"#142721":"#ffffff"),14));recordButton->setIcon(design::icon(c->recording()?design::Icon::Stop:design::Icon::Record,QColor(dark?"#142721":"#ffffff"),14));connectButton->setIcon(design::icon(design::Icon::Plug,QColor(dark?"#142721":"#ffffff"),15));
+    sendButton->setIcon(design::icon(c->periodicActive()?design::Icon::Stop:design::Icon::Send,theme.accentInk,14));recordButton->setIcon(design::icon(c->recording()?design::Icon::Stop:design::Icon::Record,theme.accentInk,14));connectButton->setIcon(design::icon(design::Icon::Plug,theme.accentInk,15));
     for(int i=0;i<4;++i)railNavigation[i]->setIcon(design::icon(i==0?design::Icon::Workspace:i==1?design::Icon::Folder:i==2?design::Icon::Terminal:design::Icon::Workflow,QColor(railNavigation[i]->isChecked()?accent:muted),20));
     profilesPopup->setProperty("darkTheme",dark);profilesPopup->setPalette(q->palette());profilePicker->update();
     if(httpPage)httpPage->setDarkTheme(dark);
     if(webSocketPage)webSocketPage->setDarkTheme(dark);
+    if(bridgePage)bridgePage->setDarkTheme(dark);
     if(workflowPage)workflowPage->setDarkTheme(dark);
+    refreshDensity();
+    q->layout()->activate();
+    scheduleWorkspaceReflow();
     trend->theme(dark);profileList->viewport()->update();table->viewport()->update();recolorText();inspect();settings.setValue("ui/dark",dark);
 }
 void MainWindow::Impl::applyConfig(const ConnectionConfig& cfg) {
-    loading=true;localAddress->setCurrentText(fromStd(cfg.localAddress));localPort->setValue(cfg.localPort);remoteAddress->setText(fromStd(cfg.remoteAddress));remotePort->setValue(cfg.remotePort);serialPort->setCurrentText(fromStd(cfg.serialPort));baud->setCurrentText(QString::number(cfg.baudRate));dataBits->setCurrentText(QString::number(cfg.dataBits));parity->setCurrentText(fromStd(cfg.parity));stopBits->setCurrentText(fromStd(cfg.stopBits));flow->setCurrentText(fromStd(cfg.flowControl));timeout->setValue(cfg.connectTimeoutMs);rxBuffer->setValue(int(cfg.receiveBufferBytes));txBuffer->setValue(int(cfg.sendBufferBytes));sendQueue->setValue(int(cfg.sendQueueBytes));sequence->setChecked(cfg.sequenceAnalysis);seqOffset->setValue(int(cfg.sequenceOffset));seqBigEndian->setChecked(cfg.sequenceBigEndian);seqWindow->setValue(int(cfg.sequenceWindow));loading=false;title->setText(fromStd(cfg.name));connectionError->clear();updateState();
+    loading=true;localAddress->setCurrentText(fromStd(cfg.localAddress));localPort->setValue(cfg.localPort);remoteAddress->setText(fromStd(cfg.remoteAddress));remotePort->setValue(cfg.remotePort);serialPort->setCurrentText(fromStd(cfg.serialPort));baud->setCurrentText(QString::number(cfg.baudRate));dataBits->setCurrentText(QString::number(cfg.dataBits));parity->setCurrentText(fromStd(cfg.parity));stopBits->setCurrentText(fromStd(cfg.stopBits));flow->setCurrentText(fromStd(cfg.flowControl));
+    selectData(framingMode,cfg.framingMode.empty()?QStringLiteral("none"):fromStd(cfg.framingMode));framingTimeout->setValue(cfg.framingTimeoutMs);framingDelimiter->setText(fromStd(cfg.framingDelimiter));
+    dtrCheck->setChecked(cfg.dtr);rtsCheck->setChecked(cfg.rts);udpBroadcastCheck->setChecked(cfg.udpBroadcast);
+    if(multicastGroupEdit)multicastGroupEdit->setText(fromStd(cfg.multicastGroup));
+    if(tcpKeepAliveCheck)tcpKeepAliveCheck->setChecked(cfg.tcpKeepAlive);
+    if(autoReconnectCheck)autoReconnectCheck->setChecked(cfg.autoReconnect);
+    if(reconnectIntervalSpin)reconnectIntervalSpin->setValue(cfg.reconnectIntervalMs);
+    timeout->setValue(cfg.connectTimeoutMs);rxBuffer->setValue(int(cfg.receiveBufferBytes));txBuffer->setValue(int(cfg.sendBufferBytes));sendQueue->setValue(int(cfg.sendQueueBytes));sequence->setChecked(cfg.sequenceAnalysis);seqOffset->setValue(int(cfg.sequenceOffset));seqBigEndian->setChecked(cfg.sequenceBigEndian);seqWindow->setValue(int(cfg.sequenceWindow));loading=false;title->setText(fromStd(cfg.name));connectionError->clear();updateState();
 }
 bool MainWindow::Impl::readConfig(ConnectionConfig* cfg,QString* error) const {
     *cfg=profiles[profileIndex];cfg->localAddress=toStd(localAddress->currentText().trimmed());cfg->localPort=std::uint16_t(localPort->value());cfg->remoteAddress=toStd(remoteAddress->text().trimmed());cfg->remotePort=std::uint16_t(remotePort->value());cfg->serialPort=toStd(serialPort->currentText().trimmed());
     bool validBaud=false;cfg->baudRate=baud->currentText().toInt(&validBaud);cfg->dataBits=dataBits->currentText().toInt();cfg->parity=toStd(parity->currentText());cfg->stopBits=toStd(stopBits->currentText());cfg->flowControl=toStd(flow->currentText());cfg->connectTimeoutMs=timeout->value();cfg->receiveBufferBytes=std::size_t(rxBuffer->value());cfg->sendBufferBytes=std::size_t(txBuffer->value());cfg->sendQueueBytes=std::size_t(sendQueue->value());cfg->sequenceAnalysis=sequence->isChecked();cfg->sequenceOffset=std::size_t(seqOffset->value());cfg->sequenceBigEndian=seqBigEndian->isChecked();cfg->sequenceWindow=std::size_t(seqWindow->value());
     cfg->sequenceAnalysis = cfg->kind == TransportKind::Udp && sequence->isChecked();
+    cfg->framingMode = cfg->kind == TransportKind::Udp ? "none" : toStd(framingMode->currentData().toString());
+    cfg->framingTimeoutMs = framingTimeout->value();
+    cfg->framingDelimiter = toStd(framingDelimiter->text().trimmed());
+    cfg->dtr = cfg->kind == TransportKind::Serial && dtrCheck->isChecked();
+    cfg->rts = cfg->kind == TransportKind::Serial && rtsCheck->isChecked();
+    cfg->udpBroadcast = cfg->kind == TransportKind::Udp && udpBroadcastCheck->isChecked();
+    cfg->multicastGroup = (cfg->kind == TransportKind::Udp && multicastGroupEdit) ? toStd(multicastGroupEdit->text().trimmed()) : std::string();
+    const bool isTcp = (cfg->kind == TransportKind::TcpClient || cfg->kind == TransportKind::TcpServer);
+    cfg->tcpKeepAlive = isTcp && tcpKeepAliveCheck && tcpKeepAliveCheck->isChecked();
+    cfg->autoReconnect = (cfg->kind == TransportKind::TcpClient) && autoReconnectCheck && autoReconnectCheck->isChecked();
+    cfg->reconnectIntervalMs = reconnectIntervalSpin ? reconnectIntervalSpin->value() : 3000;
+    if(!cfg->multicastGroup.empty()){const QHostAddress mcast(multicastGroupEdit->text().trimmed());if(mcast.protocol()!=QAbstractSocket::IPv4Protocol||!mcast.isMulticast()){*error=QStringLiteral("UDP 组播地址需为有效 IPv4 组播段（224.0.0.0–239.255.255.255）。");return false;}}
+    if(cfg->framingMode=="delimiter"){QString delimErr;const auto delim=encodePayload(framingDelimiter->text(),true,QStringLiteral("UTF-8"),QStringLiteral("none"),&delimErr);if(!delimErr.isEmpty()||delim.isEmpty()||delim.size()>64){*error=QStringLiteral("分隔符帧尾需填写 1–64 字节有效 HEX，例如 0D 0A。");return false;}}
     if(cfg->kind==TransportKind::Serial){if(cfg->serialPort.empty()){*error=QStringLiteral("请输入或选择真实串口设备。");return false;}if(!validBaud||cfg->baudRate<=0||cfg->baudRate>4000000){*error=QStringLiteral("波特率必须是 1–4,000,000 范围内的整数。");return false;}}
     else {const QHostAddress local(localAddress->currentText().trimmed());if(local.protocol()!=QAbstractSocket::IPv4Protocol){*error=QStringLiteral("本地绑定地址必须是有效 IPv4 地址。");return false;}if((cfg->kind==TransportKind::TcpClient||cfg->kind==TransportKind::Udp)&&(cfg->remoteAddress.empty()||remoteAddress->text().contains(QChar(' ')))){*error=QStringLiteral("请填写有效目标 IP 或域名。");return false;}}
     if((cfg->kind==TransportKind::TcpClient||cfg->kind==TransportKind::Udp)&&!cfg->remotePort){*error=QStringLiteral("目标端口必须是 1–65,535；0 仅可保留在串口/服务端方案的非活动目标字段。");return false;}
@@ -965,9 +1439,9 @@ void MainWindow::Impl::restoreParked() {
     auto* discarded=model;model=parkedModel;parkedModel=nullptr;proxy->setSourceModel(model);delete discarded;
     streamView->clear();QTextCursor cursor(streamView->document());cursor.insertFragment(QTextDocumentFragment(parkedDocument));delete parkedDocument;parkedDocument=nullptr;
     lastDisplaySequence=parkedOrdinal;streamOmittedCharacters=parkedOmitted;
-    sendFormat->setCurrentIndex(parkedComposer.hex?0:1);encoding->setCurrentText(parkedComposer.encoding);selectEol(eol,parkedComposer.eol);sendInput->setPlainText(parkedComposer.input);periodic->setChecked(parkedComposer.periodic);interval->setValue(parkedComposer.intervalMs);count->setValue(parkedComposer.count);
+    sendFormat->setCurrentIndex(parkedComposer.hex?0:1);encoding->setCurrentText(parkedComposer.encoding);selectEol(eol,parkedComposer.eol);selectData(checksumCombo,parkedComposer.checksum);sendInput->setPlainText(parkedComposer.input);periodic->setChecked(parkedComposer.periodic);interval->setValue(parkedComposer.intervalMs);count->setValue(parkedComposer.count);
     recordDirectory->setText(parkedRecordDirectory);rotation->setValue(parkedRotation);duration->setValue(parkedDuration);recordQueue->setValue(parkedRecordQueue);
-    banner->setText(parkedError);banner->setVisible(!parkedError.isEmpty());model->setText(displayFormat->currentIndex()==1);if(parkedTextFormat!=textFormat->currentIndex())renderTextPreview();recolorText();
+    banner->setText(parkedError);banner->setVisible(!parkedError.isEmpty());model->setText(displayFormat->currentIndex()==1);model->setTextEncoding(receiveEncoding->currentText());model->setPureStream(pureStream->isChecked());if(parkedTextFormat!=textFormat->currentIndex())renderTextPreview();recolorText();
 }
 void MainWindow::Impl::activateProfile(int index,bool preserve) {
     if(index<0||index>=profiles.size())return;
@@ -977,10 +1451,10 @@ void MainWindow::Impl::activateProfile(int index,bool preserve) {
     }
     if(preserve&&!parkedController&&(c->connected()||c->connecting())){
         parkedController=c;parkedProfile=profileIndex;parkedModel=model;parkedDocument=streamView->document()->clone(this);parkedOrdinal=lastDisplaySequence;parkedOmitted=streamOmittedCharacters;parkedTextFormat=textFormat->currentIndex();parkedError=banner->isVisible()?banner->text():QString();
-        parkedComposer.input=sendInput->toPlainText();parkedComposer.hex=sendFormat->currentIndex()==0;parkedComposer.encoding=encoding->currentText();parkedComposer.eol=eol->currentData().toString();parkedComposer.periodic=periodic->isChecked();parkedComposer.intervalMs=interval->value();parkedComposer.count=count->value();
+        parkedComposer.input=sendInput->toPlainText();parkedComposer.hex=sendFormat->currentIndex()==0;parkedComposer.encoding=encoding->currentText();parkedComposer.eol=eol->currentData().toString();parkedComposer.checksum=checksumCombo->currentData().toString();parkedComposer.periodic=periodic->isChecked();parkedComposer.intervalMs=interval->value();parkedComposer.count=count->value();
         parkedRecordDirectory=recordDirectory->text();parkedRotation=rotation->value();parkedDuration=duration->value();parkedRecordQueue=recordQueue->value();
         if(!browseController){browseController=new SessionController(this);connectController(browseController);}
-        c=browseController;model=new RecordModel(q);model->setText(displayFormat->currentIndex()==1);model->setStreamFormat(textFormat->currentIndex());proxy->setSourceModel(model);
+        c=browseController;model=new RecordModel(q);bindModelSignals(model);model->setText(displayFormat->currentIndex()==1);model->setTextEncoding(receiveEncoding->currentText());model->setPureStream(pureStream->isChecked());model->setStreamFormat(textFormat->currentIndex());proxy->setSourceModel(model);
     }else if(!preserve&&parkedController)restoreParked();
     profileIndex=index;
     c->selectConfiguration(profiles[index]);
@@ -1011,50 +1485,91 @@ void MainWindow::Impl::editProfile(bool add) {
     if(kind->currentIndex()>=4){workspaceModeButtons[kind->currentIndex()==4?1:2]->click();(kind->currentIndex()==4?httpPage:webSocketPage)->focusUrl();return;}
     // Read before creating another profile: valid unsaved edits belong to the old profile.
     ConnectionConfig prior;QString priorError;if(readConfig(&prior,&priorError))profiles[profileIndex]=prior;
-    ConnectionConfig cfg=add?ConnectionConfig():profiles[profileIndex];if(add)cfg.localAddress="127.0.0.1";
-    cfg.name=toStd(name->text().trimmed());cfg.kind=TransportKind(kind->currentIndex());if(cfg.kind!=TransportKind::Udp)cfg.sequenceAnalysis=false;
+    ConnectionConfig cfg=add?ConnectionConfig():profiles[profileIndex];
+    const auto newKind=TransportKind(kind->currentIndex());
+    if(add){cfg.localAddress=newKind==TransportKind::TcpClient?"0.0.0.0":"127.0.0.1";if(newKind==TransportKind::TcpClient){cfg.localPort=0;cfg.remotePort=9000;}}
+    else if(cfg.kind!=newKind&&newKind==TransportKind::TcpClient){cfg.localAddress="0.0.0.0";cfg.localPort=0;}
+    cfg.name=toStd(name->text().trimmed());cfg.kind=newKind;if(cfg.kind!=TransportKind::Udp)cfg.sequenceAnalysis=false;
     const int selected=add?int(profiles.size()):profileIndex;if(add)profiles.push_back(cfg);else profiles[selected]=cfg;
     activateProfile(selected,add||parkedController!=nullptr);persistProfiles();if(add)workspaceModeButtons[0]->click();
 }
 void MainWindow::Impl::persistProfiles() {QString error;if(!saveProfiles(profiles,&error))showError(error);else q->statusBar()->showMessage(QStringLiteral("连接方案已保存；下次启动不会自动连接。"),5000);}
 void MainWindow::Impl::refreshCommands() {
     const int selected=commandList->currentRow();commandList->clear();quickBox->clear();
+    if(quickDrawerList)quickDrawerList->clear();
     while(auto* item=quickChipLayout->takeAt(0)){delete item->widget();delete item;}
     for(int i=0;i<commands.size();++i){const auto cmd=commands[i];quickBox->addItem(cmd.name);
-        const auto schedule=cmd.periodic?QStringLiteral("周期 %1 ms · %2").arg(cmd.intervalMs).arg(cmd.count?QStringLiteral("%1 次").arg(cmd.count):QStringLiteral("持续")):QStringLiteral("手动发送");
-        const auto detail=QStringLiteral("%1 · 换行 %2 · %3").arg(cmd.hex?QStringLiteral("HEX"):cmd.encoding,eolText(cmd.eol),schedule);
-        auto* item=new QListWidgetItem(cmd.name+'\n'+detail+'\n'+cmd.input.left(160),commandList);item->setSizeHint({300,92});item->setData(Qt::UserRole+10,true);
-        auto* row=new QWidget;auto* layout=new QHBoxLayout(row);layout->setContentsMargins(16,12,16,12);layout->setSpacing(14);
-        auto* badge=label(cmd.hex?QStringLiteral("HEX"):QStringLiteral("TEXT"));badge->setFont(design::font(10,true));badge->setProperty("muted",true);badge->setFixedWidth(40);layout->addWidget(badge);
-        auto* text=new QVBoxLayout;text->setSpacing(4);auto* name=label(cmd.name);name->setFont(design::font(13,false,true));name->setSizePolicy(QSizePolicy::Ignored,QSizePolicy::Preferred);text->addWidget(name);auto* preview=label(cmd.input.left(100).replace('\n',' '));preview->setSizePolicy(QSizePolicy::Ignored,QSizePolicy::Preferred);preview->setFont(design::font(11,true));text->addWidget(preview);auto* meta=label(detail);meta->setProperty("small",true);meta->setSizePolicy(QSizePolicy::Ignored,QSizePolicy::Preferred);text->addWidget(meta);layout->addLayout(text,1);
+        const auto schedule=cmd.periodic?QStringLiteral("周期 %1 ms · %2").arg(cmd.intervalMs).arg(cmd.count?QStringLiteral("%1 次").arg(cmd.count):QStringLiteral("持续")):QStringLiteral("单次发送");
+        const auto crcTag=checksumLabel(cmd.checksum);
+        const auto detail=QStringLiteral("%1 · 换行 %2%3 · %4").arg(cmd.hex?QStringLiteral("HEX"):cmd.encoding,eolText(cmd.eol),crcTag.isEmpty()?QString():QStringLiteral(" · ")+crcTag,schedule);
+        auto* item=new QListWidgetItem(cmd.name+'\n'+detail+'\n'+cmd.input.left(160),commandList);item->setSizeHint({300,84});item->setData(Qt::UserRole+10,true);
+        auto* row=new QWidget;auto* layout=new QHBoxLayout(row);layout->setContentsMargins(16,10,16,10);layout->setSpacing(12);
+        auto* badge=label(cmd.hex?QStringLiteral("HEX"):QStringLiteral("TEXT"));badge->setFont(design::font(11,true));badge->setProperty("muted",true);badge->setFixedWidth(40);layout->addWidget(badge);
+        auto* text=new QVBoxLayout;text->setSpacing(3);auto* name=label(cmd.name);name->setFont(design::font(13,false,true));name->setSizePolicy(QSizePolicy::Ignored,QSizePolicy::Preferred);text->addWidget(name);auto* preview=label(cmd.input.left(100).replace('\n',' '));preview->setSizePolicy(QSizePolicy::Ignored,QSizePolicy::Preferred);preview->setFont(design::font(12,true));text->addWidget(preview);auto* meta=label(detail);meta->setProperty("small",true);meta->setSizePolicy(QSizePolicy::Ignored,QSizePolicy::Preferred);text->addWidget(meta);layout->addLayout(text,1);
         auto* load=button(QStringLiteral("载入"),("commandRowLoad"+QByteArray::number(i)).constData());auto* edit=button(QStringLiteral("编辑"),("commandRowEdit"+QByteArray::number(i)).constData());auto* exp=button(QStringLiteral("导出"),("commandRowExport"+QByteArray::number(i)).constData());auto* remove=button(QStringLiteral("删除"),("commandRowDelete"+QByteArray::number(i)).constData());for(auto* b:{load,edit,exp,remove}){b->setProperty("textAction",true);layout->addWidget(b);}
         QObject::connect(load,&QPushButton::clicked,q,[this,cmd]{loadCommand(cmd);navigate(0);});QObject::connect(edit,&QPushButton::clicked,q,[this,i]{commandList->setCurrentRow(i);editCommand(false);});QObject::connect(remove,&QPushButton::clicked,q,[this,i]{commands.removeAt(i);refreshCommands();persistCommands();});
         QObject::connect(exp,&QPushButton::clicked,q,[this,cmd]{const auto output=QFileDialog::getSaveFileName(q,QStringLiteral("导出命令"),"command.json","JSON (*.json)");if(output.isEmpty())return;QString error;if(!exportCommands(output,{cmd},&error))showError(error);});commandList->setItemWidget(item,row);
-        if(i<3){auto* chip=button(cmd.name,("quickCommandChip"+QByteArray::number(i)).constData());chip->setText(chip->fontMetrics().elidedText(cmd.name,Qt::ElideRight,110));chip->setToolTip(cmd.name+QStringLiteral("；仅载入，不发送"));chip->setProperty("quickChip",true);quickChipLayout->addWidget(chip);QObject::connect(chip,&QPushButton::clicked,q,[this,cmd]{loadCommand(cmd);});}
+        if(quickDrawerList){
+            auto* dItem=new QListWidgetItem(quickDrawerList);dItem->setSizeHint({220,56});
+            auto* dRow=new QWidget;auto* dLayout=new QHBoxLayout(dRow);dLayout->setContentsMargins(8,6,8,6);dLayout->setSpacing(6);
+            auto* dInfo=new QVBoxLayout;dInfo->setSpacing(2);
+            auto* dTitle=label(cmd.name);dTitle->setFont(design::font(12,false,true));dTitle->setSizePolicy(QSizePolicy::Ignored,QSizePolicy::Preferred);
+            auto* dSub=label((cmd.hex?QStringLiteral("HEX · "):cmd.encoding+QStringLiteral(" · "))+cmd.input.left(48).replace('\n',' '));dSub->setProperty("small",true);dSub->setProperty("muted",true);dSub->setSizePolicy(QSizePolicy::Ignored,QSizePolicy::Preferred);
+            dInfo->addWidget(dTitle);dInfo->addWidget(dSub);dLayout->addLayout(dInfo,1);
+            auto* dFill=button(QStringLiteral("填入"),("quickDrawerLoad"+QByteArray::number(i)).constData());dFill->setProperty("textAction",true);
+            auto* dSend=button(QStringLiteral("发送"),("quickDrawerSend"+QByteArray::number(i)).constData());dSend->setProperty("primary",true);
+            dLayout->addWidget(dFill);dLayout->addWidget(dSend);
+            QObject::connect(dFill,&QPushButton::clicked,q,[this,cmd]{loadCommand(cmd);});
+            QObject::connect(dSend,&QPushButton::clicked,q,[this,cmd]{sendCommandDirect(cmd);});
+            quickDrawerList->setItemWidget(dItem,dRow);
+        }
+        if(i<3){auto* chip=button(cmd.name,("quickCommandChip"+QByteArray::number(i)).constData());chip->setText(chip->fontMetrics().elidedText(cmd.name,Qt::ElideRight,110));chip->setToolTip(cmd.name+QStringLiteral("；点击填入发送区"));chip->setProperty("quickChip",true);quickChipLayout->addWidget(chip);QObject::connect(chip,&QPushButton::clicked,q,[this,cmd]{loadCommand(cmd);});}
     }
     if(commands.isEmpty()){auto* empty=label(QStringLiteral("尚未保存命令"));empty->setProperty("small",true);quickChipLayout->addWidget(empty);}quickChipLayout->addStretch();
     if(!commands.isEmpty())commandList->setCurrentRow(std::clamp(selected,0,int(commands.size())-1));
 }
 void MainWindow::Impl::editCommand(bool add) {
     const int i=commandList->currentRow();if(!add&&(i<0||i>=commands.size()))return;Command cmd;if(!add)cmd=commands[i];
-    QDialog dialog(q);dialog.setObjectName("commandDialog");dialog.setWindowTitle(add?QStringLiteral("添加命令"):QStringLiteral("编辑命令"));dialog.resize(520,500);auto* l=new QVBoxLayout(&dialog);auto* f=new QFormLayout;f->setRowWrapPolicy(QFormLayout::WrapAllRows);f->setVerticalSpacing(7);
-    auto* name=named(new QLineEdit(cmd.name),"commandName");name->setPlaceholderText(QStringLiteral("例如：读取设备状态"));auto* format=combo({"HEX",QStringLiteral("文本")},"commandFormat");format->setCurrentIndex(cmd.hex?0:1);auto* enc=combo({"UTF-8","ASCII"},"commandEncoding");enc->setCurrentText(cmd.encoding);auto* end=eolCombo("commandEol");selectEol(end,cmd.eol);buddy(f,QStringLiteral("名称"),name);buddy(f,QStringLiteral("格式"),format);buddy(f,QStringLiteral("编码"),enc);buddy(f,QStringLiteral("附加换行"),end);l->addLayout(f);
+    QDialog dialog(q);dialog.setObjectName("commandDialog");dialog.setWindowTitle(add?QStringLiteral("添加命令"):QStringLiteral("编辑命令"));dialog.resize(520,520);auto* l=new QVBoxLayout(&dialog);auto* f=new QFormLayout;f->setRowWrapPolicy(QFormLayout::WrapAllRows);f->setVerticalSpacing(7);
+    auto* name=named(new QLineEdit(cmd.name),"commandName");name->setPlaceholderText(QStringLiteral("例如：读取设备状态"));auto* format=combo({"HEX",QStringLiteral("文本")},"commandFormat");format->setCurrentIndex(cmd.hex?0:1);auto* enc=combo({"UTF-8","GBK","ASCII","Latin-1"},"commandEncoding");enc->setCurrentText(cmd.encoding);auto* end=eolCombo("commandEol");selectEol(end,cmd.eol);auto* crc=makeChecksumCombo("commandChecksum");selectData(crc,cmd.checksum);buddy(f,QStringLiteral("名称"),name);buddy(f,QStringLiteral("格式"),format);buddy(f,QStringLiteral("编码"),enc);buddy(f,QStringLiteral("附加换行"),end);buddy(f,QStringLiteral("附加校验"),crc);l->addLayout(f);
     auto updateEncoding=[f,enc,format]{enc->setVisible(format->currentIndex()==1);if(auto* caption=f->labelForField(enc))caption->setVisible(format->currentIndex()==1);};QObject::connect(format,&QComboBox::currentIndexChanged,&dialog,updateEncoding);updateEncoding();
     auto* input=named(new QPlainTextEdit(cmd.input),"commandInput");input->setAccessibleName(QStringLiteral("命令内容"));input->setFont(design::font(12,true));input->setPlaceholderText(QStringLiteral("HEX：AA 55 01；文本：输入待发送原文"));input->setMaximumHeight(120);auto* contentCaption=label(QStringLiteral("内容"));contentCaption->setBuddy(input);l->addWidget(contentCaption);l->addWidget(input);
     auto* cycle=named(new QCheckBox(QStringLiteral("周期设置（仅配置，载入后主动发送）")),"commandPeriodic");cycle->setChecked(cmd.periodic);l->addWidget(cycle);auto* schedule=rowLayout();auto* intervalValue=spin(1,86400000,cmd.intervalMs,"commandInterval");intervalValue->setSuffix(" ms");auto* countValue=spin(0,1000000,cmd.count,"commandCount");countValue->setSpecialValueText(QStringLiteral("持续"));countValue->setSuffix(QStringLiteral(" 次"));for(const auto& entry:{qMakePair(QStringLiteral("间隔"),intervalValue),qMakePair(QStringLiteral("次数 · 0 为持续"),countValue)}){auto* col=new QVBoxLayout;auto* caption=label(entry.first);caption->setBuddy(entry.second);col->addWidget(caption);col->addWidget(entry.second);schedule->addLayout(col,1);}l->addLayout(schedule);
     l->addStretch();auto* error=label({},"commandDialogError");error->setProperty("error",true);error->setWordWrap(true);l->addWidget(error);auto* buttons=new QDialogButtonBox(QDialogButtonBox::Save|QDialogButtonBox::Cancel);chineseButtons(buttons,QStringLiteral("保存命令"));l->addWidget(buttons);
-    QObject::connect(buttons,&QDialogButtonBox::rejected,&dialog,&QDialog::reject);QObject::connect(buttons,&QDialogButtonBox::accepted,&dialog,[&]{QString e;if(input->toPlainText().size()>1024*1024)e=QStringLiteral("命令内容超过 1 Mi 字符上限。");else encodePayload(input->toPlainText(),format->currentIndex()==0,enc->currentText(),end->currentData().toString(),&e);if(name->text().trimmed().isEmpty())e=QStringLiteral("命令名称不能为空。");if(!e.isEmpty()){error->setText(e);return;}dialog.accept();});if(dialog.exec()!=QDialog::Accepted)return;
-    cmd.name=name->text().trimmed();cmd.input=input->toPlainText();cmd.hex=format->currentIndex()==0;cmd.encoding=enc->currentText();cmd.eol=end->currentData().toString();cmd.periodic=cycle->isChecked();cmd.intervalMs=intervalValue->value();cmd.count=countValue->value();if(add)commands.push_back(cmd);else commands[i]=cmd;refreshCommands();persistCommands();
+    QObject::connect(buttons,&QDialogButtonBox::rejected,&dialog,&QDialog::reject);QObject::connect(buttons,&QDialogButtonBox::accepted,&dialog,[&]{QString e;if(input->toPlainText().size()>1024*1024)e=QStringLiteral("命令内容超过 1 Mi 字符上限。");else{const auto raw=encodePayload(input->toPlainText(),format->currentIndex()==0,enc->currentText(),end->currentData().toString(),&e);if(e.isEmpty())appendChecksum(raw,crc->currentData().toString(),&e);}if(name->text().trimmed().isEmpty())e=QStringLiteral("命令名称不能为空。");if(!e.isEmpty()){error->setText(e);return;}dialog.accept();});if(dialog.exec()!=QDialog::Accepted)return;
+    cmd.name=name->text().trimmed();cmd.input=input->toPlainText();cmd.hex=format->currentIndex()==0;cmd.encoding=enc->currentText();cmd.eol=end->currentData().toString();cmd.checksum=crc->currentData().toString();cmd.periodic=cycle->isChecked();cmd.intervalMs=intervalValue->value();cmd.count=countValue->value();if(add)commands.push_back(cmd);else commands[i]=cmd;refreshCommands();persistCommands();
 }
 void MainWindow::Impl::persistCommands(){QString error;if(!saveCommands(commands,&error))showError(error);}
-void MainWindow::Impl::loadCommand(const Command& cmd){if(c->periodicActive()){showError(QStringLiteral("请先停止周期发送，再修改命令。"));return;}sendFormat->setCurrentIndex(cmd.hex?0:1);encoding->setCurrentText(cmd.encoding);selectEol(eol,cmd.eol);sendInput->setPlainText(cmd.input);periodic->setChecked(cmd.periodic);interval->setValue(cmd.intervalMs);count->setValue(cmd.count);validateSend();}
+void MainWindow::Impl::loadCommand(const Command& cmd){if(c->periodicActive()){showError(QStringLiteral("请先停止周期发送，再修改命令。"));return;}sendFormat->setCurrentIndex(cmd.hex?0:1);encoding->setCurrentText(cmd.encoding);selectEol(eol,cmd.eol);selectData(checksumCombo,cmd.checksum);sendInput->setPlainText(cmd.input);periodic->setChecked(cmd.periodic);interval->setValue(cmd.intervalMs);count->setValue(cmd.count);validateSend();}
+void MainWindow::Impl::sendCommandDirect(const Command& cmd) {
+    if(c->periodicActive()){showError(QStringLiteral("请先停止当前周期发送，再执行快捷指令。"));return;}
+    if(!c->connected()){showError(QStringLiteral("请先建立连接或绑定端口后再发送指令。"));return;}
+    if(workflowPage&&workflowPage->runner()->active()){showError(QStringLiteral("工作流运行中，请先停止流程再手动发送。"));return;}
+    QString err;
+    auto bytes = encodePayload(cmd.input, cmd.hex, cmd.encoding, cmd.eol, &err);
+    if (err.isEmpty()) bytes = appendChecksum(bytes, cmd.checksum, &err);
+    if (!err.isEmpty()) { showError(err); return; }
+    std::optional<Endpoint> udpTarget;
+    if(c->config().kind==TransportKind::Udp) udpTarget = Endpoint{toStd(remoteAddress->text().trimmed()), std::uint16_t(remotePort->value())};
+    const auto clientId = clientTarget->currentData().toULongLong();
+    const bool all = broadcast->isChecked();
+    if (!c->send(bytes, clientId, all, udpTarget))
+        showError(c->lastError().isEmpty() ? QStringLiteral("快捷指令发送失败；检查目标与队列状态。") : c->lastError());
+    else
+        q->statusBar()->showMessage(QStringLiteral("已发送快捷指令：%1（%2 B）").arg(cmd.name).arg(bytes.size()), 3000);
+}
 void MainWindow::Impl::validateSend() {
     QString error;
     const auto input = sendInput->toPlainText();
     if (input.size() > 1024 * 1024) { error=QStringLiteral("发送内容超过 1 Mi 字符上限，请缩短内容。"); payload.clear(); }
-    else payload=encodePayload(input,sendFormat->currentIndex()==0,encoding->currentText(),eol->currentData().toString(),&error);
+    else {
+        payload = encodePayload(input,sendFormat->currentIndex()==0,encoding->currentText(),eol->currentData().toString(),&error);
+        if (error.isEmpty() && !payload.isEmpty()) payload = appendChecksum(payload, checksumCombo->currentData().toString(), &error);
+        else if (error.isEmpty() && payload.isEmpty() && checksumCombo->currentData().toString() != QStringLiteral("none")) payload = appendChecksum(payload, checksumCombo->currentData().toString(), &error);
+    }
     payloadValid=error.isEmpty();encoding->setVisible(sendFormat->currentIndex()!=0);encoding->setEnabled(sendFormat->currentIndex()!=0&&!c->periodicActive());
-    validation->setText(error.isEmpty()?QStringLiteral("%1 字节 · 预览 %2%3 · Ctrl+Enter 发送 / 停止").arg(payload.size()).arg(hexBytes(payload.left(32))).arg(payload.size()>32?QStringLiteral(" …"):QString()):error);
+    const auto crcTag = checksumLabel(checksumCombo->currentData().toString());
+    validation->setText(error.isEmpty()?QStringLiteral("%1 字节%2 · 预览 %3%4 · Ctrl+Enter 发送 / 停止").arg(payload.size()).arg(crcTag.isEmpty()?QString():QStringLiteral("（含")+crcTag+QStringLiteral("）")).arg(hexBytes(payload.left(32))).arg(payload.size()>32?QStringLiteral(" …"):QString()):error);
     validation->setProperty("error",!payloadValid);validation->setToolTip(validation->text()+QStringLiteral("\n本地写出不等于对端确认。"));
     const bool server=c->config().kind==TransportKind::TcpServer;const bool target=!server||broadcast->isChecked()||clientTarget->currentData().toULongLong()!=0;
     const bool udp=profiles[profileIndex].kind==TransportKind::Udp;
@@ -1068,8 +1583,7 @@ void MainWindow::Impl::validateSend() {
     sendButton->setEnabled(!leased&&(c->periodicActive()||(c->connected()&&payloadValid&&target&&udpReady&&(udp||!payload.isEmpty()))));
 }
 void MainWindow::Impl::send() {
-    if(workspaceMode>0){if(pages->currentIndex()==0)(workspaceMode==1?httpPage:webSocketPage)->triggerSend();return;}
-    if((httpPage&&(httpPage->session()->active()||httpPage->backendApiSession()->active()||httpPage->authenticationSession()->active()))||(webSocketPage&&webSocketPage->session()->active())){showError(QStringLiteral("协议调试仍有活动，请明确结束或启动新的通信会话后发送。"));return;}
+    if(workspaceMode>0){if(pages->currentIndex()==0&&workspaceMode<=2)(workspaceMode==1?httpPage:webSocketPage)->triggerSend();return;}
     // The application shortcut also fires while a graph field has focus. An
     // idle workflow editor must never send the hidden workbench composer.
     if(pages->currentIndex()==3){showError(QStringLiteral("工作流页面不会触发工作台发送；请返回工作台明确发送。"));return;}
@@ -1079,7 +1593,7 @@ void MainWindow::Impl::send() {
     if(c->config().kind==TransportKind::Udp){udpTarget=Endpoint{toStd(remoteAddress->text().trimmed()),std::uint16_t(remotePort->value())};profiles[profileIndex].remoteAddress=udpTarget->address;profiles[profileIndex].remotePort=udpTarget->port;}
     const auto clientId=clientTarget->currentData().toULongLong();const bool all=broadcast->isChecked();const bool ok=periodic->isChecked()?c->startPeriodic(payload,interval->value(),count->value(),clientId,all,udpTarget):c->send(payload,clientId,all,udpTarget);
     if(!ok){showError(c->lastError().isEmpty()?QStringLiteral("发送请求未接受；检查目标与队列状态。"):c->lastError());return;}
-    Command cmd;cmd.name=QDateTime::currentDateTime().toString("HH:mm:ss")+QStringLiteral(" · %1 B").arg(payload.size());cmd.input=sendInput->toPlainText();cmd.hex=sendFormat->currentIndex()==0;cmd.encoding=encoding->currentText();cmd.eol=eol->currentData().toString();cmd.periodic=periodic->isChecked();cmd.intervalMs=interval->value();cmd.count=count->value();history.prepend(cmd);
+    Command cmd;cmd.name=QDateTime::currentDateTime().toString("HH:mm:ss")+QStringLiteral(" · %1 B").arg(payload.size());cmd.input=sendInput->toPlainText();cmd.hex=sendFormat->currentIndex()==0;cmd.encoding=encoding->currentText();cmd.eol=eol->currentData().toString();cmd.checksum=checksumCombo->currentData().toString();cmd.periodic=periodic->isChecked();cmd.intervalMs=interval->value();cmd.count=count->value();history.prepend(cmd);
     auto historyBytes=[this]{qsizetype bytes=0;for(const auto& h:history)bytes+=h.input.size()*2+h.name.size()*2+128;return bytes;};
     while(history.size()>50 || historyBytes()>2*1024*1024)history.removeLast();
     historyBox->clear();for(const auto& h:history)historyBox->addItem(h.name);q->statusBar()->showMessage(QStringLiteral("请求已接受；实际 TX 以本地写出统计为准。"),3000);updateState();
@@ -1087,7 +1601,7 @@ void MainWindow::Impl::send() {
 void MainWindow::Impl::updateState() {
     if(!connectButton||!sendButton)return;
     const bool active=c->connected(),connecting=c->connecting(),running=c->periodicActive(),recording=c->recording();
-    const QColor primaryInk(dark?"#142721":"#ffffff");sendButton->setIcon(design::icon(running?design::Icon::Stop:design::Icon::Send,primaryInk,14));recordButton->setIcon(design::icon(c->recording()?design::Icon::Stop:design::Icon::Record,primaryInk,14));
+    const QColor primaryInk=design::soft::colors(dark).accentInk;sendButton->setIcon(design::icon(running?design::Icon::Stop:design::Icon::Send,primaryInk,14));recordButton->setIcon(design::icon(c->recording()?design::Icon::Stop:design::Icon::Record,primaryInk,14));
     const auto kind=profiles[profileIndex].kind;
     transportTag->setText(kind==TransportKind::Serial?QStringLiteral("SERIAL"):kind==TransportKind::TcpClient?QStringLiteral("TCP CLIENT"):kind==TransportKind::TcpServer?QStringLiteral("TCP SERVER"):QStringLiteral("UDP"));
     title->setMaximumWidth(std::min(600,title->fontMetrics().horizontalAdvance(title->text())+3));title->setToolTip(title->text());
@@ -1100,8 +1614,9 @@ void MainWindow::Impl::updateState() {
     sequence->setEnabled(sequenceApplicable);seqOffset->setEnabled(sequenceApplicable);seqWindow->setEnabled(sequenceApplicable);seqBigEndian->setEnabled(sequenceApplicable);
     if(!sequenceApplicable)sequence->setChecked(false);
     const bool client=kind==TransportKind::TcpClient,udp=kind==TransportKind::Udp;
+    const int localIdx=connectionLayout->indexOf(localFields);
     if(udp){if(udpTargetLayout->indexOf(remoteFields)<0){connectionLayout->removeWidget(remoteFields);udpTargetLayout->insertWidget(1,remoteFields,1);}}
-    else if(connectionLayout->indexOf(remoteFields)!=(client?1:2)){udpTargetLayout->removeWidget(remoteFields);connectionLayout->removeWidget(remoteFields);connectionLayout->insertWidget(client?1:2,remoteFields);}
+    else if(localIdx>=0&&connectionLayout->indexOf(remoteFields)!=(client?localIdx:localIdx+1)){udpTargetLayout->removeWidget(remoteFields);connectionLayout->removeWidget(remoteFields);const int updatedLocal=connectionLayout->indexOf(localFields);connectionLayout->insertWidget(client?updatedLocal:updatedLocal+1,remoteFields);}
     for(QWidget* field:std::initializer_list<QWidget*>{remoteAddressCaption,remoteAddress,remotePortCaption,remotePort})remoteLayout->removeWidget(field);
     remoteLayout->addWidget(remoteAddressCaption,0,0);remoteLayout->addWidget(remoteAddress,udp?0:1,udp?1:0);
     remoteLayout->addWidget(remotePortCaption,udp?0:2,udp?2:0);remoteLayout->addWidget(remotePort,udp?0:3,udp?3:0);
@@ -1113,23 +1628,54 @@ void MainWindow::Impl::updateState() {
     int portRow=-1;QFormLayout::ItemRole portRole;localForm->getWidgetPosition(localPort,&portRow,&portRole);
     if(client&&portRow>=0){const auto taken=localForm->takeRow(localPort);delete taken.labelItem;delete taken.fieldItem;advancedForm->insertRow(0,localPortCaption,localPort);}
     else if(!client&&portRow<0){const auto taken=advancedForm->takeRow(localPort);delete taken.labelItem;delete taken.fieldItem;localForm->addRow(localPortCaption,localPort);}
-    serialFields->setVisible(kind==TransportKind::Serial);localFields->setVisible(kind!=TransportKind::Serial);remoteFields->setVisible(client||kind==TransportKind::Udp);
-    for(auto* field:{serialFields,localFields,remoteFields,advancedFields})field->setEnabled(!active&&!connecting);
+    localForm->setRowVisible(udpBroadcastCheck,udp);
+    if(multicastGroupEdit)localForm->setRowVisible(multicastGroupEdit,udp);
+    if(tcpOptionsWidget&&tcpOptionsForm){
+        const bool isTcp=(kind==TransportKind::TcpClient||kind==TransportKind::TcpServer);
+        tcpOptionsWidget->setVisible(isTcp);
+        tcpOptionsForm->setRowVisible(autoReconnectCheck,client);
+        tcpOptionsForm->setRowVisible(reconnectIntervalSpin,client&&autoReconnectCheck&&autoReconnectCheck->isChecked());
+        tcpOptionsWidget->setEnabled(!active&&!connecting);
+    }
+    serialFields->setVisible(kind==TransportKind::Serial);
+    if(auto* pins=q->findChild<QWidget*>("serialPinsPanel")){pins->setVisible(kind==TransportKind::Serial);pins->setEnabled(!connecting);}
+    if(rtsCheck)rtsCheck->setEnabled(!connecting&&flow->currentText()!=QStringLiteral("Hardware"));
+    localFields->setVisible(kind!=TransportKind::Serial);framingWidget->setVisible(!udp);remoteFields->setVisible(client||kind==TransportKind::Udp);
+    for(auto* field:{serialFields,localFields,framingWidget,remoteFields,advancedFields})field->setEnabled(!active&&!connecting);
     if(udp)remoteFields->setEnabled(!running&&!connecting);
     state->setText(connecting?(udp?QStringLiteral("绑定中 · 可取消"):QStringLiteral("连接中 · 可取消")):active?(c->config().kind==TransportKind::Udp?QStringLiteral("已绑定"):c->config().kind==TransportKind::TcpServer?QStringLiteral("监听中"):QStringLiteral("已连接")):(udp?QStringLiteral("未绑定"):QStringLiteral("未连接")));
     state->setProperty("connected",active);state->style()->unpolish(state);state->style()->polish(state);state->setToolTip(kind==TransportKind::Udp&&active?QStringLiteral("UDP 已绑定；对端在线状态未知"):state->text());
-    if(active)endpoint->setText(QStringLiteral("实际本地端点：")+endpointText(c->localEndpoint()));else endpoint->setText(QStringLiteral("实际本地端点：未建立"));
+    if(active)endpoint->setText(QStringLiteral("本地端点：")+endpointText(c->localEndpoint()));else endpoint->setText(QStringLiteral("本地端点：未建立"));
+    if(headerScope){
+        QStringList liveTags;
+        if(workflowPage&&workflowPage->runner()->active()) liveTags<<QStringLiteral("工作流运行中");
+        if(bridgePage&&bridgePage->active()) liveTags<<QStringLiteral("端口桥接");
+        const auto activeSessions = collectActiveSessions();
+        for(const auto& s:activeSessions) liveTags<<fromStd(s.second->config().name);
+        if(httpPage&&httpPage->session()->active()) liveTags<<QStringLiteral("HTTP");
+        if(webSocketPage&&webSocketPage->session()->connected()) liveTags<<QStringLiteral("WebSocket");
+        if(!liveTags.isEmpty()){
+            if(liveTags.size()==1) headerScope->setText(QStringLiteral("● 活动会话：%1").arg(liveTags.front()));
+            else headerScope->setText(QStringLiteral("● %1 个活动会话：%2").arg(liveTags.size()).arg(liveTags.mid(0,2).join(QStringLiteral(" / "))));
+        } else if(activityController()->connecting()) {
+            headerScope->setText(QStringLiteral("● 正在建立连接…"));
+        } else {
+            headerScope->setText(QStringLiteral("空闲 · 本地就绪"));
+        }
+    }
+    refreshSessionTabs();
     connectButton->setText(connecting?QStringLiteral("取消连接"):active?(kind==TransportKind::Udp?QStringLiteral("解除绑定"):kind==TransportKind::TcpServer?QStringLiteral("停止监听"):QStringLiteral("断开连接")):(kind==TransportKind::Serial?QStringLiteral("打开串口"):kind==TransportKind::TcpServer?QStringLiteral("开始监听"):kind==TransportKind::Udp?QStringLiteral("绑定端口"):QStringLiteral("连接设备")));
     const bool server=active&&c->config().kind==TransportKind::TcpServer;clientTarget->setVisible(server);broadcast->setVisible(server);disconnectClient->setVisible(server);
     const auto selected=clientTarget->currentData().toULongLong();const auto clients=c->clients();
     {const QSignalBlocker block(clientTarget);clientTarget->clear();clientTarget->addItem(QStringLiteral("选择客户端"),QVariant::fromValue(qulonglong(0)));for(const auto& client:clients)clientTarget->addItem(QStringLiteral("#%1 · %2").arg(client.id).arg(endpointText(client.peer)),QVariant::fromValue(qulonglong(client.id)));int index=clientTarget->findData(QVariant::fromValue(selected));clientTarget->setCurrentIndex(index<0?0:index);}
     updateTargetState();
-    sendInput->setEnabled(!running);sendFormat->setEnabled(!running);eol->setEnabled(!running);periodicFields->setEnabled(!running);sendButton->setText(running?QStringLiteral("停止"):QStringLiteral("发送"));sendButton->setToolTip(running?QStringLiteral("停止周期发送 · 已发 %1 次").arg(c->periodicSent()):QStringLiteral("发送数据 · Ctrl+Enter"));
+    sendInput->setEnabled(!running);sendFormat->setEnabled(!running);eol->setEnabled(!running);checksumCombo->setEnabled(!running);periodicFields->setEnabled(!running);sendButton->setText(running?QStringLiteral("停止"):QStringLiteral("发送"));sendButton->setToolTip(running?QStringLiteral("停止周期发送 · 已发 %1 次").arg(c->periodicSent()):QStringLiteral("发送数据 · Ctrl+Enter"));
     recordButton->setEnabled(recording||active);recordButton->setText(recording?QStringLiteral("停止记录"):QStringLiteral("开始记录"));recordFields->setEnabled(!recording);
     {const QSignalBlocker a(high),b(paused);high->setChecked(c->highSpeed());paused->setChecked(c->displayPaused());}
     notice->setText(c->highSpeed()?QStringLiteral("●  抽样显示 · 原始接收独立运行；文本预览不能重建完整流"):udp?QStringLiteral("●  UDP 数据报 · 保留每包边界、来源地址和端口"):QStringLiteral("●  普通显示 · 原始字节保留；流式读取块"));
     notice->setToolTip(QStringLiteral("显示样本有界：最多10MiB / 50,000行；普通文本流最多1Mi字符 / 10,000段。高速只提供有限样本，显示省略不等于网络丢失。"));
     if(c->displayPaused())notice->setText(notice->text()+QStringLiteral("  当前显示冻结；接收、统计、记录继续。恢复后解码状态重置。"));
+    notice->setVisible(c->highSpeed()||c->displayPaused());
     q->findChild<QPushButton*>("dataViewTab1")->setText(udp?QStringLiteral("文本预览"):QStringLiteral("文本流"));
     streamView->setPlaceholderText(udp?QStringLiteral("数据报文本预览；每包来源及边界请查看数据样本。"):
         QStringLiteral("连接后显示 UTF-8 文本流；高速模式仅提供数据样本。"));
@@ -1166,7 +1712,8 @@ void MainWindow::Impl::renderTextPreview(){
 }
 void MainWindow::Impl::snapshot(bool forceMetrics) {
     if(stateDirty){stateDirty=false;updateState();forceMetrics=true;}
-    pollExport();pollSamples();pollStorage();pollDelete();validateSend();
+    pollExport();pollSamples();pollStorage();pollDelete();
+    pumpBackgroundTabs();
     auto records=c->takeDisplayRecords();const auto stats=c->statistics();
     if(!c->displayPaused()){
         std::vector<DataRecord> contiguous;
@@ -1188,9 +1735,17 @@ void MainWindow::Impl::snapshot(bool forceMetrics) {
     const bool refreshMetrics=forceMetrics||!metricsClock.isValid()||metricsClock.elapsed()>=250;
     if(refreshMetrics){
     metricsClock.restart();
-    auto number=[this](const QString& value,const QString& unit){return QStringLiteral("<span style='font-size:29px'>%1</span><span style='font-size:14px;color:%3'> %2</span>").arg(value,unit,dark?"#8b9a9f":"#5e7379");};
+    auto number=[this](const QString& value,const QString& unit){return QStringLiteral("<span style='font-size:24px'>%1</span><span style='font-size:12px;color:%3'> %2</span>").arg(value,unit,design::soft::colors(dark).muted.name());};
     rxMetric->setText(number(QString::number(stats.rxBytesPerSecond/1e6,'f',3),QStringLiteral("MB/s")));
     txRate->setText(QStringLiteral("TX %1 MB/s · 有效负载").arg(stats.txBytesPerSecond/1e6,0,'f',3));
+    if(inlineStats)inlineStats->setText(QStringLiteral("RX %1 · TX %2 · %3 MB/s").arg(bytesLabel(double(stats.rxBytes)),bytesLabel(double(stats.txBytes)),QString::number(stats.rxBytesPerSecond/1e6,'f',3)));
+    if(modemStatus&&profiles[profileIndex].kind==TransportKind::Serial){
+        if(c->connected()&&c->config().kind==TransportKind::Serial){
+            const auto ms=c->modemSignals();
+            modemStatus->setText(QStringLiteral("CTS %1 · DSR %2").arg(ms.cts?QStringLiteral("1"):QStringLiteral("0"),ms.dsr?QStringLiteral("1"):QStringLiteral("0")));
+            modemStatus->setToolTip(QStringLiteral("CTS=%1  DSR=%2  DCD=%3  RI=%4").arg(int(ms.cts)).arg(int(ms.dsr)).arg(int(ms.dcd)).arg(int(ms.rng)));
+        }else modemStatus->setText(QStringLiteral("CTS - · DSR -"));
+    }
     const auto shownKind=c->connected()?c->config().kind:profiles[profileIndex].kind;
     q->findChild<QLabel*>("packetRateCaption")->setText(shownKind==TransportKind::Udp?QStringLiteral("UDP 数据报率"):shownKind==TransportKind::TcpServer?QStringLiteral("TCP 客户端数"):QStringLiteral("累计接收字节"));
     ppsMetric->setText(shownKind==TransportKind::Udp?number(QString::number(stats.datagramsPerSecond/1000,'f',1),QStringLiteral("kpps")):shownKind==TransportKind::TcpServer?number(QString::number(c->clients().size()),QStringLiteral("客户端")):number(bytesLabel(stats.rxBytes).section(' ',0,0),bytesLabel(stats.rxBytes).section(' ',1)));
@@ -1216,12 +1771,15 @@ void MainWindow::Impl::snapshot(bool forceMetrics) {
     q->findChild<QWidget*>("diagnosticsPanel")->setAccessibleDescription(diagnostics->text());
     metricNotes[3]->setText(stats.recordedBytes?QStringLiteral("累计已记录 %1 · %2 失败").arg(bytesLabel(stats.recordedBytes)).arg(stats.recordingFailures):QStringLiteral("开启后保存原始字节与索引"));
     q->findChild<QPushButton*>("dataViewTab0")->setText(QStringLiteral("数据样本  %1").arg(proxy->rowCount()));
+    if(autoReplyCountLabel)autoReplyCountLabel->setText(QStringLiteral("已应答 %1").arg(c->autoReplyCount()));
     if(httpPage&&httpPage->authenticationSession()->active())footer->setText(QStringLiteral("正在进行OAuth/OIDC认证（业务请求未发送）"));
     else if(httpPage&&httpPage->backendApiSession()->active())footer->setText(QStringLiteral("正在获取后端接口定义（业务请求未发送）"));
     else if(httpPage&&httpPage->session()->active())footer->setText(QStringLiteral("HTTP手动调试  |  ")+httpPage->summary());
     else if(webSocketPage&&webSocketPage->session()->active())footer->setText(QStringLiteral("WebSocket手动调试  |  ")+webSocketPage->summary());
+    else if(bridgePage&&bridgePage->active())footer->setText(QStringLiteral("端口桥接  |  ")+bridgePage->summary());
     else if(workflowPage&&workflowPage->runner()->active())footer->setText(QStringLiteral("工作流运行中  |  %1").arg(workflowPage->runner()->resourceSummary()));
-    else if(pages->currentIndex()==0&&workspaceMode>0&&!activityController()->connected()&&!activityController()->connecting())footer->setText((workspaceMode==1?QStringLiteral("HTTP手动调试  |  "):QStringLiteral("WebSocket手动调试  |  "))+(workspaceMode==1?httpPage:webSocketPage)->summary());
+    else if(pages->currentIndex()==0&&workspaceMode==3&&bridgePage)footer->setText(QStringLiteral("端口桥接  |  ")+bridgePage->summary());
+    else if(pages->currentIndex()==0&&workspaceMode>0&&workspaceMode<=2&&!activityController()->connected()&&!activityController()->connecting())footer->setText((workspaceMode==1?QStringLiteral("HTTP手动调试  |  "):QStringLiteral("WebSocket手动调试  |  "))+(workspaceMode==1?httpPage:webSocketPage)->summary());
     else footer->setText(QStringLiteral("%1  |  RX %2 B · TX %3 B  |  %4  |  周期已发 %5").arg(state->text()).arg(stats.rxBytes).arg(stats.txBytes).arg(c->recording()?QStringLiteral("原始记录中"):QStringLiteral("原始记录未开启")).arg(c->periodicSent()));
     if(parkedController)footer->setText(footer->text()+QStringLiteral("  |  后台 %1 · %2 · RX %3 B").arg(fromStd(profiles[parkedProfile].name),parkedController->connected()?endpointText(parkedController->localEndpoint()):QStringLiteral("已停止")).arg(parkedController->statistics().rxBytes));
     capacity->setText(QStringLiteral("按当前 RX+TX：%1 / 小时\n时长预计：%2").arg(bytesLabel((stats.rxBytesPerSecond+stats.txBytesPerSecond)*3600)).arg(duration->value()?bytesLabel((stats.rxBytesPerSecond+stats.txBytesPerSecond)*duration->value()):QStringLiteral("手动停止，时长未知")));
@@ -1239,7 +1797,7 @@ void MainWindow::Impl::inspect() {
         if(emptyInspectorRendered)return;
         emptyInspectorRendered=true;
         inspectedIndex=QPersistentModelIndex{};inspectedPage=0;
-        inspectedOrdinal=0;{const QSignalBlocker block(bytePage);bytePage->setRange(1,1);bytePage->setValue(1);bytePage->setSuffix(" / 1");}bytePage->setEnabled(false);byteSummary->setText(QStringLiteral("未选择记录"));byteSummary->setToolTip({});byteView->clear();byteOffsets->clear();byteAscii->clear();byteUtf8->clear();byteTextStatus->setText(QStringLiteral("中文请查看 UTF-8；ASCII 的点表示非可打印字节。"));byteRange->setText(QStringLiteral("选择记录后显示预览范围"));return;}
+        inspectedOrdinal=0;{const QSignalBlocker block(bytePage);bytePage->setRange(1,1);bytePage->setValue(1);bytePage->setSuffix(" / 1");}bytePage->setEnabled(false);byteSummary->setText(QStringLiteral("未选择记录"));byteSummary->setToolTip({});byteView->clear();byteOffsets->clear();byteAscii->clear();byteUtf8->clear();if(byteGbk)byteGbk->clear();byteTextStatus->setText(QStringLiteral("中文请查看 UTF-8 或 GBK；ASCII 的点表示非可打印字节。"));byteRange->setText(QStringLiteral("选择记录后显示预览范围"));return;}
     emptyInspectorRendered=false;
     const int requestedPage=inspectedOrdinal==r->sequence?bytePage->value():1;
     // Retained records are immutable. Front eviction changes their row number,
@@ -1251,17 +1809,19 @@ void MainWindow::Impl::inspect() {
     {const QSignalBlocker block(bytePage);bytePage->setMaximum(pagesCount);if(changedRecord)bytePage->setValue(1);bytePage->setSuffix(QStringLiteral(" / %1").arg(pagesCount));}inspectedOrdinal=r->sequence;bytePage->setEnabled(pagesCount>1);
     const int offset=(bytePage->value()-1)*4096;const int shown=int(std::min<qsizetype>(4096,raw.size()-offset));
     const auto timestamp=QDateTime::fromMSecsSinceEpoch(qint64(r->timestampUs/1000));
-    byteSummary->setText(QStringLiteral("<div style='font-size:14px;color:%1'>RECORD %2 · %3 · ID %4</div><div style='font-size:16px;margin:8px 0'><b>%5</b></div><table width='100%' cellspacing='0' cellpadding='2' style='font-size:14px'><tr><td>时间</td><td align='right'>%6</td></tr><tr><td>来源</td><td align='right'>%7</td></tr></table><div style='font-size:14px;margin-top:5px'>实际长度 %8 B</div>").arg(dark?"#8b9a9f":"#5e7379").arg(r->sequence,3,10,QChar('0')).arg(recordDirection(r->direction)).arg(r->connectionId).arg(r->transport==TransportKind::Udp?QStringLiteral("UDP 数据报"):r->transport==TransportKind::Serial?QStringLiteral("串口读取块"):QStringLiteral("TCP 读取块")).arg(timestamp.toString("hh:mm:ss.zzz"),endpointText(r->peer).toHtmlEscaped()).arg(raw.size()));
+    byteSummary->setText(QStringLiteral("<div style='font-size:12px;color:%1'>RECORD %2 · %3 · ID %4</div><div style='font-size:14px;margin:6px 0'><b>%5</b></div><table width='100%' cellspacing='0' cellpadding='2' style='font-size:12px'><tr><td>时间</td><td align='right'>%6</td></tr><tr><td>来源</td><td align='right'>%7</td></tr></table><div style='font-size:12px;margin-top:4px'>实际长度 %8 B</div>").arg(design::soft::colors(dark).muted.name()).arg(r->sequence,3,10,QChar('0')).arg(recordDirection(r->direction)).arg(r->connectionId).arg(r->transport==TransportKind::Udp?QStringLiteral("UDP 数据报"):r->transport==TransportKind::Serial?QStringLiteral("串口数据帧"):QStringLiteral("TCP 数据帧")).arg(timestamp.toString("hh:mm:ss.zzz"),endpointText(r->peer).toHtmlEscaped()).arg(raw.size()));
     byteSummary->setToolTip(timestamp.toString(Qt::ISODateWithMs)+'\n'+endpointText(r->peer));
     QString dump,offsets,ascii;for(int start=0;start<shown;start+=8){const auto line=raw.mid(offset+start,std::min(8,shown-start));offsets+=QStringLiteral("%1\n").arg(offset+start,4,16,QChar('0'));dump+=hexBytes(line)+'\n';for(unsigned char ch:line)ascii+=ch>=32&&ch<=126?QChar(ch):QChar('.');}
     byteView->setPlainText(dump);byteOffsets->setPlainText(offsets);byteAscii->setPlainText(ascii);
     const auto textPage=byteTextPage(QByteArrayView(raw),offset,shown);byteUtf8->setPlainText(textPage.text);
+    const auto gbkPage=gbkTextPage(QByteArrayView(raw),offset,shown);if(byteGbk)byteGbk->setPlainText(gbkPage.text);
     byteTextStatus->setText(textPage.invalidUtf8?QStringLiteral("存在无效 UTF-8 字节，显示 �；请核对 HEX 或设备编码。"):
         QStringLiteral("UTF-8 文本 · 控制字节用 \\xNN 表示；ASCII 仅显示单字节字符。"));
     byteTextStatus->setToolTip(QStringLiteral("文本解码字节范围 [%1, %2)；跨页字符完整显示在起始字节所在页，下一页跳过续字节。HEX/ASCII 范围仍严格按 4096 字节分页，复制保持原始字节。").arg(textPage.begin).arg(textPage.end));
     if(changedRecord&&!textPage.invalidUtf8&&std::any_of(textPage.text.begin(),textPage.text.end(),[](QChar ch){return ch.unicode()>127;}))q->findChild<QTabWidget*>("byteFormatTabs")->setCurrentIndex(2);
+    else if(changedRecord&&textPage.invalidUtf8&&!gbkPage.invalidUtf8&&std::any_of(gbkPage.text.begin(),gbkPage.text.end(),[](QChar ch){return ch.unicode()>127;}))q->findChild<QTabWidget*>("byteFormatTabs")->setCurrentIndex(3);
     if(changedRecord)revealByteText();
-    QList<QTextEdit::ExtraSelection> highlights;if(shown){QTextEdit::ExtraSelection firstBytes;firstBytes.cursor=QTextCursor(byteView->document());firstBytes.cursor.setPosition(std::min(4,shown)*3-1,QTextCursor::KeepAnchor);firstBytes.format.setForeground(QColor(dark?"#85dec4":"#176e58"));firstBytes.format.setFontWeight(QFont::DemiBold);highlights.push_back(firstBytes);}byteView->setExtraSelections(highlights);
+    QList<QTextEdit::ExtraSelection> highlights;if(shown){QTextEdit::ExtraSelection firstBytes;firstBytes.cursor=QTextCursor(byteView->document());firstBytes.cursor.setPosition(std::min(4,shown)*3-1,QTextCursor::KeepAnchor);firstBytes.format.setForeground(design::soft::colors(dark).accent);firstBytes.format.setFontWeight(QFont::DemiBold);highlights.push_back(firstBytes);}byteView->setExtraSelections(highlights);
     byteRange->setText(shown?QStringLiteral("%1–%2 / %3 B").arg(offset).arg(offset+shown-1).arg(raw.size()):QStringLiteral("0 B · 空数据报"));byteRange->setToolTip(QStringLiteral("每页最多 4096 字节，页内可滚动；所有页均可查看，复制按钮复制完整原始 HEX。ASCII 中不可打印字节显示点；中文可在 UTF-8 页签查看。"));
 }
 void MainWindow::Impl::toggleRecording() {
@@ -1298,21 +1858,79 @@ void MainWindow::Impl::pollStorage() {
 }
 void MainWindow::Impl::exportSamples() {
     if(sampleJob){showError(QStringLiteral("已有样本导出任务，请等待或取消。"));return;}
-    const auto path=QFileDialog::getSaveFileName(q,QStringLiteral("导出保留的实际显示样本"),"samples.json","JSON (*.json)");if(path.isEmpty())return;
+    const QString enc=receiveEncoding?receiveEncoding->currentText():QStringLiteral("UTF-8");
+    const bool preferText=(dataTabs&&dataTabs->currentIndex()==1)||(displayFormat&&displayFormat->currentIndex()==1);
+    const QString defaultFile=preferText?QStringLiteral("samples.txt"):QStringLiteral("samples.json");
+    const QString filters=preferText
+        ? QStringLiteral("文本日志 (*.txt);;纯文本流（仅内容） (*.log);;CSV 表格 (*.csv);;JSON 数据（含文本与 HEX） (*.json)")
+        : QStringLiteral("JSON 数据（含文本与 HEX） (*.json);;文本日志 (*.txt);;纯文本流（仅内容） (*.log);;CSV 表格 (*.csv)");
+    const auto path=QFileDialog::getSaveFileName(q,QStringLiteral("导出保留的实际显示样本"),defaultFile,filters);
+    if(path.isEmpty())return;
     // The model is bounded to 10 MiB / 50,000 rows. Snapshot immutable payload
     // handles only; byte conversion and all filesystem work stay off the GUI.
     std::vector<DataRecord> records;records.reserve(std::size_t(proxy->rowCount()));
     for(int i=0;i<proxy->rowCount();++i){const auto* r=model->record(proxy->mapToSource(proxy->index(i,0)).row());if(r)records.push_back(*r);}
-    const QJsonObject header{{"schemaVersion",1},{"scope","retained-filtered-display-samples"},{"sampled",c->highSpeed()},{"uiOmitted",QString::number(model->omitted())},{"pipelineOmitted",QString::number(c->statistics().displayOmitted)}};
+    const QJsonObject header{{"schemaVersion",1},{"scope","retained-filtered-display-samples"},{"encoding",enc},{"sampled",c->highSpeed()},{"uiOmitted",QString::number(model->omitted())},{"pipelineOmitted",QString::number(c->statistics().displayOmitted)}};
     sampleJob=std::make_shared<ExportJob>();sampleJob->output=path;sampleJob->total.store(records.size());const auto job=sampleJob;
     sampleExportButton->setEnabled(false);cancelSamples->show();cancelSamples->setEnabled(true);q->setProperty("sampleExportActive",true);
-    if(!sampleWorker.submit([job,path,records=std::move(records),header]{
+    if(!sampleWorker.submit([job,path,records=std::move(records),header,enc]{
         try {
+            auto decodeText=[&](const QByteArray& raw)->QString{
+                if(enc==QStringLiteral("GBK"))return decodeGbkBytes(QByteArrayView(raw));
+                if(enc==QStringLiteral("Latin-1"))return QString::fromLatin1(raw);
+                return QString::fromUtf8(raw);
+            };
+            auto csvEscape=[](QString s)->QString{
+                s.replace(QLatin1Char('"'),QStringLiteral("\"\""));
+                return QLatin1Char('"')+s+QLatin1Char('"');
+            };
+            const QString suffix=QFileInfo(path).suffix().toLower();
             QSaveFile file(path);if(!file.open(QIODevice::WriteOnly))job->error=file.errorString();else {
                 auto write=[&](const QByteArray& bytes){if(job->cancel.load(std::memory_order_relaxed))return false;if(file.write(bytes)!=bytes.size()){job->error=file.errorString();return false;}return true;};
-                auto prefix=QJsonDocument(header).toJson(QJsonDocument::Compact);prefix.chop(1);bool ok=write(prefix+",\"records\":[\n");
-                for(std::size_t i=0;ok&&i<records.size();++i){if(job->cancel.load(std::memory_order_relaxed)){ok=false;break;}const auto& r=records[i];const QJsonObject entry{{"sequence",QString::number(r.sequence)},{"timestampUs",QString::number(r.timestampUs)},{"connectionId",QString::number(r.connectionId)},{"direction",recordDirection(r.direction)},{"transport",transportText(r.transport)},{"peer",endpointText(r.peer)},{"length",qint64(r.payload?r.payload->size():0)},{"hex",hexBytes(recordBytes(r))}};ok=write((i?QByteArray(",\n"):QByteArray())+QJsonDocument(entry).toJson(QJsonDocument::Compact));job->processed.store(i+1,std::memory_order_relaxed);}
-                if(ok)ok=write("\n]}\n");
+                bool ok=true;
+                if(suffix==QStringLiteral("txt")){
+                    for(std::size_t i=0;ok&&i<records.size();++i){
+                        if(job->cancel.load(std::memory_order_relaxed)){ok=false;break;}
+                        const auto& r=records[i];
+                        const auto raw=recordBytes(r);
+                        const QString stamp=QDateTime::fromMSecsSinceEpoch(qint64(r.timestampUs/1000)).toString(QStringLiteral("yyyy-MM-dd HH:mm:ss.zzz"));
+                        const QString text=decodeText(raw);
+                        QString line=QStringLiteral("[%1] [%2] [%3] (%4 B) %5")
+                            .arg(stamp,recordDirection(r.direction),endpointText(r.peer))
+                            .arg(raw.size())
+                            .arg(text);
+                        if(!line.endsWith(QLatin1Char('\n')))line+=QStringLiteral("\r\n");
+                        ok=write(line.toUtf8());
+                        job->processed.store(i+1,std::memory_order_relaxed);
+                    }
+                } else if(suffix==QStringLiteral("log")){
+                    for(std::size_t i=0;ok&&i<records.size();++i){
+                        if(job->cancel.load(std::memory_order_relaxed)){ok=false;break;}
+                        const auto& r=records[i];
+                        if(r.direction==Direction::System)continue;
+                        ok=write(decodeText(recordBytes(r)).toUtf8());
+                        job->processed.store(i+1,std::memory_order_relaxed);
+                    }
+                } else if(suffix==QStringLiteral("csv")){
+                    ok=write("\xEF\xBB\xBF" + QStringLiteral("序号,时间,方向,协议,来源,字节数,文本内容,原始HEX\r\n").toUtf8());
+                    for(std::size_t i=0;ok&&i<records.size();++i){
+                        if(job->cancel.load(std::memory_order_relaxed)){ok=false;break;}
+                        const auto& r=records[i];
+                        const auto raw=recordBytes(r);
+                        const QString stamp=QDateTime::fromMSecsSinceEpoch(qint64(r.timestampUs/1000)).toString(QStringLiteral("yyyy-MM-dd HH:mm:ss.zzz"));
+                        const QString row=QStringLiteral("%1,%2,%3,%4,%5,%6,%7,%8\r\n")
+                            .arg(r.sequence)
+                            .arg(csvEscape(stamp),csvEscape(recordDirection(r.direction)),csvEscape(transportText(r.transport)),csvEscape(endpointText(r.peer)))
+                            .arg(raw.size())
+                            .arg(csvEscape(decodeText(raw)),csvEscape(hexBytes(raw)));
+                        ok=write(row.toUtf8());
+                        job->processed.store(i+1,std::memory_order_relaxed);
+                    }
+                } else {
+                    auto prefix=QJsonDocument(header).toJson(QJsonDocument::Compact);prefix.chop(1);ok=write(prefix+",\"records\":[\n");
+                    for(std::size_t i=0;ok&&i<records.size();++i){if(job->cancel.load(std::memory_order_relaxed)){ok=false;break;}const auto& r=records[i];const auto raw=recordBytes(r);const QJsonObject entry{{"sequence",QString::number(r.sequence)},{"timestampUs",QString::number(r.timestampUs)},{"connectionId",QString::number(r.connectionId)},{"direction",recordDirection(r.direction)},{"transport",transportText(r.transport)},{"peer",endpointText(r.peer)},{"length",qint64(raw.size())},{"text",decodeText(raw)},{"hex",hexBytes(raw)}};ok=write((i?QByteArray(",\n"):QByteArray())+QJsonDocument(entry).toJson(QJsonDocument::Compact));job->processed.store(i+1,std::memory_order_relaxed);}
+                    if(ok)ok=write("\n]}\n");
+                }
                 if(ok&&!job->cancel.load(std::memory_order_relaxed)){job->success=file.commit();if(!job->success)job->error=file.errorString();}else file.cancelWriting();
             }
         } catch(const std::exception& e){job->error=QString::fromUtf8(e.what());}catch(...){job->error=QStringLiteral("样本导出遇到未知错误。");}job->complete();
@@ -1394,6 +2012,831 @@ void MainWindow::Impl::pollExport() {
     else {exportStatus->setText(QStringLiteral("导出失败：")+job->error);showError(job->error);}
 }
 
+void MainWindow::Impl::bindModelSignals(RecordModel* m) {
+    if(!m)return;
+    QObject::connect(m,&QAbstractItemModel::modelReset,q,[this,m]{if(m==model){table->clearSelection();table->setCurrentIndex({});inspect();}});
+    QObject::connect(m,&QAbstractItemModel::rowsRemoved,q,[this,m]{if(m==model)inspect();});
+    QObject::connect(m,&QAbstractItemModel::layoutChanged,q,[this,m]{if(m==model)inspect();});
+}
+
+void MainWindow::Impl::startCurrentProfileSession(const ConnectionConfig& cfg) {
+    if(parkedController)activateProfile(profileIndex);
+    c->setAutoReplyRules(autoReplyRules);
+    c->setAutoReplyEnabled(autoReplyMasterCheck&&autoReplyMasterCheck->isChecked());
+    c->start(cfg);
+    refreshSessionTabs();
+    if(bridgePage)bridgePage->refreshEndpoints();
+}
+
+void MainWindow::Impl::initPrimarySessionTab() {
+    sessionTabs.clear();
+    auto* doc = new QTextDocument(q);
+    doc->setDocumentLayout(new QPlainTextDocumentLayout(doc));
+    doc->setDefaultFont(fixedFont());
+    doc->setMaximumBlockCount(10000);
+    streamView->setDocument(doc);
+    SessionTabState tab;
+    tab.c = c;
+    tab.profileIndex = profileIndex;
+    tab.model = model;
+    tab.streamDoc = doc;
+    sessionTabs.push_back(std::move(tab));
+    currentSessionTab = 0;
+    {
+        const QSignalBlocker block(sessionTabBar);
+        while(sessionTabBar->count()>0)sessionTabBar->removeTab(0);
+        sessionTabBar->addTab(fromStd(profiles[profileIndex].name));
+        sessionTabBar->setTabsClosable(false);
+    }
+    saveCurrentTabState();
+    refreshSessionTabs();
+}
+
+void MainWindow::Impl::saveCurrentTabState() {
+    if(currentSessionTab<0||currentSessionTab>=int(sessionTabs.size()))return;
+    ConnectionConfig cfg; QString err;
+    if(profileIndex>=0&&profileIndex<profiles.size()&&readConfig(&cfg,&err))profiles[profileIndex]=cfg;
+    auto& tab = sessionTabs[std::size_t(currentSessionTab)];
+    tab.c = c;
+    tab.parkedController = parkedController;
+    tab.browseController = browseController;
+    tab.profileIndex = profileIndex;
+    tab.parkedProfile = parkedProfile;
+    tab.model = model;
+    tab.parkedModel = parkedModel;
+    tab.streamDoc = streamView ? streamView->document() : nullptr;
+    tab.parkedDocument = parkedDocument;
+    tab.lastDisplaySequence = lastDisplaySequence;
+    tab.streamOmittedCharacters = streamOmittedCharacters;
+    tab.parkedOrdinal = parkedOrdinal;
+    tab.parkedOmitted = parkedOmitted;
+    tab.parkedError = parkedError;
+    tab.bannerText = (banner && banner->isVisible()) ? banner->text() : QString();
+    tab.textFormatIdx = textFormat ? textFormat->currentIndex() : 0;
+    tab.parkedTextFormat = parkedTextFormat;
+    tab.composer.input = sendInput ? sendInput->toPlainText() : QString();
+    tab.composer.hex = !sendFormat || sendFormat->currentIndex()==0;
+    tab.composer.encoding = encoding ? encoding->currentText() : QStringLiteral("UTF-8");
+    tab.composer.eol = eol ? eol->currentData().toString() : QStringLiteral("none");
+    tab.composer.checksum = checksumCombo ? checksumCombo->currentData().toString() : QStringLiteral("none");
+    tab.composer.periodic = periodic && periodic->isChecked();
+    tab.composer.intervalMs = interval ? interval->value() : 1000;
+    tab.composer.count = count ? count->value() : 10;
+    tab.parkedComposer = parkedComposer;
+    tab.recordDir = recordDirectory ? recordDirectory->text() : QString();
+    tab.recRot = rotation ? rotation->value() : 1024;
+    tab.recDur = duration ? duration->value() : 0;
+    tab.recQueue = recordQueue ? recordQueue->value() : 128;
+    tab.parkedRecordDirectory = parkedRecordDirectory;
+    tab.parkedRotation = parkedRotation;
+    tab.parkedDuration = parkedDuration;
+    tab.parkedRecordQueue = parkedRecordQueue;
+}
+
+void MainWindow::Impl::loadTabState(int index) {
+    if(index<0||index>=int(sessionTabs.size())||index==currentSessionTab)return;
+    saveCurrentTabState();
+    loading = true;
+    currentSessionTab = index;
+    auto& tab = sessionTabs[std::size_t(index)];
+    c = tab.c;
+    parkedController = tab.parkedController;
+    browseController = tab.browseController;
+    profileIndex = std::clamp(tab.profileIndex, 0, int(profiles.size())-1);
+    parkedProfile = tab.parkedProfile;
+    model = tab.model;
+    parkedModel = tab.parkedModel;
+    parkedDocument = tab.parkedDocument;
+    lastDisplaySequence = tab.lastDisplaySequence;
+    streamOmittedCharacters = tab.streamOmittedCharacters;
+    parkedOrdinal = tab.parkedOrdinal;
+    parkedOmitted = tab.parkedOmitted;
+    parkedError = tab.parkedError;
+    parkedTextFormat = tab.parkedTextFormat;
+    parkedComposer = tab.parkedComposer;
+    parkedRecordDirectory = tab.parkedRecordDirectory;
+    parkedRotation = tab.parkedRotation;
+    parkedDuration = tab.parkedDuration;
+    parkedRecordQueue = tab.parkedRecordQueue;
+
+    model->setText(displayFormat->currentIndex()==1);
+    model->setTextEncoding(receiveEncoding->currentText());
+    model->setPureStream(pureStream->isChecked());
+    proxy->setSourceModel(model);
+    if(tab.streamDoc){
+        tab.streamDoc->setDefaultFont(fixedFont());
+        streamView->setDocument(tab.streamDoc);
+    }
+    textFormat->setCurrentIndex(tab.textFormatIdx);
+    sendFormat->setCurrentIndex(tab.composer.hex?0:1);
+    encoding->setCurrentText(tab.composer.encoding);
+    selectEol(eol, tab.composer.eol);
+    selectData(checksumCombo, tab.composer.checksum);
+    sendInput->setPlainText(tab.composer.input);
+    periodic->setChecked(tab.composer.periodic);
+    interval->setValue(tab.composer.intervalMs);
+    count->setValue(tab.composer.count);
+    recordDirectory->setText(tab.recordDir);
+    rotation->setValue(tab.recRot);
+    duration->setValue(tab.recDur);
+    recordQueue->setValue(tab.recQueue);
+    banner->setText(tab.bannerText);
+    banner->setVisible(!tab.bannerText.isEmpty());
+    {const QSignalBlocker block(sessionTabBar);sessionTabBar->setCurrentIndex(index);}
+    loading = false;
+    trend->clear();
+    refreshProfiles();
+    applyConfig(profiles[profileIndex]);
+    recolorText();
+    inspect();
+    updateState();
+    snapshot(true);
+}
+
+void MainWindow::Impl::addSessionTab(int preferredProfile) {
+    if(sessionTabs.size() >= 8) {
+        showError(QStringLiteral("最多同时开启 8 个并发通信会话标签。"));
+        return;
+    }
+    saveCurrentTabState();
+    int chosen = preferredProfile;
+    if(chosen < 0 || chosen >= profiles.size()) {
+        chosen = 0;
+        for(int p = 0; p < profiles.size(); ++p) {
+            bool used = false;
+            for(const auto& t : sessionTabs) if(t.profileIndex == p || t.parkedProfile == p) { used = true; break; }
+            if(!used) { chosen = p; break; }
+        }
+    }
+    SessionTabState tab;
+    tab.ownedBase = std::make_shared<SessionController>();
+    tab.c = tab.ownedBase.get();
+    connectController(tab.c);
+    tab.c->setAutoReplyRules(autoReplyRules);
+    tab.c->setAutoReplyEnabled(autoReplyMasterCheck && autoReplyMasterCheck->isChecked());
+    tab.c->selectConfiguration(profiles[chosen]);
+    tab.profileIndex = chosen;
+    tab.model = new RecordModel(q);
+    bindModelSignals(tab.model);
+    tab.model->setText(displayFormat->currentIndex()==1);
+    tab.model->setTextEncoding(receiveEncoding->currentText());
+    tab.model->setPureStream(pureStream->isChecked());
+    tab.model->setStreamFormat(textFormat->currentIndex());
+    tab.streamDoc = new QTextDocument(q);
+    tab.streamDoc->setDocumentLayout(new QPlainTextDocumentLayout(tab.streamDoc));
+    tab.streamDoc->setDefaultFont(fixedFont());
+    tab.streamDoc->setMaximumBlockCount(10000);
+    tab.recordDir = recordDirectory->text();
+    tab.recRot = rotation->value();
+    tab.recDur = duration->value();
+    tab.recQueue = recordQueue->value();
+    const int newIdx = int(sessionTabs.size());
+    sessionTabs.push_back(std::move(tab));
+    {
+        const QSignalBlocker block(sessionTabBar);
+        sessionTabBar->addTab(fromStd(profiles[chosen].name));
+        sessionTabBar->setTabsClosable(sessionTabs.size() > 1);
+    }
+    loadTabState(newIdx);
+}
+
+void MainWindow::Impl::closeSessionTab(int index) {
+    if(sessionTabs.size() <= 1 || index < 0 || index >= int(sessionTabs.size())) return;
+    saveCurrentTabState();
+    auto& closing = sessionTabs[std::size_t(index)];
+    auto* ctrlA = closing.c;
+    auto* ctrlB = closing.parkedController;
+    if(workflowPage && workflowPage->runner()->active() &&
+       (workflowPage->runner()->usesSession(ctrlA) || (ctrlB && workflowPage->runner()->usesSession(ctrlB)))) {
+        showError(QStringLiteral("工作流正在借用该会话标签，请先停止工作流再关闭。"));
+        return;
+    }
+    if(closing.c == rootController || closing.parkedController == rootController || closing.browseController == rootController) {
+        showError(QStringLiteral("主默认会话标签不可关闭；可断开连接或关闭新建的扩展会话标签。"));
+        return;
+    }
+    if(closing.parkedController) { closing.parkedController->stopPeriodic(); closing.parkedController->stopRecording(); closing.parkedController->stop(); }
+    if(closing.c) { closing.c->stopPeriodic(); closing.c->stopRecording(); closing.c->stop(); }
+    const int targetIdx = (index == currentSessionTab) ? std::max(0, index - 1)
+                        : (index < currentSessionTab ? currentSessionTab - 1 : currentSessionTab);
+    if(index == currentSessionTab) {
+        // Switch away before deleting models/documents owned by the closing tab.
+        const int fallback = index == 0 ? 1 : index - 1;
+        loadTabState(fallback);
+    }
+    auto removed = std::move(sessionTabs[std::size_t(index)]);
+    sessionTabs.erase(sessionTabs.begin() + index);
+    currentSessionTab = targetIdx;
+    delete removed.model;
+    delete removed.parkedModel;
+    delete removed.streamDoc;
+    delete removed.parkedDocument;
+    delete removed.browseController;
+    {
+        const QSignalBlocker block(sessionTabBar);
+        sessionTabBar->removeTab(index);
+        sessionTabBar->setCurrentIndex(currentSessionTab);
+        sessionTabBar->setTabsClosable(sessionTabs.size() > 1);
+    }
+    refreshSessionTabs();
+    if(bridgePage)bridgePage->refreshEndpoints();
+    updateState();
+}
+
+void MainWindow::Impl::refreshSessionTabs() {
+    if(!sessionTabBar || sessionTabs.empty()) return;
+    for(int i = 0; i < int(sessionTabs.size()); ++i) {
+        SessionController* activeCtrl = (i == currentSessionTab)
+            ? (parkedController ? parkedController : c)
+            : (sessionTabs[std::size_t(i)].parkedController ? sessionTabs[std::size_t(i)].parkedController : sessionTabs[std::size_t(i)].c);
+        const int profIdx = (i == currentSessionTab)
+            ? (parkedController ? parkedProfile : profileIndex)
+            : (sessionTabs[std::size_t(i)].parkedController ? sessionTabs[std::size_t(i)].parkedProfile : sessionTabs[std::size_t(i)].profileIndex);
+        const QString baseName = (profIdx >= 0 && profIdx < profiles.size())
+            ? fromStd(profiles[profIdx].name) : QStringLiteral("会话 %1").arg(i + 1);
+        const bool isConn = activeCtrl && activeCtrl->connected();
+        const bool isPending = activeCtrl && activeCtrl->connecting();
+        const QString titleText = isConn ? QStringLiteral("● %1").arg(baseName)
+                                : isPending ? QStringLiteral("◐ %1").arg(baseName)
+                                : baseName;
+        if(i < sessionTabBar->count() && sessionTabBar->tabText(i) != titleText)
+            sessionTabBar->setTabText(i, titleText);
+    }
+    // Hide close button on Tab 0 (rootController anchor tab) when multiple tabs are open.
+    if(sessionTabBar->count() > 0 && sessionTabs.size() > 1) {
+        if(auto* btn = sessionTabBar->tabButton(0, QTabBar::RightSide)) btn->hide();
+    }
+}
+
+void MainWindow::Impl::pumpBackgroundTabs() {
+    for(int i = 0; i < int(sessionTabs.size()); ++i) {
+        if(i == currentSessionTab) continue;
+        auto& tab = sessionTabs[std::size_t(i)];
+        if(!tab.c || !tab.model || tab.c->displayPaused()) continue;
+        auto recs = tab.c->takeDisplayRecords();
+        if(recs.empty()) continue;
+        std::vector<DataRecord> contiguous;
+        std::deque<RecordModel::TextSegment> text;
+        auto flush = [&] {
+            if(!contiguous.empty()) {
+                tab.model->append(contiguous, tab.c->highSpeed());
+                auto segs = tab.model->takeStreamSegments();
+                for(auto& s : segs) text.push_back(std::move(s));
+                contiguous.clear();
+            }
+        };
+        for(const auto& r : recs) {
+            if(tab.lastDisplaySequence && r.sequence != tab.lastDisplaySequence + 1) {
+                flush();
+                tab.model->resetDecoders();
+            }
+            contiguous.push_back(r);
+            tab.lastDisplaySequence = r.sequence;
+        }
+        flush();
+        if(!text.empty() && !tab.c->highSpeed() && tab.streamDoc) {
+            for(const auto& seg : text) {
+                QTextCursor cur(tab.streamDoc);
+                cur.movePosition(QTextCursor::End);
+                QTextCharFormat fmt;
+                fmt.setForeground(textInk(seg.direction));
+                fmt.setBackground(textFill(seg.direction));
+                fmt.setFontWeight(QFont::Medium);
+                fmt.setProperty(QTextFormat::UserProperty, int(seg.direction));
+                cur.insertText(seg.text, fmt);
+            }
+        }
+    }
+}
+
+QVector<QPair<QString, SessionController*>> MainWindow::Impl::collectActiveSessions() {
+    QVector<QPair<QString, SessionController*>> out;
+    auto pushIfActive = [&](SessionController* ctrl, int tabNum) {
+        if(!ctrl || !ctrl->connected()) return;
+        for(const auto& existing : out) if(existing.second == ctrl) return;
+        const auto cfg = ctrl->config();
+        const QString ep = cfg.kind == TransportKind::Serial ? fromStd(cfg.serialPort)
+                         : cfg.kind == TransportKind::TcpClient ? endpointText({cfg.remoteAddress, cfg.remotePort})
+                         : endpointText(ctrl->localEndpoint());
+        out.push_back({QStringLiteral("[标签%1] %2 · %3").arg(tabNum + 1).arg(fromStd(cfg.name), ep), ctrl});
+    };
+    if(sessionTabs.empty()) {
+        pushIfActive(parkedController ? parkedController : c, 0);
+        return out;
+    }
+    for(int i = 0; i < int(sessionTabs.size()); ++i) {
+        if(i == currentSessionTab) {
+            pushIfActive(c, i);
+            pushIfActive(parkedController, i);
+        } else {
+            pushIfActive(sessionTabs[std::size_t(i)].c, i);
+            pushIfActive(sessionTabs[std::size_t(i)].parkedController, i);
+        }
+    }
+    return out;
+}
+
+void MainWindow::Impl::refreshProjectSelector() {
+    if(!projectSelector)return;
+    const QSignalBlocker block(projectSelector);
+    projectSelector->clear();
+    const QString curId=activeWorkspaceProjectId();
+    const auto projects=listWorkspaceProjects();
+    int activeIdx=0;
+    for(int i=0;i<projects.size();++i){
+        projectSelector->addItem(projects[i].name,projects[i].id);
+        const auto st=inspectWorkspaceProjectStats(projects[i].id);
+        const QString tip=QStringLiteral("%1%2\n方案 %3 个 · 会话标签 %4 个 · 指令 %5 条 · 流程 %6 条%7")
+            .arg(projects[i].name,
+                 projects[i].description.isEmpty()?QString():(QStringLiteral(" — ")+projects[i].description))
+            .arg(st.profileCount).arg(st.tabCount).arg(st.commandCount).arg(st.workflowCount)
+            .arg(st.primarySummary.isEmpty()?QString():(QStringLiteral("\n通道：")+st.primarySummary));
+        projectSelector->setItemData(i,tip,Qt::ToolTipRole);
+        if(projects[i].id==curId)activeIdx=i;
+    }
+    projectSelector->setCurrentIndex(activeIdx);
+    if(deleteProjectAction)deleteProjectAction->setEnabled(curId!=QStringLiteral("default"));
+    const auto curProj=activeWorkspaceProject();
+    q->setWindowTitle(curId==QStringLiteral("default")
+        ? QStringLiteral("PortBridge · 通信调试工作台")
+        : QStringLiteral("PortBridge · [%1] 通信调试工作台").arg(curProj.name));
+}
+
+LiveWorkspaceStateInput MainWindow::Impl::buildLiveWorkspaceStateInput() {
+    LiveWorkspaceStateInput out;
+    ConnectionConfig cfg;
+    QString err;
+    if(profileIndex>=0&&profileIndex<profiles.size()&&readConfig(&cfg,&err))
+        profiles[profileIndex]=cfg;
+    out.profiles=profiles;
+    out.commands=commands;
+    out.autoReplyRules=autoReplyRules;
+    out.workbench=captureWorkbenchSnapshot();
+    out.projectVariables=activeWorkspaceProject().projectVariables;
+
+    const QString curCanvasPath=workflowPage?workflowPage->currentWorkflowFilePath():QString();
+    const QString curCanonical=curCanvasPath.isEmpty()?QString():QFileInfo(curCanvasPath).canonicalFilePath();
+    bool canvasIncluded=false;
+    for(const auto& entry:listSavedWorkflows()){
+        if(!curCanonical.isEmpty()&&QFileInfo(entry.path).canonicalFilePath()==curCanonical&&workflowPage){
+            out.workflows.push_back(workflowPage->document());
+            canvasIncluded=true;
+            continue;
+        }
+        QFile f(entry.path);
+        if(f.open(QIODevice::ReadOnly)){
+            WorkflowDocument doc;
+            QString wfErr;
+            if(WorkflowDocument::fromJson(QJsonDocument::fromJson(f.readAll()).object(),&doc,&wfErr))
+                out.workflows.push_back(doc);
+        }
+    }
+    if(!canvasIncluded&&workflowPage&&!workflowPage->document().nodes.isEmpty()){
+        out.workflows.push_back(workflowPage->document());
+    }
+    return out;
+}
+
+WorkbenchStateSnapshot MainWindow::Impl::captureWorkbenchSnapshot() {
+    saveCurrentTabState();
+    WorkbenchStateSnapshot snap;
+    snap.valid=true;
+    snap.activeProfileIndex=profileIndex;
+    snap.activeTabIndex=currentSessionTab;
+    snap.receiveEncoding=receiveEncoding?receiveEncoding->currentText():QStringLiteral("UTF-8");
+    snap.displayFormat=displayFormat?displayFormat->currentIndex():0;
+    snap.pureStream=pureStream&&pureStream->isChecked();
+    snap.autoScroll=!autoScroll||autoScroll->isChecked();
+    snap.highSpeed=high&&high->isChecked();
+    snap.autoReplyEnabled=autoReplyMasterCheck&&autoReplyMasterCheck->isChecked();
+    if(workflowPage&&!workflowPage->currentWorkflowFilePath().isEmpty())
+        snap.activeWorkflowFile=QFileInfo(workflowPage->currentWorkflowFilePath()).fileName();
+    else
+        snap.activeWorkflowFile=activeWorkspaceProject().activeWorkflowFile;
+
+    for(const auto& tab:sessionTabs){
+        WorkbenchTabSnapshot ts;
+        ts.profileIndex=tab.parkedController?tab.parkedProfile:tab.profileIndex;
+        ts.textFormatIdx=tab.textFormatIdx;
+        ts.hex=tab.composer.hex;
+        ts.encoding=tab.composer.encoding;
+        ts.eol=tab.composer.eol;
+        ts.checksum=tab.composer.checksum;
+        ts.input=tab.composer.input;
+        ts.periodic=tab.composer.periodic;
+        ts.intervalMs=tab.composer.intervalMs;
+        ts.count=tab.composer.count;
+        ts.recordDir=tab.recordDir;
+        ts.recRot=tab.recRot;
+        ts.recDur=tab.recDur;
+        ts.recQueue=tab.recQueue;
+        snap.tabs.push_back(ts);
+    }
+    return snap;
+}
+
+void MainWindow::Impl::applyWorkbenchSnapshot(const WorkbenchStateSnapshot& snap) {
+    if(profiles.isEmpty())return;
+    for(auto& tab:sessionTabs){
+        if(tab.parkedController){tab.parkedController->stopPeriodic();tab.parkedController->stopRecording();tab.parkedController->stop();}
+        if(tab.c){tab.c->stopPeriodic();tab.c->stopRecording();tab.c->stop();}
+    }
+    if(parkedController){parkedController->stopPeriodic();parkedController->stopRecording();parkedController->stop();}
+    rootController->stopPeriodic();rootController->stopRecording();rootController->stop();
+
+    auto* freshModel=new RecordModel(q);
+    bindModelSignals(freshModel);
+    auto* freshDoc=new QTextDocument(q);
+    freshDoc->setDocumentLayout(new QPlainTextDocumentLayout(freshDoc));
+    freshDoc->setDefaultFont(fixedFont());
+    freshDoc->setMaximumBlockCount(10000);
+
+    proxy->setSourceModel(freshModel);
+    streamView->setDocument(freshDoc);
+
+    QVector<QObject*> garbage;
+    auto markDelete=[&](QObject* obj){
+        if(obj&&obj!=rootController&&obj!=freshModel&&obj!=freshDoc&&!garbage.contains(obj))
+            garbage.push_back(obj);
+    };
+    markDelete(model);
+    markDelete(parkedModel);
+    markDelete(parkedDocument);
+    markDelete(browseController);
+    for(auto& tab:sessionTabs){
+        markDelete(tab.model);
+        markDelete(tab.parkedModel);
+        markDelete(tab.streamDoc);
+        markDelete(tab.parkedDocument);
+        markDelete(tab.browseController);
+    }
+    sessionTabs.clear();
+    for(auto* obj:garbage)delete obj;
+
+    c=rootController;
+    parkedController=nullptr;
+    browseController=nullptr;
+    parkedProfile=-1;
+    parkedModel=nullptr;
+    parkedDocument=nullptr;
+    model=freshModel;
+    lastDisplaySequence=0;
+    streamOmittedCharacters=0;
+    inspectedOrdinal=0;
+    emptyInspectorRendered=false;
+
+    loading=true;
+    displayFormat->setCurrentIndex(snap.displayFormat==1?1:0);
+    receiveEncoding->setCurrentText(snap.receiveEncoding);
+    pureStream->setChecked(snap.pureStream);
+    autoScroll->setChecked(snap.autoScroll);
+    high->setChecked(snap.highSpeed);
+    rootController->setHighSpeed(snap.highSpeed);
+    if(autoReplyMasterCheck)autoReplyMasterCheck->setChecked(snap.autoReplyEnabled);
+    model->setText(displayFormat->currentIndex()==1);
+    model->setTextEncoding(receiveEncoding->currentText());
+    model->setPureStream(pureStream->isChecked());
+
+    const QString defaultCapDir=QDir(workspaceProjectDirectory(activeWorkspaceProjectId())).filePath(QStringLiteral("captures"));
+    WorkbenchTabSnapshot t0;
+    if(!snap.tabs.isEmpty())t0=snap.tabs.front();
+    else t0.profileIndex=snap.activeProfileIndex;
+
+    profileIndex=std::clamp(t0.profileIndex,0,int(profiles.size())-1);
+    rootController->selectConfiguration(profiles[profileIndex]);
+    textFormat->setCurrentIndex(std::clamp(t0.textFormatIdx,0,std::max(0,textFormat->count()-1)));
+    model->setStreamFormat(textFormat->currentIndex());
+    sendFormat->setCurrentIndex(t0.hex?0:1);
+    encoding->setCurrentText(t0.encoding);
+    selectEol(eol,t0.eol);
+    selectData(checksumCombo,t0.checksum);
+    sendInput->setPlainText(t0.input);
+    periodic->setChecked(t0.periodic);
+    interval->setValue(std::clamp(t0.intervalMs,interval->minimum(),interval->maximum()));
+    count->setValue(std::clamp(t0.count,count->minimum(),count->maximum()));
+    recordDirectory->setText(t0.recordDir.isEmpty()?defaultCapDir:t0.recordDir);
+    rotation->setValue(std::clamp(t0.recRot,rotation->minimum(),rotation->maximum()));
+    duration->setValue(std::clamp(t0.recDur,duration->minimum(),duration->maximum()));
+    recordQueue->setValue(std::clamp(t0.recQueue,recordQueue->minimum(),recordQueue->maximum()));
+
+    SessionTabState tab0;
+    tab0.c=rootController;
+    tab0.profileIndex=profileIndex;
+    tab0.model=freshModel;
+    tab0.streamDoc=freshDoc;
+    sessionTabs.push_back(std::move(tab0));
+    currentSessionTab=0;
+    {
+        const QSignalBlocker block(sessionTabBar);
+        while(sessionTabBar->count()>0)sessionTabBar->removeTab(0);
+        sessionTabBar->addTab(fromStd(profiles[profileIndex].name));
+        sessionTabBar->setTabsClosable(false);
+    }
+    loading=false;
+    applyConfig(profiles[profileIndex]);
+    saveCurrentTabState();
+
+    const int maxTabs=std::min<int>(snap.tabs.size(),8);
+    for(int k=1;k<maxTabs;++k){
+        const auto& tk=snap.tabs[k];
+        addSessionTab(std::clamp(tk.profileIndex,0,int(profiles.size())-1));
+        loading=true;
+        textFormat->setCurrentIndex(std::clamp(tk.textFormatIdx,0,std::max(0,textFormat->count()-1)));
+        model->setStreamFormat(textFormat->currentIndex());
+        sendFormat->setCurrentIndex(tk.hex?0:1);
+        encoding->setCurrentText(tk.encoding);
+        selectEol(eol,tk.eol);
+        selectData(checksumCombo,tk.checksum);
+        sendInput->setPlainText(tk.input);
+        periodic->setChecked(tk.periodic);
+        interval->setValue(std::clamp(tk.intervalMs,interval->minimum(),interval->maximum()));
+        count->setValue(std::clamp(tk.count,count->minimum(),count->maximum()));
+        recordDirectory->setText(tk.recordDir.isEmpty()?defaultCapDir:tk.recordDir);
+        rotation->setValue(std::clamp(tk.recRot,rotation->minimum(),rotation->maximum()));
+        duration->setValue(std::clamp(tk.recDur,duration->minimum(),duration->maximum()));
+        recordQueue->setValue(std::clamp(tk.recQueue,recordQueue->minimum(),recordQueue->maximum()));
+        loading=false;
+        saveCurrentTabState();
+    }
+
+    const int activeTab=std::clamp(snap.activeTabIndex,0,int(sessionTabs.size())-1);
+    if(currentSessionTab!=activeTab)loadTabState(activeTab);
+    else{
+        banner->clear();banner->hide();
+        trend->clear();
+        refreshProfiles();
+        applyConfig(profiles[profileIndex]);
+        refreshSessionTabs();
+        recolorText();
+        inspect();
+        updateState();
+        snapshot(true);
+    }
+    syncAutoReplyToControllers();
+}
+
+bool MainWindow::Impl::switchToProject(const QString& targetProjectId, bool confirmActive) {
+    if(targetProjectId.isEmpty())return false;
+    const QString prevId=activeWorkspaceProjectId();
+    const bool sameId=(targetProjectId==prevId);
+
+    const bool anyLive=!collectActiveSessions().isEmpty()||activityController()->connecting()||
+                       (bridgePage&&bridgePage->active())||workflowOwnsUi()||
+                       (httpPage&&(httpPage->session()->active()||httpPage->backendApiSession()->active()||httpPage->authenticationSession()->active()))||
+                       (webSocketPage&&webSocketPage->session()->active());
+    if(!sameId&&confirmActive&&anyLive){
+        QMessageBox confirm(q);confirm.setObjectName("switchProjectConfirmation");
+        confirm.setWindowTitle(QStringLiteral("切换联调工程"));
+        confirm.setText(QStringLiteral("切换联调工程将断开当前工程的活动连接，并自动保存当前工作台配置与流程进度。是否继续？"));
+        auto* proceed=confirm.addButton(QStringLiteral("保存并切换工程"),QMessageBox::AcceptRole);
+        auto* stay=confirm.addButton(QStringLiteral("留在当前工程"),QMessageBox::RejectRole);
+        confirm.setDefaultButton(stay);confirm.exec();
+        if(confirm.clickedButton()!=proceed)return false;
+    }
+
+    if(!sameId&&workflowPage&&workflowPage->isDirty()){
+        if(!workflowPage->currentWorkflowFilePath().isEmpty()){
+            QString wfErr;workflowPage->saveFile(workflowPage->currentWorkflowFilePath(),&wfErr);
+        }else if(workflowPage->document().toJson()!=initialWorkflowDocument){
+            if(confirmActive&&!workflowPage->confirmLeave())return false;
+        }
+    }
+
+    if(bridgePage)bridgePage->stopBridge();
+    if(httpPage){httpPage->session()->cancel();httpPage->backendApiSession()->cancel();httpPage->authenticationSession()->cancel();}
+    if(webSocketPage)webSocketPage->session()->cancel();
+    if(workflowPage)workflowPage->runner()->stop();
+
+    if(!sameId){
+        QString saveErr;
+        ConnectionConfig cfg;
+        if(profileIndex>=0&&profileIndex<profiles.size()&&readConfig(&cfg,&saveErr))profiles[profileIndex]=cfg;
+        saveProfiles(profiles,&saveErr);
+        saveCommands(commands,&saveErr);
+        saveAutoReplyRules(autoReplyRules,&saveErr);
+        const auto prevSnap=captureWorkbenchSnapshot();
+        saveProjectWorkbenchState(prevSnap,prevId,&saveErr);
+        if(!prevSnap.activeWorkflowFile.isEmpty()){
+            auto prevMeta=activeWorkspaceProject();
+            prevMeta.activeWorkflowFile=prevSnap.activeWorkflowFile;
+            updateWorkspaceProjectMeta(prevMeta,nullptr);
+        }
+    }
+
+    QString switchErr;
+    if(!setActiveWorkspaceProject(targetProjectId,&switchErr)){
+        showError(switchErr);
+        return false;
+    }
+
+    QString loadErr;
+    profiles=loadProfiles(&loadErr);
+    if(profiles.isEmpty()){
+        for(auto kind:{TransportKind::Udp,TransportKind::Serial,TransportKind::TcpClient,TransportKind::TcpServer}){
+            ConnectionConfig cfg;cfg.kind=kind;cfg.name=toStd(transportText(kind)+QStringLiteral(" 调试"));
+            cfg.localAddress=kind==TransportKind::TcpClient?"0.0.0.0":"127.0.0.1";
+            if(kind==TransportKind::TcpClient){cfg.localPort=0;cfg.remotePort=9000;}
+            profiles.push_back(cfg);
+        }
+    }
+    commands=loadCommands(&loadErr);
+    autoReplyRules=loadAutoReplyRules(&loadErr);
+
+    WorkbenchStateSnapshot targetSnap=loadProjectWorkbenchState(targetProjectId);
+    if(!targetSnap.valid){
+        targetSnap.valid=true;
+        targetSnap.activeProfileIndex=0;
+        targetSnap.activeTabIndex=0;
+        WorkbenchTabSnapshot defaultTab;
+        defaultTab.profileIndex=0;
+        defaultTab.recordDir=QDir(workspaceProjectDirectory(targetProjectId)).filePath(QStringLiteral("captures"));
+        targetSnap.tabs.push_back(defaultTab);
+    }
+
+    applyWorkbenchSnapshot(targetSnap);
+    refreshProfiles();
+    refreshCommands();
+    refreshAutoReplyRules();
+    refreshCaptures(true);
+    updateStorage();
+    refreshProjectSelector();
+    if(bridgePage)bridgePage->refreshEndpoints();
+    if(workflowPage){
+        workflowPage->refreshProjectContext(true);
+        initialWorkflowDocument=workflowPage->document().toJson();
+    }
+    const auto proj=activeWorkspaceProject();
+    q->statusBar()->showMessage(
+        QStringLiteral("已切换至联调工程：「%1」（方案 %2 个 · 会话标签 %3 个 · 快捷指令 %4 条 · 自动应答 %5 条）")
+            .arg(proj.name).arg(profiles.size()).arg(sessionTabs.size()).arg(commands.size()).arg(autoReplyRules.size()),
+        5000);
+    return true;
+}
+
+void MainWindow::Impl::syncAutoReplyToControllers() {
+    const bool enabled = autoReplyMasterCheck && autoReplyMasterCheck->isChecked();
+    auto apply = [&](SessionController* ctrl) {
+        if(!ctrl) return;
+        ctrl->setAutoReplyRules(autoReplyRules);
+        ctrl->setAutoReplyEnabled(enabled);
+    };
+    apply(c);
+    apply(parkedController);
+    for(auto& tab : sessionTabs) {
+        apply(tab.c);
+        apply(tab.parkedController);
+    }
+}
+
+void MainWindow::Impl::refreshAutoReplyRules() {
+    if(!autoReplyList) return;
+    autoReplyList->clear();
+    for(int i = 0; i < autoReplyRules.size(); ++i) {
+        const auto rule = autoReplyRules[i];
+        auto* item = new QListWidgetItem(autoReplyList);
+        item->setSizeHint({220, 60});
+        auto* row = new QWidget;
+        auto* rl = new QHBoxLayout(row);
+        rl->setContentsMargins(8, 6, 8, 6);
+        rl->setSpacing(6);
+        auto* en = new QCheckBox;
+        en->setChecked(rule.enabled);
+        rl->addWidget(en);
+        QObject::connect(en, &QCheckBox::toggled, q, [this, i](bool on) {
+            if(i >= 0 && i < autoReplyRules.size()) {
+                autoReplyRules[i].enabled = on;
+                QString err; saveAutoReplyRules(autoReplyRules, &err);
+                syncAutoReplyToControllers();
+            }
+        });
+        auto* info = new QVBoxLayout;
+        info->setSpacing(2);
+        auto* t = label(rule.name);
+        t->setFont(design::font(12, false, true));
+        t->setSizePolicy(QSizePolicy::Ignored, QSizePolicy::Preferred);
+        const QString modeTxt = rule.matchMode == QStringLiteral("hex_exact") ? QStringLiteral("HEX精确")
+                              : rule.matchMode == QStringLiteral("text_contains") ? QStringLiteral("文本包含")
+                              : QStringLiteral("HEX包含");
+        auto* sub = label(QStringLiteral("%1: %2 → %3%4")
+            .arg(modeTxt, rule.pattern.left(24), rule.response.input.left(24),
+                 rule.delayMs > 0 ? QStringLiteral(" (%1ms)").arg(rule.delayMs) : QString()));
+        sub->setProperty("small", true);
+        sub->setProperty("muted", true);
+        sub->setSizePolicy(QSizePolicy::Ignored, QSizePolicy::Preferred);
+        info->addWidget(t);
+        info->addWidget(sub);
+        rl->addLayout(info, 1);
+        auto* ed = button(QStringLiteral("编辑"), ("autoReplyEdit" + QByteArray::number(i)).constData());
+        ed->setProperty("textAction", true);
+        auto* rm = button(QStringLiteral("删除"), ("autoReplyDelete" + QByteArray::number(i)).constData());
+        rm->setProperty("textAction", true);
+        rl->addWidget(ed);
+        rl->addWidget(rm);
+        QObject::connect(ed, &QPushButton::clicked, q, [this, i] { autoReplyList->setCurrentRow(i); editAutoReplyRule(false); });
+        QObject::connect(rm, &QPushButton::clicked, q, [this, i] {
+            if(i >= 0 && i < autoReplyRules.size()) {
+                autoReplyRules.removeAt(i);
+                QString err; saveAutoReplyRules(autoReplyRules, &err);
+                refreshAutoReplyRules();
+                syncAutoReplyToControllers();
+            }
+        });
+        autoReplyList->setItemWidget(item, row);
+    }
+    syncAutoReplyToControllers();
+}
+
+void MainWindow::Impl::editAutoReplyRule(bool add) {
+    const int idx = autoReplyList ? autoReplyList->currentRow() : -1;
+    if(!add && (idx < 0 || idx >= autoReplyRules.size())) return;
+    AutoReplyRule rule;
+    if(!add) rule = autoReplyRules[idx];
+    QDialog dialog(q);
+    dialog.setObjectName("autoReplyDialog");
+    dialog.setWindowTitle(add ? QStringLiteral("添加自动应答规则") : QStringLiteral("编辑自动应答规则"));
+    dialog.resize(480, 460);
+    auto* l = new QVBoxLayout(&dialog);
+    auto* f = new QFormLayout;
+    f->setRowWrapPolicy(QFormLayout::WrapAllRows);
+    f->setVerticalSpacing(6);
+    auto* name = named(new QLineEdit(rule.name), "autoReplyName");
+    name->setPlaceholderText(QStringLiteral("例如：Modbus 握手应答"));
+    auto* matchMode = combo({QStringLiteral("HEX 包含"), QStringLiteral("HEX 精确匹配"), QStringLiteral("文本包含")}, "autoReplyMatchMode");
+    matchMode->setItemData(0, QStringLiteral("hex_contains"));
+    matchMode->setItemData(1, QStringLiteral("hex_exact"));
+    matchMode->setItemData(2, QStringLiteral("text_contains"));
+    selectData(matchMode, rule.matchMode);
+    auto* pattern = named(new QLineEdit(rule.pattern), "autoReplyPattern");
+    pattern->setPlaceholderText(QStringLiteral("例如：01 03 00 00 或 PING"));
+    auto* delay = spin(0, 10000, rule.delayMs, "autoReplyDelayMs");
+    delay->setSuffix(" ms");
+    auto* respFmt = combo({"HEX", QStringLiteral("文本")}, "autoReplyRespFormat");
+    respFmt->setCurrentIndex(rule.response.hex ? 0 : 1);
+    auto* respEnc = combo({"UTF-8", "GBK", "ASCII", "Latin-1"}, "autoReplyRespEncoding");
+    respEnc->setCurrentText(rule.response.encoding);
+    auto* respEol = eolCombo("autoReplyRespEol");
+    selectEol(respEol, rule.response.eol);
+    auto* respCrc = makeChecksumCombo("autoReplyRespChecksum");
+    selectData(respCrc, rule.response.checksum);
+    buddy(f, QStringLiteral("规则名称"), name);
+    buddy(f, QStringLiteral("触发条件"), matchMode);
+    buddy(f, QStringLiteral("匹配特征"), pattern);
+    buddy(f, QStringLiteral("应答延时"), delay);
+    buddy(f, QStringLiteral("回复格式"), respFmt);
+    buddy(f, QStringLiteral("文本编码"), respEnc);
+    buddy(f, QStringLiteral("附加换行"), respEol);
+    buddy(f, QStringLiteral("附加校验"), respCrc);
+    l->addLayout(f);
+    auto* respInput = named(new QPlainTextEdit(rule.response.input), "autoReplyRespInput");
+    respInput->setFont(design::font(12, true));
+    respInput->setMaximumHeight(90);
+    respInput->setPlaceholderText(QStringLiteral("输入自动回发的 HEX 或文本载荷"));
+    l->addWidget(label(QStringLiteral("回复内容")));
+    l->addWidget(respInput);
+    auto* errLabel = label({}, "autoReplyDialogError");
+    errLabel->setProperty("error", true);
+    errLabel->setWordWrap(true);
+    l->addWidget(errLabel);
+    auto* buttons = new QDialogButtonBox(QDialogButtonBox::Save | QDialogButtonBox::Cancel);
+    chineseButtons(buttons, QStringLiteral("保存规则"));
+    l->addWidget(buttons);
+    QObject::connect(buttons, &QDialogButtonBox::rejected, &dialog, &QDialog::reject);
+    QObject::connect(buttons, &QDialogButtonBox::accepted, &dialog, [&] {
+        QString e;
+        if(name->text().trimmed().isEmpty()) e = QStringLiteral("请填写规则名称。");
+        else if(pattern->text().trimmed().isEmpty()) e = QStringLiteral("请填写匹配特征内容。");
+        else {
+            const bool isHexMatch = matchMode->currentData().toString() != QStringLiteral("text_contains");
+            const auto mb = encodePayload(pattern->text(), isHexMatch, QStringLiteral("UTF-8"), QStringLiteral("none"), &e);
+            if(e.isEmpty() && mb.isEmpty()) e = QStringLiteral("匹配特征解码后不能为空。");
+            if(e.isEmpty()) {
+                const auto rb = encodePayload(respInput->toPlainText(), respFmt->currentIndex() == 0, respEnc->currentText(), respEol->currentData().toString(), &e);
+                if(e.isEmpty()) {
+                    const auto full = appendChecksum(rb, respCrc->currentData().toString(), &e);
+                    if(e.isEmpty() && full.isEmpty()) e = QStringLiteral("回复内容不能为空。");
+                }
+            }
+        }
+        if(!e.isEmpty()) { errLabel->setText(e); return; }
+        dialog.accept();
+    });
+    if(dialog.exec() != QDialog::Accepted) return;
+    rule.name = name->text().trimmed();
+    rule.matchMode = matchMode->currentData().toString();
+    rule.pattern = pattern->text();
+    rule.delayMs = delay->value();
+    rule.response.name = rule.name;
+    rule.response.hex = respFmt->currentIndex() == 0;
+    rule.response.encoding = respEnc->currentText();
+    rule.response.eol = respEol->currentData().toString();
+    rule.response.checksum = respCrc->currentData().toString();
+    rule.response.input = respInput->toPlainText();
+    if(add) autoReplyRules.push_back(rule);
+    else autoReplyRules[idx] = rule;
+    QString saveErr; saveAutoReplyRules(autoReplyRules, &saveErr);
+    refreshAutoReplyRules();
+}
+
 MainWindow::MainWindow(SessionController* controller,QWidget* parent):QMainWindow(parent),d(std::make_unique<Impl>(this,controller)){}
 MainWindow::~MainWindow()=default;
 void MainWindow::closeEvent(QCloseEvent* event) {
@@ -1405,9 +2848,15 @@ void MainWindow::closeEvent(QCloseEvent* event) {
         QMessageBox confirm(this);confirm.setObjectName("manualProtocolExitConfirmation");confirm.setWindowTitle(QStringLiteral("退出协议调试"));confirm.setText(QStringLiteral("退出会取消HTTP请求、后端定义读取和认证活动，释放WebSocket连接，并放弃未保存的协议编辑。已保存的请求与连接配置保留；不会自动保存凭据。"));
         auto* leave=confirm.addButton(QStringLiteral("退出并释放活动"),QMessageBox::AcceptRole);auto* keep=confirm.addButton(QStringLiteral("保留当前窗口"),QMessageBox::RejectRole);confirm.setDefaultButton(keep);confirm.exec();if(confirm.clickedButton()!=leave){event->ignore();return;}
     }
+    if(d->bridgePage)d->bridgePage->stopBridge();
     if(d->httpPage){d->httpPage->session()->cancel();d->httpPage->backendApiSession()->cancel();d->httpPage->authenticationSession()->cancel();}
     if(d->webSocketPage)d->webSocketPage->session()->cancel();
     if(d->workflowPage)d->workflowPage->runner()->stop();
+    d->saveCurrentTabState();
+    for(auto& tab:d->sessionTabs){
+        if(tab.parkedController){tab.parkedController->stopPeriodic();tab.parkedController->stopRecording();tab.parkedController->stop();}
+        if(tab.c){tab.c->stopPeriodic();tab.c->stopRecording();tab.c->stop();}
+    }
     if(d->parkedController)d->parkedController->stop();
     d->c->stopPeriodic();d->c->stopRecording();d->c->stop();
     QMainWindow::closeEvent(event);

@@ -20,6 +20,7 @@ class ConnectionTypeCard final : public QPushButton {
     ConnectionTypeCard(QString title, QString detail, Icon symbol, QWidget *parent = nullptr)
         : QPushButton(parent), title_(std::move(title)), detail_(std::move(detail)), icon_(symbol) {
         setText(title_);
+        setProperty("softCustomPaint", true);
         setAccessibleName(title_ + QStringLiteral("，") + detail_);
         setToolTip(detail_);
         setCheckable(true);
@@ -35,16 +36,12 @@ class ConnectionTypeCard final : public QPushButton {
   protected:
     void paintEvent(QPaintEvent *) override {
         const bool dark = window()->property("darkTheme").toBool();
-        const QColor ink(dark ? "#e5edee" : "#213336"), muted(dark ? "#b5c4cb" : "#435960"),
-            accent(dark ? "#85dec4" : "#176e58");
+        const auto theme=soft::colors(dark);
+        const QColor ink=theme.ink,muted=theme.muted,accent=theme.accent;
         QPainter p(this);
         p.setRenderHint(QPainter::Antialiasing);
-        p.setBrush(QColor(isChecked() ? (dark ? "#21352f" : "#e5f3ed")
-                                      : (underMouse() ? (dark ? "#243033" : "#f2f6f6")
-                                                      : (dark ? "#171f22" : "#ffffff"))));
-        p.setPen(QPen(isChecked() || hasFocus() ? accent : QColor(dark ? "#344348" : "#d5dfe1"),
-                      isChecked() || hasFocus() ? 1.5 : 1));
-        p.drawRoundedRect(QRectF(rect()).adjusted(1, 1, -1, -1), 7, 7);
+        soft::surface(p, rect(), dark, isChecked() || isDown(), underMouse() ? 1 : 0,
+                      false, hasFocus() || isChecked(), 18, 10);
         drawIcon(p, QRectF(16, 17, 22, 22), icon_, isChecked() ? accent : muted);
         const int textWidth = width() - 76;
         p.setPen(ink);
@@ -71,18 +68,20 @@ class ConnectionDialog final : public QDialog {
         : QDialog(parent) {
         setObjectName("profileDialog");
         setProperty("darkTheme", dark);
-        setFont(design::font(16));
+        setFont(design::font(13));
         setPalette(design::textPalette(palette(), dark));
         setWindowTitle(add ? QStringLiteral("新建调试项") : QStringLiteral("编辑连接方案"));
-        setMinimumWidth(560);
-        resize(620, add ? 570 : 550);
-        const QString ink = dark ? "#e5edee" : "#213336", muted = dark ? "#b5c4cb" : "#435960",
-                      border = dark ? "#344348" : "#d5dfe1", accent = dark ? "#85dec4" : "#176e58";
-        setStyleSheet(
+        setMinimumWidth(540);
+        resize(600, add ? 540 : 520);
+        const auto theme=soft::colors(dark);
+        const QString ink=theme.ink.name(),muted=theme.muted.name(),
+                      border=theme.border.name(),accent=theme.accent.name();
+        soft::enable(this, dark);
+        setStyleSheet(soft::restyle(
             QString(
                 "QDialog#profileDialog{background:%1;color:%2;} "
-                "QDialog#profileDialog QWidget{font-size:16px;} "
-                "QLabel#profileDialogTitle{font-size:22px;font-weight:600;} QDialog#profileDialog "
+                "QDialog#profileDialog QWidget{font-size:13px;} "
+                "QLabel#profileDialogTitle{font-size:19px;font-weight:600;} QDialog#profileDialog "
                 "QLabel{color:%2;background:transparent;} "
                 "QLabel#profileDialogSubtitle,QLabel#profileDialogHint{color:%3;} "
                 "QLabel#profileDialogError{color:%4;} QLineEdit{placeholder-text-color:%3;border:1px solid "
@@ -91,7 +90,7 @@ class ConnectionDialog final : public QDialog {
                 "%5;border-radius:5px;background:%6;color:%2;} "
                 "QPushButton#profileDialogSave{background:%7;color:%8;border-color:%7;}")
                 .arg(dark ? "#101719" : "#f4f7f7", ink, muted, dark ? "#ffad5c" : "#a34b0f", border,
-                     dark ? "#171f22" : "#ffffff", accent, dark ? "#10221c" : "#ffffff"));
+                     theme.surface.name(), accent, theme.accentInk.name()), dark) + soft::chrome(dark));
         auto *layout = new QVBoxLayout(this);
         layout->setContentsMargins(24, 22, 24, 22);
         layout->setSpacing(14);

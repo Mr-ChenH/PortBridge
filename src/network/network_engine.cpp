@@ -318,6 +318,7 @@ struct NetworkEngine::Impl {
                 event(run, EventKind::Error, addressError ? detail("Accepted endpoint", addressError) : "Accepted client rejected: connection limit or socket configuration failure", c->id, c->peer, c->local);
             } else {
                 run->connections[c->id] = c; publish(run, c);
+                if (run->config.tcpKeepAlive) { Error kaErr; c->socket.set_option(asio::socket_base::keep_alive(true), kaErr); }
                 event(run, EventKind::ClientAdded, "TCP client connected", c->id, c->peer, c->local); readTcp(run, c);
             }
             accept(run);
@@ -364,7 +365,12 @@ struct NetworkEngine::Impl {
             run->acceptor.open(tcp::v4(), ec);
             if (!ec) run->acceptor.bind({address, run->config.localPort}, ec);
             if (!ec) run->acceptor.listen(asio::socket_base::max_listen_connections, ec);
-            if (ec) { fail(run, detail("TCP listen", ec)); return; }
+            if (ec) {
+                std::string msg = detail("TCP listen", ec);
+                if (ec == asio::error::address_in_use) msg += "（本地监听端口已被占用，请更换本地端口或设为 0 由系统分配）";
+                fail(run, msg);
+                return;
+            }
             run->local = endpoint(run->acceptor.local_endpoint(ec));
             if (ec) { fail(run, detail("Listener endpoint", ec)); return; }
             // Report effective buffer values on the listener before any client arrives.
@@ -372,8 +378,21 @@ struct NetworkEngine::Impl {
             publish(run); event(run, EventKind::Listening, "TCP listening", 0, {}, run->local); accept(run);
         } else if (run->config.kind == TransportKind::Udp) {
             run->datagram.open(udp::v4(), ec);
+            if (!ec && run->config.udpBroadcast) run->datagram.set_option(asio::socket_base::broadcast(true), ec);
+            if (!ec && !run->config.multicastGroup.empty()) run->datagram.set_option(asio::socket_base::reuse_address(true), ec);
             if (!ec) run->datagram.bind({address, run->config.localPort}, ec);
-            if (ec) { fail(run, detail("UDP bind", ec)); return; }
+            if (ec) {
+                std::string msg = detail("UDP bind", ec);
+                if (ec == asio::error::address_in_use) msg += "（本地 UDP 端口已被占用，请更换本地端口或设为 0 由系统分配）";
+                fail(run, msg);
+                return;
+            }
+            if (!run->config.multicastGroup.empty()) {
+                const auto mcast = asio::ip::make_address_v4(run->config.multicastGroup, ec);
+                if (ec || !mcast.is_multicast()) { fail(run, "Invalid IPv4 multicast group: " + run->config.multicastGroup); return; }
+                run->datagram.set_option(asio::ip::multicast::join_group(mcast, address), ec);
+                if (ec) { fail(run, detail("UDP join multicast group", ec)); return; }
+            }
             run->local = endpoint(run->datagram.local_endpoint(ec));
             if (ec) { fail(run, detail("UDP local endpoint", ec)); return; }
             if (!configure(run, run->datagram)) { fail(run, "UDP socket buffer configuration failed"); return; }
@@ -385,7 +404,17 @@ struct NetworkEngine::Impl {
         } else if (run->config.kind == TransportKind::TcpClient) {
             auto c = std::make_shared<Connection>(io, nextClient++); run->connecting = c;
             c->socket.open(tcp::v4(), ec);
-            if (!ec) c->socket.bind({address, run->config.localPort}, ec);
+            auto bindAddr = address;
+            if (bindAddr.is_loopback() && run->config.remoteAddress != "127.0.0.1" && run->config.remoteAddress != "localhost") {
+                bindAddr = asio::ip::address_v4::any();
+            }
+            if (!ec) {
+                c->socket.bind({bindAddr, run->config.localPort}, ec);
+                if (ec == asio::error::address_in_use && run->config.localPort != 0) {
+                    ec.clear();
+                    c->socket.bind({bindAddr, 0}, ec);
+                }
+            }
             if (ec) { fail(run, detail("TCP local bind", ec)); return; }
             c->local = endpoint(c->socket.local_endpoint(ec)); run->local = c->local;
             if (ec) { fail(run, detail("TCP local endpoint", ec)); return; }
@@ -416,7 +445,13 @@ struct NetworkEngine::Impl {
                 if (index + 1 < endpoints->size()) {
                     Error error; c->socket.close(error); c->socket.open(tcp::v4(), error);
                     auto address = asio::ip::make_address_v4(run->config.localAddress.empty() ? "0.0.0.0" : run->config.localAddress, error);
-                    if (!error) c->socket.bind({address, run->config.localPort}, error);
+                    if (!error) {
+                        c->socket.bind({address, run->config.localPort}, error);
+                        if (error == asio::error::address_in_use && run->config.localPort != 0) {
+                            error.clear();
+                            c->socket.bind({address, 0}, error);
+                        }
+                    }
                     if (error || !configure(run, c->socket)) { fail(run, error ? detail("TCP rebind", error) : "TCP socket configuration failed"); return; }
                     connectNext(run, c, endpoints, index + 1);
                 } else fail(run, detail("TCP connect", ec), endpoint((*endpoints)[index]));
@@ -427,6 +462,7 @@ struct NetworkEngine::Impl {
             if (!ec) c->local = endpoint(c->socket.local_endpoint(ec));
             if (ec) { fail(run, detail("Connected endpoints", ec)); return; }
             run->local = c->local; run->connections[c->id] = c; publish(run, c);
+            if (run->config.tcpKeepAlive) { Error kaErr; c->socket.set_option(asio::socket_base::keep_alive(true), kaErr); }
             event(run, EventKind::Connected, "TCP connected", c->id, c->peer, c->local); readTcp(run, c);
         });
     }

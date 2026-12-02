@@ -1,5 +1,6 @@
 #include "../src/session/recorder.hpp"
 #include "portbridge/network_engine.hpp"
+#include "portbridge/port_bridge_router.hpp"
 #include "portbridge/session_controller.hpp"
 #include <QCoreApplication>
 #include <QDir>
@@ -118,8 +119,27 @@ private slots:
              QByteArray("abc\r"));
     QCOMPARE(encodePayload("abc", false, "UTF-8", "none", &error),
              QByteArray("abc"));
-    QVERIFY(encodePayload("abc", false, "GBK", "none", &error).isEmpty());
+    QCOMPARE(encodePayload(QString::fromUtf8("中文"), false, "GBK", "none", &error).toHex(),
+             QByteArray("d6d0cec4"));
+    QVERIFY(error.isEmpty());
+    QVERIFY(encodePayload(QString::fromUtf8("😀"), false, "GBK", "none", &error).isEmpty());
     QVERIFY(!error.isEmpty());
+    QCOMPARE(encodePayload(QString(QChar(0x00FF)), false, "Latin-1", "none", &error).toHex(),
+             QByteArray("ff"));
+    QVERIFY(error.isEmpty());
+    QVERIFY(encodePayload("abc", false, "UTF-99", "none", &error).isEmpty());
+    QVERIFY(!error.isEmpty());
+    QCOMPARE(appendChecksum(QByteArray::fromHex("010300000002"), "ModbusCRC16", &error).toHex(),
+             QByteArray("010300000002c40b"));
+    QVERIFY(error.isEmpty());
+    QCOMPARE(appendChecksum(QByteArray("123456789"), "CRC16CCITT", &error).right(2).toHex(),
+             QByteArray("29b1"));
+    QCOMPARE(appendChecksum(QByteArray("123456789"), "CRC32", &error).right(4).toHex(),
+             QByteArray("2639f4cb"));
+    QCOMPARE(appendChecksum(QByteArray::fromHex("AA5501"), "XOR", &error).toHex(),
+             QByteArray("aa5501fe"));
+    QCOMPARE(appendChecksum(QByteArray::fromHex("102030"), "Sum8", &error).toHex(),
+             QByteArray("10203060"));
     QVERIFY(encodePayload("abc", false, "ASCII", "bad", &error).isEmpty());
     QVERIFY(!error.isEmpty());
     QVERIFY(
@@ -1535,6 +1555,221 @@ private slots:
     QVERIFY(!session.lastError().isEmpty());
     QVERIFY(!session.startPeriodic("a", 10));
     session.stop();
+  }
+  void streamFramingTimeoutAndDelimiter() {
+    // 1. Idle-timeout framing coalesces split TCP chunks into a single frame.
+    SessionController server;
+    ConnectionConfig srvCfg;
+    srvCfg.kind = TransportKind::TcpServer;
+    srvCfg.localAddress = "127.0.0.1";
+    srvCfg.localPort = 0;
+    srvCfg.framingMode = "timeout";
+    srvCfg.framingTimeoutMs = 45;
+    server.start(srvCfg);
+    QTRY_VERIFY_WITH_TIMEOUT(server.connected(), 3000);
+
+    Peer client;
+    ConnectionConfig cliCfg;
+    cliCfg.kind = TransportKind::TcpClient;
+    cliCfg.localAddress = "127.0.0.1";
+    cliCfg.localPort = 0;
+    cliCfg.remoteAddress = "127.0.0.1";
+    cliCfg.remotePort = server.localEndpoint().port;
+    client.engine.start(cliCfg);
+    QTRY_VERIFY_WITH_TIMEOUT(client.ready.load(), 3000);
+    QTRY_COMPARE_WITH_TIMEOUT(server.clients().size(), size_t(1), 3000);
+    server.clearDisplay();
+
+    QVERIFY(client.engine.send(raw(QByteArray::fromHex("AA55"))));
+    QTest::qWait(10);
+    QVERIFY(client.engine.send(raw(QByteArray::fromHex("010203"))));
+    std::vector<DataRecord> rxFrames;
+    QTRY_VERIFY_WITH_TIMEOUT(([&] {
+      for (auto &r : server.takeDisplayRecords())
+        if (r.direction == Direction::Receive)
+          rxFrames.push_back(r);
+      return !rxFrames.empty();
+    }()), 3000);
+    QCOMPARE(rxFrames.size(), size_t(1));
+    QCOMPARE(bytes(rxFrames[0].payload), QByteArray::fromHex("AA55010203"));
+    client.engine.stop();
+    server.stop();
+
+    // 2. Delimiter framing splits combined stream payloads and flushes tail on close.
+    srvCfg.framingMode = "delimiter";
+    srvCfg.framingDelimiter = "0D0A";
+    server.start(srvCfg);
+    QTRY_VERIFY_WITH_TIMEOUT(server.connected(), 3000);
+    cliCfg.remotePort = server.localEndpoint().port;
+    client.ready = false;
+    client.engine.start(cliCfg);
+    QTRY_VERIFY_WITH_TIMEOUT(client.ready.load(), 3000);
+    QTRY_COMPARE_WITH_TIMEOUT(server.clients().size(), size_t(1), 3000);
+    server.clearDisplay();
+
+    QVERIFY(client.engine.send(raw("CMD1\r\nCMD2\r\nTAIL")));
+    rxFrames.clear();
+    QTRY_VERIFY_WITH_TIMEOUT(([&] {
+      for (auto &r : server.takeDisplayRecords())
+        if (r.direction == Direction::Receive)
+          rxFrames.push_back(r);
+      return rxFrames.size() >= 2;
+    }()), 3000);
+    QCOMPARE(bytes(rxFrames[0].payload), QByteArray("CMD1\r\n"));
+    QCOMPARE(bytes(rxFrames[1].payload), QByteArray("CMD2\r\n"));
+    client.engine.stop();
+    QTRY_VERIFY_WITH_TIMEOUT(([&] {
+      for (auto &r : server.takeDisplayRecords())
+        if (r.direction == Direction::Receive)
+          rxFrames.push_back(r);
+      return rxFrames.size() >= 3;
+    }()), 3000);
+    QCOMPARE(bytes(rxFrames[2].payload), QByteArray("TAIL"));
+    server.stop();
+  }
+  void phase3AutoReplyReconnectAndPortBridge() {
+    // 1. Auto-Responder with ModbusCRC16 auto-append over UDP
+    SessionController responder, requester;
+    ConnectionConfig respCfg;
+    respCfg.kind = TransportKind::Udp;
+    respCfg.name = "Responder";
+    respCfg.localAddress = "127.0.0.1";
+    respCfg.localPort = 0;
+    respCfg.remoteAddress = "127.0.0.1";
+    respCfg.remotePort = 9;
+    responder.start(respCfg);
+    QTRY_VERIFY_WITH_TIMEOUT(responder.connected(), 3000);
+
+    AutoReplyRule rule;
+    rule.name = QStringLiteral("ModbusEcho");
+    rule.enabled = true;
+    rule.matchMode = QStringLiteral("hex_exact");
+    rule.pattern = QStringLiteral("01 03 00 00 00 01");
+    rule.delayMs = 10;
+    rule.response.hex = true;
+    rule.response.input = QStringLiteral("01 03 02 00 2A");
+    rule.response.checksum = QStringLiteral("ModbusCRC16");
+    responder.setAutoReplyRules({rule});
+    responder.setAutoReplyEnabled(true);
+
+    ConnectionConfig reqCfg = respCfg;
+    reqCfg.name = "Requester";
+    reqCfg.remotePort = responder.localEndpoint().port;
+    requester.start(reqCfg);
+    QTRY_VERIFY_WITH_TIMEOUT(requester.connected(), 3000);
+    QVERIFY(requester.send(QByteArray::fromHex("010300000001")));
+
+    QByteArray gotReply;
+    QTRY_VERIFY_WITH_TIMEOUT(([&] {
+      for (const auto &r : requester.takeDisplayRecords())
+        if (r.direction == Direction::Receive && r.payload)
+          gotReply = bytes(r.payload);
+      return !gotReply.isEmpty();
+    }()), 3000);
+    QString crcErr;
+    QCOMPARE(gotReply, appendChecksum(QByteArray::fromHex("010302002A"), "ModbusCRC16", &crcErr));
+    QCOMPARE(responder.autoReplyCount(), std::uint64_t(1));
+    responder.stop();
+    requester.stop();
+
+    // 2. TCP Client Auto-Reconnect when server disconnects client
+    SessionController tcpSrv, tcpCli;
+    ConnectionConfig srvCfg;
+    srvCfg.kind = TransportKind::TcpServer;
+    srvCfg.localAddress = "127.0.0.1";
+    srvCfg.localPort = 0;
+    srvCfg.tcpKeepAlive = true;
+    tcpSrv.start(srvCfg);
+    QTRY_VERIFY_WITH_TIMEOUT(tcpSrv.connected(), 3000);
+
+    ConnectionConfig cliCfg;
+    cliCfg.kind = TransportKind::TcpClient;
+    cliCfg.localAddress = "127.0.0.1";
+    cliCfg.localPort = 0;
+    cliCfg.remoteAddress = "127.0.0.1";
+    cliCfg.remotePort = tcpSrv.localEndpoint().port;
+    cliCfg.autoReconnect = true;
+    cliCfg.reconnectIntervalMs = 200;
+    cliCfg.tcpKeepAlive = true;
+    tcpCli.start(cliCfg);
+    QTRY_VERIFY_WITH_TIMEOUT(tcpCli.connected(), 3000);
+    QTRY_COMPARE_WITH_TIMEOUT(tcpSrv.clients().size(), std::size_t(1), 3000);
+
+    const auto firstClientId = tcpSrv.clients().front().id;
+    tcpSrv.disconnectClient(firstClientId);
+    QTRY_VERIFY_WITH_TIMEOUT(tcpSrv.clients().size() == 1 && tcpSrv.clients().front().id != firstClientId, 4000);
+    QTRY_VERIFY_WITH_TIMEOUT(tcpCli.connected(), 3000);
+    tcpCli.stop();
+    tcpSrv.stop();
+
+    // 3. PortBridgeRouter bidirectional forwarding (TCP Server <-> UDP)
+    SessionController udpPeer;
+    ConnectionConfig peerCfg;
+    peerCfg.kind = TransportKind::Udp;
+    peerCfg.localAddress = "127.0.0.1";
+    peerCfg.localPort = 0;
+    peerCfg.remoteAddress = "127.0.0.1";
+    peerCfg.remotePort = 9;
+    udpPeer.start(peerCfg);
+    QTRY_VERIFY_WITH_TIMEOUT(udpPeer.connected(), 3000);
+
+    ConnectionConfig bridgeA;
+    bridgeA.name = "BridgeTcpServer";
+    bridgeA.kind = TransportKind::TcpServer;
+    bridgeA.localAddress = "127.0.0.1";
+    bridgeA.localPort = 0;
+
+    ConnectionConfig bridgeB;
+    bridgeB.name = "BridgeUdpSide";
+    bridgeB.kind = TransportKind::Udp;
+    bridgeB.localAddress = "127.0.0.1";
+    bridgeB.localPort = 0;
+    bridgeB.remoteAddress = "127.0.0.1";
+    bridgeB.remotePort = udpPeer.localEndpoint().port;
+
+    PortBridgeRouter router;
+    QString bridgeErr;
+    QVERIFY2(router.startOwned(bridgeA, bridgeB, BridgeDirection::Bidirectional, &bridgeErr), qPrintable(bridgeErr));
+    QTRY_VERIFY_WITH_TIMEOUT(router.sideA()->connected() && router.sideB()->connected(), 3000);
+
+    SessionController extTcpClient;
+    ConnectionConfig extCfg;
+    extCfg.kind = TransportKind::TcpClient;
+    extCfg.localAddress = "127.0.0.1";
+    extCfg.localPort = 0;
+    extCfg.remoteAddress = "127.0.0.1";
+    extCfg.remotePort = router.sideA()->localEndpoint().port;
+    extTcpClient.start(extCfg);
+    QTRY_VERIFY_WITH_TIMEOUT(extTcpClient.connected(), 3000);
+    QTRY_COMPARE_WITH_TIMEOUT(router.sideA()->clients().size(), std::size_t(1), 3000);
+
+    // TCP Client -> Bridge Side A -> Bridge Side B -> udpPeer
+    QVERIFY(extTcpClient.send(QByteArray("HELLO_FROM_TCP")));
+    QByteArray udpGot;
+    QTRY_VERIFY_WITH_TIMEOUT(([&] {
+      for (const auto &r : udpPeer.takeDisplayRecords())
+        if (r.direction == Direction::Receive && r.payload)
+          udpGot = bytes(r.payload);
+      return !udpGot.isEmpty();
+    }()), 3000);
+    QCOMPARE(udpGot, QByteArray("HELLO_FROM_TCP"));
+
+    // udpPeer -> Bridge Side B -> Bridge Side A -> TCP Client
+    QVERIFY(udpPeer.send(QByteArray("REPLY_FROM_UDP"), 0, false, router.sideB()->localEndpoint()));
+    QByteArray tcpGot;
+    QTRY_VERIFY_WITH_TIMEOUT(([&] {
+      for (const auto &r : extTcpClient.takeDisplayRecords())
+        if (r.direction == Direction::Receive && r.payload)
+          tcpGot.append(bytes(r.payload));
+      return tcpGot.contains("REPLY_FROM_UDP");
+    }()), 3000);
+    QCOMPARE(router.statistics().aToBFrames, std::uint64_t(1));
+    QCOMPARE(router.statistics().bToAFrames, std::uint64_t(1));
+    QVERIFY(router.takeLogRecords().size() >= 2);
+
+    router.stop();
+    extTcpClient.stop();
+    udpPeer.stop();
   }
 };
 QTEST_GUILESS_MAIN(SessionTest)

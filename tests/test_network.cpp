@@ -425,6 +425,27 @@ void cancelTimeoutAndLifecycle() {
     const auto finished = callbacks.load(); std::this_thread::sleep_for(20ms);
     require(callbacks == finished, "Callbacks survived engine destruction");
 }
+void tcpClientBusyLocalPortFallsBackToEphemeral() {
+    Probe srvProbe, cliProbe;
+    NetworkEngine server(srvProbe.callbacks()), client(cliProbe.callbacks());
+    auto srvCfg = config(TransportKind::TcpServer);
+    server.start(srvCfg);
+    const auto listening = srvProbe.event(EventKind::Listening);
+    require(listening.local.port != 0, "TCP server failed to bind ephemeral listen port");
+
+    // Simulate a legacy saved TCP client profile whose localPort collides with the local TCP server port
+    auto cliCfg = config(TransportKind::TcpClient);
+    cliCfg.localPort = listening.local.port;
+    cliCfg.remoteAddress = "127.0.0.1";
+    cliCfg.remotePort = listening.local.port;
+    client.start(cliCfg);
+    const auto connected = cliProbe.event(EventKind::Connected);
+    require(connected.local.port != 0 && connected.local.port != listening.local.port,
+            "TCP client did not fall back to ephemeral local port on WSAEADDRINUSE");
+    srvProbe.event(EventKind::ClientAdded);
+    client.stop();
+    server.stop();
+}
 }
 int main() {
     try {
@@ -439,7 +460,8 @@ int main() {
             {"UDP absent peer keeps binding, independent receive, and completed TX", udpAbsentPeerKeepsBinding},
             {"Bounded admission and completed TX not retried", boundedAdmissionAndTx},
             {"Retired TCP block cannot enter replacement UDP generation", generationIsolation},
-            {"Cancel/deadline/refusal/repeated stop/destruction", cancelTimeoutAndLifecycle}
+            {"Cancel/deadline/refusal/repeated stop/destruction", cancelTimeoutAndLifecycle},
+            {"TCP client busy localPort falls back to ephemeral port without 10048", tcpClientBusyLocalPortFallsBackToEphemeral}
         };
         for (const auto& test : tests) { test.second(); std::cout << "PASS " << test.first << '\n'; }
         std::cout << "PASS all network loopback tests (localhost; no hardware throughput claim)\n"; return 0;

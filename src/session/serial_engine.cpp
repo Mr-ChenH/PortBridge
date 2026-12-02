@@ -11,7 +11,7 @@ SerialEngine::SerialEngine(NetworkEngine::Callbacks callbacks) : callbacks_(std:
         port_ = new QSerialPort(context_); retry_ = new QTimer(context_); retry_->setInterval(10);
         QObject::connect(port_, &QSerialPort::readyRead, context_, [this] { receive(); });
         QObject::connect(port_, &QSerialPort::bytesWritten, context_, [this](qint64 n) { written(n); });
-        QObject::connect(retry_, &QTimer::timeout, context_, [this] { receive(); });
+        QObject::connect(retry_, &QTimer::timeout, context_, [this] { pollModem(); receive(); });
         QObject::connect(port_, &QSerialPort::errorOccurred, context_, [this](QSerialPort::SerialPortError code) {
             if (code == QSerialPort::NoError || code == QSerialPort::NotOpenError) return;
             event(EventKind::Error, port_->errorString()); close();
@@ -29,12 +29,15 @@ void SerialEngine::event(EventKind kind, const QString& message) {
 void SerialEngine::close(bool report) {
     { std::lock_guard<std::mutex> lock(mutex_); accepting_ = false; pending_ = pendingOperations_ = 0; ++generation_; }
     retry_->stop(); held_.reset(); writes_.clear();
+    modem_.store(0, std::memory_order_relaxed);
     const bool wasOpen = port_->isOpen();
     if (wasOpen) port_->close();
     if (report) event(EventKind::Disconnected, wasOpen ? "Serial port closed" : "Serial port is not open");
 }
 void SerialEngine::start(const ConnectionConfig& config) {
     { std::lock_guard<std::mutex> lock(mutex_); accepting_ = false; ++generation_; }
+    dtr_.store(config.dtr, std::memory_order_relaxed);
+    rts_.store(config.rts, std::memory_order_relaxed);
     QMetaObject::invokeMethod(context_, [this, config] {
         close(false); config_ = config; ++connection_; event(EventKind::Connecting, "Opening serial port");
         // Enumeration is advisory: a manually entered device name remains valid.
@@ -48,9 +51,36 @@ void SerialEngine::start(const ConnectionConfig& config) {
         if (!port_->setBaudRate(config.baudRate) || !port_->setDataBits(QSerialPort::DataBits(config.dataBits)) || !port_->setParity(parity) || !port_->setStopBits(stops) || !port_->setFlowControl(flow)) { event(EventKind::Error, "Serial configuration failed: " + port_->errorString()); close(); return; }
         port_->setReadBufferSize(qint64(config.receiveBufferBytes));
         if (!port_->open(QIODevice::ReadWrite)) { event(EventKind::Error, "Serial open failed: " + port_->errorString()); close(); return; }
+        port_->setDataTerminalReady(dtr_.load(std::memory_order_relaxed));
+        if (config.flowControl != "Hardware") port_->setRequestToSend(rts_.load(std::memory_order_relaxed));
+        pollModem();
         { std::lock_guard<std::mutex> lock(mutex_); accepting_ = true; pending_ = pendingOperations_ = 0; limit_ = config.sendQueueBytes; }
         retry_->start(); event(EventKind::Connected, "Serial port open");
     }, Qt::QueuedConnection);
+}
+void SerialEngine::setLines(bool dtr, bool rts) {
+    dtr_.store(dtr, std::memory_order_relaxed);
+    rts_.store(rts, std::memory_order_relaxed);
+    QMetaObject::invokeMethod(context_, [this, dtr, rts] {
+        if (!port_ || !port_->isOpen()) return;
+        port_->setDataTerminalReady(dtr);
+        if (config_.flowControl != "Hardware") port_->setRequestToSend(rts);
+        pollModem();
+    }, Qt::QueuedConnection);
+}
+ModemSignals SerialEngine::modemSignals() const {
+    const auto bits = modem_.load(std::memory_order_relaxed);
+    return {(bits & 1u) != 0, (bits & 2u) != 0, (bits & 4u) != 0, (bits & 8u) != 0};
+}
+void SerialEngine::pollModem() {
+    if (!port_ || !port_->isOpen()) { modem_.store(0, std::memory_order_relaxed); return; }
+    const auto s = port_->pinoutSignals();
+    std::uint8_t bits = 0;
+    if (s & QSerialPort::ClearToSendSignal) bits |= 1u;
+    if (s & QSerialPort::DataSetReadySignal) bits |= 2u;
+    if (s & QSerialPort::DataCarrierDetectSignal) bits |= 4u;
+    if (s & QSerialPort::RingIndicatorSignal) bits |= 8u;
+    modem_.store(bits, std::memory_order_relaxed);
 }
 void SerialEngine::stop() {
     { std::lock_guard<std::mutex> lock(mutex_); accepting_ = false; ++generation_; }

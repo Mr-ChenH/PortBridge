@@ -1,4 +1,5 @@
 #include "http_request_library.hpp"
+#include "soft_ui.hpp"
 
 #include <QAbstractItemModel>
 #include <QApplication>
@@ -287,8 +288,8 @@ HttpRequestLibrary::HttpRequestLibrary(QWidget *parent)
     setTextElideMode(Qt::ElideRight);
     setAnimated(false);
     auto body = font();
-    if (QFontInfo(body).pixelSize() < 14)
-        body.setPixelSize(14);
+    if (QFontInfo(body).pixelSize() < 13)
+        body.setPixelSize(13);
     setFont(body);
     setAccessibleName(QStringLiteral("HTTP 接口目录"));
     setAccessibleDescription(QStringLiteral("分类可折叠；单击或按 Enter 查看接口，方向键浏览目录"));
@@ -403,11 +404,11 @@ void HttpRequestLibrary::setDarkTheme(bool dark) {
     d->delegate->dark = dark;
     // Native viewport/branch painting can use Window and WindowText rather
     // than Base and Text. Set both, including inactive/disabled color groups.
-    const QColor background(dark ? "#171c1f" : "#ffffff");
-    const QColor alternate(dark ? "#1d2428" : "#f3f6f6");
-    const QColor text(dark ? "#e5edee" : "#213336");
-    const QColor selection(dark ? "#21352f" : "#e3f1eb");
-    QPalette colors = QApplication::palette();
+    const QColor background = design::soft::colors(dark).surface;
+    const QColor alternate = design::soft::colors(dark).raised;
+    const QColor text = design::soft::colors(dark).ink;
+    const QColor selection = design::soft::colors(dark).selection;
+    QPalette colors = design::soft::palette(QApplication::palette(),dark);
     colors.setColor(QPalette::Base, background);
     colors.setColor(QPalette::Window, background);
     colors.setColor(QPalette::AlternateBase, alternate);
@@ -420,7 +421,7 @@ void HttpRequestLibrary::setDarkTheme(bool dark) {
     // Keep the background/selection declaration local to this tree while
     // leaving native focus, branch indicators and row geometry to QTreeView.
     setStyleSheet(QStringLiteral(
-        "QTreeView {background-color:%1;alternate-background-color:%2;color:%3;"
+        "QTreeView {font-size:13px;background-color:%1;alternate-background-color:%2;color:%3;"
         "selection-background-color:%4;selection-color:%3;}"
         "QTreeView::item:selected {background-color:%4;color:%3;}")
         .arg(background.name(), alternate.name(), text.name(), selection.name()));

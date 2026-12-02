@@ -6,6 +6,14 @@ file(MAKE_DIRECTORY "${report_directory}")
 if(NOT DEFINED TEST_TIMEOUT)
   set(TEST_TIMEOUT 80)
 endif()
+if(WIN32 AND "$ENV{QT_QPA_PLATFORM}" STREQUAL "offscreen" AND "$ENV{QT_QPA_FONTDIR}" STREQUAL "")
+  if(DEFINED ENV{WINDIR} AND EXISTS "$ENV{WINDIR}/Fonts")
+    file(TO_CMAKE_PATH "$ENV{WINDIR}/Fonts" _win_fonts)
+    set(ENV{QT_QPA_FONTDIR} "${_win_fonts}")
+  elseif(EXISTS "C:/Windows/Fonts")
+    set(ENV{QT_QPA_FONTDIR} "C:/Windows/Fonts")
+  endif()
+endif()
 execute_process(
   COMMAND "${TEST_EXECUTABLE}" -o "${TEST_LOG},txt"
   RESULT_VARIABLE test_result

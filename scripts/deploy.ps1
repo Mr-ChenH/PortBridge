@@ -2,7 +2,8 @@ param(
     [string]$QtRoot = 'C:\Qt\6.8.3\mingw_64',
     [string]$MingwRoot = 'C:\Qt\Tools\mingw1310_64',
     [string]$BuildDirectory = 'build\release',
-    [string]$OutputDirectory = 'dist\PortBridge'
+    [string]$OutputDirectory = 'dist\PortBridge',
+    [switch]$CreateZip
 )
 $ErrorActionPreference = 'Stop'
 $projectRoot = (Resolve-Path (Join-Path $PSScriptRoot '..')).Path
@@ -11,6 +12,7 @@ $distRoot = if ([IO.Path]::IsPathRooted($OutputDirectory)) { $OutputDirectory } 
 $serialInstall = Join-Path $projectRoot '.deps\qtserialport-install'
 $env:Path = "$MingwRoot\bin;$QtRoot\bin;$serialInstall\bin;$env:Path"
 if (!(Test-Path "$buildRoot\PortBridge.exe")) { throw 'Build PortBridge first using scripts/build.ps1.' }
+if (Test-Path $distRoot) { Remove-Item -Recurse -Force $distRoot }
 New-Item -ItemType Directory -Force $distRoot | Out-Null
 Copy-Item "$buildRoot\PortBridge.exe" $distRoot -Force
 if (Test-Path "$serialInstall\bin\Qt6SerialPort.dll") { Copy-Item "$serialInstall\bin\Qt6SerialPort.dll" $distRoot -Force }
@@ -39,10 +41,15 @@ if (!(Test-Path "$QtRoot\bin\Qt6SerialPort.dll")) {
     [IO.File]::WriteAllText((Join-Path $deployBin 'qt.conf'), $qtConfig, [Text.UTF8Encoding]::new($false))
     $qtPaths = Join-Path $deployBin 'qtpaths6.exe'
 }
-& "$QtRoot\bin\windeployqt.exe" --qtpaths $qtPaths --release --compiler-runtime --no-translations "$distRoot\PortBridge.exe"
+& "$QtRoot\bin\windeployqt.exe" --qtpaths $qtPaths --release --compiler-runtime --no-translations --no-opengl-sw --no-system-d3d-compiler --no-system-dxc-compiler "$distRoot\PortBridge.exe"
 if ($LASTEXITCODE -ne 0) { throw "windeployqt exited with code $LASTEXITCODE" }
 [IO.File]::WriteAllText((Join-Path $distRoot 'qt.conf'), "[Paths]`nPrefix=.`nPlugins=.`n", [Text.UTF8Encoding]::new($false))
 if (Test-Path "$buildRoot\portbridge_bench.exe") { Copy-Item "$buildRoot\portbridge_bench.exe" $distRoot -Force }
+$stripTool = Join-Path $MingwRoot 'bin\strip.exe'
+if (Test-Path $stripTool) {
+    & $stripTool --strip-unneeded "$distRoot\PortBridge.exe"
+    if (Test-Path "$distRoot\portbridge_bench.exe") { & $stripTool --strip-unneeded "$distRoot\portbridge_bench.exe" }
+}
 Copy-Item (Join-Path $projectRoot 'README.md') $distRoot -Force
 Copy-Item (Join-Path $projectRoot 'THIRD_PARTY_NOTICES.md') $distRoot -Force
 $iconSource = Join-Path $projectRoot 'assets\app-icon'
@@ -56,11 +63,15 @@ if (Test-Path $iconSource) {
 $sourceDocs = Join-Path $projectRoot 'docs'
 if (Test-Path $sourceDocs) {
     $packagedDocs = Join-Path $distRoot 'docs'
-    Get-ChildItem $sourceDocs -File -Recurse | ForEach-Object {
-        $relativeFile = $_.FullName.Substring($sourceDocs.Length + 1)
-        $packagedFile = Join-Path $packagedDocs $relativeFile
-        New-Item -ItemType Directory -Force (Split-Path $packagedFile -Parent) | Out-Null
-        Copy-Item -LiteralPath $_.FullName -Destination $packagedFile -Force
+    New-Item -ItemType Directory -Force $packagedDocs | Out-Null
+    Get-ChildItem $sourceDocs -File -Filter '*.md' | ForEach-Object {
+        Copy-Item -LiteralPath $_.FullName -Destination (Join-Path $packagedDocs $_.Name) -Force
+    }
+    foreach ($sub in @('examples', 'screenshots')) {
+        $subSrc = Join-Path $sourceDocs $sub
+        if (Test-Path $subSrc) {
+            Copy-Item -LiteralPath $subSrc -Destination (Join-Path $packagedDocs $sub) -Recurse -Force
+        }
     }
 }
 $licenseRoot = Join-Path $distRoot 'third-party-licenses'
@@ -92,5 +103,15 @@ foreach ($component in @('gcc', 'winpthreads', 'mingw-w64')) {
         New-Item -ItemType Directory -Force $componentTarget | Out-Null
         Copy-Item "$componentSource\*" $componentTarget -Recurse -Force
     }
+}
+$portableLauncher = "@echo off`r`nsetlocal`r`nstart `"`" `"%~dp0PortBridge.exe`" --review-settings `"%~dp0portable-data`"`r`n"
+[IO.File]::WriteAllText((Join-Path $distRoot 'PortBridge-Portable.bat'), $portableLauncher, [Text.Encoding]::ASCII)
+$deployOverlay = Join-Path $projectRoot '.deps\qt-deploy-sdk'
+if (Test-Path $deployOverlay) { Remove-Item -Recurse -Force $deployOverlay -ErrorAction SilentlyContinue }
+if ($CreateZip) {
+    $zipPath = "$distRoot.zip"
+    if (Test-Path $zipPath) { Remove-Item -Force $zipPath }
+    Compress-Archive -Path "$distRoot\*" -DestinationPath $zipPath -CompressionLevel Optimal
+    Write-Host "Portable archive ready: $zipPath"
 }
 Write-Host "Deployment ready: $distRoot\PortBridge.exe"

@@ -669,6 +669,8 @@ class HttpProjectsTest : public QObject {
         QTRY_VERIFY_WITH_TIMEOUT(raw.connected(), 3000);
         widget<QPushButton>(window, "httpWorkspaceMode")->click();
         auto *page = widget<ProtocolDebugPage>(window, "httpDebugPage");
+        QString holdErr;
+        QVERIFY(page->authenticationSession()->acquireActivity("oauth-hold", {}, &holdErr));
         widget<QLineEdit>(*page, "protocolUrl")->setText(server.base() + "/login");
         QTimer answer;
         answer.setInterval(10);
@@ -687,6 +689,8 @@ class HttpProjectsTest : public QObject {
         answer.start();
         page->triggerSend();
         QVERIFY(raw.connected());
+        QVERIFY(page->authenticationSession()->active());
+        page->authenticationSession()->cancel();
         QVERIFY(!page->session()->active());
         QCOMPARE(server.received.size(), 0);
         QVERIFY(widget<QLabel>(*page, "protocolWarning")->text().contains(QStringLiteral("变更")));
@@ -1166,6 +1170,7 @@ class HttpProjectsTest : public QObject {
         QVERIFY(page->loadDraft(request(server.base() + "/login"), &error));
         QVERIFY(page->saveDraft(&error));
         const auto id = page->exportDraft(&error).value("id").toString();
+        QVERIFY(page->authenticationSession()->acquireActivity("oauth-hold", {}, &error));
         QTimer answer;
         answer.setInterval(10);
         connect(&answer, &QTimer::timeout, &answer, [&] {
@@ -1183,6 +1188,8 @@ class HttpProjectsTest : public QObject {
         answer.start();
         QVERIFY(page->startHttpSequence({id, id}, false, &error));
         QVERIFY(raw.connected());
+        QVERIFY(page->authenticationSession()->active());
+        page->authenticationSession()->cancel();
         QVERIFY(!page->session()->active());
         QCOMPARE(server.requests.size(), 0);
         QCOMPARE(
@@ -1236,6 +1243,7 @@ class HttpProjectsTest : public QObject {
         QVERIFY(page->loadDraft(request(server.base() + "/login"), &error));
         QVERIFY(page->saveDraft(&error));
         const auto id = page->exportDraft(&error).value("id").toString();
+        QVERIFY(page->authenticationSession()->acquireActivity("oauth-hold", {}, &error));
         QTimer answer;
         answer.setInterval(50);
         connect(&answer, &QTimer::timeout, &answer, [&] {
@@ -1258,7 +1266,8 @@ class HttpProjectsTest : public QObject {
         QCOMPARE(server.requests.size(), 2);
         QCOMPARE(
             page->sequenceRunner()->report().value("counts").toObject().value("passed").toInt(), 2);
-        QVERIFY(!raw.connected());
+        QVERIFY(!page->authenticationSession()->active());
+        QVERIFY(raw.connected());
     }
     void queuedNextStepCannotSendAfterEscapeCancellation() {
         Server server;
@@ -2122,10 +2131,10 @@ class HttpProjectsTest : public QObject {
             const auto verifyFooter = [&] {
                 for (auto *label : dialog.findChildren<QLabel *>())
                     if (label->isVisible())
-                        QVERIFY(QFontInfo(label->font()).pixelSize() >= 14);
+                        QVERIFY(QFontInfo(label->font()).pixelSize() >= 11);
                 for (auto *field : dialog.findChildren<QLineEdit *>())
                     if (field->isVisible())
-                        QVERIFY(QFontInfo(field->font()).pixelSize() >= 14);
+                        QVERIFY(QFontInfo(field->font()).pixelSize() >= 11);
                 auto *buttons = dialog.findChild<QDialogButtonBox *>();
                 QVERIFY(dialog.rect().contains(buttons->geometry()));
                 for (auto role : {QDialogButtonBox::Save, QDialogButtonBox::Cancel}) {

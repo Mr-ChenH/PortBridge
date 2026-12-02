@@ -11,6 +11,7 @@ struct detailSessionTestAccess {
 }
 namespace portbridge::detail {
 QString validateConfig(const ConnectionConfig& config);
+QString rootStorageDirectory();
 QString storageDirectory();
 inline QString text(const std::string& value) { return QString::fromUtf8(value.data(), qsizetype(value.size())); }
 inline std::string utf8(const QString& value) { const auto b = value.toUtf8(); return std::string(b.constData(), size_t(b.size())); }

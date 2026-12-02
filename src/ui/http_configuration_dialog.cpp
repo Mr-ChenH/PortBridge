@@ -258,14 +258,16 @@ HttpConfigurationDialog::HttpConfigurationDialog(HttpProjectStore *store,
       dark = p->property("darkTheme").toBool();
       break;
     }
-  setFont(design::font(16));
+  setFont(design::font(13));
   setPalette(design::textPalette(palette(), dark));
-  setStyleSheet(
+  const auto theme=design::soft::colors(dark);
+  design::soft::enable(this, dark);
+  setStyleSheet(design::soft::restyle(
       QStringLiteral(
           "#httpProjectSettingsDialog,#httpProjectSettingsDialog QWidget "
-          "{color:%1;background:%2;font-size:16px;} "
+          "{color:%1;background:%2;font-size:13px;} "
           "#httpProjectSettingsDialog {background:%2;} #httpSettingsTitle "
-          "{font-size:19px;font-weight:600;} "
+          "{font-size:18px;font-weight:600;} "
           "#httpSettingsContext,#httpSettingsHelp {color:%3;} "
           "#httpProjectSettingsDialog QLineEdit,#httpProjectSettingsDialog "
           "QPlainTextEdit "
@@ -273,19 +275,19 @@ HttpConfigurationDialog::HttpConfigurationDialog(HttpProjectStore *store,
           "#httpProjectSettingsDialog QLineEdit,#httpProjectSettingsDialog "
           "QComboBox "
           "{min-height:28px;padding:3px 7px;border:1px solid "
-          "%4;border-radius:4px;background:%5;} "
+          "%4;border-radius:6px;background:%5;} "
           "#httpProjectSettingsDialog QTableWidget "
           "{background:%5;alternate-background-color:%2;gridline-color:%4;"
-          "border:1px solid %4;} "
+          "border:1px solid %4;border-radius:6px;} "
           "#httpProjectSettingsDialog QHeaderView::section "
           "{background:%2;padding:7px;border:0;border-bottom:1px solid %4;} "
           "#httpProjectSettingsDialog QPushButton {min-height:30px;padding:3px "
           "12px;border:1px solid "
-          "%4;border-radius:4px;background:%5;} #httpProjectSettingsDialog "
+          "%4;border-radius:6px;background:%5;} #httpProjectSettingsDialog "
           "QPushButton:hover "
           "{border-color:%6;} #httpProjectSettingsDialog "
           "QPushButton[primary=true] "
-          "{background:%6;color:%2;font-weight:600;} #httpSettingsError "
+          "{background:%6;color:%8;font-weight:600;} #httpSettingsError "
           "{color:%7;} "
           "#httpProjectAuthPreview {padding:12px;border:1px solid "
           "%4;background:%5;color:%3;} "
@@ -310,12 +312,10 @@ HttpConfigurationDialog::HttpConfigurationDialog(HttpProjectStore *store,
           "border:1px solid %4;} #httpProjectSettingsDialog "
           "QTabBar::tab:selected "
           "{background:%2;color:%1;border-bottom:2px solid %6;}")
-          .arg(dark ? "#e5edee" : "#213336", dark ? "#171c1f" : "#f6f8f8",
-               dark ? "#b5c4cb" : "#435960", dark ? "#354249" : "#ccd9de",
-               dark ? "#202a2f" : "#ffffff", dark ? "#85dec4" : "#176e58",
-               dark ? "#ffb4a6" : "#9d382c")
+          .arg(theme.ink.name(),theme.background.name(),theme.muted.name(),theme.border.name(),
+               theme.raised.name(),theme.accent.name(),theme.error.name(),theme.accentInk.name())
           .replace("#httpProjectSettingsDialog",
-                   "QDialog[httpConfiguration=true]"));
+                   "QDialog[httpConfiguration=true]"), dark) + design::soft::chrome(dark));
   const auto project = store->project(), environment = store->environment();
   const auto projectId = store->projectId(),
              environmentId = store->environmentId();
@@ -359,7 +359,10 @@ HttpConfigurationDialog::HttpConfigurationDialog(HttpProjectStore *store,
   }
   sidebar->addWidget(navigation, 1);
   body->addLayout(sidebar);
-  auto *content = new QVBoxLayout;
+  auto *settingsCard = new design::soft::Panel;
+  settingsCard->setObjectName("httpSettingsCard");
+  auto *content = new QVBoxLayout(settingsCard);
+  content->setContentsMargins(12, 0, 12, 0);
   content->setSpacing(8);
   auto *pageTitle = caption({}, "httpSettingsPageTitle");
   auto *pageHint = caption({}, "httpSettingsPageHint");
@@ -371,7 +374,7 @@ HttpConfigurationDialog::HttpConfigurationDialog(HttpProjectStore *store,
   tabs->setObjectName("httpSettingsTabs");
   tabs->tabBar()->hide();
   content->addWidget(tabs, 1);
-  body->addLayout(content, 1);
+  body->addWidget(settingsCard, 1);
   layout->addLayout(body, 1);
   auto *envPage = new QWidget;
   auto *envLayout = new QVBoxLayout(envPage);

@@ -2,12 +2,14 @@
 #include "design_widgets.hpp"
 #include "workflow_graph_model.hpp"
 #include "workflow_presentation.hpp"
+#include <QContextMenuEvent>
 #include <QDrag>
 #include <QDragEnterEvent>
 #include <QJsonArray>
 #include <QJsonDocument>
 #include <QKeyEvent>
 #include <QMimeData>
+#include <QMouseEvent>
 #include <QRegularExpression>
 #include <QTreeWidget>
 #include <QUndoStack>
@@ -36,6 +38,14 @@ inline QString portLabel(const QString &port) {
         return QStringLiteral("循环体");
     if (port == "done")
         return QStringLiteral("退出");
+    if (port == "case1")
+        return QStringLiteral("分支 1");
+    if (port == "case2")
+        return QStringLiteral("分支 2");
+    if (port == "case3")
+        return QStringLiteral("分支 3");
+    if (port == "default")
+        return QStringLiteral("默认");
     return port;
 }
 inline bool sensitive(const QString &key) {
@@ -68,9 +78,6 @@ inline bool encodedNeedsMasking(const QString& encoded, const SecretSamples& sec
             return true;
         auto bytes = tail + decoded.decoded;
         auto text = QString::fromUtf8(bytes);
-        // Encoded structured data can contain credentials of any JSON type,
-        // escaped field names or keys split across chunks. Hide that representation
-        // conservatively; the separately redacted structured result stays readable.
         if (bytes.contains('{') || bytes.contains('[') || redactText(text, secrets) != text)
             return true;
         tail = bytes.right(16384);
@@ -113,7 +120,6 @@ inline QString redactText(QString text, const SecretSamples &secrets) {
     static const QRegularExpression credentialKey(
         R"pb("(?:[^"\\]*(?:token|password|passwd|secret|authorization|credential|cookie|api.?key)[^"\\]*|[^"\\]*\\u[^"\\]*)"\s*:)pb",
         QRegularExpression::CaseInsensitiveOption);
-    // Free text may contain truncated JSON; never rely on the credential value's type.
     if (text.contains(credentialKey))
         return QStringLiteral("[文本包含凭据字段，已遮蔽]");
     for (const auto &secret : secrets) {
@@ -242,29 +248,62 @@ inline QStringList summary(const WorkflowNode &n) {
         auto v = p.value(k);
         return v.isString() ? v.toString().left(256) : jsonText(v).left(256);
     };
+    const QString handle = p.value("handle").toString().trimmed();
+    const QString handleTag = (!handle.isEmpty() && handle != "default") ? (QStringLiteral("[") + handle + QStringLiteral("] ")) : QString();
     if (n.type == "http")
         return {s("method") + "  " + s("url").remove(QRegularExpression("^https?://")), QStringLiteral("响应 → ") + s("output")};
     if (n.type == "ws")
-        return {s("url"), QStringLiteral("握手完成后进入下一步")};
+        return {handleTag + s("url"), QStringLiteral("握手完成后进入下一步")};
     if (n.type == "extract")
         return {s("path") + " → " + s("variable"), QStringLiteral("输入 ") + s("source")};
+    if (n.type == "binaryUnpack") {
+        const auto arr = p.value("fields").toArray();
+        QStringList names;
+        for (int i = 0; i < arr.size() && i < 3; ++i)
+            names.append(arr[i].toObject().value("name").toString());
+        return {names.isEmpty() ? QStringLiteral("字节字段解包") : names.join(QStringLiteral(", ")),
+                QStringLiteral("%1 个字段 ← %2").arg(arr.size()).arg(s("source"))};
+    }
+    if (n.type == "regexExtract")
+        return {s("pattern"), QStringLiteral("提取 → ") + s("variables")};
+    if (n.type == "transform") {
+        const auto firstLine = s("assignments").section('\n', 0, 0).trimmed();
+        const int lineCount = s("assignments").split('\n', Qt::SkipEmptyParts).size();
+        return {firstLine, QStringLiteral("批量计算 %1 项变量").arg(std::max(1, lineCount))};
+    }
+    if (n.type == "serialLines") {
+        const QString pulse = s("pulseMs");
+        return {handleTag + QStringLiteral("DTR:%1  RTS:%2").arg(s("dtr"), s("rts")),
+                pulse == "0" || pulse.isEmpty() ? QStringLiteral("保持静态引脚电平") : (QStringLiteral("脉冲 ") + pulse + " ms")};
+    }
+    if (n.type == "switch")
+        return {QStringLiteral("按 ") + s("source") + QStringLiteral(" 分发"),
+                s("case1") + " / " + s("case2") + " / " + s("case3")};
+    if (n.type == "forEach")
+        return {s("source") + QStringLiteral(" → ") + s("itemVariable"), QStringLiteral("遍历元素 / 退出")};
     if (n.type == "assert" || n.type == "branch") {
         const auto relation=p.value("relation").toString(p.value("operator").toString("equals"));
-        const QString symbol=QMap<QString,QString>{{"equals","="},{"notEquals","≠"},{"greater",">"},{"less","<"},{"contains",QStringLiteral("包含")},{"exists",QStringLiteral("存在")}}.value(relation,relation);
+        if (relation == "expression") {
+            return {s("expression").isEmpty() ? s("expected") : s("expression"), QStringLiteral("复合表达式判定")};
+        }
+        const QString symbol=QMap<QString,QString>{{"equals","="},{"notEquals","≠"},{"greater",">"},{"greaterOrEqual","≥"},{"less","<"},{"lessOrEqual","≤"},{"contains",QStringLiteral("包含")},{"regex",QStringLiteral("~")},{"exists",QStringLiteral("存在")}}.value(relation,relation);
         return {s(n.type == "assert" ? "source" : "variable").section('.', -1) + " " + symbol +
                     (relation=="exists" ? QString() : " " + s("expected")),
                 QStringLiteral("明确通过 / 不通过")};
     }
     if (n.type == "raw")
-        return {p.value("profile").toString(QStringLiteral("当前明确活动资源")),
+        return {handleTag + p.value("profile").toString(QStringLiteral("当前明确活动资源")),
                 s("ownership") == "owned" ? QStringLiteral("流程建立并释放")
                                           : QStringLiteral("借用已有连接")};
-    if (n.type == "send" || n.type == "sendWait")
-        return {s("payload"), n.type == "sendWait"
-                                  ? s("match") + QStringLiteral(" · 超时 ") + s("timeout") + " ms"
-                                  : s("format")};
+    if (n.type == "send" || n.type == "sendWait") {
+        const QString ck = p.value("checksum").toString();
+        const QString ckSuffix = (!ck.isEmpty() && ck != "none") ? (QStringLiteral(" +") + ck) : QString();
+        return {handleTag + s("payload"), n.type == "sendWait"
+                                  ? s("match") + ckSuffix + QStringLiteral(" · ") + s("timeout") + " ms"
+                                  : s("format") + ckSuffix};
+    }
     if (n.type == "wait")
-        return {s("expected"), QStringLiteral("超时 ") + s("timeout") + " ms"};
+        return {handleTag + s("expected"), QStringLiteral("超时 ") + s("timeout") + " ms"};
     if (n.type == "loop")
         return {s("count") + QStringLiteral(" 次"), QStringLiteral("循环体 / 退出")};
     if (n.type == "delay")
@@ -272,7 +311,7 @@ inline QStringList summary(const WorkflowNode &n) {
     if (n.type == "variable")
         return {s("variable") + " = " + s("value"), QStringLiteral("写入运行变量")};
     if (n.type == "close")
-        return {QStringLiteral("关闭码 ") + s("code"), s("reason")};
+        return {handleTag + QStringLiteral("关闭码 ") + s("code"), s("reason")};
     if (n.type == "log")
         return {s("text"), QStringLiteral("写入步骤日志")};
     return {};
@@ -287,7 +326,6 @@ class Geometry final : public QtNodes::AbstractNodeGeometry {
         return QRectF(QPointF(), size(id)).adjusted(-10, -6, 10, 6);
     }
     void recomputeSize(QtNodes::NodeId) const override {}
-    // Port side follows the saved serpentine layout, without adding business parameters.
     bool flipped(QtNodes::NodeId id) const {
         const auto &m = static_cast<const WorkflowGraphModel &>(_graphModel);
         auto *n = m.node(id);
@@ -343,20 +381,25 @@ class NodePainter final : public QtNodes::AbstractNodePainter {
         const auto &g = object.nodeScene()->nodeGeometry();
         const auto s = g.size(object.nodeId());
         const bool mini = s.width() == 108;
-        const QColor ink(*dark ? "#e5edee" : "#213336"), muted(*dark ? "#b5c4cb" : "#435960"),
-            panel(*dark ? "#171c1f" : "#ffffff"), line(*dark ? "#2b3438" : "#d5dfe1"),
-            accent(*dark ? "#85dec4" : "#176e58"), red(*dark ? "#ed9693" : "#b04040");
+        const auto theme=design::soft::colors(*dark);
+        const QColor ink=theme.ink,muted=theme.muted,panel=theme.surface,line=theme.border,
+            accent=theme.accent,red=theme.error;
         const auto state = runner->result(n->id).state;
+        const bool isPausedNext = (runner->state() == WorkflowRunState::Paused && runner->nextNodeId() == n->id);
+        const bool hasBreakpoint = runner->breakpoints().contains(n->id);
         auto border = state == WorkflowNodeState::Failed ? red
+                      : isPausedNext ? QColor(*dark ? "#f5a623" : "#c87400")
                       : state == WorkflowNodeState::Running || state == WorkflowNodeState::Succeeded ||
                               object.isSelected()
                           ? accent
                           : line;
         p->save();
         p->setRenderHint(QPainter::Antialiasing);
-        p->setBrush(panel);
-        p->setPen(QPen(border, object.isSelected() || state == WorkflowNodeState::Running ? 2 : 1));
-        p->drawRoundedRect(QRectF(QPointF(), s), mini ? 38 : 8, mini ? 38 : 8);
+        const qreal cornerRadius = mini ? s.height() / 2.0 : 12.0;
+        p->setBrush(object.isSelected() ? theme.selection : panel);
+        p->setPen(QPen(border, object.isSelected() || state == WorkflowNodeState::Running || isPausedNext ? 2.0 : 1.0,
+                       isPausedNext ? Qt::DashLine : Qt::SolidLine));
+        p->drawRoundedRect(QRectF(QPointF(), s).adjusted(0.5, 0.5, -0.5, -0.5), cornerRadius, cornerRadius);
         const auto category = categoryColor(n->type, *dark);
         if (!mini) {
             auto tint = category; tint.setAlpha(18);
@@ -364,14 +407,21 @@ class NodePainter final : public QtNodes::AbstractNodePainter {
             p->drawRoundedRect(QRectF(12, 12, 22, 22), 4, 4);
         }
         design::drawIcon(*p, QRectF(mini ? 17 : 15, mini ? 29 : 15, 16, 16), nodeIcon(n->type), category);
+        if (hasBreakpoint) {
+            p->setPen(QPen(panel, 1.5));
+            p->setBrush(QColor("#e5484d"));
+            p->drawEllipse(QPointF(10, 10), 5.0, 5.0);
+        }
         p->setFont(design::font(13, false, true));
         p->setPen(ink);
         const int titleWidth = s.width() - (mini ? 46 : 126);
         p->drawText(QRect(mini ? 39 : 41, mini ? 22 : 8, titleWidth, 30), Qt::AlignVCenter,
                     p->fontMetrics().elidedText(n->title, Qt::ElideRight, titleWidth));
         if (!mini) {
+            const int retries = n->parameters.value("retryCount").toInt(0);
+            const QString tag = retries > 0 ? QStringLiteral("%1 ↻%2").arg(protocolTag(n->type)).arg(retries) : protocolTag(n->type);
             p->setFont(design::font(8, true)); p->setPen(category);
-            p->drawText(QRect(s.width()-82, 12, 70, 22), Qt::AlignRight|Qt::AlignVCenter, protocolTag(n->type));
+            p->drawText(QRect(s.width()-86, 12, 74, 22), Qt::AlignRight|Qt::AlignVCenter, tag);
             p->setPen(line);
             p->drawLine(1, 42, s.width() - 1, 42);
             auto rows = summary(*n);
@@ -398,7 +448,8 @@ class NodePainter final : public QtNodes::AbstractNodePainter {
             p->drawText(QRect(13, s.height() - 28, 28, 24), Qt::AlignVCenter,
                         QStringLiteral("%1").arg(ordinal, 2, 10, QChar('0')));
             p->setPen(border == line ? muted : border);
-            p->drawText(QRect(s.width()-105, s.height() - 28, 92, 24), Qt::AlignRight|Qt::AlignVCenter, nodeState(state));
+            const QString statusText = isPausedNext ? QStringLiteral("断点待命") : nodeState(state);
+            p->drawText(QRect(s.width()-105, s.height() - 28, 92, 24), Qt::AlignRight|Qt::AlignVCenter, statusText);
         }
         for (auto type : {QtNodes::PortType::In, QtNodes::PortType::Out}) {
             int count = type == QtNodes::PortType::In ? (n->type == "start" ? 0 : 1)
@@ -406,12 +457,13 @@ class NodePainter final : public QtNodes::AbstractNodePainter {
             for (int i = 0; i < count; ++i) {
                 auto pos = g.portPosition(object.nodeId(), type, i);
                 auto port = type == QtNodes::PortType::Out ? m.outputs(object.nodeId()).value(i) : QString();
-                auto color = port == "error" ? red : muted;
-                p->setPen(QPen(color, 1.6));
+                const bool activeError = (port == "error" && state == WorkflowNodeState::Failed);
+                auto color = activeError ? red : (port == "error" ? QColor(*dark ? "#8e7b70" : "#8b7060") : muted);
+                p->setPen(QPen(color, 1.5));
                 p->setBrush(panel);
-                p->drawEllipse(pos, 6, 6);
+                p->drawEllipse(pos, 5.5, 5.5);
                 if (!mini && type == QtNodes::PortType::Out && port != "success") {
-                    p->setFont(design::font(10));
+                    p->setFont(design::font(11));
                     p->setPen(color);
                     auto t = g.portTextPosition(object.nodeId(), type, i);
                     p->drawText(t, portLabel(port));
@@ -437,8 +489,6 @@ class EdgePainter final : public QtNodes::AbstractConnectionPainter {
         if (model.nodeExists(id.inNodeId))
             in = geometry.portPosition(id.inNodeId, QtNodes::PortType::In, id.inPortIndex).x() > 0 ? 1 : -1;
         auto c1 = a + QPointF(out * distance, 0), c2 = b + QPointF(in * distance, 0);
-        // QtNodes clips painting to its own connection bounds. Keep reverse/vertical
-        // control points inside those bounds so row transitions remain continuous.
         const auto bounds = c.boundingRect().adjusted(2, 2, -2, -2);
         c1.setX(std::clamp(c1.x(), bounds.left(), bounds.right()));
         c2.setX(std::clamp(c2.x(), bounds.left(), bounds.right()));
@@ -459,18 +509,24 @@ class EdgePainter final : public QtNodes::AbstractConnectionPainter {
         const auto &model = static_cast<const WorkflowGraphModel &>(c.graphModel());
         auto *from = model.node(id.outNodeId);
         auto *to = model.node(id.inNodeId);
-        bool visited = from && runner->result(from->id).state == WorkflowNodeState::Succeeded;
+        auto port = model.outputs(id.outNodeId).value(id.outPortIndex);
+        const auto visitedSet = runner->visitedEdges();
+        bool visited = false;
+        if (from) {
+            visited = !visitedSet.isEmpty()
+                          ? visitedSet.contains(from->id + QLatin1Char('/') + port)
+                          : (runner->result(from->id).state == WorkflowNodeState::Succeeded);
+        }
         bool current = visited && to && runner->result(to->id).state == WorkflowNodeState::Running;
         QColor color(*dark ? "#96a7ad" : "#70868c");
         if (visited || c.isSelected())
-            color = QColor(*dark ? "#85dec4" : "#176e58");
-        auto port = model.outputs(id.outNodeId).value(id.outPortIndex);
+            color = design::soft::colors(*dark).accent;
         if (port == "error")
             color = QColor(*dark ? "#ed9693" : "#b04040");
         p->save();
         p->setRenderHint(QPainter::Antialiasing);
         p->setBrush(Qt::NoBrush);
-        p->setPen(QPen(color, c.isSelected() ? 2.8 : 1.7, current ? Qt::DashLine : Qt::SolidLine));
+        p->setPen(QPen(color, c.isSelected() ? 2.8 : (visited ? 2.1 : 1.7), current ? Qt::DashLine : Qt::SolidLine));
         auto line = path(c);
         p->drawPath(line);
         if (from && to) {
@@ -507,13 +563,23 @@ class View final : public QtNodes::GraphicsView {
   public:
     bool *dark;
     WorkflowGraphModel *model;
+    WorkflowRunner *runner = nullptr;
+    bool showMinimap = false;
     std::function<void(QString, QPointF)> add;
-    View(QtNodes::BasicGraphicsScene *scene, WorkflowGraphModel *m, bool *theme)
-        : GraphicsView(scene), dark(theme), model(m) {
+    std::function<void(const QString &, const QPoint &)> nodeContextMenu;
+    View(QtNodes::BasicGraphicsScene *scene, WorkflowGraphModel *m, bool *theme, WorkflowRunner *r = nullptr)
+        : GraphicsView(scene), dark(theme), model(m), runner(r) {
         setAcceptDrops(true);
         setScaleRange(.25, 1.6);
         setAccessibleName(QStringLiteral("工作流画布：拖动节点和端口连接，Shift 框选，空白拖动平移"));
         setFrameShape(QFrame::NoFrame);
+    }
+
+    QRect minimapRect() const {
+        const QRect vp = viewport()->rect();
+        if (!showMinimap || model->document().nodes.size() < 2 || vp.width() < 420 || vp.height() < 260)
+            return {};
+        return QRect(vp.right() - 154, vp.bottom() - 102, 142, 90);
     }
 
   protected:
@@ -535,24 +601,89 @@ class View final : public QtNodes::GraphicsView {
         }
     }
     void drawBackground(QPainter *p, const QRectF &r) override {
-        p->fillRect(r, QColor(*dark ? "#111619" : "#f4f7f6"));
-        p->setPen(QColor(*dark ? "#283034" : "#d7e1df"));
+        const auto colors = design::soft::colors(*dark);
+        p->fillRect(r, colors.background);
+        p->setPen(colors.border);
         for (int x = int(std::floor(r.left() / 20)) * 20; x < r.right(); x += 20)
             for (int y = int(std::floor(r.top() / 20)) * 20; y < r.bottom(); y += 20)
                 p->drawPoint(QPointF(x, y));
     }
     void drawForeground(QPainter *p, const QRectF &) override {
-        if (!model->document().nodes.isEmpty())
+        const auto doc = model->document();
+        if (doc.nodes.isEmpty()) {
+            p->save();
+            p->resetTransform();
+            p->setPen(design::soft::colors(*dark).muted);
+            p->setFont(design::font(17));
+            p->drawText(viewport()->rect().adjusted(20, 0, -20, -20), Qt::AlignCenter,
+                        QStringLiteral("从一个步骤开始\n\n拖入节点，或选择模板搭建第一条流程。"));
+            p->restore();
+            return;
+        }
+        const QRect mini = minimapRect();
+        if (mini.isEmpty())
             return;
         p->save();
         p->resetTransform();
-        p->setPen(QColor(*dark ? "#b5c4cb" : "#435960"));
-        p->setFont(design::font(17));
-        p->drawText(viewport()->rect().adjusted(20, 0, -20, -20), Qt::AlignCenter,
-                    QStringLiteral("从一个步骤开始\n\n拖入节点，或选择模板搭建第一条流程。"));
+        p->setRenderHint(QPainter::Antialiasing);
+        const auto colors = design::soft::colors(*dark);
+        QColor bg = colors.surface;
+        bg.setAlpha(225);
+        p->setBrush(bg);
+        p->setPen(QPen(colors.border, 1.0));
+        p->drawRoundedRect(mini, 7, 7);
+
+        QRectF sceneBounds = scene()->itemsBoundingRect().adjusted(-40, -40, 40, 40);
+        if (sceneBounds.width() < 100) sceneBounds.setWidth(100);
+        if (sceneBounds.height() < 80) sceneBounds.setHeight(80);
+        const QRectF inner = QRectF(mini).adjusted(8, 8, -8, -8);
+        const double scale = std::min(inner.width() / sceneBounds.width(), inner.height() / sceneBounds.height());
+        const QPointF offset(inner.left() + (inner.width() - sceneBounds.width() * scale) * 0.5,
+                             inner.top() + (inner.height() - sceneBounds.height() * scale) * 0.5);
+        auto toMini = [&](const QRectF &sr) {
+            return QRectF(offset.x() + (sr.left() - sceneBounds.left()) * scale,
+                          offset.y() + (sr.top() - sceneBounds.top()) * scale,
+                          std::max(3.0, sr.width() * scale),
+                          std::max(2.5, sr.height() * scale));
+        };
+        for (const auto &n : doc.nodes) {
+            const QSizeF sz(n.type == "start" || n.type == "end" ? 108 : 248,
+                            n.type == "start" || n.type == "end" ? 76 : 146);
+            QColor fill = categoryColor(n.type, *dark);
+            if (runner) {
+                const auto st = runner->result(n.id).state;
+                if (st == WorkflowNodeState::Failed) fill = colors.error;
+                else if (st == WorkflowNodeState::Succeeded || st == WorkflowNodeState::Running) fill = colors.accent;
+            }
+            fill.setAlpha(185);
+            p->setPen(Qt::NoPen);
+            p->setBrush(fill);
+            p->drawRoundedRect(toMini(QRectF(n.position, sz)), 1.5, 1.5);
+        }
+        const QRectF visibleScene = mapToScene(viewport()->rect()).boundingRect();
+        p->setBrush(Qt::NoBrush);
+        p->setPen(QPen(colors.accent, 1.2));
+        p->drawRect(toMini(visibleScene).intersected(inner));
         p->restore();
     }
     void mousePressEvent(QMouseEvent *e) override {
+        if (e->button() == Qt::LeftButton) {
+            const QRect mini = minimapRect();
+            if (!mini.isEmpty() && mini.contains(e->pos())) {
+                QRectF sceneBounds = scene()->itemsBoundingRect().adjusted(-40, -40, 40, 40);
+                const QRectF inner = QRectF(mini).adjusted(8, 8, -8, -8);
+                const double scale = std::min(inner.width() / std::max(100.0, sceneBounds.width()),
+                                              inner.height() / std::max(80.0, sceneBounds.height()));
+                const QPointF offset(inner.left() + (inner.width() - sceneBounds.width() * scale) * 0.5,
+                                     inner.top() + (inner.height() - sceneBounds.height() * scale) * 0.5);
+                const QPointF target(sceneBounds.left() + (e->pos().x() - offset.x()) / scale,
+                                     sceneBounds.top() + (e->pos().y() - offset.y()) / scale);
+                centerOn(target);
+                viewport()->update();
+                e->accept();
+                return;
+            }
+        }
         if (e->button() == Qt::LeftButton && !model->locked()) {
             auto *object = qgraphicsitem_cast<QtNodes::NodeGraphicsObject *>(itemAt(e->pos()));
             if (object) {
@@ -568,6 +699,19 @@ class View final : public QtNodes::GraphicsView {
             }
         }
         GraphicsView::mousePressEvent(e);
+    }
+    void contextMenuEvent(QContextMenuEvent *e) override {
+        if (nodeContextMenu) {
+            auto *object = qgraphicsitem_cast<QtNodes::NodeGraphicsObject *>(itemAt(e->pos()));
+            if (object) {
+                if (auto *n = model->node(object->nodeId())) {
+                    nodeContextMenu(n->id, e->globalPos());
+                    e->accept();
+                    return;
+                }
+            }
+        }
+        GraphicsView::contextMenuEvent(e);
     }
     void keyPressEvent(QKeyEvent *e) override {
         if (model->locked() && (e->key() == Qt::Key_Delete || e->matches(QKeySequence::Paste) ||

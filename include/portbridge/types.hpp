@@ -32,6 +32,22 @@ struct ConnectionConfig {
     std::size_t sequenceOffset = 0;
     bool sequenceBigEndian = true;
     std::size_t sequenceWindow = 1024;
+    std::string framingMode = "none"; // "none", "timeout", "delimiter"
+    int framingTimeoutMs = 20;
+    std::string framingDelimiter = "0D0A";
+    bool dtr = false;
+    bool rts = false;
+    bool udpBroadcast = false;
+    bool tcpKeepAlive = false;
+    bool autoReconnect = false;
+    int reconnectIntervalMs = 3000;
+    std::string multicastGroup;
+};
+struct ModemSignals {
+    bool cts = false;
+    bool dsr = false;
+    bool dcd = false;
+    bool rng = false;
 };
 struct DataRecord {
     std::uint64_t sequence = 0;

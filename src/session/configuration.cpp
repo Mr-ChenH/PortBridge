@@ -5,12 +5,22 @@
 #include <QJsonArray>
 #include <QJsonDocument>
 #include <QJsonObject>
+#include <QRegularExpression>
 #include <QSaveFile>
 #include <QSettings>
 #include <QStandardPaths>
 #include <QSet>
 #include <cmath>
 #include <chrono>
+#ifdef _WIN32
+#ifndef WIN32_LEAN_AND_MEAN
+#define WIN32_LEAN_AND_MEAN
+#endif
+#ifndef NOMINMAX
+#define NOMINMAX
+#endif
+#include <windows.h>
+#endif
 
 namespace portbridge {
 namespace {
@@ -28,13 +38,52 @@ QString kindName(TransportKind k) {
     return {};
 }
 QJsonObject profileJson(const ConnectionConfig& c) {
-    return {{"name", detail::text(c.name)}, {"kind", kindName(c.kind)}, {"localAddress", detail::text(c.localAddress)}, {"localPort", c.localPort}, {"remoteAddress", detail::text(c.remoteAddress)}, {"remotePort", c.remotePort}, {"serialPort", detail::text(c.serialPort)}, {"baudRate", c.baudRate}, {"dataBits", c.dataBits}, {"parity", detail::text(c.parity)}, {"stopBits", detail::text(c.stopBits)}, {"flowControl", detail::text(c.flowControl)}, {"receiveBufferBytes", double(c.receiveBufferBytes)}, {"sendBufferBytes", double(c.sendBufferBytes)}, {"sendQueueBytes", double(c.sendQueueBytes)}, {"connectTimeoutMs", c.connectTimeoutMs}, {"sequenceAnalysis", c.sequenceAnalysis}, {"sequenceOffset", double(c.sequenceOffset)}, {"sequenceBigEndian", c.sequenceBigEndian}, {"sequenceWindow", double(c.sequenceWindow)}};
+    QJsonObject o{{"name", detail::text(c.name)}, {"kind", kindName(c.kind)}, {"localAddress", detail::text(c.localAddress)}, {"localPort", c.localPort}, {"remoteAddress", detail::text(c.remoteAddress)}, {"remotePort", c.remotePort}, {"serialPort", detail::text(c.serialPort)}, {"baudRate", c.baudRate}, {"dataBits", c.dataBits}, {"parity", detail::text(c.parity)}, {"stopBits", detail::text(c.stopBits)}, {"flowControl", detail::text(c.flowControl)}, {"receiveBufferBytes", double(c.receiveBufferBytes)}, {"sendBufferBytes", double(c.sendBufferBytes)}, {"sendQueueBytes", double(c.sendQueueBytes)}, {"connectTimeoutMs", c.connectTimeoutMs}, {"sequenceAnalysis", c.sequenceAnalysis}, {"sequenceOffset", double(c.sequenceOffset)}, {"sequenceBigEndian", c.sequenceBigEndian}, {"sequenceWindow", double(c.sequenceWindow)}};
+    if (!c.framingMode.empty() && c.framingMode != "none") {
+        o["framingMode"] = detail::text(c.framingMode);
+        o["framingTimeoutMs"] = c.framingTimeoutMs;
+        o["framingDelimiter"] = detail::text(c.framingDelimiter);
+    } else if (c.framingTimeoutMs != 20 || (!c.framingDelimiter.empty() && c.framingDelimiter != "0D0A")) {
+        o["framingTimeoutMs"] = c.framingTimeoutMs;
+        o["framingDelimiter"] = detail::text(c.framingDelimiter);
+    }
+    if (c.dtr) o["dtr"] = true;
+    if (c.rts) o["rts"] = true;
+    if (c.udpBroadcast) o["udpBroadcast"] = true;
+    if (c.tcpKeepAlive) o["tcpKeepAlive"] = true;
+    if (c.autoReconnect) { o["autoReconnect"] = true; o["reconnectIntervalMs"] = c.reconnectIntervalMs; }
+    else if (c.reconnectIntervalMs != 3000) o["reconnectIntervalMs"] = c.reconnectIntervalMs;
+    if (!c.multicastGroup.empty()) o["multicastGroup"] = detail::text(c.multicastGroup);
+    return o;
+}
+bool validIpv4Multicast(const std::string& s) {
+    if (s.empty()) return true;
+    const auto parts = detail::text(s).split('.');
+    if (parts.size() != 4) return false;
+    int octets[4]{};
+    for (int i = 0; i < 4; ++i) {
+        bool ok = false;
+        octets[i] = parts[i].toInt(&ok);
+        if (!ok || parts[i].isEmpty() || octets[i] < 0 || octets[i] > 255) return false;
+    }
+    return octets[0] >= 224 && octets[0] <= 239;
 }
 bool decodeProfile(const QJsonObject& o, ConnectionConfig& c) {
-    const auto reference = profileJson(c);
-    if (!keys(o, reference.keys())) return false;
+    ConnectionConfig defaults;
+    const auto reference = profileJson(defaults);
+    auto required = o;
+    for (const auto& opt : {"framingMode", "framingTimeoutMs", "framingDelimiter", "dtr", "rts", "udpBroadcast", "tcpKeepAlive", "autoReconnect", "reconnectIntervalMs", "multicastGroup"})
+        required.remove(opt);
+    if (!keys(required, reference.keys())) return false;
     for (const auto& field : {"name", "kind", "localAddress", "remoteAddress", "serialPort", "parity", "stopBits", "flowControl"})
         if (!o[field].isString() || o[field].toString().size() > 4096) return false;
+    if (o.contains("framingMode") && (!o["framingMode"].isString() || o["framingMode"].toString().size() > 64)) return false;
+    if (o.contains("framingTimeoutMs") && !integer(o["framingTimeoutMs"], 5, 5000)) return false;
+    if (o.contains("framingDelimiter") && (!o["framingDelimiter"].isString() || o["framingDelimiter"].toString().size() > 128)) return false;
+    if (o.contains("reconnectIntervalMs") && !integer(o["reconnectIntervalMs"], 200, 60000)) return false;
+    if (o.contains("multicastGroup") && (!o["multicastGroup"].isString() || o["multicastGroup"].toString().size() > 64)) return false;
+    for (const auto& flag : {"dtr", "rts", "udpBroadcast", "tcpKeepAlive", "autoReconnect"})
+        if (o.contains(flag) && !o[flag].isBool()) return false;
     const auto kind = o["kind"].toString();
     if (kind == "serial") c.kind = TransportKind::Serial;
     else if (kind == "tcpClient") c.kind = TransportKind::TcpClient;
@@ -49,6 +98,16 @@ bool decodeProfile(const QJsonObject& o, ConnectionConfig& c) {
     c.localPort = std::uint16_t(o["localPort"].toInt()); c.remotePort = std::uint16_t(o["remotePort"].toInt()); c.baudRate = o["baudRate"].toInt(); c.dataBits = o["dataBits"].toInt(); c.connectTimeoutMs = o["connectTimeoutMs"].toInt();
     c.receiveBufferBytes = size_t(o["receiveBufferBytes"].toDouble()); c.sendBufferBytes = size_t(o["sendBufferBytes"].toDouble()); c.sendQueueBytes = size_t(o["sendQueueBytes"].toDouble());
     c.sequenceAnalysis = o["sequenceAnalysis"].toBool(); c.sequenceOffset = size_t(o["sequenceOffset"].toDouble()); c.sequenceBigEndian = o["sequenceBigEndian"].toBool(); c.sequenceWindow = size_t(o["sequenceWindow"].toDouble());
+    c.framingMode = o.contains("framingMode") ? detail::utf8(o["framingMode"].toString()) : "none";
+    c.framingTimeoutMs = o.contains("framingTimeoutMs") ? o["framingTimeoutMs"].toInt() : 20;
+    c.framingDelimiter = o.contains("framingDelimiter") ? detail::utf8(o["framingDelimiter"].toString()) : "0D0A";
+    c.dtr = o.value("dtr").toBool(false);
+    c.rts = o.value("rts").toBool(false);
+    c.udpBroadcast = o.value("udpBroadcast").toBool(false);
+    c.tcpKeepAlive = o.value("tcpKeepAlive").toBool(false);
+    c.autoReconnect = o.value("autoReconnect").toBool(false);
+    c.reconnectIntervalMs = o.contains("reconnectIntervalMs") ? o["reconnectIntervalMs"].toInt() : 3000;
+    c.multicastGroup = o.contains("multicastGroup") ? detail::utf8(o["multicastGroup"].toString()) : std::string();
     return detail::validateConfig(c).isEmpty();
 }
 bool readRoot(const QString& path, const QString& member, QJsonArray& array, QString* error) {
@@ -75,6 +134,11 @@ QVector<ConnectionConfig> defaults() {
     for (auto kind : {TransportKind::Serial, TransportKind::TcpClient, TransportKind::TcpServer, TransportKind::Udp}) {
         ConnectionConfig c; c.kind = kind;
         c.name = kind == TransportKind::Serial ? "Serial" : kind == TransportKind::TcpClient ? "TCP Client" : kind == TransportKind::TcpServer ? "TCP Server" : "UDP";
+        if (kind == TransportKind::TcpClient) {
+            c.localAddress = "0.0.0.0";
+            c.localPort = 0;
+            c.remotePort = 9000;
+        }
         out.push_back(c);
     }
     return out;
@@ -82,10 +146,24 @@ QVector<ConnectionConfig> defaults() {
 }
 namespace detail {
 std::uint64_t nowUs() { return std::uint64_t(std::chrono::duration_cast<std::chrono::microseconds>(std::chrono::system_clock::now().time_since_epoch()).count()); }
-QString storageDirectory() {
+QString rootStorageDirectory() {
     QSettings settings;
     const auto path = settings.value("storage/directory", QStandardPaths::writableLocation(QStandardPaths::AppDataLocation)).toString();
-    QDir().mkpath(path); return path;
+    QDir().mkpath(path);
+    return path;
+}
+QString storageDirectory() {
+    const QString root = rootStorageDirectory();
+    QSettings settings;
+    const QString activeProj = settings.value("project/activeId", QStringLiteral("default")).toString().trimmed();
+    if (activeProj.isEmpty() || activeProj == QStringLiteral("default"))
+        return root;
+    static const QRegularExpression safeId(QStringLiteral("^[A-Za-z0-9_\\-]{1,80}$"));
+    if (!safeId.match(activeProj).hasMatch())
+        return root;
+    const QString projDir = QDir(root).filePath(QStringLiteral("projects/") + activeProj);
+    QDir().mkpath(projDir);
+    return projDir;
 }
 QString validateConfig(const ConnectionConfig& c) {
     if (kindName(c.kind).isEmpty()) return "Unknown transport";
@@ -98,12 +176,25 @@ QString validateConfig(const ConnectionConfig& c) {
     if (c.stopBits != "1" && c.stopBits != "1.5" && c.stopBits != "2") return "Invalid serial stop bits";
     if (c.flowControl != "None" && c.flowControl != "Hardware" && c.flowControl != "Software") return "Invalid serial flow control";
     if (!c.receiveBufferBytes || c.receiveBufferBytes > 1073741824 || !c.sendBufferBytes || c.sendBufferBytes > 1073741824 || !c.sendQueueBytes || c.sendQueueBytes > 1073741824 || c.connectTimeoutMs < 1 || c.connectTimeoutMs > 600000 || c.sequenceOffset > 67108856 || !c.sequenceWindow || c.sequenceWindow > 1048576) return "Buffer, timeout or sequence setting out of range";
+    const auto mode = c.framingMode.empty() ? std::string("none") : c.framingMode;
+    if (mode != "none" && mode != "timeout" && mode != "delimiter") return "Invalid framing mode";
+    if (c.framingTimeoutMs < 5 || c.framingTimeoutMs > 5000) return "Framing timeout must be 5..5000 ms";
+    if (mode == "delimiter") {
+        QString delimErr;
+        const auto delim = encodePayload(detail::text(c.framingDelimiter), true, "UTF-8", "none", &delimErr);
+        if (!delimErr.isEmpty() || delim.isEmpty() || delim.size() > 64) return "Framing delimiter requires 1..64 valid HEX bytes";
+    }
+    if (c.reconnectIntervalMs < 200 || c.reconnectIntervalMs > 60000) return "Reconnect interval must be 200..60000 ms";
+    if (!validIpv4Multicast(c.multicastGroup)) return "Multicast group must be a valid IPv4 multicast address (224.0.0.0..239.255.255.255)";
     return {};
 }
 }
 QByteArray encodePayload(const QString& input, bool hex, const QString& encoding, const QString& eol, QString* error) {
     fail(error, {}); QByteArray out;
-    if (encoding != "ASCII" && encoding != "UTF-8") { fail(error, "Encoding must be ASCII or UTF-8"); return {}; }
+    if (encoding != "ASCII" && encoding != "UTF-8" && encoding != "GBK" && encoding != "Latin-1") {
+        fail(error, "Encoding must be UTF-8, GBK, ASCII or Latin-1");
+        return {};
+    }
     if (hex) {
         int first = -1;
         for (qsizetype i = 0; i < input.size(); ++i) {
@@ -117,13 +208,84 @@ QByteArray encodePayload(const QString& input, bool hex, const QString& encoding
     } else {
         for (qsizetype i = 0; i < input.size(); ++i) {
             if (encoding == "ASCII" && input[i].unicode() > 127) { fail(error, QString("Non-ASCII character at position %1").arg(i + 1)); return {}; }
+            if (encoding == "Latin-1" && input[i].unicode() > 255) { fail(error, QString("Non-Latin-1 character at position %1").arg(i + 1)); return {}; }
             if (input[i].isHighSurrogate()) { if (i + 1 >= input.size() || !input[i + 1].isLowSurrogate()) { fail(error, "Unpaired UTF-16 surrogate"); return {}; } ++i; }
             else if (input[i].isLowSurrogate()) { fail(error, "Unpaired UTF-16 surrogate"); return {}; }
         }
-        out = input.toUtf8();
+        if (encoding == "UTF-8" || encoding == "ASCII") {
+            out = input.toUtf8();
+        } else if (encoding == "Latin-1") {
+            out = input.toLatin1();
+        } else if (encoding == "GBK") {
+            if (!input.isEmpty()) {
+#ifdef _WIN32
+                BOOL usedDefault = FALSE;
+                const int needed = WideCharToMultiByte(936, WC_NO_BEST_FIT_CHARS, reinterpret_cast<LPCWSTR>(input.utf16()), int(input.size()), nullptr, 0, nullptr, &usedDefault);
+                if (needed <= 0 || usedDefault) { fail(error, "Input contains characters not representable in GBK"); return {}; }
+                out.resize(needed);
+                WideCharToMultiByte(936, WC_NO_BEST_FIT_CHARS, reinterpret_cast<LPCWSTR>(input.utf16()), int(input.size()), out.data(), needed, nullptr, &usedDefault);
+                if (usedDefault) { fail(error, "Input contains characters not representable in GBK"); return {}; }
+#else
+                fail(error, "GBK encoding is not available on this platform");
+                return {};
+#endif
+            }
+        }
     }
     if (eol == "CR") out.append('\r'); else if (eol == "LF") out.append('\n'); else if (eol == "CRLF") out.append("\r\n"); else if (eol != "none") { fail(error, "EOL must be none, CR, LF or CRLF"); return {}; }
     return out;
+}
+QByteArray appendChecksum(const QByteArray& payload, const QString& kind, QString* error) {
+    fail(error, {});
+    if (kind.isEmpty() || kind == "none") return payload;
+    QByteArray out = payload;
+    if (kind == "ModbusCRC16") {
+        std::uint16_t crc = 0xFFFF;
+        for (unsigned char b : payload) {
+            crc ^= std::uint16_t(b);
+            for (int bit = 0; bit < 8; ++bit)
+                crc = (crc & 1u) ? std::uint16_t((crc >> 1) ^ 0xA001u) : std::uint16_t(crc >> 1);
+        }
+        out.append(char(crc & 0xFF));
+        out.append(char((crc >> 8) & 0xFF));
+        return out;
+    }
+    if (kind == "CRC16CCITT") {
+        std::uint16_t crc = 0xFFFF;
+        for (unsigned char b : payload) {
+            crc ^= std::uint16_t(std::uint16_t(b) << 8);
+            for (int bit = 0; bit < 8; ++bit)
+                crc = (crc & 0x8000u) ? std::uint16_t((crc << 1) ^ 0x1021u) : std::uint16_t(crc << 1);
+        }
+        out.append(char((crc >> 8) & 0xFF));
+        out.append(char(crc & 0xFF));
+        return out;
+    }
+    if (kind == "CRC32") {
+        std::uint32_t crc = 0xFFFFFFFFu;
+        for (unsigned char b : payload) {
+            crc ^= std::uint32_t(b);
+            for (int bit = 0; bit < 8; ++bit)
+                crc = (crc & 1u) ? ((crc >> 1) ^ 0xEDB88320u) : (crc >> 1);
+        }
+        crc ^= 0xFFFFFFFFu;
+        for (int i = 0; i < 4; ++i) out.append(char((crc >> (8 * i)) & 0xFF));
+        return out;
+    }
+    if (kind == "XOR") {
+        std::uint8_t acc = 0;
+        for (unsigned char b : payload) acc ^= b;
+        out.append(char(acc));
+        return out;
+    }
+    if (kind == "Sum8") {
+        std::uint8_t acc = 0;
+        for (unsigned char b : payload) acc = std::uint8_t(acc + b);
+        out.append(char(acc));
+        return out;
+    }
+    fail(error, "Unsupported checksum kind: " + kind);
+    return {};
 }
 QString formatHex(const SharedBytes& bytes) {
     if (!bytes || bytes->empty()) return {};
@@ -155,17 +317,21 @@ bool importCommands(const QString& path, QVector<Command>* commands, QString* er
     for (const auto& value : array) {
         const auto o = value.toObject();
         auto required = o;
-        for (const auto& field : {"periodic", "intervalMs", "count"}) required.remove(field);
+        for (const auto& field : {"periodic", "intervalMs", "count", "checksum"}) required.remove(field);
         if (!value.isObject() || !keys(required, {"name", "input", "hex", "encoding", "eol"}) || !o["hex"].isBool() ||
             (o.contains("periodic") && !o["periodic"].isBool()) ||
             (o.contains("intervalMs") && !integer(o["intervalMs"], 1, 86400000)) ||
-            (o.contains("count") && !integer(o["count"], 0, 1000000))) { fail(error, "Invalid command fields"); return false; }
+            (o.contains("count") && !integer(o["count"], 0, 1000000)) ||
+            (o.contains("checksum") && !o["checksum"].isString())) { fail(error, "Invalid command fields"); return false; }
         for (const auto& field : {"name", "input", "encoding", "eol"}) if (!o[field].isString()) { fail(error, "Invalid command field type"); return false; }
         Command c{o["name"].toString(), o["input"].toString(), o["hex"].toBool(), o["encoding"].toString(), o["eol"].toString()};
         if (o.contains("periodic")) c.periodic = o["periodic"].toBool();
         if (o.contains("intervalMs")) c.intervalMs = o["intervalMs"].toInt();
         if (o.contains("count")) c.count = o["count"].toInt();
-        QString message; encodePayload(c.input, c.hex, c.encoding, c.eol, &message);
+        if (o.contains("checksum")) c.checksum = o["checksum"].toString();
+        QString message;
+        const auto raw = encodePayload(c.input, c.hex, c.encoding, c.eol, &message);
+        if (message.isEmpty()) appendChecksum(raw, c.checksum, &message);
         if (c.name.trimmed().isEmpty() || c.name.size() > 4096 || c.input.size() > 1048576 || !message.isEmpty()) { fail(error, "Invalid command: " + message); return false; }
         candidate.push_back(c);
     }
@@ -175,9 +341,13 @@ bool exportCommands(const QString& path, const QVector<Command>& commands, QStri
     QJsonArray array;
     if (commands.size() > 10000) { fail(error, "Too many commands"); return false; }
     for (const auto& c : commands) {
-        QString message; encodePayload(c.input, c.hex, c.encoding, c.eol, &message);
+        QString message;
+        const auto raw = encodePayload(c.input, c.hex, c.encoding, c.eol, &message);
+        if (message.isEmpty()) appendChecksum(raw, c.checksum, &message);
         if (c.name.trimmed().isEmpty() || c.name.size() > 4096 || c.input.size() > 1048576 || !message.isEmpty() || c.intervalMs < 1 || c.intervalMs > 86400000 || c.count < 0 || c.count > 1000000) { fail(error, "Invalid command: " + message); return false; }
-        array.append(QJsonObject{{"name", c.name}, {"input", c.input}, {"hex", c.hex}, {"encoding", c.encoding}, {"eol", c.eol}, {"periodic", c.periodic}, {"intervalMs", c.intervalMs}, {"count", c.count}});
+        QJsonObject item{{"name", c.name}, {"input", c.input}, {"hex", c.hex}, {"encoding", c.encoding}, {"eol", c.eol}, {"periodic", c.periodic}, {"intervalMs", c.intervalMs}, {"count", c.count}};
+        if (!c.checksum.isEmpty() && c.checksum != "none") item["checksum"] = c.checksum;
+        array.append(item);
     }
     return writeRoot(path, "commands", array, error);
 }
@@ -186,4 +356,42 @@ QVector<Command> loadCommands(QString* error) {
     fail(error, {}); QVector<Command> commands; if (QFile::exists(path)) importCommands(path, &commands, error); return commands;
 }
 bool saveCommands(const QVector<Command>& commands, QString* error) { return exportCommands(detail::storageDirectory() + "/commands.json", commands, error); }
+QVector<AutoReplyRule> loadAutoReplyRules(QString* error) {
+    const auto path = detail::storageDirectory() + "/autoreply.json";
+    fail(error, {});
+    QVector<AutoReplyRule> rules;
+    if (!QFile::exists(path)) return rules;
+    QJsonArray array;
+    if (!readRoot(path, "rules", array, error)) return {};
+    for (const auto& value : array) {
+        if (!value.isObject()) continue;
+        const auto o = value.toObject();
+        AutoReplyRule r;
+        r.name = o.value("name").toString();
+        r.enabled = o.value("enabled").toBool(true);
+        r.matchMode = o.value("matchMode").toString(QStringLiteral("hex_contains"));
+        r.pattern = o.value("pattern").toString();
+        r.delayMs = std::clamp(o.value("delayMs").toInt(0), 0, 10000);
+        const auto resp = o.value("response").toObject();
+        r.response.name = r.name;
+        r.response.input = resp.value("input").toString();
+        r.response.hex = resp.value("hex").toBool(true);
+        r.response.encoding = resp.value("encoding").toString(QStringLiteral("UTF-8"));
+        r.response.eol = resp.value("eol").toString(QStringLiteral("none"));
+        r.response.checksum = resp.value("checksum").toString(QStringLiteral("none"));
+        if (!r.name.trimmed().isEmpty() && !r.pattern.isEmpty())
+            rules.push_back(r);
+    }
+    return rules;
+}
+bool saveAutoReplyRules(const QVector<AutoReplyRule>& rules, QString* error) {
+    if (rules.size() > 1000) { fail(error, "Too many auto-reply rules"); return false; }
+    QJsonArray array;
+    for (const auto& r : rules) {
+        QJsonObject resp{{"input", r.response.input}, {"hex", r.response.hex}, {"encoding", r.response.encoding}, {"eol", r.response.eol}};
+        if (!r.response.checksum.isEmpty() && r.response.checksum != "none") resp["checksum"] = r.response.checksum;
+        array.append(QJsonObject{{"name", r.name}, {"enabled", r.enabled}, {"matchMode", r.matchMode}, {"pattern", r.pattern}, {"delayMs", std::clamp(r.delayMs, 0, 10000)}, {"response", resp}});
+    }
+    return writeRoot(detail::storageDirectory() + "/autoreply.json", "rules", array, error);
+}
 }

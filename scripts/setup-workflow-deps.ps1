@@ -7,32 +7,36 @@ $ErrorActionPreference = 'Stop'
 $projectRoot = (Resolve-Path (Join-Path $PSScriptRoot '..')).Path
 $depsRoot = Join-Path $projectRoot '.deps\workflow'
 $downloads = Join-Path $depsRoot 'downloads'
-New-Item -ItemType Directory -Force $downloads | Out-Null
 function Invoke-Native([string]$Command, [string[]]$Arguments) {
     & $Command @Arguments
     if ($LASTEXITCODE -ne 0) { throw "$Command exited with code $LASTEXITCODE" }
 }
 function Archive([string]$Name, [string]$Url, [string]$Hash, [string]$Source) {
+    if (Test-Path (Join-Path $depsRoot $Source)) { return }
+    New-Item -ItemType Directory -Force $downloads | Out-Null
     $path = Join-Path $downloads $Name
     if (!(Test-Path $path)) { Invoke-WebRequest -Uri $Url -OutFile $path -UseBasicParsing }
     if ((Get-FileHash -LiteralPath $path -Algorithm SHA256).Hash.ToLowerInvariant() -ne $Hash) { throw "Dependency SHA256 mismatch: $Name" }
-    if (!(Test-Path (Join-Path $depsRoot $Source))) { Invoke-Native 'tar.exe' @('-xf',$path,'-C',$depsRoot) }
+    Invoke-Native 'tar.exe' @('-xf',$path,'-C',$depsRoot)
 }
 Archive 'cpr-1.14.2.tar.gz' 'https://codeload.github.com/libcpr/cpr/tar.gz/refs/tags/1.14.2' 'b9b529b47083bfe80bba855ca5308d12d767ae7c7b629aef5ef018c4343cf62b' 'cpr-1.14.2\CMakeLists.txt'
 Archive 'curl-8.16.0.tar.xz' 'https://curl.se/download/curl-8.16.0.tar.xz' '40c8cddbcb6cc6251c03dea423a472a6cea4037be654ba5cf5dec6eb2d22ff1d' 'curl-8.16.0\CMakeLists.txt'
 Archive 'c-ares-1.34.5.tar.gz' 'https://github.com/c-ares/c-ares/releases/download/v1.34.5/c-ares-1.34.5.tar.gz' '7d935790e9af081c25c495fd13c2cfcda4792983418e96358ef6e7320ee06346' 'c-ares-1.34.5\CMakeLists.txt'
 Archive 'boost_1_89_0.zip' 'https://archives.boost.io/release/1.89.0/source/boost_1_89_0.zip' '77bee48e32cabab96a3fd2589ec3ab9a17798d330220fdd8bde6ff5611b4ccde' 'boost_1_89_0\boost\beast.hpp'
-Archive 'openssl-3.5.4.tar.gz' 'https://github.com/openssl/openssl/releases/download/openssl-3.5.4/openssl-3.5.4.tar.gz' '967311f84955316969bdb1d8d4b983718ef42338639c621ec4c34fddef355e99' 'openssl-3.5.4\Configure'
+if (!(Test-Path (Join-Path $depsRoot 'openssl-install\portbridge-build.json'))) {
+    Archive 'openssl-3.5.4.tar.gz' 'https://github.com/openssl/openssl/releases/download/openssl-3.5.4/openssl-3.5.4.tar.gz' '967311f84955316969bdb1d8d4b983718ef42338639c621ec4c34fddef355e99' 'openssl-3.5.4\Configure'
+}
 # Git's MSYS Perl is required by OpenSSL's mingw64 Unix makefile generator.
 # Its minimal installation lacks these pure-Perl modules. No CPAN install and
 # no system mutation: use pinned build-only source modules in .deps.
 Archive 'Locale-Maketext-Simple-0.21.tar.gz' 'https://cpan.metacpan.org/authors/id/J/JE/JESSE/Locale-Maketext-Simple-0.21.tar.gz' 'b009ff51f4fb108d19961a523e99b4373ccf958d37ca35bf1583215908dca9a9' 'Locale-Maketext-Simple-0.21\lib\Locale\Maketext\Simple.pm'
 Archive 'ExtUtils-MakeMaker-7.76.tar.gz' 'https://cpan.metacpan.org/authors/id/B/BI/BINGOS/ExtUtils-MakeMaker-7.76.tar.gz' '30bcfd75fec4d512e9081c792f7cb590009d9de2fe285ffa8eec1be35a5ae7ca' 'ExtUtils-MakeMaker-7.76\lib\ExtUtils\MakeMaker.pm'
-$perlArchive = Join-Path $downloads 'strawberry-perl-5.40.4.1-64bit-portable.zip'
-if (!(Test-Path $perlArchive)) { Invoke-WebRequest -UseBasicParsing -Uri 'https://github.com/StrawberryPerl/Perl-Dist-Strawberry/releases/download/SP_54041_64bit/strawberry-perl-5.40.4.1-64bit-portable.zip' -OutFile $perlArchive }
-if ((Get-FileHash $perlArchive -Algorithm SHA256).Hash.ToLowerInvariant() -ne 'aa9052ac082c8a8a0f952823b3f4f0bf9c1d0f84bbe0b3dfe0aa94291d6b1045') { throw 'Strawberry build module archive SHA256 mismatch' }
 $pod = Join-Path $depsRoot 'perl-support\lib\Pod'
 if (!(Test-Path (Join-Path $pod 'Simple.pm'))) {
+    New-Item -ItemType Directory -Force $downloads | Out-Null
+    $perlArchive = Join-Path $downloads 'strawberry-perl-5.40.4.1-64bit-portable.zip'
+    if (!(Test-Path $perlArchive)) { Invoke-WebRequest -UseBasicParsing -Uri 'https://github.com/StrawberryPerl/Perl-Dist-Strawberry/releases/download/SP_54041_64bit/strawberry-perl-5.40.4.1-64bit-portable.zip' -OutFile $perlArchive }
+    if ((Get-FileHash $perlArchive -Algorithm SHA256).Hash.ToLowerInvariant() -ne 'aa9052ac082c8a8a0f952823b3f4f0bf9c1d0f84bbe0b3dfe0aa94291d6b1045') { throw 'Strawberry build module archive SHA256 mismatch' }
     $support = Join-Path $depsRoot 'perl-support'
     New-Item -ItemType Directory -Force $support | Out-Null
     Invoke-Native 'tar.exe' @('-xf',$perlArchive,'-C',$support,'perl/lib/Pod')
@@ -84,7 +88,9 @@ Copy-Item (Join-Path $depsRoot 'cpr-1.14.2\test\LICENSE') (Join-Path $licenses '
 Copy-Item (Join-Path $depsRoot 'curl-8.16.0\COPYING') (Join-Path $licenses 'curl.txt')
 Copy-Item (Join-Path $depsRoot 'c-ares-1.34.5\LICENSE.md') (Join-Path $licenses 'c-ares-MIT.txt')
 Copy-Item (Join-Path $depsRoot 'boost_1_89_0\LICENSE_1_0.txt') (Join-Path $licenses 'Boost-BSL-1.0.txt')
-Copy-Item (Join-Path $depsRoot 'openssl-3.5.4\LICENSE.txt') (Join-Path $licenses 'OpenSSL-Apache-2.0.txt')
+if (Test-Path (Join-Path $depsRoot 'openssl-3.5.4\LICENSE.txt')) {
+    Copy-Item (Join-Path $depsRoot 'openssl-3.5.4\LICENSE.txt') (Join-Path $licenses 'OpenSSL-Apache-2.0.txt')
+}
 # These static libraries introduce no new deployment DLLs. The application
 # still needs Qt6Core and the matching MinGW compiler runtime from windeployqt.
 $artifacts = @("$install\lib64\libssl.a", "$install\lib64\libcrypto.a", "$MingwRoot\bin\libgcc_s_seh-1.dll", "$MingwRoot\bin\libstdc++-6.dll", "$MingwRoot\bin\libwinpthread-1.dll")

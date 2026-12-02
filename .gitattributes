@@ -1,3 +1,6 @@
 # Validation receipts refer to captured bytes; keep their original line endings.
 docs/validation/backend-api-*/** -text
 docs/validation/json-view-research/** -text
+docs/validation/soft-ui/** -text
+docs/validation/soft-ui-theme/** -text
+docs/validation/ui-style-audit/** -text

@@ -9,13 +9,24 @@
 #include <functional>
 
 namespace portbridge {
-struct Command { QString name; QString input; bool hex = true; QString encoding = QStringLiteral("UTF-8"); QString eol = QStringLiteral("none"); bool periodic = false; int intervalMs = 1000; int count = 10; };
+struct Command { QString name; QString input; bool hex = true; QString encoding = QStringLiteral("UTF-8"); QString eol = QStringLiteral("none"); bool periodic = false; int intervalMs = 1000; int count = 10; QString checksum = QStringLiteral("none"); };
+struct AutoReplyRule {
+    QString name;
+    bool enabled = true;
+    QString matchMode = QStringLiteral("hex_contains"); // "hex_contains", "hex_exact", "text_contains"
+    QString pattern;
+    Command response;
+    int delayMs = 0;
+};
 QByteArray encodePayload(const QString& input, bool hex, const QString& encoding, const QString& eol, QString* error = nullptr);
+QByteArray appendChecksum(const QByteArray& payload, const QString& kind, QString* error = nullptr);
 QString formatHex(const SharedBytes& bytes);
 QVector<ConnectionConfig> loadProfiles(QString* error = nullptr);
 bool saveProfiles(const QVector<ConnectionConfig>& profiles, QString* error = nullptr);
 QVector<Command> loadCommands(QString* error = nullptr);
 bool saveCommands(const QVector<Command>& commands, QString* error = nullptr);
+QVector<AutoReplyRule> loadAutoReplyRules(QString* error = nullptr);
+bool saveAutoReplyRules(const QVector<AutoReplyRule>& rules, QString* error = nullptr);
 bool importProfiles(const QString& path, QVector<ConnectionConfig>* profiles, QString* error = nullptr);
 bool exportProfiles(const QString& path, const QVector<ConnectionConfig>& profiles, QString* error = nullptr);
 bool importCommands(const QString& path, QVector<Command>* commands, QString* error = nullptr);
@@ -60,6 +71,15 @@ public:
     Endpoint localEndpoint() const;
     std::vector<ClientInfo> clients() const;
     void disconnectClient(std::uint64_t id);
+    void setSerialLines(bool dtr, bool rts);
+    bool serialDtr() const;
+    bool serialRts() const;
+    ModemSignals modemSignals() const;
+    void setAutoReplyEnabled(bool enabled);
+    bool autoReplyEnabled() const;
+    void setAutoReplyRules(const QVector<AutoReplyRule>& rules);
+    QVector<AutoReplyRule> autoReplyRules() const;
+    std::uint64_t autoReplyCount() const;
     std::uint64_t sessionEpoch() const;
     // At most four observers; 256 bytes..64 MiB each. Zero indicates rejection.
     std::uint64_t observeRaw(std::size_t queueBytes, QString* error = nullptr);

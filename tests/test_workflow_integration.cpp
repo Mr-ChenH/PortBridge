@@ -87,21 +87,39 @@ private slots:
         d.nodes[1].parameters["limit"] = "8"; d.nodes[1].id = QString(128, 'h'); d.edges[0].to = d.nodes[1].id; d.edges[1].from = d.nodes[1].id; QVERIFY(d.validate().isEmpty());
         d.nodes[1] = n(d.nodes[1].id, "ws", {{"url", "ws://127.0.0.1:9"}, {"headers", ""}, {"timeout", "1000"}}); QVERIFY(d.validate().isEmpty());
     }
-    void runnerRejectsRawHttpWsOverlap() {
-        QUdpSocket peer; QVERIFY(peer.bind(QHostAddress::LocalHost, 0)); SessionController session; session.start(udp(peer.localPort())); QTRY_VERIFY(session.connected());
+    void runnerSupportsMultiResourcePoolAndConcurrentProtocols() {
+        QUdpSocket peerA, peerB; QVERIFY(peerA.bind(QHostAddress::LocalHost, 0)); QVERIFY(peerB.bind(QHostAddress::LocalHost, 0));
+        connect(&peerA, &QUdpSocket::readyRead, this, [&] { while (peerA.hasPendingDatagrams()) { QByteArray b(int(peerA.pendingDatagramSize()), '\0'); QHostAddress f; quint16 p; peerA.readDatagram(b.data(), b.size(), &f, &p); peerA.writeDatagram("ackA:" + b, f, p); } });
+        connect(&peerB, &QUdpSocket::readyRead, this, [&] { while (peerB.hasPendingDatagrams()) { QByteArray b(int(peerB.pendingDatagramSize()), '\0'); QHostAddress f; quint16 p; peerB.readDatagram(b.data(), b.size(), &f, &p); peerB.writeDatagram("ackB:" + b, f, p); } });
+        QTcpServer httpSrv; QVERIFY(httpSrv.listen(QHostAddress::LocalHost)); int httpHits = 0;
+        connect(&httpSrv, &QTcpServer::newConnection, this, [&] { auto* s = httpSrv.nextPendingConnection(); connect(s, &QTcpSocket::readyRead, s, [&, s] { if (!s->readAll().contains("\r\n\r\n")) return; ++httpHits; s->write("HTTP/1.1 200 OK\r\nContent-Type: application/json\r\nContent-Length: 13\r\nConnection: close\r\n\r\n{\"ok\":true}\r\n"); s->disconnectFromHost(); }); });
+
+        SessionController session; session.start(udp(peerA.localPort(), "primary-udp")); QTRY_VERIFY(session.connected());
         WorkflowRunner runner; runner.setSessionProvider([&] { return &session; }); QString error;
-        for (const auto& protocol : {QString("http"), QString("ws")}) {
-            auto request = protocol == "http" ? http("p", 9) : n("p", "ws", {{"url", "ws://127.0.0.1:9"}, {"headers", ""}});
-            for (const auto& mode : {QString("direct"), QString("borrow"), QString("releasedBorrow")}) {
-                QVector<WorkflowNode> nodes{n("s", "start")};
-                if (mode != "direct") nodes.append(n("r", "raw"));
-                if (mode == "releasedBorrow") nodes.append(n("c", "close"));
-                nodes.append(request); nodes.append(n("e", "end"));
-                auto d = flow(nodes); QVERIFY2(runner.start(d, &error), qPrintable(error));
-                QTRY_COMPARE_WITH_TIMEOUT(runner.state(), WorkflowRunState::Failed, 1000);
-                QVERIFY2(runner.result("p").detail.contains("请先"), qPrintable(runner.result("p").detail)); QVERIFY(session.connected()); QVERIFY(!peer.hasPendingDatagrams());
-            }
-        }
+
+        // 1) Duplicate binding on the SAME handle without closing still fails cleanly
+        auto dupDefault = flow({n("s", "start"), n("r1", "raw"), n("r2", "raw"), n("e", "end")});
+        QVERIFY2(runner.start(dupDefault, &error), qPrintable(error));
+        QTRY_COMPARE_WITH_TIMEOUT(runner.state(), WorkflowRunState::Failed, 1500);
+        QVERIFY2(runner.result("r2").detail.contains("释放"), qPrintable(runner.result("r2").detail));
+
+        // 2) Named Multi-Resource Pool: borrowed default UDP + background owned secondary UDP + stateless HTTP concurrently!
+        auto secondaryCfg = udp(peerB.localPort(), "secondary-udp");
+        auto concurrentFlow = flow({
+            n("s", "start"),
+            n("rA", "raw", {{"ownership", "borrow"}}),
+            n("rB", "raw", {{"handle", "aux_bus"}, {"ownership", "owned"}, {"config", workflowConnectionConfigToJson(secondaryCfg)}}),
+            n("swA", "sendWait", {{"resource", "raw"}, {"format", "text"}, {"payload", "u1"}, {"match", "contains"}, {"expected", "ackA:u1"}, {"timeout", "1000"}, {"output", "msgA"}}),
+            http("h1", httpSrv.serverPort()),
+            n("swB", "sendWait", {{"handle", "aux_bus"}, {"resource", "raw"}, {"format", "text"}, {"payload", "u2"}, {"match", "contains"}, {"expected", "ackB:u2"}, {"timeout", "1000"}, {"output", "msgB"}}),
+            n("e", "end")
+        });
+        QVERIFY2(runner.start(concurrentFlow, &error), qPrintable(error));
+        QTRY_COMPARE_WITH_TIMEOUT(runner.state(), WorkflowRunState::Completed, 3000);
+        QCOMPARE(httpHits, 1);
+        QCOMPARE(runner.variables()["msgA"].toObject()["text"].toString(), QString("ackA:u1"));
+        QCOMPARE(runner.variables()["msgB"].toObject()["text"].toString(), QString("ackB:u2"));
+        QVERIFY(session.connected());
     }
 #ifndef WORKFLOW_CORE_ONLY
     void navigationShellThemeAndIdleShortcutDoNotSend() {
@@ -140,14 +158,23 @@ private slots:
         get<QPushButton>(w, "returnActiveProfile")->click(); QTRY_VERIFY(get<QTableView>(w, "recordTable")->model()->rowCount() > 0); QCOMPARE(session.sessionEpoch(), epoch);
         page(w)->runner()->stop(); QVERIFY(session.connected()); QVERIFY(session.recording());
     }
-    void httpConfirmationRetainsOrStopsRawAndRecords() {
+    void httpWorkflowRunsConcurrentlyAndOwnedDefaultPromptsConfirmation() {
         QTcpServer server; QVERIFY(server.listen(QHostAddress::LocalHost)); int requests = 0;
         connect(&server, &QTcpServer::newConnection, this, [&] { auto* socket = server.nextPendingConnection(); connect(socket, &QTcpSocket::readyRead, socket, [&, socket] { const auto data = socket->readAll(); if (!data.contains("\r\n\r\n")) return; ++requests; socket->write("HTTP/1.1 200 OK\r\nContent-Length: 2\r\nConnection: close\r\n\r\nOK"); socket->disconnectFromHost(); }); });
         QUdpSocket peer; QVERIFY(peer.bind(QHostAddress::LocalHost, 0)); SessionController session; MainWindow w(&session); w.show(); connectUdp(w, session, peer.localPort());
         RecordingOptions recording; recording.directory = (storage->path() + "/replacement-recording").toStdString(); QString error; QVERIFY(session.startRecording(recording, &error)); QVERIFY(session.startPeriodic("cycle", 1000)); const auto epoch = session.sessionEpoch();
+
+        // Stateless HTTP workflow runs concurrently without stopping active UDP session, recording, or periodic send!
         auto d = flow({n("s", "start"), http(QString(128, 'h'), server.serverPort()), n("e", "end")}); QVERIFY(page(w)->setDocument(d));
-        bool handled; runWithConfirmation(w, QStringLiteral("保留当前任务"), &handled); QVERIFY(handled); QVERIFY(session.connected()); QVERIFY(session.periodicActive()); QVERIFY(session.recording()); QCOMPARE(session.sessionEpoch(), epoch); QCOMPARE(requests, 0);
-        runWithConfirmation(w, QStringLiteral("停止旧任务并运行"), &handled); QVERIFY(handled); QTRY_COMPARE_WITH_TIMEOUT(page(w)->runner()->state(), WorkflowRunState::Completed, 3000); QCOMPARE(requests, 1); QVERIFY(!session.connected()); QVERIFY(!session.recording()); QVERIFY(!session.periodicActive());
+        page(w)->startRun();
+        QTRY_COMPARE_WITH_TIMEOUT(page(w)->runner()->state(), WorkflowRunState::Completed, 3000);
+        QCOMPARE(requests, 1); QVERIFY(session.connected()); QVERIFY(session.recording()); QVERIFY(session.periodicActive()); QCOMPARE(session.sessionEpoch(), epoch);
+
+        // Owned default-handle raw workflow still prompts confirmation before replacing the active default session
+        auto replaceDoc = flow({n("s", "start"), owned("r", udp(peer.localPort(), "owned-replace")), n("e", "end")});
+        QVERIFY(page(w)->setDocument(replaceDoc));
+        bool handled = false; runWithConfirmation(w, QStringLiteral("保留当前任务"), &handled); QVERIFY(handled); QVERIFY(session.connected()); QVERIFY(session.periodicActive()); QVERIFY(session.recording()); QCOMPARE(session.sessionEpoch(), epoch);
+        runWithConfirmation(w, QStringLiteral("停止旧任务并运行"), &handled); QVERIFY(handled); QTRY_COMPARE_WITH_TIMEOUT(page(w)->runner()->state(), WorkflowRunState::Completed, 3000); QVERIFY(!session.connected()); QVERIFY(!session.recording()); QVERIFY(!session.periodicActive());
     }
     void mainCloseCancelPreservesFlowAndAcceptStopsActivity() {
         QUdpSocket peer; QVERIFY(peer.bind(QHostAddress::LocalHost, 0)); SessionController session; MainWindow w(&session); w.show(); connectUdp(w, session, peer.localPort());

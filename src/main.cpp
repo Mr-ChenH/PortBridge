@@ -21,7 +21,7 @@ int main(int argc, char* argv[]) {
     QApplication::setApplicationName(QStringLiteral("PortBridge"));
     QApplication::setApplicationVersion(QStringLiteral("0.1.0"));
     app.setWindowIcon(QIcon(QStringLiteral(":/icons/portbridge.ico")));
-    app.setFont(portbridge::design::font(16));
+    app.setFont(portbridge::design::font(13));
     QCommandLineParser parser;
     parser.setApplicationDescription(QStringLiteral("PortBridge 通信调试与原生工作流工作台"));
     parser.addHelpOption();
@@ -31,11 +31,11 @@ int main(int argc, char* argv[]) {
     QCommandLineOption theme(QStringList{QStringLiteral("theme")}, QStringLiteral("指定初始主题：dark 或 light"), QStringLiteral("name"));
     QCommandLineOption size(QStringList{QStringLiteral("size")}, QStringLiteral("指定窗口尺寸，例如 1280x900"), QStringLiteral("widthxheight"));
     QCommandLineOption reviewSettings(QStringList{QStringLiteral("review-settings")}, QStringLiteral("使用独立配置目录进行界面验收"), QStringLiteral("directory"));
-    QCommandLineOption page(QStringList{QStringLiteral("page")}, QStringLiteral("选择初始页面：workspace、captures、commands、workflow、http 或 websocket；不运行任务"), QStringLiteral("name"), QStringLiteral("workspace"));
+    QCommandLineOption page(QStringList{QStringLiteral("page")}, QStringLiteral("选择初始页面：workspace、captures、commands、workflow、http、websocket 或 bridge；不运行任务"), QStringLiteral("name"), QStringLiteral("workspace"));
     parser.addOptions({screenshot, quitAfter, theme, size, reviewSettings, page});
     parser.process(app);
     if (parser.isSet(theme) && parser.value(theme) != QStringLiteral("dark") && parser.value(theme) != QStringLiteral("light")) return 2;
-    const QStringList pageNames{QStringLiteral("workspace"),QStringLiteral("captures"),QStringLiteral("commands"),QStringLiteral("workflow"),QStringLiteral("http"),QStringLiteral("websocket")};
+    const QStringList pageNames{QStringLiteral("workspace"),QStringLiteral("captures"),QStringLiteral("commands"),QStringLiteral("workflow"),QStringLiteral("http"),QStringLiteral("websocket"),QStringLiteral("bridge")};
     const int initialPage=pageNames.indexOf(parser.value(page));
     if(initialPage<0)return 2;
     if (parser.isSet(reviewSettings)) {
@@ -50,7 +50,8 @@ int main(int argc, char* argv[]) {
     portbridge::SessionController controller;
     portbridge::MainWindow window(&controller);
     if(initialPage>=4){
-        if(auto* mode=window.findChild<QPushButton*>(initialPage==4?QStringLiteral("httpWorkspaceMode"):QStringLiteral("webSocketWorkspaceMode")))mode->click();else return 2;
+        const char* modeBtn = initialPage==4 ? "httpWorkspaceMode" : initialPage==5 ? "webSocketWorkspaceMode" : "bridgeWorkspaceMode";
+        if(auto* mode=window.findChild<QPushButton*>(QString::fromLatin1(modeBtn)))mode->click();else return 2;
     }else if(initialPage>0){
         const QStringList navigationIds{QStringLiteral("workspaceNavigation"),QStringLiteral("capturesNavigation"),QStringLiteral("commandsNavigation"),QStringLiteral("workflowNavigation")};
         if(auto* navigation=window.findChild<QPushButton*>(navigationIds[initialPage]))navigation->click();

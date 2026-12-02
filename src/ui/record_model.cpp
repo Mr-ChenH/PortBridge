@@ -1,14 +1,21 @@
 #include "ui/record_model.hpp"
+#include "ui/byte_text_preview.hpp"
 #include "portbridge/session_controller.hpp"
 #include <QColor>
 #include <QDateTime>
 #include <QFontDatabase>
+#include <QHostAddress>
 #include <QJsonDocument>
 #include <QJsonParseError>
 #include <algorithm>
 
 namespace portbridge {
-QString endpointText(const Endpoint& e) { return QString::fromUtf8(e.address.data(), qsizetype(e.address.size())) + ':' + QString::number(e.port); }
+QString endpointText(const Endpoint& e) {
+    const auto addr = QString::fromUtf8(e.address.data(), qsizetype(e.address.size()));
+    if (e.port == 0 && !addr.isEmpty() && QHostAddress(addr).isNull() && addr.compare(QStringLiteral("localhost"), Qt::CaseInsensitive) != 0)
+        return addr;
+    return addr + ':' + QString::number(e.port);
+}
 QByteArray recordBytes(const DataRecord& r) { return r.payload ? QByteArray(reinterpret_cast<const char*>(r.payload->data()), qsizetype(r.payload->size())) : QByteArray(); }
 QString hexBytes(const QByteArray& bytes) { return QString::fromLatin1(bytes.toHex(' ').toUpper()); }
 QString recordDirection(Direction d) { return d == Direction::Receive ? QStringLiteral("RX") : d == Direction::Transmit ? QStringLiteral("TX") : QStringLiteral("SYSTEM"); }
@@ -52,9 +59,22 @@ void RecordModel::addSegment(Direction direction,const QString& text) {
 }
 QString RecordModel::decodeRecord(const DataRecord& r,bool sampled) {
     const auto raw=recordBytes(r);QString full;
-    if(sampled||r.direction==Direction::System)return QString::fromUtf8(raw.left(256));
-    if(r.transport==TransportKind::Udp)full=QString::fromUtf8(raw);
-    else {
+    const bool gbk = encoding_ == QStringLiteral("GBK");
+    const bool latin1 = encoding_ == QStringLiteral("Latin-1");
+    if(sampled||r.direction==Direction::System) {
+        if (gbk) return decodeGbkBytes(QByteArrayView(raw).first(std::min<qsizetype>(256, raw.size())));
+        if (latin1) return QString::fromLatin1(raw.left(256));
+        return QString::fromUtf8(raw.left(256));
+    }
+    if(r.transport==TransportKind::Udp) {
+        full = gbk ? decodeGbkBytes(QByteArrayView(raw)) : latin1 ? QString::fromLatin1(raw) : QString::fromUtf8(raw);
+    } else if (latin1) {
+        full = QString::fromLatin1(raw);
+    } else if (gbk) {
+        DecoderKey key{r.connectionId,int(r.direction),r.peer.address,r.peer.port};
+        if(gbkPending_.size()>=128&&gbkPending_.find(key)==gbkPending_.end()){resetDecoders();addSegment(Direction::System,QStringLiteral("\n[解码器数量达到上限；状态已重置]\n"));}
+        full = decodeGbkBytes(QByteArrayView(raw), &gbkPending_[key]);
+    } else {
         DecoderKey key{r.connectionId,int(r.direction),r.peer.address,r.peer.port};
         if(decoders_.size()>=128&&decoders_.find(key)==decoders_.end()){resetDecoders();addSegment(Direction::System,QStringLiteral("\n[解码器数量达到上限；状态已重置]\n"));}
         auto& decoder=decoders_[key];if(!decoder)decoder=std::make_unique<QStringDecoder>(QStringDecoder::Utf8);full=(*decoder)(raw);
@@ -64,7 +84,16 @@ QString RecordModel::decodeRecord(const DataRecord& r,bool sampled) {
         QString content=full;
         if(streamFormat_==1){content.clear();for(qsizetype i=0;i<raw.size();i+=16)content+=hexBytes(raw.mid(i,16))+'\n';}
         else if(streamFormat_==2){QJsonParseError error;const auto json=QJsonDocument::fromJson(raw,&error);if(error.error==QJsonParseError::NoError&&!json.isNull())content=QString::fromUtf8(json.toJson(QJsonDocument::Indented));}
-        if(!content.isEmpty()||raw.isEmpty())addSegment(r.direction,QStringLiteral("\n[%1  %2 · %3 · %4 B]\n").arg(QDateTime::fromMSecsSinceEpoch(qint64(r.timestampUs/1000)).toString("hh:mm:ss.zzz"),r.direction==Direction::Receive?QStringLiteral("▼ RX 接收"):QStringLiteral("▲ TX 发送"),endpointText(r.peer)).arg(raw.size())+content+'\n');
+        if(!content.isEmpty()||raw.isEmpty()){
+            if (pureStream_ && streamFormat_ == 0) {
+                const QString prefix = (lastStreamDirection_ && *lastStreamDirection_ != r.direction) ? QStringLiteral("\n") : QString();
+                lastStreamDirection_ = r.direction;
+                addSegment(r.direction, prefix + content);
+            } else {
+                lastStreamDirection_ = r.direction;
+                addSegment(r.direction,QStringLiteral("\n[%1  %2 · %3 · %4 B]\n").arg(QDateTime::fromMSecsSinceEpoch(qint64(r.timestampUs/1000)).toString("hh:mm:ss.zzz"),r.direction==Direction::Receive?QStringLiteral("▼ RX 接收"):QStringLiteral("▲ TX 发送"),endpointText(r.peer)).arg(raw.size())+content+'\n');
+            }
+        }
     }
     return preview;
 }
@@ -106,7 +135,22 @@ QString RecordModel::textPreview(int row) const { return row >= 0 && row < rowCo
 QString RecordModel::takeStreamText() {QString out;for(const auto& segment:takeStreamSegments())out+=segment.text;return out;}
 std::deque<RecordModel::TextSegment> RecordModel::takeStreamSegments(){std::deque<TextSegment> out;out.swap(stream_);streamCharacters_=0;if(streamClipped_)out.push_front({Direction::System,QStringLiteral("[文本显示已裁剪；完整保留样本可另行导出]\n")});streamClipped_=false;return out;}
 void RecordModel::setStreamFormat(int format){streamFormat_=std::clamp(format,0,2);stream_.clear();streamCharacters_=0;streamClipped_=false;resetDecoders();for(const auto& row:rows_)decodeRecord(row.record,false);}
-void RecordModel::resetDecoders() { decoders_.clear(); lastStreamKey_.reset(); }
+void RecordModel::setTextEncoding(const QString& encoding) {
+    if (encoding_ == encoding) return;
+    encoding_ = encoding;
+    stream_.clear(); streamCharacters_ = 0; streamClipped_ = false;
+    resetDecoders();
+    for (auto& row : rows_) row.text = decodeRecord(row.record, false);
+    if (rowCount() && text_) emit dataChanged(index(0, 5), index(rowCount() - 1, 5));
+}
+void RecordModel::setPureStream(bool pure) {
+    if (pureStream_ == pure) return;
+    pureStream_ = pure;
+    stream_.clear(); streamCharacters_ = 0; streamClipped_ = false;
+    resetDecoders();
+    for (const auto& row : rows_) decodeRecord(row.record, false);
+}
+void RecordModel::resetDecoders() { decoders_.clear(); gbkPending_.clear(); lastStreamKey_.reset(); lastStreamDirection_.reset(); }
 RecordFilter::RecordFilter(QObject* p) : QSortFilterProxyModel(p) { setDynamicSortFilter(true); }
 void RecordFilter::setQuery(const QString& q, int mode) {
     query_ = q; mode_ = mode; valid_ = true; hexQuery_.clear();
@@ -120,6 +164,10 @@ bool RecordFilter::filterAcceptsRow(int row, const QModelIndex&) const {
     if (mode_ == 0) return (endpointText(r->peer) + QStringLiteral(" / #%1").arg(r->connectionId)).contains(query_, Qt::CaseInsensitive);
     if (mode_ == 1) return recordBytes(*r).contains(hexQuery_);
     // Search the entire retained raw block, plus decoded crossing-boundary preview.
-    return QString::fromUtf8(recordBytes(*r)).contains(query_, Qt::CaseInsensitive) || model->textPreview(row).contains(query_, Qt::CaseInsensitive);
+    const auto raw = recordBytes(*r);
+    const QString decoded = model->textEncoding() == QStringLiteral("GBK") ? decodeGbkBytes(QByteArrayView(raw))
+                          : model->textEncoding() == QStringLiteral("Latin-1") ? QString::fromLatin1(raw)
+                          : QString::fromUtf8(raw);
+    return decoded.contains(query_, Qt::CaseInsensitive) || model->textPreview(row).contains(query_, Qt::CaseInsensitive);
 }
 }

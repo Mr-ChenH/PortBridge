@@ -11,6 +11,7 @@
 #include <QFile>
 #include <QLabel>
 #include <QLineEdit>
+#include <QListWidget>
 #include <QMessageBox>
 #include <QMimeData>
 #include <QPlainTextEdit>
@@ -926,6 +927,129 @@ class WorkflowUiTest : public QObject {
         QVERIFY(!p.findChild<QTabWidget *>("workflowLogTabs")->isVisible());
         QTest::mouseClick(button(p, "workflowLogToggle"), Qt::LeftButton);
         QVERIFY(p.findChild<QTabWidget *>("workflowLogTabs")->isVisible());
+    }
+    void workflowStudio2AutoLayoutLibraryDebuggerAndReports() {
+        QTemporaryDir tempDir;
+        QVERIFY(tempDir.isValid());
+        QSettings().setValue("storage/directory", tempDir.path());
+
+        WorkflowPage p;
+        show(p, {1360, 900});
+
+        // 1) Apply rich template (foreach_patrol), test Auto-Layout + Undo, and save to Local Library
+        QVERIFY(p.applyTemplate("foreach_patrol"));
+        QVERIFY(p.document().nodes.size() >= 5);
+        QTest::mouseClick(button(p, "workflowAutoLayout"), Qt::LeftButton);
+        QVERIFY(p.document().validate().isEmpty());
+
+        QString savedPath, why;
+        QVERIFY2(p.saveToLibrary(&savedPath, &why), qPrintable(why));
+        QVERIFY(QFile::exists(savedPath));
+        const auto savedList = listSavedWorkflows();
+        QCOMPARE(savedList.size(), 1);
+        QCOMPARE(savedList.first().name, p.document().name);
+
+        // 2) Breakpoint + Step-Over + Full Run + Redacted HTML/Markdown Report Export
+        p.selectNode("n3");
+        QTest::mouseClick(button(p, "workflowToggleBreakpoint"), Qt::LeftButton);
+        QVERIFY(p.runner()->breakpoints().contains("n3"));
+
+        QTest::mouseClick(button(p, "workflowRun"), Qt::LeftButton);
+        QTRY_COMPARE_WITH_TIMEOUT(p.runner()->state(), WorkflowRunState::Paused, 2000);
+        QCOMPARE(p.runner()->nextNodeId(), QString("n3"));
+
+        QTest::mouseClick(button(p, "workflowStepOver"), Qt::LeftButton);
+        QTRY_COMPARE_WITH_TIMEOUT(p.runner()->state(), WorkflowRunState::Paused, 2000);
+        QCOMPARE(p.runner()->result("n3").state, WorkflowNodeState::Succeeded);
+
+        // Clear breakpoint and resume to completion
+        p.selectNode("n3");
+        QTest::mouseClick(button(p, "workflowToggleBreakpoint"), Qt::LeftButton);
+        QTest::mouseClick(button(p, "workflowPause"), Qt::LeftButton);
+        QTRY_COMPARE_WITH_TIMEOUT(p.runner()->state(), WorkflowRunState::Completed, 3000);
+
+        const QString htmlPath = tempDir.filePath("report.html");
+        const QString mdPath = tempDir.filePath("report.md");
+        QVERIFY2(p.exportReport(htmlPath, &why), qPrintable(why));
+        QVERIFY2(p.exportReport(mdPath, &why), qPrintable(why));
+        QFile htmlFile(htmlPath), mdFile(mdPath);
+        QVERIFY(htmlFile.open(QIODevice::ReadOnly));
+        QVERIFY(mdFile.open(QIODevice::ReadOnly));
+        const QString htmlContent = QString::fromUtf8(htmlFile.readAll());
+        const QString mdContent = QString::fromUtf8(mdFile.readAll());
+        QVERIFY(htmlContent.contains("PASSED"));
+        QVERIFY(mdContent.contains("PASSED"));
+        QVERIFY(mdContent.contains("01 03 01 00 00 02 C5 F7"));
+
+        QSettings().clear();
+    }
+    void projectExplorerTemplatePreviewAndSuiteRunner() {
+        QTemporaryDir tempDir;
+        QVERIFY(tempDir.isValid());
+        QSettings settings;
+        settings.setValue("storage/directory", tempDir.path());
+        settings.setValue("project/activeId", "default");
+
+        WorkspaceProjectInfo proj;
+        QString why;
+        ProjectBlueprintParams params;
+        QVERIFY2(createWorkspaceProject("自动化回归工程", "测试工程目录树与批量套件执行", "blank", params, &proj, &why), qPrintable(why));
+        QVERIFY(setActiveWorkspaceProject(proj.id, &why));
+        proj = activeWorkspaceProject();
+        proj.projectVariables["baseVal"] = 40;
+        QVERIFY(updateWorkspaceProjectMeta(proj, &why));
+
+        WorkflowPage p;
+        show(p, {1360, 900});
+        p.refreshProjectContext(true);
+
+        // Open Template Preview Hub, preview blank template, and click "+ 作为新流程加入当前工程"
+        QTimer::singleShot(30, &p, [&p] {
+            auto *dialog = p.findChild<QDialog *>("workflowTemplatesDialog");
+            QVERIFY(dialog);
+            auto *pvBtn = dialog->findChild<QPushButton *>("workflowTemplatePreview_blank");
+            QVERIFY(pvBtn);
+            QTest::mouseClick(pvBtn, Qt::LeftButton);
+            auto *nameEdit = dialog->findChild<QLineEdit *>("workflowTemplateCustomName");
+            QVERIFY(nameEdit);
+            nameEdit->setText(QStringLiteral("01_基础环境变量校验"));
+            auto *addBtn = dialog->findChild<QPushButton *>("workflowTemplateAddToProject");
+            QVERIFY(addBtn);
+            QTest::mouseClick(addBtn, Qt::LeftButton);
+        });
+        QTest::mouseClick(button(p, "workflowTemplates"), Qt::LeftButton);
+
+        // Enrich flow #1 with project variable assertion and save
+        auto doc1 = p.document();
+        doc1.nodes.insert(1, {"checkBase", "assert", "断言工程公共变量", {180, 120}, {{"source", "baseVal"}, {"operator", "equals"}, {"expected", "40"}}});
+        doc1.edges = {{"e1", doc1.nodes[0].id, "checkBase", "success"}, {"e2", "checkBase", doc1.nodes[2].id, "success"}};
+        QVERIFY(p.setDocument(doc1, &why));
+        QVERIFY(p.saveFile(p.currentWorkflowFilePath(), &why));
+
+        // Add flow #2 directly to the project
+        QString flow2Path;
+        QVERIFY2(p.addWorkflowFromTemplateToProject("blank", QStringLiteral("02_表达式二次校验"), &flow2Path, &why), qPrintable(why));
+        auto doc2 = p.document();
+        doc2.nodes.insert(1, {"calc2", "transform", "计算翻倍", {180, 120}, {{"assignments", "doubled = baseVal * 2"}}});
+        doc2.nodes.insert(2, {"assert2", "assert", "校验 80", {380, 120}, {{"source", "doubled"}, {"operator", "equals"}, {"expected", "80"}}});
+        doc2.edges = {{"e1", doc2.nodes[0].id, "calc2", "success"},
+                      {"e2", "calc2", "assert2", "success"},
+                      {"e3", "assert2", doc2.nodes[3].id, "success"}};
+        QVERIFY(p.setDocument(doc2, &why));
+        QVERIFY(p.saveFile(flow2Path, &why));
+
+        auto *libList = p.findChild<QListWidget *>("workflowLibraryList");
+        QVERIFY(libList);
+        // "blank" blueprint seeds 01_blank.pbflow.json + 2 newly added flows = 3 flows in project
+        QCOMPARE(libList->count(), 3);
+
+        // Run the entire project workflow suite (all 3 workflows sequentially)
+        QTest::mouseClick(button(p, "workflowRunProjectSuite"), Qt::LeftButton);
+        auto *runStatus = p.findChild<QLabel *>("workflowRunStatus");
+        QVERIFY(runStatus);
+        QTRY_VERIFY_WITH_TIMEOUT(runStatus->text().contains(QStringLiteral("工程套件执行完毕：共 3 条流程，通过 3，失败 0")), 5000);
+
+        settings.clear();
     }
 };
 QTEST_MAIN(WorkflowUiTest)

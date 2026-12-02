@@ -1,13 +1,18 @@
 #include "ui/main_window.hpp"
+#include "ui/port_bridge_page.hpp"
 #include "ui/record_model.hpp"
 #include "ui/byte_text_preview.hpp"
 #include "ui/background_job.hpp"
 #include "ui/background_worker.hpp"
 #include "ui/design_widgets.hpp"
+#include <QEnterEvent>
+#include <QVBoxLayout>
 #include <QFontInfo>
 #include <cmath>
 #include <future>
 #include "portbridge/session_controller.hpp"
+#include "portbridge/workspace_project.hpp"
+#include "ui/workflow_page.hpp"
 #include "session/session_private.hpp"
 #include <QTextCursor>
 #include <QTextCharFormat>
@@ -29,6 +34,7 @@
 #include <QJsonObject>
 #include <QLabel>
 #include <QLineEdit>
+#include <QLayout>
 #include <QListWidget>
 #include <QPlainTextEdit>
 #include <QMessageBox>
@@ -43,6 +49,8 @@
 #include <QToolButton>
 #include <QStandardPaths>
 #include <QTableView>
+#include <QTableWidget>
+#include <QTabBar>
 #include <QTabWidget>
 #include <QTcpSocket>
 #include <QTemporaryDir>
@@ -91,6 +99,146 @@ private slots:
         data=std::make_unique<QTemporaryDir>();QVERIFY(data->isValid());QSettings::setPath(QSettings::IniFormat,QSettings::UserScope,data->path());
     }
     void init() {QSettings settings;settings.clear();settings.setValue("storage/directory",data->path()+"/case-data");QDir dir(data->path()+"/case-data");if(dir.exists())QVERIFY(dir.removeRecursively());}
+    void softUiButtonsKeepNativeInteractionAndFocus() {
+        SessionController controller;
+        MainWindow window(&controller);
+        window.show();
+        QVERIFY(QTest::qWaitForWindowExposed(&window));
+        auto *button = get<QPushButton>(window,"capturesNavigation");
+        QSignalSpy clicks(button,&QPushButton::clicked);
+        for (bool dark : {true,false}) {
+            if (window.property("darkTheme").toBool()!=dark)
+                get<QPushButton>(window,"themeButton")->click();
+            get<QPushButton>(window,"workspaceNavigation")->click();
+            QTest::mouseMove(&window,QPoint(4,4));
+            QEvent leave(QEvent::Leave);
+            QCoreApplication::sendEvent(button,&leave);
+            button->clearFocus();
+            QTest::qWait(220);
+            const auto normal=button->grab().toImage();
+            const auto geometry=button->geometry();
+            QTest::mouseMove(button,button->rect().center());
+            const auto local=QPointF(button->rect().center());
+            QEnterEvent enter(local,local,QPointF(button->mapToGlobal(button->rect().center())));
+            QCoreApplication::sendEvent(button,&enter);
+            QTest::qWait(220);
+            QVERIFY(button->grab().toImage()!=normal);
+            QTest::mousePress(button,Qt::LeftButton);
+            QVERIFY(button->isDown());
+            const auto pressed=button->grab().toImage();
+            QCOMPARE(button->geometry(),geometry);
+            const int count=clicks.count();
+            QTest::mouseRelease(button,Qt::LeftButton);
+            QCOMPARE(clicks.count(),count+1);
+            QCOMPARE(get<QStackedWidget>(window,"mainPages")->currentIndex(),1);
+            QVERIFY(button->isChecked());
+            button->setFocus(Qt::TabFocusReason);
+            QTRY_VERIFY(button->hasFocus());
+            QTest::keyClick(button,Qt::Key_Space);
+            QCOMPARE(clicks.count(),count+2);
+            button->setEnabled(false);
+            QTest::qWait(30);
+            QVERIFY(button->grab().toImage()!=pressed);
+            QTest::mouseClick(button,Qt::LeftButton);
+            QCOMPARE(clicks.count(),count+2);
+            button->setEnabled(true);
+        }
+        QVERIFY(!controller.connected());
+        QCOMPARE(controller.statistics().txBytes,std::uint64_t(0));
+    }
+    void softUiThemeColorsReachNativeControlsAndPainting() {
+        SessionController controller;
+        MainWindow window(&controller);
+        window.show();
+        QVERIFY(QTest::qWaitForWindowExposed(&window));
+        auto isMacAccent=[](QColor c){return c.blue()>c.red()+35 && c.blue()>c.green()+15;};
+        auto countPixels=[&](const QImage& image,bool accent){
+            int count=0;
+            for(int y=0;y<image.height();++y)for(int x=0;x<image.width();++x){
+                const auto c=image.pixelColor(x,y);
+                if(accent?isMacAccent(c):(c.green()>c.red()+15&&c.green()>c.blue()+5))++count;
+            }
+            return count;
+        };
+        for(bool dark:{true,false,true}){
+            if(window.property("darkTheme").toBool()!=dark)
+                get<QPushButton>(window,"themeButton")->click();
+            get<QPushButton>(window,"workspaceNavigation")->click();
+            auto* connect=get<QPushButton>(window,"connectButton");
+            auto* checkbox=get<QCheckBox>(window,"autoScroll");
+            checkbox->setChecked(true);
+            QTest::qWait(40);
+            for(auto* widget:std::initializer_list<QWidget*>{connect,checkbox,get<QSpinBox>(window,"periodicInterval")}){
+                QVERIFY2(isMacAccent(widget->palette().color(QPalette::Accent)),qPrintable(widget->objectName()+" Accent="+widget->palette().color(QPalette::Accent).name()+" dark="+QString::number(dark)));
+                QVERIFY(isMacAccent(widget->palette().color(QPalette::Highlight)));
+                QVERIFY(isMacAccent(widget->palette().color(QPalette::Link)));
+            }
+            const auto primary=connect->grab().toImage();
+            QVERIFY(countPixels(primary,true)>primary.width()*primary.height()/5);
+            QCOMPARE(countPixels(primary,false),0);
+            const auto check=checkbox->grab().toImage();
+            QVERIFY(countPixels(check,true)>20);
+            QCOMPARE(countPixels(check,false),0);
+            const auto brand=get<QLabel>(window,"brandMark")->pixmap().toImage();
+            QVERIFY(countPixels(brand,true)>15);
+            QCOMPARE(countPixels(brand,false),0);
+            get<QPushButton>(window,"httpWorkspaceMode")->click();
+            auto* send=get<QPushButton>(window,"protocolPrimary");
+            QVERIFY(isMacAccent(send->palette().color(QPalette::Accent)));
+            QVERIFY(countPixels(send->grab().toImage(),true)>40);
+            screenshot(window,QString("theme-colors-%1.png").arg(dark?"dark":"light"));
+        }
+        QVERIFY(!controller.connected());
+        QCOMPARE(controller.statistics().txBytes,std::uint64_t(0));
+    }
+    void styleAuditKeepsNavigationQuietAndCheckboxChecked() {
+        SessionController controller;
+        MainWindow window(&controller);
+        window.show();
+        QVERIFY(QTest::qWaitForWindowExposed(&window));
+        for(bool dark:{true,false}) {
+            if(window.property("darkTheme").toBool()!=dark)
+                get<QPushButton>(window,"themeButton")->click();
+            get<QPushButton>(window,"workspaceNavigation")->click();
+            auto* navigation=get<QPushButton>(window,"capturesNavigation");
+            QTest::mouseMove(&window,QPoint(4,4));
+            navigation->clearFocus();
+            QTest::qWait(220);
+            QEvent leave(QEvent::Leave);
+            QCoreApplication::sendEvent(navigation,&leave);
+            // Explicitly reset the hover animation before the synchronous grab.
+            // Offscreen Qt can retain the OS cursor's old underMouse state.
+            navigation->setEnabled(false);
+            navigation->setEnabled(true);
+            const auto before=navigation->grab().toImage();
+            const auto location=navigation->mapTo(navigation->parentWidget(),QPoint(4,20));
+            const auto parent=navigation->parentWidget()->grab().toImage();
+            const qreal ratio=before.devicePixelRatio();
+            const auto edge=before.pixelColor(qRound(4*ratio),qRound(20*ratio));
+            const auto backdrop=parent.pixelColor(qRound(location.x()*ratio),qRound(5*ratio));
+            QVERIFY2(edge.alpha()<3||(std::abs(edge.red()-backdrop.red())<=2&&std::abs(edge.green()-backdrop.green())<=2&&std::abs(edge.blue()-backdrop.blue())<=2),
+                     qPrintable(QString("Quiet navigation edge=%1 parent=%2 dark=%3").arg(edge.name(),backdrop.name()).arg(dark)));
+            QDialog dialog(&window);
+            dialog.setStyleSheet(design::soft::chrome(dark));
+            design::soft::enable(&dialog,dark);
+            auto* layout=new QVBoxLayout(&dialog);
+            auto* checked=new QCheckBox(QStringLiteral("启用"));
+            layout->addWidget(checked);
+            dialog.show();
+            QTest::qWait(25);
+            auto whites=[](const QImage& image){int count=0;for(int y=0;y<image.height();++y)for(int x=0;x<image.width();++x){const auto c=image.pixelColor(x,y);if(c.red()>220&&c.green()>220&&c.blue()>220)++count;}return count;};
+            const auto indicator=QRect(2,checked->height()/2-7,12,14);
+            checked->setChecked(true);
+            QTest::qWait(25);
+            const auto marked=checked->grab(indicator).toImage();
+            QVERIFY2(whites(marked)>5,"Standalone checked control needs a visible white check glyph.");
+            checked->setChecked(false);
+            const auto unmarked=checked->grab(indicator).toImage();
+            QVERIFY(marked!=unmarked);
+            dialog.hide();
+        }
+        QCOMPARE(controller.statistics().txBytes,std::uint64_t(0));
+    }
     void startupAndAccessibility() {
         SessionController controller;MainWindow w(&controller);w.show();QTest::qWait(100);
         QVERIFY(!controller.connected());QVERIFY(!controller.connecting());QVERIFY(!controller.periodicActive());QVERIFY(!controller.recording());
@@ -155,11 +303,11 @@ private slots:
     }
     void navigationAndModeControlsStayInSync() {
         SessionController controller;MainWindow w(&controller);w.show();QTest::qWait(60);
-        auto* pages=get<QStackedWidget>(w,"mainPages");auto* rail=get<QPushButton>(w,"railNavigation0");QCOMPARE(rail->height(),36);QVERIFY(get<QWidget>(w,"modeSwitch")->rect().contains(get<QPushButton>(w,"highSpeedModeButton")->geometry()));QVERIFY(get<QPushButton>(w,"highSpeedModeButton")->height()>=get<QPushButton>(w,"highSpeedModeButton")->fontMetrics().height());
+        auto* pages=get<QStackedWidget>(w,"mainPages");auto* rail=get<QPushButton>(w,"railNavigation0");QVERIFY(!get<QWidget>(w,"activityRail")->isVisible());QVERIFY(get<QWidget>(w,"modeSwitch")->rect().contains(get<QPushButton>(w,"highSpeedModeButton")->geometry()));QVERIFY(get<QPushButton>(w,"highSpeedModeButton")->height()>=get<QPushButton>(w,"highSpeedModeButton")->fontMetrics().height());
         auto* fast=get<QPushButton>(w,"highSpeedModeButton");auto* ordinary=get<QPushButton>(w,"ordinaryModeButton");
         for(int repeat=0;repeat<2;++repeat){QTest::mouseClick(fast,Qt::LeftButton);QVERIFY(controller.highSpeed());QVERIFY(fast->isChecked());QVERIFY(!ordinary->isChecked());}
         for(int repeat=0;repeat<2;++repeat){QTest::mouseClick(ordinary,Qt::LeftButton);QVERIFY(!controller.highSpeed());QVERIFY(ordinary->isChecked());QVERIFY(!fast->isChecked());}
-        QTest::mouseClick(get<QPushButton>(w,"railNavigation1"),Qt::LeftButton);QCOMPARE(pages->currentIndex(),1);QVERIFY(get<QPushButton>(w,"capturesNavigation")->isChecked());screenshot(w,"captures-page.png");
+        QTest::mouseClick(get<QPushButton>(w,"capturesNavigation"),Qt::LeftButton);QCOMPARE(pages->currentIndex(),1);QVERIFY(get<QPushButton>(w,"capturesNavigation")->isChecked());screenshot(w,"captures-page.png");
         QTest::mouseClick(get<QPushButton>(w,"commandsNavigation"),Qt::LeftButton);QCOMPARE(pages->currentIndex(),2);QVERIFY(get<QPushButton>(w,"railNavigation2")->isChecked());screenshot(w,"commands-page.png");
         QTest::keyClick(&w,Qt::Key_K,Qt::ControlModifier);QCOMPARE(pages->currentIndex(),0);QVERIFY(rail->isChecked());QVERIFY(get<QPushButton>(w,"workspaceNavigation")->isChecked());
         QTest::mouseClick(get<QPushButton>(w,"dataViewTab2"),Qt::LeftButton);QCOMPARE(get<QTabWidget>(w,"dataTabs")->currentIndex(),2);QTest::mouseClick(get<QPushButton>(w,"dataViewTab2"),Qt::LeftButton);QVERIFY(get<QPushButton>(w,"dataViewTab2")->isChecked());screenshot(w,"diagnostics-page.png");
@@ -352,7 +500,28 @@ private slots:
     }
     void displayedSampleExportReadsOriginalBytes() {
         SessionController controller;MainWindow w(&controller);w.show();loopbackConfig(w,3);get<QPushButton>(w,"connectButton")->click();QTRY_VERIFY(controller.connected());QUdpSocket peer;const auto bytes=QByteArray::fromHex("00e4b8adff");QCOMPARE(peer.writeDatagram(bytes,QHostAddress::LocalHost,controller.localEndpoint().port),qint64(bytes.size()));
-        auto* table=get<QTableView>(w,"recordTable");QTRY_VERIFY(receiveRow(table,5)>=0);get<QComboBox>(w,"filterKind")->setCurrentIndex(1);get<QLineEdit>(w,"recordFilter")->setText("00 E4 B8 AD FF");QCOMPARE(table->model()->rowCount(),1);get<QComboBox>(w,"displayFormat")->setCurrentIndex(1);const auto output=data->path()+QStringLiteral("/实际样本.json");chooseFile(output);get<QPushButton>(w,"exportSamples")->click();QVERIFY(w.property("sampleExportActive").toBool());QTRY_VERIFY(!w.property("sampleExportActive").toBool());QFile f(output);QVERIFY(f.open(QIODevice::ReadOnly));const auto root=QJsonDocument::fromJson(f.readAll()).object();QCOMPARE(root.value("scope").toString(),QStringLiteral("retained-filtered-display-samples"));const auto samples=root.value("records").toArray();QCOMPARE(samples.size(),1);QCOMPARE(samples.first().toObject().value("hex").toString(),QStringLiteral("00 E4 B8 AD FF"));QCOMPARE(samples.first().toObject().value("length").toInt(),5);
+        auto* table=get<QTableView>(w,"recordTable");QTRY_VERIFY(receiveRow(table,5)>=0);get<QComboBox>(w,"filterKind")->setCurrentIndex(1);get<QLineEdit>(w,"recordFilter")->setText("00 E4 B8 AD FF");QCOMPARE(table->model()->rowCount(),1);get<QComboBox>(w,"displayFormat")->setCurrentIndex(1);const auto output=data->path()+QStringLiteral("/实际样本.json");chooseFile(output);get<QPushButton>(w,"exportSamples")->click();QVERIFY(w.property("sampleExportActive").toBool());QTRY_VERIFY(!w.property("sampleExportActive").toBool());QFile f(output);QVERIFY(f.open(QIODevice::ReadOnly));const auto root=QJsonDocument::fromJson(f.readAll()).object();QCOMPARE(root.value("scope").toString(),QStringLiteral("retained-filtered-display-samples"));const auto samples=root.value("records").toArray();QCOMPARE(samples.size(),1);QCOMPARE(samples.first().toObject().value("hex").toString(),QStringLiteral("00 E4 B8 AD FF"));QVERIFY(samples.first().toObject().value("text").toString().contains(QStringLiteral("中")));QCOMPARE(samples.first().toObject().value("length").toInt(),5);f.close();
+        // Verify TXT / LOG / CSV exports produce decoded text (including GBK)
+        get<QLineEdit>(w,"recordFilter")->clear();
+        get<QComboBox>(w,"receiveEncoding")->setCurrentText(QStringLiteral("GBK"));
+        const QByteArray gbkMsg=QByteArray::fromHex("B4AEBFDAD6D0CEC4"); // "串口中文"
+        QCOMPARE(peer.writeDatagram(gbkMsg,QHostAddress::LocalHost,controller.localEndpoint().port),qint64(gbkMsg.size()));
+        QTRY_VERIFY(receiveRow(table,gbkMsg.size())>=0);
+        const auto txtOut=data->path()+QStringLiteral("/样本日志.txt");
+        chooseFile(txtOut);get<QPushButton>(w,"exportSamples")->click();QTRY_VERIFY(!w.property("sampleExportActive").toBool());
+        QFile tf(txtOut);QVERIFY(tf.open(QIODevice::ReadOnly));const QString txtContent=QString::fromUtf8(tf.readAll());tf.close();
+        QVERIFY(txtContent.contains(QStringLiteral("串口中文")));
+        QVERIFY(txtContent.contains(QStringLiteral("[RX]")));
+        const auto logOut=data->path()+QStringLiteral("/纯文本流.log");
+        chooseFile(logOut);get<QPushButton>(w,"exportSamples")->click();QTRY_VERIFY(!w.property("sampleExportActive").toBool());
+        QFile lf(logOut);QVERIFY(lf.open(QIODevice::ReadOnly));const QString logContent=QString::fromUtf8(lf.readAll());lf.close();
+        QVERIFY(logContent.contains(QStringLiteral("串口中文")));
+        QVERIFY(!logContent.contains(QStringLiteral("[RX]")));
+        const auto csvOut=data->path()+QStringLiteral("/样本表格.csv");
+        chooseFile(csvOut);get<QPushButton>(w,"exportSamples")->click();QTRY_VERIFY(!w.property("sampleExportActive").toBool());
+        QFile cf(csvOut);QVERIFY(cf.open(QIODevice::ReadOnly));const QString csvContent=QString::fromUtf8(cf.readAll());cf.close();
+        QVERIFY(csvContent.contains(QStringLiteral("串口中文")));
+        QVERIFY(csvContent.contains(QStringLiteral("B4 AE BF DA D6 D0 CE C4")));
     }
     void exactImportedProfileValuesSurviveCloseAndExplicitEdits() {
         ConnectionConfig precise;precise.name="Precise imported budgets";precise.localAddress="127.0.0.1";precise.localPort=0;precise.remotePort=9;
@@ -559,7 +728,7 @@ private slots:
                         if (auto* label = qobject_cast<QLabel*>(widget)) text = !label->text().isEmpty();
                         if (auto* button = qobject_cast<QAbstractButton*>(widget)) text = !button->text().isEmpty();
                         text |= qobject_cast<QLineEdit*>(widget) || qobject_cast<QComboBox*>(widget) || qobject_cast<QPlainTextEdit*>(widget);
-                        if (text) QVERIFY2(QFontInfo(widget->font()).pixelSize() >= 14,
+                        if (text) QVERIFY2(QFontInfo(widget->font()).pixelSize() >= 11,
                             qPrintable(QString::fromLatin1(widget->metaObject()->className())+"/"+widget->objectName()+QString(" font=%1 page=%2").arg(QFontInfo(widget->font()).pixelSize()).arg(page.second)));
                         if (qobject_cast<QLineEdit*>(widget) || qobject_cast<QPlainTextEdit*>(widget)) {
                             const auto palette = widget->palette();
@@ -568,7 +737,16 @@ private slots:
                             auto* surface = widget;
                             if (auto* editor = qobject_cast<QPlainTextEdit*>(widget)) surface = editor->viewport();
                             const auto sample = surface->mapTo(&w, QPoint(surface->width()-6, surface->height()-4));
-                            QVERIFY(w.rect().contains(sample));
+                            if(!w.rect().contains(sample)) {
+                                auto* workspace=w.findChild<QWidget*>("workspacePage");
+                                for(int item=0;item<workspace->layout()->count();++item){auto* entry=workspace->layout()->itemAt(item);qWarning()<<"LAYOUT"<<item<<(entry->widget()?entry->widget()->objectName():QString())<<entry->geometry()<<entry->minimumSize()<<entry->isEmpty();}
+                                qWarning()<<"Outside field on page"<<page.second<<"dark"<<dark;
+                                for(auto* parent=widget;parent;parent=parent->parentWidget())
+                                    qWarning()<<parent->objectName()<<parent->geometry()<<"minimum"<<parent->minimumSize()<<"hint"<<parent->minimumSizeHint();
+                                const auto directory=qEnvironmentVariable("PORTBRIDGE_UI_SCREENSHOT_DIR");
+                                if(!directory.isEmpty())rendered.save(directory+"/failed-outside-field.png");
+                            }
+                            QVERIFY2(w.rect().contains(sample),qPrintable(widget->objectName()+QString(" sample=%1,%2 window=%3x%4 field=%5x%6").arg(sample.x()).arg(sample.y()).arg(w.width()).arg(w.height()).arg(widget->width()).arg(widget->height())));
                             const auto paper = rendered.pixelColor(qRound(sample.x()*rendered.devicePixelRatio()),
                                 qRound(sample.y()*rendered.devicePixelRatio()));
                             for (auto role : {QPalette::Text, QPalette::PlaceholderText}) {
@@ -579,11 +757,11 @@ private slots:
                         }
                     }
                     for (auto* label : w.findChildren<QLabel*>()) {
-                        if (label->isVisible()) QVERIFY(QFontInfo(label->font()).pixelSize() >= 14);
+                        if (label->isVisible()) QVERIFY(QFontInfo(label->font()).pixelSize() >= 11);
                     }
                     if (QByteArray(page.second) == "workspace") {
                         auto* table = get<QTableView>(w, "recordTable");
-                        QVERIFY2(table->viewport()->height() >= 60, "Compact layout must leave room to read received data.");
+                        QVERIFY2(table->viewport()->height() >= 160, "Compact layout must leave ample room to read received data.");
                     }
                     qInfo("Readability theme=%s page=%s requested=%dx%d actual=%dx%d dpr=%.3f", dark ? "dark" : "light", page.second, size.width(), size.height(), w.width(), w.height(), w.devicePixelRatioF());
                     screenshot(w, QString("%1-%2-%3x%4.png").arg(page.second, dark ? "dark" : "light").arg(w.width()).arg(w.height()));
@@ -596,6 +774,238 @@ private slots:
     void preferencesRestoreWithoutAutoConnect() {
         {SessionController controller;MainWindow w(&controller);w.show();loopbackConfig(w,3);get<QSpinBox>(w,"remotePort")->setValue(12456);get<QPushButton>(w,"saveProfiles")->click();get<QPushButton>(w,"themeButton")->click();w.resize(1280,820);}
         SessionController next;MainWindow restored(&next);QVERIFY(!next.connected());QVERIFY(!next.periodicActive());QCOMPARE(restored.property("darkTheme").toBool(),false);QCOMPARE(get<QSpinBox>(restored,"remotePort")->value(),12456);QCOMPARE(restored.size(),QSize(1280,820));
+    }
+    void gbkCrcQuickDrawerAndFramingUi() {
+        QCOMPARE(endpointText({"COM3", 0}), QStringLiteral("COM3"));
+        QCOMPARE(endpointText({"127.0.0.1", 0}), QStringLiteral("127.0.0.1:0"));
+        Command cmd; cmd.name = QStringLiteral("Modbus读保持寄存器"); cmd.input = "01 03 00 00 00 02"; cmd.hex = true; cmd.checksum = QStringLiteral("ModbusCRC16");
+        QString err; QVERIFY(saveCommands({cmd}, &err));
+        QUdpSocket peer; QVERIFY(peer.bind(QHostAddress::LocalHost, 0));
+        SessionController controller; MainWindow w(&controller); w.resize(1440, 960); w.show();
+        QVERIFY(QTest::qWaitForWindowExposed(&w));
+        QCOMPARE(get<QLabel>(w, "headerScope")->text(), QStringLiteral("空闲 · 本地就绪"));
+        QVERIFY(!get<QWidget>(w, "metricsContainer")->isVisible());
+        get<QToolButton>(w, "toggleMetricsButton")->click();
+        QTRY_VERIFY(get<QWidget>(w, "metricsContainer")->isVisible());
+        get<QToolButton>(w, "toggleMetricsButton")->click();
+        QTRY_VERIFY(!get<QWidget>(w, "metricsContainer")->isVisible());
+
+        loopbackConfig(w, 3);
+        get<QSpinBox>(w, "remotePort")->setValue(peer.localPort());
+        get<QPushButton>(w, "connectButton")->click();
+        QTRY_VERIFY(controller.connected());
+        QVERIFY(get<QLabel>(w, "headerScope")->text().contains(QStringLiteral("活动会话")));
+
+        // One-click quick drawer send with Modbus CRC16 appended automatically
+        get<QTabWidget>(w, "inspectorTabs")->setCurrentIndex(2);
+        get<QPushButton>(w, "quickDrawerSend0")->click();
+        QTRY_VERIFY(peer.hasPendingDatagrams());
+        QByteArray datagram(int(peer.pendingDatagramSize()), '\0');
+        peer.readDatagram(datagram.data(), datagram.size());
+        QCOMPARE(datagram, QByteArray::fromHex("010300000002c40b"));
+
+        // GBK send & receive auto-detection in inspector + stream decoding
+        get<QTabWidget>(w, "inspectorTabs")->setCurrentIndex(0);
+        get<QComboBox>(w, "receiveEncoding")->setCurrentText("GBK");
+        get<QCheckBox>(w, "pureStreamMode")->setChecked(true);
+        const QByteArray gbkBytes = QByteArray::fromHex("B4AEBFDAD6D0CEC4"); // "串口中文" in GBK
+        QCOMPARE(peer.writeDatagram(gbkBytes, QHostAddress::LocalHost, controller.localEndpoint().port), qint64(gbkBytes.size()));
+        auto* table = get<QTableView>(w, "recordTable");
+        QTRY_VERIFY(receiveRow(table, gbkBytes.size()) >= 0);
+        table->setCurrentIndex(table->model()->index(receiveRow(table, gbkBytes.size()), 0));
+        QCOMPARE(get<QTabWidget>(w, "byteFormatTabs")->currentIndex(), 3);
+        QCOMPARE(get<QPlainTextEdit>(w, "byteGbk")->toPlainText(), QString::fromUtf8("串口中文"));
+        QTRY_VERIFY(get<QPlainTextEdit>(w, "normalStreamView")->toPlainText().contains(QString::fromUtf8("串口中文")));
+        QVERIFY(!get<QPlainTextEdit>(w, "normalStreamView")->toPlainText().contains(QStringLiteral("▼ RX")));
+    }
+    void phase3MultiSessionTabsConcurrencyAndBridgeWorkbench() {
+        QUdpSocket peer0, peer1;
+        QVERIFY(peer0.bind(QHostAddress::LocalHost, 0));
+        QVERIFY(peer1.bind(QHostAddress::LocalHost, 0));
+
+        SessionController controller;
+        MainWindow w(&controller);
+        w.resize(1440, 960);
+        w.show();
+        QVERIFY(QTest::qWaitForWindowExposed(&w));
+
+        // Tab 0: connect UDP session #1
+        loopbackConfig(w, 3);
+        get<QSpinBox>(w, "remotePort")->setValue(peer0.localPort());
+        get<QPushButton>(w, "connectButton")->click();
+        QTRY_VERIFY(controller.connected());
+        const auto tab0Port = controller.localEndpoint().port;
+
+        // Open Tab 1 via "+ 新建会话" and connect UDP session #2 concurrently
+        auto* tabBar = get<QTabBar>(w, "rawSessionTabBar");
+        QCOMPARE(tabBar->count(), 1);
+        get<QToolButton>(w, "addSessionTabButton")->click();
+        QCOMPARE(tabBar->count(), 2);
+        QCOMPARE(tabBar->currentIndex(), 1);
+        QVERIFY(controller.connected()); // Tab 0 remains connected!
+
+        loopbackConfig(w, 3);
+        get<QSpinBox>(w, "remotePort")->setValue(peer1.localPort());
+        get<QPushButton>(w, "connectButton")->click();
+        QTRY_VERIFY(get<QLabel>(w, "connectionState")->text() == QStringLiteral("已绑定"));
+        QTRY_VERIFY(get<QLabel>(w, "headerScope")->text().contains(QStringLiteral("2 个活动会话")));
+
+        // Send datagram to background Tab 0 while viewing Tab 1, then switch back and verify Tab 0 received it!
+        QCOMPARE(peer0.writeDatagram("BG_PKT", 6, QHostAddress::LocalHost, tab0Port), qint64(6));
+        QTest::qWait(120);
+        tabBar->setCurrentIndex(0);
+        QTRY_VERIFY(receiveRow(get<QTableView>(w, "recordTable"), 6) >= 0);
+
+        // Switch to PortBridge Workbench, attach Tab 0 <-> Tab 1, and verify live packet forwarding!
+        get<QPushButton>(w, "bridgeWorkspaceMode")->click();
+        auto* bridge = get<PortBridgePage>(w, "portBridgePage");
+        get<QComboBox>(w, "bridgeSourceMode")->setCurrentIndex(1); // Attached sessions mode
+        QCOMPARE(get<QComboBox>(w, "bridgeSideACombo")->count(), 2);
+        get<QComboBox>(w, "bridgeSideACombo")->setCurrentIndex(0);
+        get<QComboBox>(w, "bridgeSideBCombo")->setCurrentIndex(1);
+        get<QPushButton>(w, "bridgeToggleButton")->click();
+        QVERIFY(bridge->active());
+
+        // peer0 -> Tab 0 -> Bridge -> Tab 1 -> peer1!
+        QCOMPARE(peer0.writeDatagram("BRIDGED_DATA", 12, QHostAddress::LocalHost, tab0Port), qint64(12));
+        QTRY_VERIFY(peer1.hasPendingDatagrams());
+        QByteArray forwarded(int(peer1.pendingDatagramSize()), '\0');
+        peer1.readDatagram(forwarded.data(), forwarded.size());
+        QCOMPARE(forwarded, QByteArray("BRIDGED_DATA"));
+        QTRY_VERIFY(get<QTableWidget>(w, "bridgeTrafficTable")->rowCount() >= 1);
+
+        // Stop bridge: both session tabs remain connected cleanly
+        get<QPushButton>(w, "bridgeToggleButton")->click();
+        QVERIFY(!bridge->active());
+        QVERIFY(controller.connected());
+    }
+    void multiProjectDebugWorkbenchSwitchAndRestore() {
+        QString err;
+        ProjectBlueprintParams modbusParams;
+        modbusParams.serialPort = "COM5";
+        modbusParams.baudRate = 9600;
+        modbusParams.remoteHost = "10.0.0.50";
+        modbusParams.remotePort = 502;
+        modbusParams.slaveId = 2;
+        WorkspaceProjectInfo projA;
+        QVERIFY2(createWorkspaceProject("产线RS485联调", "Modbus传感器测试", "modbus_rtu_suite", modbusParams, &projA, &err), qPrintable(err));
+
+        ProjectBlueprintParams mcuParams;
+        mcuParams.serialPort = "COM8";
+        mcuParams.baudRate = 115200;
+        mcuParams.remoteHost = "127.0.0.1";
+        mcuParams.remotePort = 8080;
+        WorkspaceProjectInfo projB;
+        QVERIFY2(createWorkspaceProject("STM32飞控固件", "GBK日志与HIL自检", "mcu_hil_suite", mcuParams, &projB, &err), qPrintable(err));
+
+        SessionController controller;
+        MainWindow w(&controller);
+        w.resize(1440, 960);
+        w.show();
+        QVERIFY(QTest::qWaitForWindowExposed(&w));
+
+        auto* selector = get<QComboBox>(w, "projectSelector");
+        const int idxA = selector->findData(projA.id);
+        const int idxB = selector->findData(projB.id);
+        QVERIFY(idxA >= 0 && idxB >= 0);
+
+        // 1) Switch to Project A (Modbus): verify blueprint preconfigured COM5 9600, CRC16, 3 workflows; customize 2 tabs + autoReply ON
+        selector->setCurrentIndex(idxA);
+        QCOMPARE(activeWorkspaceProjectId(), projA.id);
+        QCOMPARE(get<QTabBar>(w, "rawSessionTabBar")->count(), 1);
+        QCOMPARE(get<QComboBox>(w, "serialPort")->currentText(), QString("COM5"));
+        QCOMPARE(get<QComboBox>(w, "baudRate")->currentText(), QString("9600"));
+        QCOMPARE(get<QComboBox>(w, "sendChecksum")->currentData().toString(), QString("ModbusCRC16"));
+        QCOMPARE(get<QPlainTextEdit>(w, "sendInput")->toPlainText(), QString("02 03 00 00 00 02"));
+        // Customize Tab 0 payload + enable autoReply + open Tab 1 (Modbus TCP) in Project A
+        get<QPlainTextEdit>(w, "sendInput")->setPlainText("02 06 00 10 00 FF");
+        get<QCheckBox>(w, "autoReplyEnabled")->setChecked(true);
+        get<QToolButton>(w, "addSessionTabButton")->click();
+        QCOMPARE(get<QTabBar>(w, "rawSessionTabBar")->count(), 2);
+        get<QTabBar>(w, "rawSessionTabBar")->setCurrentIndex(0);
+
+        // 2) Switch to Project B (MCU HIL): verify instant switch to COM8 115200, pureStream + CRLF text mode, 3 HIL workflows
+        selector->setCurrentIndex(idxB);
+        QCOMPARE(activeWorkspaceProjectId(), projB.id);
+        QCOMPARE(get<QTabBar>(w, "rawSessionTabBar")->count(), 1);
+        QCOMPARE(get<QComboBox>(w, "serialPort")->currentText(), QString("COM8"));
+        QCOMPARE(get<QComboBox>(w, "baudRate")->currentText(), QString("115200"));
+        QVERIFY(get<QCheckBox>(w, "pureStreamMode")->isChecked());
+        QCOMPARE(get<QComboBox>(w, "sendEol")->currentData().toString(), QString("CRLF"));
+        get<QComboBox>(w, "receiveEncoding")->setCurrentText("GBK");
+        get<QPlainTextEdit>(w, "sendInput")->setPlainText("sys_diag --all");
+
+        // Verify WorkflowPage simultaneously switched to Project B's HIL workflows
+        auto* wfPage = get<WorkflowPage>(w, "workflowPage");
+        QCOMPARE(listSavedWorkflows().size(), 3);
+        QVERIFY(wfPage->document().name.contains(QStringLiteral("复位")) || wfPage->document().name.contains(QStringLiteral("GBK")));
+
+        // 3) Switch back to Project A: verify Project A's 2 tabs, COM5 9600, ModbusCRC16, autoReply ON, and customized "02 06 00 10 00 FF" are restored!
+        selector->setCurrentIndex(idxA);
+        QCOMPARE(activeWorkspaceProjectId(), projA.id);
+        QCOMPARE(get<QTabBar>(w, "rawSessionTabBar")->count(), 2);
+        QCOMPARE(get<QComboBox>(w, "serialPort")->currentText(), QString("COM5"));
+        QCOMPARE(get<QComboBox>(w, "baudRate")->currentText(), QString("9600"));
+        QCOMPARE(get<QComboBox>(w, "sendChecksum")->currentData().toString(), QString("ModbusCRC16"));
+        QVERIFY(get<QCheckBox>(w, "autoReplyEnabled")->isChecked());
+        QCOMPARE(get<QPlainTextEdit>(w, "sendInput")->toPlainText(), QString("02 06 00 10 00 FF"));
+
+        // 4) Switch to Project B again: verify "sys_diag --all" & GBK receive encoding were preserved automatically!
+        selector->setCurrentIndex(idxB);
+        QCOMPARE(get<QComboBox>(w, "receiveEncoding")->currentText(), QString("GBK"));
+        QCOMPARE(get<QPlainTextEdit>(w, "sendInput")->toPlainText(), QString("sys_diag --all"));
+
+        // 5) Test interactive New Project Studio Wizard: Mode 0 (Custom Multi-Channel) via "+ 新建工程"
+        QTimer::singleShot(40, &w, [&w] {
+            auto* dlg = w.findChild<QDialog*>("newWorkspaceProjectDialog");
+            QVERIFY(dlg);
+            auto* nameEd = dlg->findChild<QLineEdit*>("newProjectName");
+            QVERIFY(nameEd);
+            nameEd->setText(QStringLiteral("双通道定制板工程"));
+            auto* addTcp = dlg->findChild<QPushButton*>("addCustomTcpClientBtn");
+            QVERIFY(addTcp);
+            addTcp->click();
+            const QString shotDir = qEnvironmentVariable("PORTBRIDGE_UI_SCREENSHOT_DIR");
+            if (!shotDir.isEmpty()) {
+                QDir().mkpath(shotDir);
+                QCoreApplication::processEvents();
+                dlg->grab().save(shotDir + "/new-project-custom-dark.png");
+                if (auto* bpCard = dlg->findChild<QPushButton*>("projectModeBlueprint")) {
+                    bpCard->click();
+                    QCoreApplication::processEvents();
+                    dlg->grab().save(shotDir + "/new-project-blueprint-dark.png");
+                }
+                if (auto* customCard = dlg->findChild<QPushButton*>("projectModeCustom")) {
+                    customCard->click();
+                    nameEd->setText(QStringLiteral("双通道定制板工程"));
+                    QCoreApplication::processEvents();
+                }
+            }
+            auto* createBtn = dlg->findChild<QPushButton*>("newProjectCreateBtn");
+            QVERIFY(createBtn);
+            createBtn->click();
+        });
+        get<QPushButton>(w, "newProjectButton")->click();
+        QCOMPARE(activeWorkspaceProject().name, QStringLiteral("双通道定制板工程"));
+        QCOMPARE(get<QTabBar>(w, "rawSessionTabBar")->count(), 2);
+
+        // 6) Test Mode 2 ("沉淀当前工作台现场") via "saveLiveAsNewProjectAction"
+        get<QPlainTextEdit>(w, "sendInput")->setPlainText("SNAPSHOT_LIVE_CMD");
+        QTimer::singleShot(30, &w, [&w] {
+            auto* dlg = w.findChild<QDialog*>("newWorkspaceProjectDialog");
+            QVERIFY(dlg);
+            QCOMPARE(dlg->findChild<QStackedWidget*>("newProjectModeStack")->currentIndex(), 2);
+            dlg->findChild<QLineEdit*>("newProjectName")->setText(QStringLiteral("现场一键归档工程"));
+            dlg->findChild<QPushButton*>("newProjectCreateBtn")->click();
+        });
+        get<QAction>(w, "saveLiveAsNewProjectAction")->trigger();
+        QCOMPARE(activeWorkspaceProject().name, QStringLiteral("现场一键归档工程"));
+        QCOMPARE(get<QTabBar>(w, "rawSessionTabBar")->count(), 2);
+        QCOMPARE(get<QPlainTextEdit>(w, "sendInput")->toPlainText(), QString("SNAPSHOT_LIVE_CMD"));
+
+        // Restore default project for clean teardown
+        const int idxDefault = selector->findData(QStringLiteral("default"));
+        if (idxDefault >= 0) selector->setCurrentIndex(idxDefault);
     }
 };
 int main(int argc,char** argv) {

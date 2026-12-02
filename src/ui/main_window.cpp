@@ -1144,7 +1144,7 @@ QWidget* MainWindow::Impl::buildWorkspace() {
     auto* bottomWidget=named(new QWidget,"recordFooter");auto* bottom=new QHBoxLayout(bottomWidget);bottom->setContentsMargins(22,0,16,0);bottom->setSpacing(10);bottomWidget->setMinimumHeight(31);
     retained=label({},"retainedSamples");retained->setSizePolicy(QSizePolicy::Ignored,QSizePolicy::Preferred);bottom->addWidget(retained,1);autoScroll=named(new QCheckBox(QStringLiteral("自动滚动")),"autoScroll");autoScroll->setChecked(true);bottom->addWidget(autoScroll);auto* copy=button(QStringLiteral("复制原始 HEX"),"copyRecord");copy->setProperty("iconOnly",true);copy->setFixedSize(24,24);bottom->addWidget(copy);auto* exportButton=button(QStringLiteral("导出显示样本"),"exportSamples");exportButton->setProperty("textAction",true);bottom->addWidget(exportButton);sampleExportButton=exportButton;cancelSamples=button(QStringLiteral("取消样本导出"),"cancelSampleExport");cancelSamples->hide();bottom->addWidget(cancelSamples);QObject::connect(cancelSamples,&QPushButton::clicked,q,[this]{if(sampleJob)sampleJob->cancel.store(true,std::memory_order_relaxed);});recordLayout->addWidget(bottomWidget);
     auto* inspectorWidget=buildInspector();
-    dataSplitter->addWidget(recordsPanel);dataSplitter->addWidget(inspectorWidget);dataSplitter->setCollapsible(0,false);dataSplitter->setCollapsible(1,true);dataSplitter->setStretchFactor(0,1);dataSplitter->setStretchFactor(1,0);dataSplitter->setSizes({920,295});
+    dataSplitter->addWidget(recordsPanel);dataSplitter->addWidget(inspectorWidget);dataSplitter->setCollapsible(0,false);dataSplitter->setCollapsible(1,true);dataSplitter->setStretchFactor(0,1);dataSplitter->setStretchFactor(1,0);dataSplitter->setSizes({880,340});
     QObject::connect(toggleInspector,&QToolButton::toggled,q,[this,inspectorWidget](bool visible){inspectorWidget->setVisible(visible);});
     workspaceSplitter=named(new QSplitter(Qt::Vertical),"workspaceSplitter");workspaceSplitter->setHandleWidth(6);workspaceSplitter->setAccessibleName(QStringLiteral("拖动调整接收区和发送编辑区高度"));workspaceSplitter->setToolTip(QStringLiteral("拖动分隔条调整发送编辑区大小"));
     dataSplitter->setMinimumHeight(100);workspaceSplitter->addWidget(dataSplitter);workspaceSplitter->addWidget(buildComposer());workspaceSplitter->setCollapsible(0,true);workspaceSplitter->setCollapsible(1,false);workspaceSplitter->setStretchFactor(0,3);workspaceSplitter->setStretchFactor(1,1);workspaceSplitter->setSizes({480,260});l->addWidget(workspaceSplitter,1);
@@ -1165,26 +1165,68 @@ QWidget* MainWindow::Impl::buildWorkspace() {
 }
 
 QWidget* MainWindow::Impl::buildInspector() {
-    auto* tabs=named(new QTabWidget,"inspectorTabs");tabs->setMinimumWidth(275);tabs->setMaximumWidth(580);
-    auto* bytes=named(new QWidget,"bytePanel");auto* bl=new QVBoxLayout(bytes);bl->setContentsMargins(12,10,12,10);bl->setSpacing(6);
+    auto* tabs=named(new QTabWidget,"inspectorTabs");tabs->setMinimumWidth(275);tabs->setMaximumWidth(760);
+    auto* bytes=named(new QWidget,"bytePanel");auto* bl=new QVBoxLayout(bytes);bl->setContentsMargins(10,8,10,8);bl->setSpacing(6);
     byteSummary=label(QStringLiteral("未选择记录"),"selectedByteSummary");byteSummary->setTextFormat(Qt::RichText);byteSummary->setWordWrap(true);bl->addWidget(byteSummary);
-    auto* contentHeading=rowLayout();contentHeading->addWidget(label(QStringLiteral("字节页")));bytePage=spin(1,1,1,"bytePage");bytePage->setEnabled(false);bytePage->setAccessibleName(QStringLiteral("完整字节分页，每页 4096 字节"));contentHeading->addWidget(bytePage,1);auto* copyBytes=button(QStringLiteral("复制所选记录完整原始 HEX"),"copyInspectorBytes");copyBytes->setProperty("iconOnly",true);copyBytes->setFixedSize(24,24);copyBytes->setEnabled(false);contentHeading->addWidget(copyBytes);bl->addLayout(contentHeading);
-    auto* views=named(new QTabWidget,"byteFormatTabs");views->setFixedHeight(190);
+    auto* contentHeading=rowLayout();contentHeading->addWidget(label(QStringLiteral("字节页")));bytePage=spin(1,1,1,"bytePage");bytePage->setEnabled(false);bytePage->setAccessibleName(QStringLiteral("完整字节分页，每页 4096 字节"));contentHeading->addWidget(bytePage,1);
+    auto* expandBytes=button(QStringLiteral("完整查看"),"expandInspectorBytes");expandBytes->setProperty("compact",true);expandBytes->setFixedHeight(24);expandBytes->setEnabled(false);expandBytes->setToolTip(QStringLiteral("在可缩放弹窗中查看该条记录的完整字节（HEX / ASCII / UTF-8 / GBK，不分页截断）"));contentHeading->addWidget(expandBytes);
+    auto* copyBytes=button(QStringLiteral("复制所选记录完整原始 HEX"),"copyInspectorBytes");copyBytes->setProperty("iconOnly",true);copyBytes->setFixedSize(24,24);copyBytes->setEnabled(false);contentHeading->addWidget(copyBytes);bl->addLayout(contentHeading);
+    auto* views=named(new QTabWidget,"byteFormatTabs");views->setMinimumHeight(180);views->setSizePolicy(QSizePolicy::Expanding,QSizePolicy::Expanding);
     auto* hexPanel=new QWidget;auto* hexLayout=new QHBoxLayout(hexPanel);hexLayout->setContentsMargins(0,4,0,0);hexLayout->setSpacing(4);
     auto byteEditor=[&](const char* name){auto* view=named(new QPlainTextEdit,name);view->setReadOnly(true);view->setLineWrapMode(QPlainTextEdit::NoWrap);view->setFont(design::font(12,true));return view;};
-    byteOffsets=byteEditor("byteOffsets");byteOffsets->setFixedWidth(52);byteOffsets->setVerticalScrollBarPolicy(Qt::ScrollBarAlwaysOff);byteOffsets->setAccessibleName(QStringLiteral("当前页字节偏移"));hexLayout->addWidget(byteOffsets);
+    byteOffsets=byteEditor("byteOffsets");byteOffsets->setFixedWidth(48);byteOffsets->setVerticalScrollBarPolicy(Qt::ScrollBarAlwaysOff);byteOffsets->setAccessibleName(QStringLiteral("当前页字节偏移"));hexLayout->addWidget(byteOffsets);
     byteView=byteEditor("byteInspector");byteView->setAccessibleName(QStringLiteral("完整 HEX，按 4096 字节分页，页内可滚动"));hexLayout->addWidget(byteView,1);views->addTab(hexPanel,"HEX");
     byteAscii=byteEditor("byteAscii");byteAscii->setLineWrapMode(QPlainTextEdit::WidgetWidth);byteAscii->setAccessibleName(QStringLiteral("完整 ASCII，按 4096 字节分页，页内可滚动；非可打印字节显示点"));byteAscii->setToolTip(QStringLiteral("ASCII 只显示可打印单字节字符；中文请切换 UTF-8 或 GBK 页签。"));views->addTab(byteAscii,"ASCII");
     byteUtf8=byteEditor("byteUtf8");byteUtf8->setLineWrapMode(QPlainTextEdit::WidgetWidth);byteUtf8->setAccessibleName(QStringLiteral("UTF-8 文本，中文与完整字符分页；无效字节提示编码错误"));views->addTab(byteUtf8,"UTF-8");
     byteGbk=byteEditor("byteGbk");byteGbk->setLineWrapMode(QPlainTextEdit::WidgetWidth);byteGbk->setAccessibleName(QStringLiteral("GBK (CP936) 文本，适合国内工控与单片机中文输出"));views->addTab(byteGbk,"GBK");
-    views->setTabToolTip(1,QStringLiteral("逐字节 ASCII，中文等非 ASCII 字节显示点"));views->setTabToolTip(2,QStringLiteral("UTF-8 解码，可阅读中文；不改变原始字节"));views->setTabToolTip(3,QStringLiteral("GBK (CP936) 解码，适合 MCU / 工控串口中文"));views->setCurrentIndex(1);bl->addWidget(views);
+    views->setTabToolTip(1,QStringLiteral("逐字节 ASCII，中文等非 ASCII 字节显示点"));views->setTabToolTip(2,QStringLiteral("UTF-8 解码，可阅读中文；不改变原始字节"));views->setTabToolTip(3,QStringLiteral("GBK (CP936) 解码，适合 MCU / 工控串口中文"));views->setCurrentIndex(1);bl->addWidget(views,1);
     byteTextStatus=label(QStringLiteral("中文请查看 UTF-8 或 GBK；ASCII 的点表示非可打印字节。"),"byteTextStatus");byteTextStatus->setWordWrap(true);byteTextStatus->setProperty("small",true);bl->addWidget(byteTextStatus);
     QObject::connect(byteView->verticalScrollBar(),&QScrollBar::valueChanged,byteOffsets->verticalScrollBar(),&QScrollBar::setValue);
-    byteRange=label(QStringLiteral("选择记录后显示字节范围"),"byteRange");byteRange->setWordWrap(true);bl->addWidget(byteRange);
+    byteRange=label(QStringLiteral("选择记录后显示字节范围"),"byteRange");byteRange->setWordWrap(true);byteRange->setProperty("small",true);bl->addWidget(byteRange);
     QObject::connect(byteOffsets->verticalScrollBar(),&QScrollBar::valueChanged,byteView->verticalScrollBar(),&QScrollBar::setValue);
     QObject::connect(bytePage,&QSpinBox::valueChanged,q,[this]{inspect();revealByteText();});
-    QObject::connect(views,&QTabWidget::currentChanged,q,[this](int index){if(index==2)revealByteText();});bl->addStretch();tabs->addTab(named(scrollPanel(bytes),"byteDetailsScroll"),QStringLiteral("字节详情"));
+    QObject::connect(views,&QTabWidget::currentChanged,q,[this](int index){if(index==2)revealByteText();});tabs->addTab(named(scrollPanel(bytes),"byteDetailsScroll"),QStringLiteral("字节详情"));
     QObject::connect(copyBytes,&QPushButton::clicked,q,[this]{const auto* r=model->record(proxy->mapToSource(table->currentIndex()).row());if(r)QApplication::clipboard()->setText(hexBytes(recordBytes(*r)));});
+    QObject::connect(expandBytes,&QPushButton::clicked,q,[this,views]{
+        const auto source=proxy->mapToSource(table->currentIndex()).siblingAtColumn(0);
+        const auto* r=source.isValid()&&table->selectionModel()->hasSelection()?model->record(source.row()):nullptr;
+        if(!r)return;
+        const auto raw=recordBytes(*r);
+        QDialog dlg(q);dlg.setObjectName("byteDetailDialog");dlg.setWindowTitle(QStringLiteral("完整字节详情 · #%1 (%2 B)").arg(r->sequence,3,10,QChar('0')).arg(raw.size()));dlg.resize(780,540);
+        auto* dl=new QVBoxLayout(&dlg);dl->setContentsMargins(14,12,14,12);dl->setSpacing(8);
+        const auto ts=QDateTime::fromMSecsSinceEpoch(qint64(r->timestampUs/1000));
+        auto* meta=new QLabel(QStringLiteral("记录 #%1 · %2 · %3 · %4 · 共 %5 字节").arg(r->sequence,3,10,QChar('0')).arg(recordDirection(r->direction),ts.toString("hh:mm:ss.zzz"),endpointText(r->peer)).arg(raw.size()));
+        meta->setWordWrap(true);dl->addWidget(meta);
+        auto* fullTabs=new QTabWidget;
+        auto makeEditor=[&](bool wrap){auto* e=new QPlainTextEdit;e->setReadOnly(true);e->setFont(design::font(12,true));e->setLineWrapMode(wrap?QPlainTextEdit::WidgetWidth:QPlainTextEdit::NoWrap);return e;};
+        constexpr qsizetype maxFullDisplay=256*1024;
+        const qsizetype displayLen=std::min<qsizetype>(raw.size(),maxFullDisplay);
+        QString fullHex,fullAscii;fullHex.reserve(int(displayLen*4));fullAscii.reserve(int(displayLen));
+        for(qsizetype pos=0;pos<displayLen;pos+=16){
+            const auto chunk=raw.mid(int(pos),int(std::min<qsizetype>(16,displayLen-pos)));
+            fullHex+=QStringLiteral("%1  %2\n").arg(pos,6,16,QChar('0')).arg(hexBytes(chunk));
+            for(unsigned char ch:chunk)fullAscii+=ch>=32&&ch<=126?QChar(ch):QChar('.');
+        }
+        auto* eHex=makeEditor(false);eHex->setPlainText(fullHex);fullTabs->addTab(eHex,"HEX (16B/行)");
+        auto* eAscii=makeEditor(true);eAscii->setPlainText(fullAscii);fullTabs->addTab(eAscii,"ASCII");
+        auto* eUtf8=makeEditor(true);eUtf8->setPlainText(byteTextPage(QByteArrayView(raw),0,displayLen).text);fullTabs->addTab(eUtf8,"UTF-8");
+        auto* eGbk=makeEditor(true);eGbk->setPlainText(gbkTextPage(QByteArrayView(raw),0,displayLen).text);fullTabs->addTab(eGbk,"GBK");
+        fullTabs->setCurrentIndex(views->currentIndex());
+        dl->addWidget(fullTabs,1);
+        if(raw.size()>maxFullDisplay){
+            auto* warn=new QLabel(QStringLiteral("注：该记录共 %1 字节，弹窗预览前 256 KiB；点击「复制完整 HEX」可获取全部字节。").arg(raw.size()));
+            warn->setWordWrap(true);dl->addWidget(warn);
+        }
+        auto* footerRow=new QHBoxLayout;footerRow->addStretch();
+        auto* copyCur=new QPushButton(QStringLiteral("复制当前页签内容"));
+        auto* copyAllHex=new QPushButton(QStringLiteral("复制完整 HEX"));
+        auto* closeBtn=new QPushButton(QStringLiteral("关闭"));
+        footerRow->addWidget(copyCur);footerRow->addWidget(copyAllHex);footerRow->addWidget(closeBtn);dl->addLayout(footerRow);
+        QObject::connect(copyCur,&QPushButton::clicked,&dlg,[fullTabs]{if(auto* e=qobject_cast<QPlainTextEdit*>(fullTabs->currentWidget()))QApplication::clipboard()->setText(e->toPlainText());});
+        QObject::connect(copyAllHex,&QPushButton::clicked,&dlg,[raw]{QApplication::clipboard()->setText(hexBytes(raw));});
+        QObject::connect(closeBtn,&QPushButton::clicked,&dlg,&QDialog::accept);
+        dlg.exec();
+    });
     auto* capture=named(new QWidget,"capturePanel");auto* cl=new QVBoxLayout(capture);cl->setContentsMargins(12,10,12,10);auto* text=label(QStringLiteral("原始二进制记录\n保留来源、方向及 UDP 边界。记录独立于显示。"));text->setWordWrap(true);cl->addWidget(text);
     recordFields=new QWidget;auto* f=new QFormLayout(recordFields);f->setContentsMargins(0,0,0,0);f->setRowWrapPolicy(QFormLayout::WrapAllRows);f->setVerticalSpacing(8);
     const auto defaultDir=QDir(QStandardPaths::writableLocation(QStandardPaths::DocumentsLocation)).filePath("PortBridge/Captures");
@@ -1361,7 +1403,8 @@ QTabBar::tab:selected {color:@text;border-bottom-color:@accent;}
 #rawSessionTabBar::tab {padding:4px 12px;font-size:12px;}
 QTabBar QToolButton {background:@raised;border:1px solid @line;padding:0;min-height:0;min-width:20px;}
 #inspectorTabs {background:@side;border-left:1px solid @line;}
-#inspectorTabs QScrollArea, #inspectorTabs QScrollArea > QWidget, #bytePanel, #capturePanel, #quickSendPanel, #quickDrawerList, #autoReplyPanel, #autoReplyList {background:@side;} #byteInspector, #byteOffsets, #byteAscii, #byteUtf8, #byteGbk {border:0;background:@side;padding:0;}
+#inspectorTabs QScrollArea, #inspectorTabs QScrollArea > QWidget, #bytePanel, #capturePanel, #quickSendPanel, #quickDrawerList, #autoReplyPanel, #autoReplyList {background:@side;}
+#byteInspector, #byteOffsets, #byteAscii, #byteUtf8, #byteGbk {border:0;background:@side;padding:0;}
 #byteRange {font-size:12px;color:@muted;border-bottom:1px solid @line;padding-bottom:7px;}
 #recordCapacityEstimate {background:@accentBg;color:@accent;padding:10px;border:1px solid @line;border-radius:4px;font-size:13px;font-weight:600;}
 #recordFooter {border-top:1px solid @line;} #retainedSamples, #recordFooter QCheckBox {font-size:12px;color:@muted;}
@@ -1838,6 +1881,7 @@ void MainWindow::Impl::inspect() {
     const auto source=proxy->mapToSource(table->currentIndex()).siblingAtColumn(0);
     const auto* r=source.isValid()&&table->selectionModel()->hasSelection()?model->record(source.row()):nullptr;
     q->findChild<QPushButton*>("copyInspectorBytes")->setEnabled(r!=nullptr);q->findChild<QPushButton*>("copyRecord")->setEnabled(r!=nullptr);
+    if(auto* exp=q->findChild<QPushButton*>("expandInspectorBytes"))exp->setEnabled(r!=nullptr);
     if(!r){
         if(emptyInspectorRendered)return;
         emptyInspectorRendered=true;
@@ -1854,7 +1898,7 @@ void MainWindow::Impl::inspect() {
     {const QSignalBlocker block(bytePage);bytePage->setMaximum(pagesCount);if(changedRecord)bytePage->setValue(1);bytePage->setSuffix(QStringLiteral(" / %1").arg(pagesCount));}inspectedOrdinal=r->sequence;bytePage->setEnabled(pagesCount>1);
     const int offset=(bytePage->value()-1)*4096;const int shown=int(std::min<qsizetype>(4096,raw.size()-offset));
     const auto timestamp=QDateTime::fromMSecsSinceEpoch(qint64(r->timestampUs/1000));
-    byteSummary->setText(QStringLiteral("<div style='font-size:12px;color:%1'>RECORD %2 · %3 · ID %4</div><div style='font-size:14px;margin:6px 0'><b>%5</b></div><table width='100%' cellspacing='0' cellpadding='2' style='font-size:12px'><tr><td>时间</td><td align='right'>%6</td></tr><tr><td>来源</td><td align='right'>%7</td></tr></table><div style='font-size:12px;margin-top:4px'>实际长度 %8 B</div>").arg(design::soft::colors(dark).muted.name()).arg(r->sequence,3,10,QChar('0')).arg(recordDirection(r->direction)).arg(r->connectionId).arg(r->transport==TransportKind::Udp?QStringLiteral("UDP 数据报"):r->transport==TransportKind::Serial?QStringLiteral("串口数据帧"):QStringLiteral("TCP 数据帧")).arg(timestamp.toString("hh:mm:ss.zzz"),endpointText(r->peer).toHtmlEscaped()).arg(raw.size()));
+    byteSummary->setText(QStringLiteral("<div style='font-size:12px'><b>#%1 · %2</b> <span style='color:%3'>%4 · 实际长度 %5 B</span></div><div style='font-size:11px;color:%3;margin-top:2px'>%6 · %7</div>").arg(r->sequence,3,10,QChar('0')).arg(recordDirection(r->direction),design::soft::colors(dark).muted.name(),r->transport==TransportKind::Udp?QStringLiteral("UDP 数据报"):r->transport==TransportKind::Serial?QStringLiteral("串口数据帧"):QStringLiteral("TCP 数据帧")).arg(raw.size()).arg(timestamp.toString("hh:mm:ss.zzz"),endpointText(r->peer).toHtmlEscaped()));
     byteSummary->setToolTip(timestamp.toString(Qt::ISODateWithMs)+'\n'+endpointText(r->peer));
     QString dump,offsets,ascii;for(int start=0;start<shown;start+=8){const auto line=raw.mid(offset+start,std::min(8,shown-start));offsets+=QStringLiteral("%1\n").arg(offset+start,4,16,QChar('0'));dump+=hexBytes(line)+'\n';for(unsigned char ch:line)ascii+=ch>=32&&ch<=126?QChar(ch):QChar('.');}
     byteView->setPlainText(dump);byteOffsets->setPlainText(offsets);byteAscii->setPlainText(ascii);
@@ -1867,7 +1911,7 @@ void MainWindow::Impl::inspect() {
     else if(changedRecord&&textPage.invalidUtf8&&!gbkPage.invalidUtf8&&std::any_of(gbkPage.text.begin(),gbkPage.text.end(),[](QChar ch){return ch.unicode()>127;}))q->findChild<QTabWidget*>("byteFormatTabs")->setCurrentIndex(3);
     if(changedRecord)revealByteText();
     QList<QTextEdit::ExtraSelection> highlights;if(shown){QTextEdit::ExtraSelection firstBytes;firstBytes.cursor=QTextCursor(byteView->document());firstBytes.cursor.setPosition(std::min(4,shown)*3-1,QTextCursor::KeepAnchor);firstBytes.format.setForeground(design::soft::colors(dark).accent);firstBytes.format.setFontWeight(QFont::DemiBold);highlights.push_back(firstBytes);}byteView->setExtraSelections(highlights);
-    byteRange->setText(shown?QStringLiteral("%1–%2 / %3 B").arg(offset).arg(offset+shown-1).arg(raw.size()):QStringLiteral("0 B · 空数据报"));byteRange->setToolTip(QStringLiteral("每页最多 4096 字节，页内可滚动；所有页均可查看，复制按钮复制完整原始 HEX。ASCII 中不可打印字节显示点；中文可在 UTF-8 页签查看。"));
+    byteRange->setText(!shown?QStringLiteral("0 B · 空数据报"):pagesCount>1?QStringLiteral("%1–%2 / %3 B · 第 %4/%5 页，可翻页或点「完整查看」").arg(offset).arg(offset+shown-1).arg(raw.size()).arg(bytePage->value()).arg(pagesCount):QStringLiteral("%1–%2 / %3 B").arg(offset).arg(offset+shown-1).arg(raw.size()));byteRange->setToolTip(QStringLiteral("每页最多 4096 字节，页内可滚动；点击「完整查看」可在大弹窗中查看全部字节，复制按钮复制完整原始 HEX。"));
 }
 void MainWindow::Impl::toggleRecording() {
     if(c->recording()){c->stopRecording();updateState();refreshCaptures();return;}if(!c->connected())return;

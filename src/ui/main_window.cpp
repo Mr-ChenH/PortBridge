@@ -185,6 +185,8 @@ struct MainWindow::Impl : QObject {
     QVector<ConnectionConfig> workflowOwnedConfigs;
     QByteArray communicationShellState;
     QPushButton *ordinaryMode=nullptr,*fastMode=nullptr;
+    QWidget* noticeBar=nullptr;
+    QPushButton *highSpeedRecordAction=nullptr,*exitHighSpeedAction=nullptr;
     QLabel *eyebrow=nullptr,*profileCount=nullptr,*interfaceInfo=nullptr,*healthTitle=nullptr,*healthDetail=nullptr,*transportTag=nullptr;
     QProgressBar* queueMeter=nullptr;
     QLabel* metricNotes[4]{};
@@ -1083,7 +1085,10 @@ QWidget* MainWindow::Impl::buildWorkspace() {
     toggleMetrics=named(new QToolButton,"toggleMetricsButton");toggleMetrics->setText(QStringLiteral("监控指标"));toggleMetrics->setCheckable(true);toggleMetrics->setChecked(false);toggleMetrics->setToolTip(QStringLiteral("展开或收起实时速率指标卡与60秒吞吐曲线"));head->addWidget(toggleMetrics);
     QObject::connect(toggleMetrics,&QToolButton::toggled,q,[this](bool on){metricsExpanded=on;scheduleWorkspaceReflow();});
     auto* modes=named(new QWidget,"modeSwitch");modes->setFixedHeight(32);auto* modeRow=rowLayout();modeRow->setSpacing(0);modeRow->setContentsMargins(2,2,2,2);modes->setLayout(modeRow);
-    ordinaryMode=button(QStringLiteral("普通调试"),"ordinaryModeButton");fastMode=button(QStringLiteral("高速采集"),"highSpeedModeButton");for(auto* b:{ordinaryMode,fastMode}){b->setCheckable(true);b->setProperty("segment",true);modeRow->addWidget(b);}head->addWidget(modes);
+    ordinaryMode=button(QStringLiteral("普通调试"),"ordinaryModeButton");fastMode=button(QStringLiteral("高速采集"),"highSpeedModeButton");
+    ordinaryMode->setToolTip(QStringLiteral("普通调试：全量显示接收数据（保留上限 50,000 条 / 10 MB），启用连续文本流与跨包完整解码，适合日常指令、日志与协议联调"));
+    fastMode->setToolTip(QStringLiteral("高速采集：UI 抽样限流（每周期 ≤20 条、缓存上限 2,000 条 / 2 MB），暂停文本流拼接并展开吞吐监控；建议配合「开始记录」将全量原始字节无损写入 .pbc 文件"));
+    for(auto* b:{ordinaryMode,fastMode}){b->setCheckable(true);b->setProperty("segment",true);modeRow->addWidget(b);}head->addWidget(modes);
     high=named(new QCheckBox(QStringLiteral("高速采集 / 抽样")),"highSpeedMode");high->hide();head->addWidget(high);
     recordButton=button(QStringLiteral("开始记录"),"recordButton");recordButton->setProperty("primary",true);head->addWidget(recordButton);l->addWidget(header);
     QObject::connect(ordinaryMode,&QPushButton::clicked,q,[this]{high->setChecked(false);updateState();});QObject::connect(fastMode,&QPushButton::clicked,q,[this]{high->setChecked(true);if(!toggleMetrics->isChecked())toggleMetrics->setChecked(true);updateState();});
@@ -1113,7 +1118,13 @@ QWidget* MainWindow::Impl::buildWorkspace() {
     banner=label({},"runtimeBanner");banner->setWordWrap(true);banner->setProperty("error",true);banner->hide();l->addWidget(banner);
     dataSplitter=named(new QSplitter(Qt::Horizontal),"dataSplitter");dataSplitter->setHandleWidth(1);dataSplitter->setChildrenCollapsible(false);
     auto* recordsPanel=new QWidget;auto* recordLayout=new QVBoxLayout(recordsPanel);recordLayout->setContentsMargins(0,0,0,0);recordLayout->setSpacing(0);
-    notice=label({},"displayNotice");notice->setSizePolicy(QSizePolicy::Ignored,QSizePolicy::Preferred);notice->setWordWrap(true);notice->hide();recordLayout->addWidget(notice);
+    noticeBar=named(new QWidget,"displayNoticeBar");auto* noticeRow=new QHBoxLayout(noticeBar);noticeRow->setContentsMargins(18,5,14,5);noticeRow->setSpacing(8);
+    notice=label({},"displayNotice");notice->setSizePolicy(QSizePolicy::Ignored,QSizePolicy::Preferred);notice->setWordWrap(true);noticeRow->addWidget(notice,1);
+    highSpeedRecordAction=button(QStringLiteral("一键开启 .pbc 录制"),"highSpeedRecordAction");highSpeedRecordAction->setProperty("compact",true);highSpeedRecordAction->setFixedHeight(24);highSpeedRecordAction->hide();noticeRow->addWidget(highSpeedRecordAction);
+    exitHighSpeedAction=button(QStringLiteral("切回普通调试"),"exitHighSpeedAction");exitHighSpeedAction->setProperty("compact",true);exitHighSpeedAction->setFixedHeight(24);exitHighSpeedAction->hide();noticeRow->addWidget(exitHighSpeedAction);
+    QObject::connect(highSpeedRecordAction,&QPushButton::clicked,q,[this]{toggleRecording();});
+    QObject::connect(exitHighSpeedAction,&QPushButton::clicked,q,[this]{high->setChecked(false);updateState();});
+    noticeBar->hide();recordLayout->addWidget(noticeBar);
     dataTabs=named(new QTabWidget,"dataTabs");dataTabs->tabBar()->hide();
     table=named(new design::RecordView,"recordTable");table->setAccessibleName(QStringLiteral("真实收发记录"));model=new RecordModel(q);proxy=new RecordFilter(q);proxy->setSourceModel(model);table->setModel(proxy);table->setItemDelegate(new design::RecordDelegate(table));table->setMouseTracking(true);table->setSelectionBehavior(QAbstractItemView::SelectRows);table->setSelectionMode(QAbstractItemView::SingleSelection);table->setEditTriggers(QAbstractItemView::NoEditTriggers);table->setShowGrid(false);table->setAlternatingRowColors(false);table->verticalHeader()->hide();table->verticalHeader()->setDefaultSectionSize(28);
     table->horizontalHeader()->setStretchLastSection(true);table->horizontalHeader()->setDefaultAlignment(Qt::AlignLeft|Qt::AlignVCenter);table->horizontalHeader()->setFixedHeight(30);table->setMinimumHeight(100);table->setColumnWidth(0,50);table->setColumnWidth(1,112);table->setColumnWidth(2,56);table->setColumnWidth(3,145);table->setColumnWidth(4,68);dataTabs->addTab(table,QStringLiteral("数据样本"));
@@ -1141,7 +1152,7 @@ QWidget* MainWindow::Impl::buildWorkspace() {
     QObject::connect(filter,&QLineEdit::textChanged,q,[this]{proxy->setQuery(filter->text(),filterKind->currentIndex());inspect();});QObject::connect(filterKind,&QComboBox::currentIndexChanged,q,[this]{proxy->setQuery(filter->text(),filterKind->currentIndex());inspect();});
     QObject::connect(displayFormat,&QComboBox::currentIndexChanged,q,[this](int i){model->setText(i==1);});
     QObject::connect(paused,&QCheckBox::toggled,q,[this](bool v){c->setDisplayPaused(v);if(!v)model->resetDecoders();updateState();});
-    QObject::connect(high,&QCheckBox::toggled,q,[this](bool v){c->setHighSpeed(v);model->resetDecoders();streamView->clear();lastDisplaySequence=0;streamOmittedCharacters=0;updateState();});
+    QObject::connect(high,&QCheckBox::toggled,q,[this](bool v){c->setHighSpeed(v);model->resetDecoders();streamView->clear();lastDisplaySequence=0;streamOmittedCharacters=0;if(v&&dataTabs->currentIndex()==1)dataTabs->setCurrentIndex(0);else if(!v)renderTextPreview();updateState();snapshot(true);});
     QObject::connect(clear,&QPushButton::clicked,q,[this]{c->clearDisplay();model->clear();streamView->clear();lastDisplaySequence=0;streamOmittedCharacters=0;inspect();snapshot();});
     QObject::connect(reset,&QPushButton::clicked,q,[this]{c->resetStatistics();trend->clear();snapshot();});QObject::connect(table->selectionModel(),&QItemSelectionModel::currentRowChanged,q,[this]{inspect();});
     QObject::connect(table->selectionModel(),&QItemSelectionModel::selectionChanged,q,[this]{inspect();});
@@ -1327,7 +1338,10 @@ QPushButton[segment=true]:checked {background:@raised;color:@text;}
 #dataToolbar {border-top:1px solid @line;border-bottom:1px solid @line;}
 QPushButton[viewTab=true] {background:transparent;border:0;border-bottom:2px solid transparent;border-radius:0;padding:0 6px;font-size:13px;color:@muted;min-height:0;}
 QPushButton[viewTab=true]:checked {color:@text;border-bottom-color:@accent;}
-#displayNotice {background:@input;border-bottom:1px solid @soft;color:@muted;font-size:12px;padding:5px 18px;}
+#displayNoticeBar {background:@input;border-bottom:1px solid @soft;}
+#displayNoticeBar[highSpeed=true] {background:@accentBg;border-bottom:1px solid @accent;}
+#displayNotice {background:transparent;color:@muted;font-size:12px;padding:0;}
+#displayNoticeBar[highSpeed=true] #displayNotice {color:@text;font-weight:500;}
 #runtimeBanner {background:@accentBg;color:@error;padding:6px 18px;border-bottom:1px solid @line;}
 QLineEdit, QPlainTextEdit, QComboBox, QSpinBox {placeholder-text-color:@muted;}
 QLineEdit, QComboBox, QSpinBox {background:@input;border:1px solid @line;border-radius:4px;padding:2px 7px;min-height:20px;}
@@ -1672,13 +1686,44 @@ void MainWindow::Impl::updateState() {
     sendInput->setEnabled(!running);sendFormat->setEnabled(!running);eol->setEnabled(!running);checksumCombo->setEnabled(!running);periodicFields->setEnabled(!running);sendButton->setText(running?QStringLiteral("停止"):QStringLiteral("发送"));sendButton->setToolTip(running?QStringLiteral("停止周期发送 · 已发 %1 次").arg(c->periodicSent()):QStringLiteral("发送数据 · Ctrl+Enter"));
     recordButton->setEnabled(recording||active);recordButton->setText(recording?QStringLiteral("停止记录"):QStringLiteral("开始记录"));recordFields->setEnabled(!recording);
     {const QSignalBlocker a(high),b(paused);high->setChecked(c->highSpeed());paused->setChecked(c->displayPaused());}
-    notice->setText(c->highSpeed()?QStringLiteral("●  抽样显示 · 原始接收独立运行；文本预览不能重建完整流"):udp?QStringLiteral("●  UDP 数据报 · 保留每包边界、来源地址和端口"):QStringLiteral("●  普通显示 · 原始字节保留；流式读取块"));
-    notice->setToolTip(QStringLiteral("显示样本有界：最多10MiB / 50,000行；普通文本流最多1Mi字符 / 10,000段。高速只提供有限样本，显示省略不等于网络丢失。"));
+    const bool hs=c->highSpeed();
+    if(hs){
+        notice->setText(recording
+            ? QStringLiteral("●  高速采集抽样中（每周期 ≤20 条 / 上限 2,000 条）· 文本预览不能重建完整流 · 全量原始字节正无损写入 .pbc")
+            : active
+                ? QStringLiteral("●  高速采集抽样中（每周期 ≤20 条 / 上限 2,000 条）· 文本预览不能重建完整流 · 原始落盘未开启")
+                : QStringLiteral("●  高速采集抽样模式（每周期 ≤20 条 / 上限 2,000 条）· 文本预览不能重建完整流 · 连接后可一键开启 .pbc 录制"));
+    }else{
+        notice->setText(udp?QStringLiteral("●  UDP 数据报 · 保留每包边界、来源地址和端口"):QStringLiteral("●  普通显示 · 原始字节保留；流式读取块"));
+    }
+    notice->setToolTip(QStringLiteral("普通调试：最多 10 MiB / 50,000 行，完整文本流。\n高速采集：每周期最多 20 条样本、缓存上限 2 MiB / 2,000 行，防止大流量卡死 UI；显示省略不等于网络丢失，需完整保存请开启 .pbc 录制。"));
     if(c->displayPaused())notice->setText(notice->text()+QStringLiteral("  当前显示冻结；接收、统计、记录继续。恢复后解码状态重置。"));
-    notice->setVisible(c->highSpeed()||c->displayPaused());
-    q->findChild<QPushButton*>("dataViewTab1")->setText(udp?QStringLiteral("文本预览"):QStringLiteral("文本流"));
-    streamView->setPlaceholderText(udp?QStringLiteral("数据报文本预览；每包来源及边界请查看数据样本。"):
-        QStringLiteral("连接后显示 UTF-8 文本流；高速模式仅提供数据样本。"));
+    if(noticeBar){
+        if(noticeBar->property("highSpeed").toBool()!=hs){
+            noticeBar->setProperty("highSpeed",hs);
+            noticeBar->style()->unpolish(noticeBar);noticeBar->style()->polish(noticeBar);
+            notice->style()->unpolish(notice);notice->style()->polish(notice);
+        }
+        if(highSpeedRecordAction){
+            highSpeedRecordAction->setVisible(hs&&(active||recording));
+            highSpeedRecordAction->setText(recording?QStringLiteral("停止 .pbc 录制"):QStringLiteral("一键开启 .pbc 录制"));
+            highSpeedRecordAction->setProperty("primary",!recording);
+            highSpeedRecordAction->style()->unpolish(highSpeedRecordAction);highSpeedRecordAction->style()->polish(highSpeedRecordAction);
+        }
+        if(exitHighSpeedAction)exitHighSpeedAction->setVisible(hs);
+        noticeBar->setVisible(hs||c->displayPaused());
+    }
+    auto* textTabBtn=q->findChild<QPushButton*>("dataViewTab1");
+    if(textTabBtn){
+        const QString baseText=udp?QStringLiteral("文本预览"):QStringLiteral("文本流");
+        textTabBtn->setText(hs?QStringLiteral("%1 (已暂停)").arg(baseText):baseText);
+        textTabBtn->setToolTip(hs?QStringLiteral("高速采集抽样模式下暂停文本流拼接以防卡顿；请查看「数据样本」或切回「普通调试」"):QStringLiteral("按当前编码连续显示收发文本流"));
+    }
+    streamView->setPlaceholderText(hs
+        ? QStringLiteral("当前处于「高速采集」抽样模式：为防止大流量刷屏卡顿，已暂停连续文本流拼接。\n\n• 请在「数据样本」页签查看实时抽样帧；\n• 需要完整无损原始数据时，请点击「一键开启 .pbc 录制」；\n• 需要查看连续文本日志时，请点击顶部「普通调试」。")
+        : udp
+            ? QStringLiteral("数据报文本预览；每包来源及边界请查看数据样本。")
+            : QStringLiteral("连接后按当前编码显示收发文本流；RX 为绿色，TX 为橙色。"));
     validateSend();
 }
 void MainWindow::Impl::updateTargetState() {
@@ -1763,7 +1808,7 @@ void MainWindow::Impl::snapshot(bool forceMetrics) {
     queueStatus->setToolTip(QStringLiteral("实际系统缓冲：接收 %1 / 发送 %2；接口速度未知。").arg(stats.actualReceiveBufferBytes?bytesLabel(stats.actualReceiveBufferBytes):QStringLiteral("未知"),stats.actualSendBufferBytes?bytesLabel(stats.actualSendBufferBytes):QStringLiteral("未知")));
     diagnosticValues[2]->setText(bytesLabel(stats.rxBytes));diagnosticValues[3]->setText(QStringLiteral("%1 数据报").arg(stats.receiveTruncatedDatagrams));diagnosticValues[4]->setText(QStringLiteral("%1 条 / %2").arg(stats.applicationDroppedRecords).arg(bytesLabel(stats.applicationDroppedBytes)));diagnosticValues[5]->setText(c->recording()?QStringLiteral("%1 · %2 失败").arg(bytesLabel(stats.recordedBytes)).arg(stats.recordingFailures):QStringLiteral("未开启 · %1 失败").arg(stats.recordingFailures));diagnosticValues[6]->setText(QStringLiteral("%1 条省略").arg(stats.displayOmitted));
     retained->setToolTip(QStringLiteral("保留 %1 行 / %2 · 缓存裁剪 %3 · 管线省略 %4 · 文本裁剪 %5 字符").arg(model->rowCount()).arg(bytesLabel(model->retainedBytes())).arg(model->omitted()).arg(stats.displayOmitted).arg(streamOmittedCharacters));
-    retained->setText(QStringLiteral("显示 %1 条 · %2 · 裁剪 %3 / 省略 %4").arg(model->rowCount()).arg(bytesLabel(model->retainedBytes())).arg(model->omitted()).arg(stats.displayOmitted));
+    retained->setText(QStringLiteral("%1 · 显示 %2 条 · %3 · 裁剪 %4 / 省略 %5").arg(c->highSpeed()?QStringLiteral("[高速抽样 ≤20/周期]"):QStringLiteral("[普通全量]")).arg(model->rowCount()).arg(bytesLabel(model->retainedBytes())).arg(model->omitted()).arg(stats.displayOmitted));
     const auto diagnosticText=QStringLiteral("接收与记录诊断\n\n网络丢失：无法直接判断（需要发送端或系统计数）\n\n应用实际 RX：%1 B · UDP %2 数据报\n应用队列丢弃：%3 条 / %4 B\n记录失败：%5 · 已记录 %6 B / %7 条\n记录队列峰值：%8\n显示管线省略：%9 · UI 缓存裁剪：%10\n\n协议序号：%11\n%12\n\n显示抽样、暂停、缓存裁剪不是网络丢失；记录未开启时不能证明原始数据完整。")
         .arg(stats.rxBytes).arg(stats.rxDatagrams).arg(stats.applicationDroppedRecords).arg(stats.applicationDroppedBytes).arg(stats.recordingFailures).arg(stats.recordedBytes).arg(stats.recordedRecords).arg(bytesLabel(stats.recordingQueueHighWater)).arg(stats.displayOmitted).arg(model->omitted()).arg(stats.sequenceEnabled?QStringLiteral("已显式启用 uint64 测试序号分析"):QStringLiteral("未知 / 未启用"))
         .arg(stats.sequenceEnabled?QStringLiteral("窗口确认缺失 %1 · 重复 %2 · 乱序 %3").arg(stats.sequenceMissing).arg(stats.sequenceDuplicates).arg(stats.sequenceReordered):QStringLiteral("请仅在数据含协议/测试序号时配置；内部记录 # 不用于推断丢帧。"));

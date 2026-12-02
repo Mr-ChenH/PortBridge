@@ -6,13 +6,14 @@ param(
     [switch]$CreateZip
 )
 $ErrorActionPreference = 'Stop'
+$ProgressPreference = 'SilentlyContinue'
 $projectRoot = (Resolve-Path (Join-Path $PSScriptRoot '..')).Path
 $buildRoot = if ([IO.Path]::IsPathRooted($BuildDirectory)) { $BuildDirectory } else { Join-Path $projectRoot $BuildDirectory }
 $distRoot = if ([IO.Path]::IsPathRooted($OutputDirectory)) { $OutputDirectory } else { Join-Path $projectRoot $OutputDirectory }
 $serialInstall = Join-Path $projectRoot '.deps\qtserialport-install'
 $env:Path = "$MingwRoot\bin;$QtRoot\bin;$serialInstall\bin;$env:Path"
 if (!(Test-Path "$buildRoot\PortBridge.exe")) { throw 'Build PortBridge first using scripts/build.ps1.' }
-if (Test-Path $distRoot) { Remove-Item -Recurse -Force $distRoot }
+if (Test-Path $distRoot) { Get-ChildItem -Path $distRoot -Force | Remove-Item -Recurse -Force }
 New-Item -ItemType Directory -Force $distRoot | Out-Null
 Copy-Item "$buildRoot\PortBridge.exe" $distRoot -Force
 if (Test-Path "$serialInstall\bin\Qt6SerialPort.dll") { Copy-Item "$serialInstall\bin\Qt6SerialPort.dll" $distRoot -Force }

@@ -408,7 +408,19 @@ private slots:
         auto* table=get<QTableView>(w,"recordTable");QTRY_VERIFY(receiveRow(table,6)>=0);table->setCurrentIndex(table->model()->index(receiveRow(table,6),0));QTRY_VERIFY(get<QLabel>(w,"selectedByteSummary")->text().contains(QStringLiteral("实际长度 6 B")));QVERIFY(get<QPlainTextEdit>(w,"byteOffsets")->toPlainText().contains("0000"));QVERIFY(get<QPlainTextEdit>(w,"byteAscii")->toPlainText().contains(".ABC.."));QCOMPARE(get<QPlainTextEdit>(w,"byteInspector")->toPlainText().trimmed(),QStringLiteral("00 41 42 43 7F FF"));
         get<QPushButton>(w,"copyRecord")->click();QCOMPARE(QApplication::clipboard()->text(),QStringLiteral("00 41 42 43 7F FF"));
         get<QCheckBox>(w,"pauseDisplay")->setChecked(true);QVERIFY(controller.displayPaused());const int rows=table->model()->rowCount();QCOMPARE(peer.writeDatagram("next",4,QHostAddress::LocalHost,port),qint64(4));QTRY_COMPARE(controller.statistics().rxBytes,std::uint64_t(10));QTest::qWait(100);QCOMPARE(table->model()->rowCount(),rows);
-        get<QCheckBox>(w,"pauseDisplay")->setChecked(false);get<QCheckBox>(w,"highSpeedMode")->setChecked(true);QVERIFY(controller.highSpeed());QVERIFY(get<QLabel>(w,"displayNotice")->text().contains(QStringLiteral("不能重建完整流")));
+        get<QCheckBox>(w,"pauseDisplay")->setChecked(false);
+        get<QPushButton>(w,"dataViewTab1")->click();QCOMPARE(get<QTabWidget>(w,"dataTabs")->currentIndex(),1);
+        get<QCheckBox>(w,"highSpeedMode")->setChecked(true);QVERIFY(controller.highSpeed());
+        QCOMPARE(get<QTabWidget>(w,"dataTabs")->currentIndex(),0);
+        QVERIFY(get<QLabel>(w,"displayNotice")->text().contains(QStringLiteral("不能重建完整流")));
+        QVERIFY(get<QPushButton>(w,"highSpeedRecordAction")->isVisible());
+        QVERIFY(get<QPushButton>(w,"exitHighSpeedAction")->isVisible());
+        QVERIFY(get<QPushButton>(w,"dataViewTab1")->text().contains(QStringLiteral("已暂停")));
+        QVERIFY(get<QLabel>(w,"retainedSamples")->text().contains(QStringLiteral("高速抽样")));
+        get<QPushButton>(w,"exitHighSpeedAction")->click();QVERIFY(!controller.highSpeed());
+        QVERIFY(!get<QPushButton>(w,"dataViewTab1")->text().contains(QStringLiteral("已暂停")));
+        QVERIFY(get<QLabel>(w,"retainedSamples")->text().contains(QStringLiteral("普通全量")));
+        get<QCheckBox>(w,"highSpeedMode")->setChecked(true);QVERIFY(controller.highSpeed());
         get<QPushButton>(w,"clearDisplay")->click();QCOMPARE(table->model()->rowCount(),0);QCOMPARE(controller.statistics().rxBytes,std::uint64_t(10));QVERIFY(controller.connected());
         get<QPushButton>(w,"resetStatistics")->click();QCOMPARE(controller.statistics().rxBytes,std::uint64_t(0));QVERIFY(controller.connected());
     }

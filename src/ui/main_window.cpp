@@ -15,6 +15,7 @@
 #include "ui/theme_stylesheet.hpp"
 #include "ui/byte_inspector_panel.hpp"
 #include "ui/waveform_plot_widget.hpp"
+#include "ui/protocol_parser_panel.hpp"
 #include "ui/ansi_sgr_parser.hpp"
 #include "ui/serial_hotplug_filter.hpp"
 #include "ui/modbus_workbench_page.hpp"
@@ -222,6 +223,7 @@ struct MainWindow::Impl : QObject {
     QVector<Command> commands;
     QVector<AutoReplyRule> autoReplyRules;
     QVector<ProtocolParserRule> parserRules;
+    QSet<QString> corruptedAssets;
     QVector<Command> history;
     bool loading=false, dark=true, stateDirty=true;
     int profileIndex=0, ticks=0;
@@ -305,12 +307,7 @@ struct MainWindow::Impl : QObject {
     bool batchLooping=false;
     int batchRoundsDone=0;
     ui::BatchScriptDialogResult lastBatchScript;
-    QCheckBox* parserMasterEnabled=nullptr;
-    QListWidget* parserRuleList=nullptr;
-    QTableWidget* parserLiveTable=nullptr;
-    QLabel *parserMatchStatus=nullptr,*parserSelectedBreakdown=nullptr;
-    std::uint64_t parserMatchedFrames=0;
-    QMap<QString,int> parserLiveRowByKey;
+    ui::ProtocolParserPanel* parserPanel=nullptr;
     AnalysisPipeline analysisPipeline;
     ui::WaveformPlotWidget* waveformPlot=nullptr;
     ui::AnsiSgrParser ansiParser;
@@ -357,10 +354,22 @@ struct MainWindow::Impl : QObject {
     QStringList captureSignature;
     std::shared_ptr<ExportJob> deleteJob;
     detail::BackgroundWorker deleteWorker;
+    struct ReplayJob : detail::BackgroundCompletion {
+        std::atomic<bool> cancel{false};
+        std::atomic<std::uint64_t> bytesDone{0}, bytesTotal{0}, totalSamples{0}, totalFrames{0};
+        std::mutex chunkMutex;
+        std::deque<AnalysisBatch> pendingChunks;
+        QString fileName, error;
+        CaptureReadSummary summary;
+        bool success=false;
+    };
+    std::shared_ptr<ReplayJob> replayJob;
+    detail::BackgroundWorker replayWorker;
 
 
     explicit Impl(MainWindow* owner, SessionController* controller) : QObject(owner),q(owner),c(controller),rootController(controller) {
         QString error; profiles=loadProfiles(&error); QString startupError=error;
+        if(!error.isEmpty())corruptedAssets.insert(QStringLiteral("profiles.json"));
         const auto activeProjDir=workspaceProjectDirectory(activeWorkspaceProjectId());
         if(!QFileInfo::exists(QDir(activeProjDir).filePath("profiles.json"))) {
             for(auto& profile:profiles) {
@@ -369,9 +378,9 @@ struct MainWindow::Impl : QObject {
                 profile.name=toStd(transportText(profile.kind)+QStringLiteral(" 调试"));
             }
         }
-        commands=loadCommands(&error); if (!error.isEmpty()) startupError += '\n'+error;
-        autoReplyRules=loadAutoReplyRules(&error); if (!error.isEmpty()) startupError += '\n'+error;
-        parserRules=loadProtocolParserRules(&error); if (!error.isEmpty()) startupError += '\n'+error;
+        error.clear(); commands=loadCommands(&error); if (!error.isEmpty()) { corruptedAssets.insert(QStringLiteral("commands.json")); startupError += '\n'+error; }
+        error.clear(); autoReplyRules=loadAutoReplyRules(&error); if (!error.isEmpty()) { corruptedAssets.insert(QStringLiteral("autoreply.json")); startupError += '\n'+error; }
+        error.clear(); parserRules=loadProtocolParserRules(&error); if (!error.isEmpty()) { corruptedAssets.insert(QStringLiteral("parser-rules.json")); startupError += '\n'+error; }
         batchSendTimer=new QTimer(this); batchSendTimer->setSingleShot(true);
         QObject::connect(batchSendTimer,&QTimer::timeout,q,[this]{stepBatchSend();});
         fileTransfer=new FileTransferEngine(this);
@@ -501,7 +510,9 @@ struct MainWindow::Impl : QObject {
         if(sampleJob)sampleJob->cancel.store(true,std::memory_order_relaxed);
         if(storageJob)storageJob->cancel.store(true,std::memory_order_relaxed);
         if(deleteJob)deleteJob->cancel.store(true,std::memory_order_relaxed);
+        if(replayJob)replayJob->cancel.store(true,std::memory_order_relaxed);
         deleteWorker.stop(std::chrono::seconds(1));
+        replayWorker.stop(std::chrono::seconds(1));
         sampleWorker.stop(std::chrono::seconds(1));
         storageWorker.stop(std::chrono::seconds(1));
         if(bridgePage)bridgePage->stopBridge();
@@ -523,7 +534,10 @@ struct MainWindow::Impl : QObject {
         c->stopPeriodic(); c->stopRecording(); c->stop();
         QString error;
         ConnectionConfig cfg; if (readConfig(&cfg,&error) && profileIndex >= 0 && profileIndex < profiles.size()) profiles[profileIndex]=cfg;
-        saveProfiles(profiles,&error); saveCommands(commands,&error); saveAutoReplyRules(autoReplyRules,&error); saveProtocolParserRules(parserRules,&error);
+        if (!corruptedAssets.contains(QStringLiteral("profiles.json"))) saveProfiles(profiles,&error);
+        if (!corruptedAssets.contains(QStringLiteral("commands.json"))) saveCommands(commands,&error);
+        if (!corruptedAssets.contains(QStringLiteral("autoreply.json"))) saveAutoReplyRules(autoReplyRules,&error);
+        if (!corruptedAssets.contains(QStringLiteral("parser-rules.json"))) saveProtocolParserRules(parserRules,&error);
         sessionTabs.clear();
         settings.setValue("ui/profile",profileIndex); settings.setValue("ui/dark",dark);
         settings.setValue("ui/geometry",q->saveGeometry()); settings.setValue("ui/size",q->size()); settings.setValue("ui/shell",q->findChild<QWidget*>("connectionSidebar")->isHidden()&&!communicationShellState.isEmpty()?communicationShellState:shell->saveState()); settings.setValue("ui/data",dataSplitter->saveState());
@@ -633,6 +647,8 @@ struct MainWindow::Impl : QObject {
     void clearParserLiveBoard();
     void applyAnalysisBatch(const AnalysisBatch& batch);
     void replayCaptureInWorkbench(const QString& capturePath);
+    void cancelReplayJob();
+    void pollReplay();
     void startCurrentProfileSession(const ConnectionConfig& cfg);
     void bindModelSignals(RecordModel* m);
     void initPrimarySessionTab();
@@ -772,14 +788,15 @@ void MainWindow::Impl::build() {
         QString err;
         ConnectionConfig cfg;
         if(profileIndex>=0&&profileIndex<profiles.size()&&readConfig(&cfg,&err))profiles[profileIndex]=cfg;
-        saveProfiles(profiles,&err);
-        saveCommands(commands,&err);
-        saveAutoReplyRules(autoReplyRules,&err);
+        if(!corruptedAssets.contains(QStringLiteral("profiles.json"))&&!saveProfiles(profiles,&err)){showError(err);return;}
+        if(!corruptedAssets.contains(QStringLiteral("commands.json"))&&!saveCommands(commands,&err)){showError(err);return;}
+        if(!corruptedAssets.contains(QStringLiteral("autoreply.json"))&&!saveAutoReplyRules(autoReplyRules,&err)){showError(err);return;}
+        if(!corruptedAssets.contains(QStringLiteral("parser-rules.json"))&&!saveProtocolParserRules(parserRules,&err)){showError(err);return;}
         if(workflowPage&&!workflowPage->currentWorkflowFilePath().isEmpty()&&workflowPage->isDirty()){
-            QString wfErr;workflowPage->saveFile(workflowPage->currentWorkflowFilePath(),&wfErr);
+            QString wfErr;if(!workflowPage->saveFile(workflowPage->currentWorkflowFilePath(),&wfErr)){showError(wfErr);return;}
         }
         if(saveProjectWorkbenchState(captureWorkbenchSnapshot(),{},&err)){
-            q->statusBar()->showMessage(QStringLiteral("已保存工程「%1」的完整工作台现场（连接方案、多会话标签、收发编码、CRC与指令）。").arg(activeWorkspaceProject().name),5000);
+            q->statusBar()->showMessage(QStringLiteral("已保存工程「%1」的完整工作台现场（连接方案、多会话标签、收发编码、CRC、解析规则与指令）。").arg(activeWorkspaceProject().name),5000);
         }else{
             showError(err);
         }
@@ -806,8 +823,11 @@ void MainWindow::Impl::build() {
         const auto cur=activeWorkspaceProject();
         ConnectionConfig cfg;QString err;
         if(profileIndex>=0&&profileIndex<profiles.size()&&readConfig(&cfg,&err))profiles[profileIndex]=cfg;
-        saveProfiles(profiles,&err);saveCommands(commands,&err);saveAutoReplyRules(autoReplyRules,&err);
-        saveProjectWorkbenchState(captureWorkbenchSnapshot());
+        if(!corruptedAssets.contains(QStringLiteral("profiles.json"))&&!saveProfiles(profiles,&err)){showError(err);return;}
+        if(!corruptedAssets.contains(QStringLiteral("commands.json"))&&!saveCommands(commands,&err)){showError(err);return;}
+        if(!corruptedAssets.contains(QStringLiteral("autoreply.json"))&&!saveAutoReplyRules(autoReplyRules,&err)){showError(err);return;}
+        if(!corruptedAssets.contains(QStringLiteral("parser-rules.json"))&&!saveProtocolParserRules(parserRules,&err)){showError(err);return;}
+        if(!saveProjectWorkbenchState(captureWorkbenchSnapshot(),{},&err)){showError(err);return;}
         const QString out=QFileDialog::getSaveFileName(q,QStringLiteral("导出联调工程包"),cur.name+QStringLiteral(".pbproj.json"),QStringLiteral("PortBridge 联调工程包 (*.pbproj.json)"));
         if(out.isEmpty())return;
         if(exportWorkspaceProjectBundle(cur.id,out,&err))
@@ -1258,7 +1278,7 @@ QWidget* MainWindow::Impl::buildWorkspace() {
     diagnostics=label({},"diagnosticsSummary");diagnostics->setWordWrap(true);diagnostics->setTextInteractionFlags(Qt::TextSelectableByKeyboard|Qt::TextSelectableByMouse);diagnostics->hide();auto* details=named(new QToolButton,"diagnosticDetails");details->setText(QStringLiteral("完整计数与说明"));details->setCheckable(true);details->setArrowType(Qt::RightArrow);details->setToolButtonStyle(Qt::ToolButtonTextBesideIcon);QObject::connect(details,&QToolButton::toggled,diagnostics,&QLabel::setVisible);QObject::connect(details,&QToolButton::toggled,q,[details](bool expanded){details->setArrowType(expanded?Qt::DownArrow:Qt::RightArrow);});dl->addWidget(details,0,Qt::AlignLeft);dl->addWidget(diagnostics);dl->addStretch();dataTabs->addTab(scrollPanel(diagnosticPanel),QStringLiteral("接收诊断"));
     waveformPlot=new ui::WaveformPlotWidget;
     waveformPlot->setOnSourceModeChanged([this](AnalysisSourceMode mode){analysisPipeline.setPlotMode(mode);});
-    waveformPlot->setOnExitReplay([this]{clearParserLiveBoard();analysisPipeline.resetStreamDecoders();analysisPipeline.attach(c);});
+    waveformPlot->setOnExitReplay([this]{cancelReplayJob();clearParserLiveBoard();analysisPipeline.resetStreamDecoders();analysisPipeline.attach(c);});
     dataTabs->addTab(waveformPlot,QStringLiteral("波形绘图"));
     recordLayout->addWidget(dataTabs,1);
     for(int i=0;i<4;++i){QObject::connect(tabs[i],&QPushButton::clicked,q,[this,i,b=tabs[i]]{dataTabs->setCurrentIndex(i);b->setChecked(true);});}QObject::connect(dataTabs,&QTabWidget::currentChanged,q,[this](int current){for(int i=0;i<4;++i)if(auto* tb=q->findChild<QPushButton*>(QStringLiteral("dataViewTab%1").arg(i)))tb->setChecked(current==i);});tabs[0]->setChecked(true);
@@ -1361,41 +1381,37 @@ QWidget* MainWindow::Impl::buildInspector() {
     autoReplyList=named(new design::LibraryList(design::Icon::Terminal,QStringLiteral("暂无自动应答规则"),QStringLiteral("点击“＋ 规则”配置特征帧匹配与延时自动回复")),"autoReplyList");
     autoReplyList->setAccessibleName(QStringLiteral("自动应答规则列表"));arl->addWidget(autoReplyList,1);
     tabs->addTab(autoReplyPanel,QStringLiteral("自动应答"));
-    auto* parserPanel=named(new QWidget,"protocolParserPanel");auto* ppl=new QVBoxLayout(parserPanel);ppl->setContentsMargins(10,8,10,8);ppl->setSpacing(6);
-    auto* ppHead=rowLayout();
-    parserMasterEnabled=named(new QCheckBox(QStringLiteral("启用解析")),"parserMasterEnabled");parserMasterEnabled->setChecked(true);parserMasterEnabled->setToolTip(QStringLiteral("自动匹配收到的多命令帧并实时解码字段（支持二进制 HEX / 正则 / JSON）"));ppHead->addWidget(parserMasterEnabled);
-    QObject::connect(parserMasterEnabled,&QCheckBox::toggled,q,[this](bool on){analysisPipeline.setRulesEnabled(on);});
-    ppHead->addStretch();
-    auto* ppPreset=button(QStringLiteral("载入预设"),"parserLoadPresetsButton");ppPreset->setProperty("textAction",true);ppPreset->setToolTip(QStringLiteral("一键载入 Modbus RTU / AA55 二进制 / AT 文本 / JSON 4 款常用解析规则"));ppHead->addWidget(ppPreset);
-    auto* ppAdd=button(QStringLiteral("＋ 规则"),"parserAddRuleButton");ppAdd->setProperty("textAction",true);ppHead->addWidget(ppAdd);
-    ppl->addLayout(ppHead);
-    parserRuleList=named(new design::LibraryList(design::Icon::Terminal,QStringLiteral("暂无解析规则"),QStringLiteral("点「载入预设」或「＋ 规则」配置多命令解码")),"parserRuleList");
-    parserRuleList->setMaximumHeight(124);parserRuleList->setMinimumHeight(72);ppl->addWidget(parserRuleList);
-    auto* liveHead=rowLayout();
-    auto* liveTitle=label(QStringLiteral("实时解码看板"));liveTitle->setFont(design::font(12,false,true));liveHead->addWidget(liveTitle);
-    parserMatchStatus=label(QStringLiteral("已匹配 0 帧"),"parserMatchStatus");parserMatchStatus->setProperty("small",true);parserMatchStatus->setProperty("muted",true);liveHead->addWidget(parserMatchStatus,1);
-    auto* ppClear=button(QStringLiteral("清空"),"parserClearLiveButton");ppClear->setProperty("textAction",true);liveHead->addWidget(ppClear);
-    ppl->addLayout(liveHead);
-    parserLiveTable=named(new QTableWidget(0,4),"parserLiveTable");
-    parserLiveTable->setHorizontalHeaderLabels({QStringLiteral("规则"),QStringLiteral("字段"),QStringLiteral("解析值"),QStringLiteral("时间")});
-    parserLiveTable->horizontalHeader()->setSectionResizeMode(QHeaderView::Interactive);
-    parserLiveTable->horizontalHeader()->setStretchLastSection(true);
-    parserLiveTable->setColumnWidth(0,82);parserLiveTable->setColumnWidth(1,66);parserLiveTable->setColumnWidth(2,90);
-    parserLiveTable->verticalHeader()->hide();parserLiveTable->setEditTriggers(QAbstractItemView::NoEditTriggers);parserLiveTable->setSelectionBehavior(QAbstractItemView::SelectRows);parserLiveTable->setShowGrid(false);
-    ppl->addWidget(parserLiveTable,1);
-    parserSelectedBreakdown=label(QStringLiteral("点击左侧任意接收记录可查看该帧解码详情"),"parserSelectedBreakdown");parserSelectedBreakdown->setProperty("small",true);parserSelectedBreakdown->setProperty("muted",true);parserSelectedBreakdown->setWordWrap(true);ppl->addWidget(parserSelectedBreakdown);
-    QObject::connect(ppAdd,&QPushButton::clicked,q,[this]{editParserRule(true);});
-    QObject::connect(ppPreset,&QPushButton::clicked,q,[this]{
+    parserPanel=new ui::ProtocolParserPanel;
+    ui::ProtocolParserPanel::Callbacks ppCb;
+    ppCb.onMasterToggled=[this](bool on){analysisPipeline.setRulesEnabled(on);};
+    ppCb.onLoadPresets=[this]{
         const auto presets=builtinProtocolParserPresets();
         int added=0;
         for(const auto& p:presets){
             const bool exists=std::any_of(parserRules.begin(),parserRules.end(),[&](const ProtocolParserRule& r){return r.name==p.name;});
             if(!exists){parserRules.push_back(p);++added;}
         }
-        QString err;saveProtocolParserRules(parserRules,&err);refreshParserRules();
+        QString err;if(saveProtocolParserRules(parserRules,&err))corruptedAssets.remove(QStringLiteral("parser-rules.json"));else if(!err.isEmpty())showError(err);
+        refreshParserRules();
         q->statusBar()->showMessage(added?QStringLiteral("已载入 %1 条常用协议解析预设规则").arg(added):QStringLiteral("常用预设规则已全部存在"),3000);
-    });
-    QObject::connect(ppClear,&QPushButton::clicked,q,[this]{clearParserLiveBoard();});
+    };
+    ppCb.onAddRule=[this]{editParserRule(true);};
+    ppCb.onEditRule=[this](int i){editParserRule(false,i);};
+    ppCb.onDeleteRule=[this](int i){
+        if(i>=0&&i<parserRules.size()){
+            parserRules.removeAt(i);
+            QString err;if(saveProtocolParserRules(parserRules,&err))corruptedAssets.remove(QStringLiteral("parser-rules.json"));else if(!err.isEmpty())showError(err);
+            refreshParserRules();
+        }
+    };
+    ppCb.onRuleEnabledToggled=[this](int i,bool on){
+        if(i>=0&&i<parserRules.size()){
+            parserRules[i].enabled=on;
+            analysisPipeline.setRules(parserRules);
+            QString err;if(saveProtocolParserRules(parserRules,&err))corruptedAssets.remove(QStringLiteral("parser-rules.json"));
+        }
+    };
+    parserPanel->setCallbacks(std::move(ppCb));
     tabs->addTab(parserPanel,QStringLiteral("协议解析"));
     QObject::connect(pick,&QPushButton::clicked,q,[this]{const auto path=QFileDialog::getExistingDirectory(q,QStringLiteral("采集目录"),recordDirectory->text());if(!path.isEmpty())recordDirectory->setText(path);});
     QObject::connect(recordDirectory,&QLineEdit::textChanged,q,[this]{updateStorage();});return tabs;
@@ -2116,7 +2132,7 @@ void MainWindow::Impl::renderTextPreview(){
 }
 void MainWindow::Impl::snapshot(bool forceMetrics) {
     if(stateDirty){stateDirty=false;updateState();forceMetrics=true;}
-    pollExport();pollSamples();pollStorage();pollDelete();
+    pollExport();pollSamples();pollStorage();pollDelete();pollReplay();
     pumpBackgroundTabs();
     auto records=c->takeDisplayRecords();const auto stats=c->statistics();
     if(!waveformPlot||!waveformPlot->replayMode()){
@@ -2997,12 +3013,11 @@ bool MainWindow::Impl::switchToProject(const QString& targetProjectId, bool conf
     const QString prevId=activeWorkspaceProjectId();
     const bool sameId=(targetProjectId==prevId);
 
-    // 1) Validate target project exists before touching any live activity or disk state.
+    // 1) Validate target project exists AND all existing target assets are intact BEFORE touching live activities or disk state.
     if(!sameId){
-        bool targetFound=false;
-        for(const auto& p:listWorkspaceProjects())if(p.id==targetProjectId){targetFound=true;break;}
-        if(!targetFound){
-            showError(QStringLiteral("目标联调工程不存在，当前工程与活动连接已保留。"));
+        QString targetErr;
+        if(!validateWorkspaceProjectAssets(targetProjectId,&targetErr)){
+            showError(QStringLiteral("切换工程中止：%1；当前工程与活动连接已保留。").arg(targetErr));
             refreshProjectSelector();
             return false;
         }
@@ -3047,20 +3062,22 @@ bool MainWindow::Impl::switchToProject(const QString& targetProjectId, bool conf
             refreshProjectSelector();
             return false;
         };
-        if(!saveProfiles(profiles,&saveErr))return failSave(QStringLiteral("profiles.json"),saveErr);
-        if(!saveCommands(commands,&saveErr))return failSave(QStringLiteral("commands.json"),saveErr);
-        if(!saveAutoReplyRules(autoReplyRules,&saveErr))return failSave(QStringLiteral("autoreply.json"),saveErr);
-        if(!saveProtocolParserRules(parserRules,&saveErr))return failSave(QStringLiteral("parser-rules.json"),saveErr);
+        if(!corruptedAssets.contains(QStringLiteral("profiles.json"))&&!saveProfiles(profiles,&saveErr))return failSave(QStringLiteral("profiles.json"),saveErr);
+        if(!corruptedAssets.contains(QStringLiteral("commands.json"))&&!saveCommands(commands,&saveErr))return failSave(QStringLiteral("commands.json"),saveErr);
+        if(!corruptedAssets.contains(QStringLiteral("autoreply.json"))&&!saveAutoReplyRules(autoReplyRules,&saveErr))return failSave(QStringLiteral("autoreply.json"),saveErr);
+        if(!corruptedAssets.contains(QStringLiteral("parser-rules.json"))&&!saveProtocolParserRules(parserRules,&saveErr))return failSave(QStringLiteral("parser-rules.json"),saveErr);
         const auto prevSnap=captureWorkbenchSnapshot();
         if(!saveProjectWorkbenchState(prevSnap,prevId,&saveErr))return failSave(QStringLiteral("workbench.json"),saveErr);
         if(!prevSnap.activeWorkflowFile.isEmpty()){
             auto prevMeta=activeWorkspaceProject();
             prevMeta.activeWorkflowFile=prevSnap.activeWorkflowFile;
-            updateWorkspaceProjectMeta(prevMeta,nullptr);
+            if(!updateWorkspaceProjectMeta(prevMeta,&saveErr))
+                return failSave(QStringLiteral("workspace_projects.json"),saveErr);
         }
     }
 
     // 3) Only after all saves succeeded, stop active bridge/batch/HTTP/WS/workflow and switch.
+    cancelReplayJob();
     if(fileTransfer)fileTransfer->cancel();
     if(modbusPage)modbusPage->stopAll();
     if(mqttPage)mqttPage->stopAll();
@@ -3079,8 +3096,11 @@ bool MainWindow::Impl::switchToProject(const QString& targetProjectId, bool conf
         return false;
     }
 
+    corruptedAssets.clear();
+    QStringList loadErrors;
     QString loadErr;
     profiles=loadProfiles(&loadErr);
+    if(!loadErr.isEmpty()){corruptedAssets.insert(QStringLiteral("profiles.json"));loadErrors<<QStringLiteral("profiles.json: %1").arg(loadErr);}
     if(profiles.isEmpty()){
         for(auto kind:{TransportKind::Udp,TransportKind::Serial,TransportKind::TcpClient,TransportKind::TcpServer}){
             ConnectionConfig cfg;cfg.kind=kind;cfg.name=toStd(transportText(kind)+QStringLiteral(" 调试"));
@@ -3089,9 +3109,13 @@ bool MainWindow::Impl::switchToProject(const QString& targetProjectId, bool conf
             profiles.push_back(cfg);
         }
     }
-    commands=loadCommands(&loadErr);
-    autoReplyRules=loadAutoReplyRules(&loadErr);
-    parserRules=loadProtocolParserRules(&loadErr);
+    loadErr.clear(); commands=loadCommands(&loadErr);
+    if(!loadErr.isEmpty()){corruptedAssets.insert(QStringLiteral("commands.json"));loadErrors<<QStringLiteral("commands.json: %1").arg(loadErr);}
+    loadErr.clear(); autoReplyRules=loadAutoReplyRules(&loadErr);
+    if(!loadErr.isEmpty()){corruptedAssets.insert(QStringLiteral("autoreply.json"));loadErrors<<QStringLiteral("autoreply.json: %1").arg(loadErr);}
+    loadErr.clear(); parserRules=loadProtocolParserRules(&loadErr);
+    if(!loadErr.isEmpty()){corruptedAssets.insert(QStringLiteral("parser-rules.json"));loadErrors<<QStringLiteral("parser-rules.json: %1").arg(loadErr);}
+    if(!loadErrors.isEmpty())showError(QStringLiteral("目标工程部分资产加载异常（已开启防覆盖保护）：%1").arg(loadErrors.join(QStringLiteral("；"))));
 
     WorkbenchStateSnapshot targetSnap=loadProjectWorkbenchState(targetProjectId);
     if(!targetSnap.valid){
@@ -3461,49 +3485,9 @@ void MainWindow::Impl::stepBatchSend() {
 void MainWindow::Impl::refreshParserRules() {
     for(auto& r:parserRules)r.ensureStableIds();
     analysisPipeline.setRules(parserRules);
-    if(parserMasterEnabled)analysisPipeline.setRulesEnabled(parserMasterEnabled->isChecked());
-    if(!parserRuleList)return;
-    for(int r=0;r<parserRuleList->count();++r){
-        if(auto* item=parserRuleList->item(r)){
-            if(auto* w=parserRuleList->itemWidget(item)){
-                parserRuleList->removeItemWidget(item);w->hide();w->setParent(nullptr);w->deleteLater();
-            }
-        }
-    }
-    parserRuleList->clear();
-    for(int i=0;i<parserRules.size();++i){
-        const auto rule=parserRules[i];
-        auto* item=new QListWidgetItem(parserRuleList);
-        item->setSizeHint({220,44});
-        auto* row=new QWidget;
-        auto* rl=new QHBoxLayout(row);rl->setContentsMargins(6,3,6,3);rl->setSpacing(5);
-        auto* chk=named(new QCheckBox,("parserRuleCheck"+QByteArray::number(i)).constData());
-        chk->setChecked(rule.enabled);
-        QObject::connect(chk,&QCheckBox::toggled,q,[this,i](bool on){
-            if(i>=0&&i<parserRules.size()){
-                parserRules[i].enabled=on;
-                analysisPipeline.setRules(parserRules);
-                QString err;saveProtocolParserRules(parserRules,&err);
-            }
-        });
-        rl->addWidget(chk);
-        auto* info=new QVBoxLayout;info->setSpacing(1);
-        const QString modeTag=rule.mode==QStringLiteral("regex")?QStringLiteral("REG"):rule.mode==QStringLiteral("json")?QStringLiteral("JSON"):QStringLiteral("HEX");
-        auto* nameLbl=label(QStringLiteral("[%1] %2").arg(modeTag,rule.name));nameLbl->setFont(design::font(12,false,true));nameLbl->setSizePolicy(QSizePolicy::Ignored,QSizePolicy::Preferred);
-        auto* subLbl=label(QStringLiteral("%1 · %2 字段").arg(rule.matchPattern.isEmpty()?QStringLiteral("匹配全部"):rule.matchPattern.left(28)).arg(rule.fields.size()));subLbl->setProperty("small",true);subLbl->setProperty("muted",true);subLbl->setSizePolicy(QSizePolicy::Ignored,QSizePolicy::Preferred);
-        info->addWidget(nameLbl);info->addWidget(subLbl);rl->addLayout(info,1);
-        auto* editBtn=button(QStringLiteral("编辑"),("parserRuleEdit"+QByteArray::number(i)).constData());editBtn->setProperty("textAction",true);
-        auto* delBtn=button(QStringLiteral("删"),("parserRuleDelete"+QByteArray::number(i)).constData());delBtn->setProperty("textAction",true);
-        rl->addWidget(editBtn);rl->addWidget(delBtn);
-        QObject::connect(editBtn,&QPushButton::clicked,q,[this,i]{editParserRule(false,i);});
-        QObject::connect(delBtn,&QPushButton::clicked,q,[this,i]{
-            if(i>=0&&i<parserRules.size()){
-                parserRules.removeAt(i);
-                QString err;saveProtocolParserRules(parserRules,&err);
-                refreshParserRules();
-            }
-        });
-        parserRuleList->setItemWidget(item,row);
+    if(parserPanel){
+        analysisPipeline.setRulesEnabled(parserPanel->masterEnabled());
+        parserPanel->setRules(parserRules);
     }
 }
 
@@ -3517,15 +3501,12 @@ void MainWindow::Impl::editParserRule(bool add, int row) {
     rule.ensureStableIds();
     if(add)parserRules.push_back(rule);
     else parserRules[row]=rule;
-    QString err;saveProtocolParserRules(parserRules,&err);
+    QString err;if(saveProtocolParserRules(parserRules,&err))corruptedAssets.remove(QStringLiteral("parser-rules.json"));else if(!err.isEmpty())showError(err);
     refreshParserRules();
 }
 
 void MainWindow::Impl::clearParserLiveBoard() {
-    parserMatchedFrames=0;
-    parserLiveRowByKey.clear();
-    if(parserLiveTable)parserLiveTable->setRowCount(0);
-    if(parserMatchStatus)parserMatchStatus->setText(QStringLiteral("已匹配 0 帧"));
+    if(parserPanel)parserPanel->clearLiveBoard();
 }
 
 void MainWindow::Impl::applyAnalysisBatch(const AnalysisBatch& batch) {
@@ -3534,69 +3515,129 @@ void MainWindow::Impl::applyAnalysisBatch(const AnalysisBatch& batch) {
         if(batch.gapOccurred)waveformPlot->markGap(batch.gapReason);
         if(!batch.samples.isEmpty())waveformPlot->appendSamples(batch.samples);
     }
-    if(batch.slotFull&&parserMatchStatus){
-        parserMatchStatus->setText(batch.statusMessage);
-    }
-    if(!parserLiveTable||batch.decodedFrames.isEmpty())return;
-    for(const auto& frame:batch.decodedFrames){
-        ++parserMatchedFrames;
-        const QString timeStr=QDateTime::fromMSecsSinceEpoch(qint64(frame.timestampUs/1000)).toString("hh:mm:ss.zzz");
-        for(const auto& res:frame.results){
-            for(const auto& f:res.fields){
-                const QString key=f.stableChannelKey();
-                int rowIdx=parserLiveRowByKey.value(key,-1);
-                if(rowIdx<0||rowIdx>=parserLiveTable->rowCount()){
-                    rowIdx=parserLiveTable->rowCount();
-                    parserLiveTable->insertRow(rowIdx);
-                    parserLiveRowByKey.insert(key,rowIdx);
-                    parserLiveTable->setItem(rowIdx,0,new QTableWidgetItem(res.ruleName));
-                    parserLiveTable->setItem(rowIdx,1,new QTableWidgetItem(f.fieldName));
-                    parserLiveTable->setItem(rowIdx,2,new QTableWidgetItem);
-                    parserLiveTable->setItem(rowIdx,3,new QTableWidgetItem);
-                }else{
-                    parserLiveTable->item(rowIdx,0)->setText(res.ruleName);
-                    parserLiveTable->item(rowIdx,1)->setText(f.fieldName);
-                }
-                const QString valText=f.unit.isEmpty()?f.valueText:QStringLiteral("%1 %2").arg(f.valueText,f.unit);
-                parserLiveTable->item(rowIdx,2)->setText(valText);
-                parserLiveTable->item(rowIdx,2)->setToolTip(f.rawText.isEmpty()?valText:QStringLiteral("原始：%1 → %2").arg(f.rawText,valText));
-                parserLiveTable->item(rowIdx,3)->setText(timeStr);
-            }
-        }
-    }
-    if(parserMatchStatus){
-        parserMatchStatus->setText(QStringLiteral("已匹配 %1 帧 · %2 字段").arg(parserMatchedFrames).arg(parserLiveTable->rowCount()));
+    if(parserPanel)parserPanel->applyBatch(batch);
+}
+
+void MainWindow::Impl::cancelReplayJob() {
+    if(replayJob){
+        replayJob->cancel.store(true,std::memory_order_relaxed);
+        replayJob.reset();
     }
 }
 
 void MainWindow::Impl::replayCaptureInWorkbench(const QString& capturePath) {
     if(capturePath.isEmpty())return;
-    AnalysisPipeline replayPipe;
-    replayPipe.setRules(parserRules);
-    replayPipe.setRulesEnabled(!parserMasterEnabled||parserMasterEnabled->isChecked());
-    replayPipe.setPlotMode(waveformPlot?waveformPlot->sourceMode():AnalysisSourceMode::ParserRules);
-    AnalysisBatch batch;
-    CaptureReadSummary summary;
-    QString err;
-    if(!replayPipe.replayCaptureFile(capturePath,&batch,&summary,&err)){
-        showError(QStringLiteral("离线回放失败：%1").arg(err));
-        return;
-    }
+    cancelReplayJob();
     analysisPipeline.detach();
     clearParserLiveBoard();
+
+    const QString fileName=QFileInfo(capturePath).fileName();
     if(waveformPlot){
-        waveformPlot->enterReplayMode(QStringLiteral("%1 · 共 %2 条记录 (%3) · %4 个数值样本")
-            .arg(QFileInfo(capturePath).fileName())
-            .arg(summary.records)
-            .arg(summary.complete?QStringLiteral("完整录制"):QStringLiteral("未收尾录制"))
-            .arg(batch.samples.size()));
+        waveformPlot->enterReplayMode(QStringLiteral("%1 · 正在后台流式回放…").arg(fileName));
     }
-    applyAnalysisBatch(batch);
     navigate(0);
     if(workspaceModeButtons[0])workspaceModeButtons[0]->click();
     if(dataTabs)dataTabs->setCurrentIndex(3);
-    q->statusBar()->showMessage(QStringLiteral("已顺序回放采集文件：%1（匹配 %2 帧 · %3 数值样本）")
-        .arg(QFileInfo(capturePath).fileName()).arg(batch.decodedFrames.size()).arg(batch.samples.size()),5000);
+
+    auto job=std::make_shared<ReplayJob>();
+    job->fileName=fileName;
+    replayJob=job;
+    const auto rulesSnapshot=parserRules;
+    const bool rulesOn=!parserPanel||parserPanel->masterEnabled();
+    const auto plotMode=waveformPlot?waveformPlot->sourceMode():AnalysisSourceMode::ParserRules;
+
+    if(!replayWorker.submit([job,capturePath,rulesSnapshot,rulesOn,plotMode]{
+        try{
+            AnalysisPipeline pipe;
+            pipe.setRules(rulesSnapshot);
+            pipe.setRulesEnabled(rulesOn);
+            pipe.setPlotMode(plotMode);
+            pipe.setSessionId(QStringLiteral("replay:%1").arg(job->fileName));
+            job->success=pipe.replayCaptureFileStreaming(
+                capturePath,
+                [&](AnalysisBatch&& chunk, std::uint64_t done, std::uint64_t total) -> bool {
+                    if(job->cancel.load(std::memory_order_relaxed))return false;
+                    job->bytesDone.store(done,std::memory_order_relaxed);
+                    job->bytesTotal.store(total,std::memory_order_relaxed);
+                    job->totalSamples.fetch_add(std::uint64_t(chunk.samples.size()),std::memory_order_relaxed);
+                    job->totalFrames.fetch_add(std::uint64_t(chunk.decodedFrames.size()),std::memory_order_relaxed);
+                    // Backpressure: cap pending chunk queue to avoid unbounded RAM growth on huge captures
+                    for(int spins=0;spins<2000&&!job->cancel.load(std::memory_order_relaxed);++spins){
+                        {
+                            std::lock_guard<std::mutex> lk(job->chunkMutex);
+                            if(job->pendingChunks.size()<32){
+                                job->pendingChunks.push_back(std::move(chunk));
+                                return true;
+                            }
+                        }
+                        std::this_thread::sleep_for(std::chrono::milliseconds(2));
+                    }
+                    return !job->cancel.load(std::memory_order_relaxed);
+                },
+                &job->summary,
+                &job->error,
+                256);
+        }catch(const std::exception& e){
+            job->error=QString::fromUtf8(e.what());
+        }catch(...){
+            job->error=QStringLiteral("离线回放遇到未知错误。");
+        }
+        job->complete();
+    })){
+        job->error=QStringLiteral("无法启动后台回放线程。");
+        job->complete();
+    }
+}
+
+void MainWindow::Impl::pollReplay() {
+    if(!replayJob)return;
+    const auto job=replayJob;
+    std::deque<AnalysisBatch> drained;
+    {
+        std::lock_guard<std::mutex> lk(job->chunkMutex);
+        int take=0;
+        while(!job->pendingChunks.empty()&&take<6){
+            drained.push_back(std::move(job->pendingChunks.front()));
+            job->pendingChunks.pop_front();
+            ++take;
+        }
+    }
+    for(const auto& chunk:drained)applyAnalysisBatch(chunk);
+
+    const bool finished=job->finished.load(std::memory_order_acquire);
+    bool queueEmpty=false;
+    {
+        std::lock_guard<std::mutex> lk(job->chunkMutex);
+        queueEmpty=job->pendingChunks.empty();
+    }
+    const auto done=job->bytesDone.load(std::memory_order_relaxed);
+    const auto total=job->bytesTotal.load(std::memory_order_relaxed);
+    const auto samples=job->totalSamples.load(std::memory_order_relaxed);
+    const auto frames=job->totalFrames.load(std::memory_order_relaxed);
+
+    if(waveformPlot&&(!finished||!queueEmpty)){
+        const int pct=total?int(std::min<std::uint64_t>(100,(done*100)/total)):0;
+        waveformPlot->updateReplayBanner(QStringLiteral("%1 · 后台流式回放 %2% · 已解码 %3 帧 / %4 数值样本")
+            .arg(job->fileName).arg(pct).arg(frames).arg(samples));
+        return;
+    }
+    if(finished&&queueEmpty){
+        replayJob.reset();
+        if(job->cancel.load(std::memory_order_relaxed))return;
+        if(job->success){
+            if(waveformPlot){
+                waveformPlot->updateReplayBanner(QStringLiteral("%1 · 共 %2 条记录 (%3) · %4 个数值样本")
+                    .arg(job->fileName)
+                    .arg(job->summary.records)
+                    .arg(job->summary.complete?QStringLiteral("完整录制"):QStringLiteral("未收尾录制"))
+                    .arg(samples));
+            }
+            q->statusBar()->showMessage(QStringLiteral("已流式回放采集文件：%1（匹配 %2 帧 · %3 数值样本）")
+                .arg(job->fileName).arg(frames).arg(samples),5000);
+        }else{
+            showError(QStringLiteral("离线回放失败：%1").arg(job->error));
+        }
+    }
 }
 
 void MainWindow::Impl::feedParserRecords(const std::vector<DataRecord>& records) {
@@ -3606,28 +3647,7 @@ void MainWindow::Impl::feedParserRecords(const std::vector<DataRecord>& records)
 }
 
 void MainWindow::Impl::updateSelectedRecordParserBreakdown(const DataRecord* r) {
-    if(!parserSelectedBreakdown)return;
-    if(!r){
-        parserSelectedBreakdown->setText(QStringLiteral("点击左侧任意接收记录可查看该帧解码详情"));
-        return;
-    }
-    if(parserRules.isEmpty()){
-        parserSelectedBreakdown->setText(QStringLiteral("当前未配置解析规则；点上方「载入预设」或「＋ 规则」开始自动解码"));
-        return;
-    }
-    const auto results=parseFrameWithRules(parserRules,recordBytes(*r));
-    if(results.isEmpty()){
-        parserSelectedBreakdown->setText(QStringLiteral("选中记录 #%1 未匹配任何已启用的解析规则").arg(r->sequence,3,10,QChar('0')));
-        return;
-    }
-    QStringList lines;
-    for(const auto& res:results){
-        QStringList fields;
-        for(const auto& f:res.fields)
-            fields<<QStringLiteral("%1=%2%3").arg(f.fieldName,f.valueText,f.unit.isEmpty()?QString():QStringLiteral(" ")+f.unit);
-        lines<<QStringLiteral("[%1] %2").arg(res.ruleName,fields.join(QStringLiteral(" · ")));
-    }
-    parserSelectedBreakdown->setText(QStringLiteral("记录 #%1 解码：\n").arg(r->sequence,3,10,QChar('0'))+lines.join('\n'));
+    if(parserPanel)parserPanel->updateSelectedRecordBreakdown(parserRules,r);
 }
 
 bool MainWindow::Impl::handleInteractiveShellKey(QKeyEvent* ke) {
@@ -3714,7 +3734,8 @@ void MainWindow::Impl::openFileTransferDialog() {
     auto* modeBox = combo({
         QStringLiteral("原始分包发送（流式/块控速）"),
         QStringLiteral("XMODEM-128 (CRC16)"),
-        QStringLiteral("XMODEM-1K (CRC16)")
+        QStringLiteral("XMODEM-1K (CRC16)"),
+        QStringLiteral("YMODEM-1K (CRC16 · 带文件名与长度)")
     }, "fileTransferMode");
     buddy(form, QStringLiteral("传输协议"), modeBox);
 
@@ -3809,17 +3830,39 @@ void MainWindow::Impl::onFileTransferProgress(const FileTransferProgress& p) {
 
 void MainWindow::Impl::setupLocalMcpHandlers() {
     if (!mcpBridge) return;
+    auto resolveTab = [this](const QString& sid) -> int {
+        const QString s = sid.trimmed();
+        if (s.startsWith(QStringLiteral("tab-"), Qt::CaseInsensitive)) {
+            bool ok = false;
+            const int num = s.mid(4).toInt(&ok);
+            if (ok && num >= 1 && num <= int(sessionTabs.size())) return num - 1;
+        }
+        return -1;
+    };
+    auto tabController = [this](int idx) -> SessionController* {
+        if (idx < 0 || idx >= int(sessionTabs.size())) return nullptr;
+        if (idx == currentSessionTab) return parkedController ? parkedController : c;
+        const auto& t = sessionTabs[std::size_t(idx)];
+        return t.parkedController ? t.parkedController : t.c;
+    };
+    auto tabModel = [this](int idx) -> RecordModel* {
+        if (idx < 0 || idx >= int(sessionTabs.size())) return nullptr;
+        if (idx == currentSessionTab) return parkedModel ? parkedModel : model;
+        const auto& t = sessionTabs[std::size_t(idx)];
+        return t.parkedModel ? t.parkedModel : t.model;
+    };
+
     LocalMcpBridge::Handlers h;
-    h.listSessions = [this] {
+    h.listSessions = [this, tabController] {
         QJsonArray arr;
         for (int i = 0; i < int(sessionTabs.size()); ++i) {
-            SessionController* ctrl = (i == currentSessionTab)
-                ? (parkedController ? parkedController : c)
-                : (sessionTabs[std::size_t(i)].parkedController ? sessionTabs[std::size_t(i)].parkedController : sessionTabs[std::size_t(i)].c);
+            auto* ctrl = tabController(i);
             if (!ctrl) continue;
             const auto st = ctrl->statistics();
             arr.append(QJsonObject{
+                {"sessionId", QStringLiteral("tab-%1").arg(i + 1)},
                 {"tabIndex", i + 1},
+                {"activeInUi", i == currentSessionTab},
                 {"name", fromStd(ctrl->config().name)},
                 {"transport", transportText(ctrl->config().kind)},
                 {"connected", ctrl->connected()},
@@ -3831,54 +3874,84 @@ void MainWindow::Impl::setupLocalMcpHandlers() {
         }
         return arr;
     };
-    h.readRecentRecords = [this](int limit) {
+    h.sessionExists = [resolveTab](const QString& sid) {
+        return resolveTab(sid) >= 0;
+    };
+    h.readRecentRecords = [resolveTab, tabModel](const QString& sid, int limit, bool redactSensitive) {
         QJsonArray arr;
-        if (!model) return arr;
-        const int total = model->rowCount();
+        const int idx = resolveTab(sid);
+        auto* m = tabModel(idx);
+        if (!m) return arr;
+        const int total = m->rowCount();
         const int start = std::max(0, total - limit);
         for (int r = start; r < total; ++r) {
-            const auto* rec = model->record(r);
+            const auto* rec = m->record(r);
             if (!rec) continue;
             const auto raw = recordBytes(*rec);
+            const QString rawUtf8 = QString::fromUtf8(raw);
+            QString outUtf8 = rawUtf8;
+            QString outHex = hexBytes(raw);
+            bool redacted = false;
+            if (redactSensitive) {
+                const auto rd = redactSensitiveTextForMcp(rawUtf8);
+                if (rd.redacted) {
+                    outUtf8 = rd.utf8;
+                    outHex = QStringLiteral("[REDACTED_SENSITIVE_HEX]");
+                    redacted = true;
+                }
+            }
             arr.append(QJsonObject{
+                {"sessionId", sid},
                 {"sequence", QString::number(rec->sequence)},
                 {"timestampUs", QString::number(rec->timestampUs)},
                 {"direction", recordDirection(rec->direction)},
                 {"length", int(raw.size())},
-                {"hex", hexBytes(raw)},
-                {"utf8", QString::fromUtf8(raw)}
+                {"hex", outHex},
+                {"utf8", outUtf8},
+                {"redacted", redacted}
             });
         }
         return arr;
     };
-    h.getParsedFields = [this] {
-        QJsonArray arr;
-        if (!parserLiveTable) return arr;
-        for (int r = 0; r < parserLiveTable->rowCount(); ++r) {
-            arr.append(QJsonObject{
-                {"rule", parserLiveTable->item(r, 0) ? parserLiveTable->item(r, 0)->text() : QString()},
-                {"field", parserLiveTable->item(r, 1) ? parserLiveTable->item(r, 1)->text() : QString()},
-                {"value", parserLiveTable->item(r, 2) ? parserLiveTable->item(r, 2)->text() : QString()},
-                {"updatedAt", parserLiveTable->item(r, 3) ? parserLiveTable->item(r, 3)->text() : QString()}
-            });
+    h.getParsedFields = [this, resolveTab, tabController](const QString& sid) {
+        if (!parserPanel) return QJsonArray{};
+        const int idx = resolveTab(sid);
+        auto* ctrl = tabController(idx);
+        if (!ctrl) return QJsonArray{};
+        // Return decoded fields belonging to the requested session (when sessionId is tagged)
+        const QString expectedPrefix = QStringLiteral("session:%1#").arg(fromStd(ctrl->config().name));
+        QJsonArray all = parserPanel->snapshotParsedFields();
+        QJsonArray matched;
+        for (const auto& item : all) {
+            const QString fSid = item.toObject().value("sessionId").toString();
+            if (fSid.isEmpty() || fSid == sid || fSid.startsWith(expectedPrefix)) {
+                QJsonObject o = item.toObject();
+                o["sessionId"] = sid;
+                matched.append(o);
+            }
         }
-        return arr;
+        return matched;
     };
-    h.sendPayload = [this](const QString& input, bool hex) {
-        if (!c || !c->connected()) {
-            return QJsonObject{{"ok", false}, {"error", QStringLiteral("当前会话未连接")}};
+    h.sendPayload = [this, resolveTab, tabController](const QString& sid, const QString& input, bool hex) {
+        const int idx = resolveTab(sid);
+        auto* ctrl = tabController(idx);
+        if (!ctrl || !ctrl->connected()) {
+            return QJsonObject{{"ok", false}, {"sessionId", sid}, {"error", QStringLiteral("目标会话 %1 未连接").arg(sid)}};
         }
-        if (c->hasExclusiveSendLease() || workflowOwnsUi()) {
-            return QJsonObject{{"ok", false}, {"error", QStringLiteral("发送通道正被独占")}};
+        if (ctrl->hasExclusiveSendLease() || (workflowOwnsUi() && workflowPage->runner()->usesSession(ctrl))) {
+            return QJsonObject{{"ok", false}, {"sessionId", sid}, {"error", QStringLiteral("目标会话 %1 发送通道正被独占").arg(sid)}};
         }
         QString err;
         const auto bytes = encodePayload(input, hex, QStringLiteral("UTF-8"), QStringLiteral("none"), &err);
-        if (!err.isEmpty()) return QJsonObject{{"ok", false}, {"error", err}};
+        if (!err.isEmpty()) return QJsonObject{{"ok", false}, {"sessionId", sid}, {"error", err}};
         std::optional<Endpoint> udpTarget;
-        if (c->config().kind == TransportKind::Udp)
-            udpTarget = Endpoint{toStd(remoteAddress->text().trimmed()), std::uint16_t(remotePort->value())};
-        const bool ok = c->send(bytes, clientTarget->currentData().toULongLong(), broadcast->isChecked(), udpTarget);
-        return QJsonObject{{"ok", ok}, {"bytesSubmitted", int(bytes.size())}, {"error", ok ? QString() : c->lastError()}};
+        if (ctrl->config().kind == TransportKind::Udp) {
+            const auto cfg = ctrl->config();
+            if (!cfg.remoteAddress.empty() && cfg.remotePort > 0)
+                udpTarget = Endpoint{cfg.remoteAddress, cfg.remotePort};
+        }
+        const bool ok = ctrl->send(bytes, 0, false, udpTarget);
+        return QJsonObject{{"ok", ok}, {"sessionId", sid}, {"bytesSubmitted", int(bytes.size())}, {"error", ok ? QString() : ctrl->lastError()}};
     };
     mcpBridge->setHandlers(std::move(h));
 }
@@ -3887,8 +3960,8 @@ void MainWindow::Impl::openLocalMcpBridgeDialog() {
     if (!mcpBridge) return;
     QDialog dlg(q);
     dlg.setObjectName(QStringLiteral("localMcpBridgeDialog"));
-    dlg.setWindowTitle(QStringLiteral("本地 AI / MCP 桥接（仅限 127.0.0.1 · 默认只读）"));
-    dlg.resize(560, 440);
+    dlg.setWindowTitle(QStringLiteral("本地 AI / MCP 桥接（仅限 127.0.0.1 · 默认只读脱敏）"));
+    dlg.resize(580, 490);
     auto* l = new QVBoxLayout(&dlg);
     auto* form = new QFormLayout;
     form->setRowWrapPolicy(QFormLayout::WrapAllRows);
@@ -3909,6 +3982,18 @@ void MainWindow::Impl::openLocalMcpBridgeDialog() {
     tokenRow->addWidget(copyTokenBtn);
     tokenRow->addWidget(regenBtn);
 
+    auto* pinCombo = named(new QComboBox, "mcpPinnedSessionCombo");
+    pinCombo->addItem(QStringLiteral("允许按调用方 sessionId 显式指定（默认 tab-1）"), QString());
+    for (int i = 0; i < int(sessionTabs.size()); ++i) {
+        const QString sid = QStringLiteral("tab-%1").arg(i + 1);
+        pinCombo->addItem(QStringLiteral("仅锁定至 %1（拒绝跨会话访问）").arg(sid), sid);
+    }
+    const int pinIdx = pinCombo->findData(mcpBridge->pinnedSessionId());
+    if (pinIdx >= 0) pinCombo->setCurrentIndex(pinIdx);
+
+    auto* redactCheck = named(new QCheckBox(QStringLiteral("自动脱敏敏感凭据（Authorization / Token / Password / Cookie，含对应 HEX）")), "mcpRedactSensitiveCheck");
+    redactCheck->setChecked(mcpBridge->redactSensitive());
+
     auto* writeCheck = named(new QCheckBox(QStringLiteral("允许 AI 执行写操作 send_payload（默认关闭，谨慎开启）")), "mcpAllowWriteCheck");
     writeCheck->setChecked(mcpBridge->allowWriteTools());
 
@@ -3916,6 +4001,8 @@ void MainWindow::Impl::openLocalMcpBridgeDialog() {
     buddy(form, QStringLiteral("监听端口（仅绑定 127.0.0.1）"), portSpin);
     buddy(form, QStringLiteral("MCP 端点地址"), urlEdit);
     buddy(form, QStringLiteral("Authorization Bearer Token"), panel(tokenRow));
+    buddy(form, QStringLiteral("会话隔离策略"), pinCombo);
+    form->addRow(redactCheck);
     form->addRow(writeCheck);
     l->addLayout(form);
 
@@ -3953,6 +4040,12 @@ void MainWindow::Impl::openLocalMcpBridgeDialog() {
         }
         syncState();
     });
+    QObject::connect(pinCombo, &QComboBox::currentIndexChanged, &dlg, [&](int) {
+        mcpBridge->setPinnedSessionId(pinCombo->currentData().toString());
+    });
+    QObject::connect(redactCheck, &QCheckBox::toggled, &dlg, [&](bool on) {
+        mcpBridge->setRedactSensitive(on);
+    });
     QObject::connect(writeCheck, &QCheckBox::toggled, &dlg, [&](bool on) {
         mcpBridge->setAllowWriteTools(on);
     });
@@ -3981,6 +4074,7 @@ void MainWindow::closeEvent(QCloseEvent* event) {
         QMessageBox confirm(this);confirm.setObjectName("manualProtocolExitConfirmation");confirm.setWindowTitle(QStringLiteral("退出协议调试"));confirm.setText(QStringLiteral("退出会取消HTTP请求、后端定义读取和认证活动，释放WebSocket连接，并放弃未保存的协议编辑。已保存的请求与连接配置保留；不会自动保存凭据。"));
         auto* leave=confirm.addButton(QStringLiteral("退出并释放活动"),QMessageBox::AcceptRole);auto* keep=confirm.addButton(QStringLiteral("保留当前窗口"),QMessageBox::RejectRole);confirm.setDefaultButton(keep);confirm.exec();if(confirm.clickedButton()!=leave){event->ignore();return;}
     }
+    d->cancelReplayJob();
     if(d->fileTransfer)d->fileTransfer->cancel();
     if(d->mcpBridge)d->mcpBridge->stop();
     if(d->modbusPage)d->modbusPage->stopAll();

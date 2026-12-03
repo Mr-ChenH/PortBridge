@@ -1186,6 +1186,87 @@ bool deleteWorkspaceProject(const QString& projectId, QString* error) {
     return true;
 }
 
+bool validateWorkspaceProjectAssets(const QString& projectId, QString* error) {
+    if (error) error->clear();
+    const QString id = projectId.isEmpty() ? activeWorkspaceProjectId() : projectId;
+    bool exists = (id == QStringLiteral("default"));
+    if (!exists) {
+        for (const auto& p : listWorkspaceProjects()) {
+            if (p.id == id) { exists = true; break; }
+        }
+    }
+    if (!exists) {
+        if (error) *error = QStringLiteral("目标联调工程不存在。");
+        return false;
+    }
+
+    const QString projDir = workspaceProjectDirectory(id);
+    for (const auto& asset : workspaceProjectAssets()) {
+        const QString fullPath = QDir(projDir).filePath(asset.fileName);
+        if (!QFile::exists(fullPath)) {
+            if (!asset.optional) {
+                if (error) *error = QStringLiteral("目标工程缺少必需资产 %1。").arg(asset.fileName);
+                return false;
+            }
+            continue;
+        }
+        QFile f(fullPath);
+        if (!f.open(QIODevice::ReadOnly)) {
+            if (error) *error = QStringLiteral("目标工程资产 %1 无法读取（%2）。").arg(asset.fileName, f.errorString());
+            return false;
+        }
+        if (f.size() > 16 * 1024 * 1024) {
+            if (error) *error = QStringLiteral("目标工程资产 %1 超过 16 MiB 限制。").arg(asset.fileName);
+            return false;
+        }
+        QJsonParseError pe;
+        const auto doc = QJsonDocument::fromJson(f.readAll(), &pe);
+        if (pe.error != QJsonParseError::NoError || !doc.isObject()) {
+            if (error) *error = QStringLiteral("目标工程资产 %1 JSON 已损坏（%2），已阻止切换以防覆盖原文件。").arg(asset.fileName, pe.errorString());
+            return false;
+        }
+        if (asset.fileName == QStringLiteral("workbench.json")) {
+            if (!WorkbenchStateSnapshot::fromJson(doc.object()).valid) {
+                if (error) *error = QStringLiteral("目标工程资产 workbench.json 结构无效，已阻止切换以防覆盖原文件。");
+                return false;
+            }
+        }
+    }
+
+    // Also run typed loaders under scoped project switch to catch schema-level corruption
+    ScopedProjectSwitch scoped(id);
+    QString loadErr;
+    if (QFile::exists(QDir(projDir).filePath(QStringLiteral("profiles.json")))) {
+        loadProfiles(&loadErr);
+        if (!loadErr.isEmpty()) {
+            if (error) *error = QStringLiteral("目标工程资产 profiles.json 校验失败（%1），已阻止切换以防覆盖原文件。").arg(loadErr);
+            return false;
+        }
+    }
+    if (QFile::exists(QDir(projDir).filePath(QStringLiteral("commands.json")))) {
+        loadCommands(&loadErr);
+        if (!loadErr.isEmpty()) {
+            if (error) *error = QStringLiteral("目标工程资产 commands.json 校验失败（%1），已阻止切换以防覆盖原文件。").arg(loadErr);
+            return false;
+        }
+    }
+    if (QFile::exists(QDir(projDir).filePath(QStringLiteral("autoreply.json")))) {
+        loadAutoReplyRules(&loadErr);
+        if (!loadErr.isEmpty()) {
+            if (error) *error = QStringLiteral("目标工程资产 autoreply.json 校验失败（%1），已阻止切换以防覆盖原文件。").arg(loadErr);
+            return false;
+        }
+    }
+    if (QFile::exists(QDir(projDir).filePath(QStringLiteral("parser-rules.json")))) {
+        loadProtocolParserRules(&loadErr);
+        if (!loadErr.isEmpty()) {
+            if (error) *error = QStringLiteral("目标工程资产 parser-rules.json 校验失败（%1），已阻止切换以防覆盖原文件。").arg(loadErr);
+            return false;
+        }
+    }
+    return true;
+}
+
 WorkbenchStateSnapshot loadProjectWorkbenchState(const QString& projectId) {
     const QString id = projectId.isEmpty() ? activeWorkspaceProjectId() : projectId;
     const QString path = QDir(workspaceProjectDirectory(id)).filePath(QStringLiteral("workbench.json"));

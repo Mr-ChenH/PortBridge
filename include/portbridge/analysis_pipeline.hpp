@@ -3,10 +3,12 @@
 #include "portbridge/protocol_parser.hpp"
 #include "portbridge/session_controller.hpp"
 #include <QByteArray>
+#include <QFileInfo>
 #include <QString>
 #include <QVector>
 #include <cstddef>
 #include <cstdint>
+#include <functional>
 
 namespace portbridge {
 
@@ -17,6 +19,7 @@ enum class AnalysisSourceMode {
 };
 
 struct DecodedFrameRecord {
+    QString sessionId;
     std::uint64_t timestampUs = 0;
     std::uint64_t connectionId = 0;
     std::uint64_t sequence = 0;
@@ -80,6 +83,9 @@ public:
         justFloat_.reset();
     }
 
+    void setSessionId(const QString& sid) { sessionId_ = sid; }
+    QString sessionId() const { return sessionId_; }
+
     std::uint64_t justFloatResyncDrops() const { return justFloat_.resyncDrops(); }
     bool isSubscribed() const { return observerId_ != 0; }
     bool isSlotFull() const { return slotFull_; }
@@ -122,9 +128,10 @@ public:
             if (!results.isEmpty()) {
                 if (plotMode_ == AnalysisSourceMode::ParserRules) {
                     auto samples = extractTypedSamplesFromResults(results, rec.timestampUs, rec.connectionId, rec.sequence);
-                    for (auto& s : samples) out->samples.push_back(std::move(s));
+                    for (auto& s : samples) { s.sessionId = sessionId_; out->samples.push_back(std::move(s)); }
                 }
                 DecodedFrameRecord frame;
+                frame.sessionId = sessionId_;
                 frame.timestampUs = rec.timestampUs;
                 frame.connectionId = rec.connectionId;
                 frame.sequence = rec.sequence;
@@ -135,10 +142,10 @@ public:
 
         if (plotMode_ == AnalysisSourceMode::FireWater) {
             auto samples = fireWater_.feed(raw, rec.timestampUs, rec.connectionId, rec.sequence);
-            for (auto& s : samples) out->samples.push_back(std::move(s));
+            for (auto& s : samples) { s.sessionId = sessionId_; out->samples.push_back(std::move(s)); }
         } else if (plotMode_ == AnalysisSourceMode::JustFloat) {
             auto samples = justFloat_.feed(raw, rec.timestampUs, rec.connectionId, rec.sequence);
-            for (auto& s : samples) out->samples.push_back(std::move(s));
+            for (auto& s : samples) { s.sessionId = sessionId_; out->samples.push_back(std::move(s)); }
         }
     }
 
@@ -209,6 +216,46 @@ public:
         return batch;
     }
 
+    // Streaming offline .pbc replay: yields bounded AnalysisBatch chunks via callback
+    // without accumulating the entire capture in memory. Return false from onChunk to cancel.
+    bool replayCaptureFileStreaming(
+        const QString& capturePath,
+        const std::function<bool(AnalysisBatch&& chunk, std::uint64_t bytesDone, std::uint64_t bytesTotal)>& onChunk,
+        CaptureReadSummary* summaryOut = nullptr,
+        QString* error = nullptr,
+        int chunkRecords = 256) {
+        if (!onChunk) return false;
+        resetStreamDecoders();
+        if (sessionId_.isEmpty())
+            sessionId_ = QStringLiteral("replay:%1").arg(QFileInfo(capturePath).fileName());
+        AnalysisBatch pending;
+        int recordsInChunk = 0;
+        std::uint64_t lastDone = 0, lastTotal = 0;
+        const int maxChunk = std::max(1, chunkRecords);
+        const bool ok = streamCaptureFile(
+            capturePath,
+            [&](const DataRecord& rec, std::uint64_t done, std::uint64_t total) -> bool {
+                lastDone = done;
+                lastTotal = total;
+                processRecord(rec, &pending);
+                if (++recordsInChunk >= maxChunk) {
+                    recordsInChunk = 0;
+                    if (!pending.decodedFrames.isEmpty() || !pending.samples.isEmpty()) {
+                        AnalysisBatch chunk = std::move(pending);
+                        pending = {};
+                        if (!onChunk(std::move(chunk), done, total)) return false;
+                    }
+                }
+                return true;
+            },
+            summaryOut,
+            error);
+        if (ok && (!pending.decodedFrames.isEmpty() || !pending.samples.isEmpty())) {
+            onChunk(std::move(pending), lastDone, lastTotal);
+        }
+        return ok;
+    }
+
     // Sequential offline .pbc replay using the exact same streamCaptureFile() reader
     // and processRecord() decoder pipeline as live analysis.
     bool replayCaptureFile(const QString& capturePath, AnalysisBatch* outBatch,
@@ -216,6 +263,8 @@ public:
         if (!outBatch) return false;
         *outBatch = {};
         resetStreamDecoders();
+        if (sessionId_.isEmpty())
+            sessionId_ = QStringLiteral("replay:%1").arg(QFileInfo(capturePath).fileName());
         return streamCaptureFile(
             capturePath,
             [&](const DataRecord& rec, std::uint64_t, std::uint64_t) -> bool {
@@ -233,6 +282,11 @@ private:
         observerId_ = controller_->observeRaw(queueBytes_, &err);
         if (observerId_) {
             attachedEpoch_ = controller_->sessionEpoch();
+            if (sessionId_.isEmpty() || sessionId_.startsWith(QStringLiteral("session:"))) {
+                sessionId_ = QStringLiteral("session:%1#%2")
+                    .arg(QString::fromStdString(controller_->config().name))
+                    .arg(attachedEpoch_);
+            }
             slotFull_ = false;
             statusMessage_.clear();
         } else {
@@ -244,6 +298,7 @@ private:
     SessionController* controller_ = nullptr;
     std::uint64_t observerId_ = 0;
     std::uint64_t attachedEpoch_ = 0;
+    QString sessionId_;
     std::size_t queueBytes_ = 4 * 1024 * 1024;
     bool slotFull_ = false;
     QString statusMessage_;

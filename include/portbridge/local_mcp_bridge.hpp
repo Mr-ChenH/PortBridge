@@ -8,28 +8,67 @@
 #include <QJsonObject>
 #include <QObject>
 #include <QRandomGenerator>
+#include <QRegularExpression>
 #include <QString>
 #include <QStringList>
 #include <QTcpServer>
 #include <QTcpSocket>
+#include <algorithm>
 #include <functional>
 
 namespace portbridge {
+
+struct McpRedactedText {
+    QString utf8;
+    bool redacted = false;
+};
+
+inline McpRedactedText redactSensitiveTextForMcp(const QString& input) {
+    McpRedactedText out{input, false};
+    if (input.isEmpty()) return out;
+
+    static const QRegularExpression kAuthHeaderRe(
+        QStringLiteral("((?:Authorization|Proxy-Authorization)\\s*:\\s*(?:Bearer|Basic|Token|Digest)\\s+)[^\\r\\n]+"),
+        QRegularExpression::CaseInsensitiveOption);
+    static const QRegularExpression kCookieHeaderRe(
+        QStringLiteral("((?:Cookie|Set-Cookie)\\s*:\\s*)[^\\r\\n]+"),
+        QRegularExpression::CaseInsensitiveOption);
+    static const QRegularExpression kJsonSecretRe(
+        QStringLiteral("(\"(?:password|passwd|pwd|secret|token|access_token|refresh_token|api_key|apikey|private_key)\"\\s*:\\s*\")[^\"]*(\")"),
+        QRegularExpression::CaseInsensitiveOption);
+    static const QRegularExpression kKvSecretRe(
+        QStringLiteral("(\\b(?:password|passwd|pwd|secret|token|access_token|api_key|apikey|auth)\\s*=\\s*)[^\\s&;,\\r\\n]+"),
+        QRegularExpression::CaseInsensitiveOption);
+
+    auto apply = [&](const QRegularExpression& re, const QString& repl) {
+        if (re.match(out.utf8).hasMatch()) {
+            out.utf8.replace(re, repl);
+            out.redacted = true;
+        }
+    };
+    apply(kAuthHeaderRe, QStringLiteral("\\1[REDACTED]"));
+    apply(kCookieHeaderRe, QStringLiteral("\\1[REDACTED]"));
+    apply(kJsonSecretRe, QStringLiteral("\\1[REDACTED]\\2"));
+    apply(kKvSecretRe, QStringLiteral("\\1[REDACTED]"));
+    return out;
+}
 
 // Local-only (127.0.0.1) Read-Only-First Controlled MCP / JSON-RPC 2.0 HTTP Bridge.
 // Security & safety contracts:
 // - Default OFF; user must explicitly enable.
 // - Strictly binds to 127.0.0.1 (QHostAddress::LocalHost).
 // - Every request MUST include `Authorization: Bearer <token>`.
-// - Read-only tools (`list_sessions`, `read_recent_records`, `get_parsed_fields`) are safe queries.
+// - Queries bind to an explicit `sessionId` (or pinned session), NEVER silently drifting with UI tab clicks.
+// - Sensitive credentials in UTF-8 & HEX records are redacted by default (`redactSensitive = true`).
 // - Write tool (`send_payload`) is disabled by default (`allowWrite = false`) and requires explicit opt-in.
 class LocalMcpBridge : public QObject {
 public:
     struct Handlers {
         std::function<QJsonArray()> listSessions;
-        std::function<QJsonArray(int limit)> readRecentRecords;
-        std::function<QJsonArray()> getParsedFields;
-        std::function<QJsonObject(const QString& payload, bool hex)> sendPayload;
+        std::function<bool(const QString& sessionId)> sessionExists;
+        std::function<QJsonArray(const QString& sessionId, int limit, bool redactSensitive)> readRecentRecords;
+        std::function<QJsonArray(const QString& sessionId)> getParsedFields;
+        std::function<QJsonObject(const QString& sessionId, const QString& payload, bool hex)> sendPayload;
     };
 
     explicit LocalMcpBridge(QObject* parent = nullptr)
@@ -47,6 +86,10 @@ public:
     void setHandlers(Handlers h) { handlers_ = std::move(h); }
     void setAllowWriteTools(bool allow) { allowWrite_ = allow; }
     bool allowWriteTools() const { return allowWrite_; }
+    void setRedactSensitive(bool redact) { redactSensitive_ = redact; }
+    bool redactSensitive() const { return redactSensitive_; }
+    void setPinnedSessionId(const QString& sid) { pinnedSessionId_ = sid.trimmed(); }
+    QString pinnedSessionId() const { return pinnedSessionId_; }
     void setOnAuditLog(std::function<void(const QString&)> cb) { onAuditLog_ = std::move(cb); }
 
     QString bearerToken() const { return token_; }
@@ -65,8 +108,11 @@ public:
             if (error) *error = QStringLiteral("本地 MCP 桥接启动失败：%1").arg(server_->errorString());
             return false;
         }
-        appendAudit(QStringLiteral("START http://127.0.0.1:%1/mcp (只读=%2)")
-            .arg(server_->serverPort()).arg(allowWrite_ ? QStringLiteral("否/允许写入") : QStringLiteral("是")));
+        appendAudit(QStringLiteral("START http://127.0.0.1:%1/mcp (只读=%2, 脱敏=%3, 锁定会话=%4)")
+            .arg(server_->serverPort())
+            .arg(allowWrite_ ? QStringLiteral("否/允许写入") : QStringLiteral("是"))
+            .arg(redactSensitive_ ? QStringLiteral("开启") : QStringLiteral("关闭"))
+            .arg(pinnedSessionId_.isEmpty() ? QStringLiteral("按请求指定") : pinnedSessionId_));
         return true;
     }
 
@@ -148,10 +194,9 @@ private:
             }
 
             const int bodyStart = headerEnd + 4;
-            if (buf->size() < bodyStart + contentLength) return; // Wait for full body
+            if (buf->size() < bodyStart + contentLength) return;
             const QByteArray body = buf->mid(bodyStart, contentLength);
 
-            // Strict Bearer token check on ALL endpoints
             if (authHeader != QStringLiteral("Bearer ") + token_) {
                 appendAudit(QStringLiteral("401 UNAUTHORIZED %1 %2").arg(QString::fromLatin1(method), QString::fromLatin1(path)));
                 writeHttpResponse(sock, 401, "Unauthorized", R"({"error":"missing or invalid Bearer token"})");
@@ -162,7 +207,9 @@ private:
                 QJsonObject health{
                     {"ok", true},
                     {"server", "PortBridge Local MCP Bridge"},
-                    {"readOnly", !allowWrite_}
+                    {"readOnly", !allowWrite_},
+                    {"redactSensitive", redactSensitive_},
+                    {"pinnedSessionId", pinnedSessionId_}
                 };
                 writeHttpResponse(sock, 200, "OK", QJsonDocument(health).toJson(QJsonDocument::Compact));
                 return;
@@ -182,6 +229,26 @@ private:
             const QJsonObject resp = dispatchJsonRpc(doc.object());
             writeHttpResponse(sock, 200, "OK", QJsonDocument(resp).toJson(QJsonDocument::Compact));
         });
+    }
+
+    bool resolveTargetSession(const QJsonObject& args, QString* resolvedOut, int* errCodeOut, QString* errMsgOut) const {
+        const QString requested = args.value("sessionId").toString().trimmed();
+        if (!pinnedSessionId_.isEmpty()) {
+            if (!requested.isEmpty() && requested != pinnedSessionId_) {
+                *errCodeOut = -32002;
+                *errMsgOut = QStringLiteral("MCP 桥接已锁定至会话 %1，拒绝跨会话访问 %2。").arg(pinnedSessionId_, requested);
+                return false;
+            }
+            *resolvedOut = pinnedSessionId_;
+        } else {
+            *resolvedOut = requested.isEmpty() ? QStringLiteral("tab-1") : requested;
+        }
+        if (handlers_.sessionExists && !handlers_.sessionExists(*resolvedOut)) {
+            *errCodeOut = -32602;
+            *errMsgOut = QStringLiteral("目标会话 sessionId=%1 不存在，请先调用 list_sessions 查询有效会话。").arg(*resolvedOut);
+            return false;
+        }
+        return true;
     }
 
     QJsonObject dispatchJsonRpc(const QJsonObject& req) {
@@ -210,29 +277,38 @@ private:
             QJsonArray tools;
             tools.append(QJsonObject{
                 {"name", "list_sessions"},
-                {"description", "List active PortBridge communication sessions, endpoints, and RX/TX byte counters (read-only)."},
+                {"description", "List PortBridge communication sessions with stable sessionId, endpoints, and RX/TX counters (read-only)."},
                 {"inputSchema", QJsonObject{{"type", "object"}, {"properties", QJsonObject{}}}}
             });
             tools.append(QJsonObject{
                 {"name", "read_recent_records"},
-                {"description", "Read recent received/transmitted communication records from the active workbench session (read-only)."},
+                {"description", "Read recent records from a specific sessionId (default tab-1; sensitive tokens redacted by default; read-only)."},
                 {"inputSchema", QJsonObject{
                     {"type", "object"},
-                    {"properties", QJsonObject{{"limit", QJsonObject{{"type", "integer"}, {"default", 50}}}}}
+                    {"properties", QJsonObject{
+                        {"sessionId", QJsonObject{{"type", "string"}, {"description", "Target sessionId from list_sessions, e.g. tab-1"}}},
+                        {"limit", QJsonObject{{"type", "integer"}, {"default", 50}}}
+                    }}
                 }}
             });
             tools.append(QJsonObject{
                 {"name", "get_parsed_fields"},
-                {"description", "Read latest protocol-decoded field values from the live analysis board (read-only)."},
-                {"inputSchema", QJsonObject{{"type", "object"}, {"properties", QJsonObject{}}}}
+                {"description", "Read latest protocol-decoded field values for a specific sessionId (read-only)."},
+                {"inputSchema", QJsonObject{
+                    {"type", "object"},
+                    {"properties", QJsonObject{
+                        {"sessionId", QJsonObject{{"type", "string"}, {"description", "Optional target sessionId"}}}
+                    }}
+                }}
             });
             if (allowWrite_) {
                 tools.append(QJsonObject{
                     {"name", "send_payload"},
-                    {"description", "Send a HEX or text payload on the active connected session (requires write tools enabled)."},
+                    {"description", "Send a HEX or text payload on a specific connected sessionId (requires write tools enabled)."},
                     {"inputSchema", QJsonObject{
                         {"type", "object"},
                         {"properties", QJsonObject{
+                            {"sessionId", QJsonObject{{"type", "string"}, {"description", "Target sessionId from list_sessions"}}},
                             {"payload", QJsonObject{{"type", "string"}}},
                             {"hex", QJsonObject{{"type", "boolean"}, {"default", false}}}
                         }},
@@ -246,7 +322,7 @@ private:
         if (method == QStringLiteral("tools/call")) {
             const QString toolName = params.value("name").toString();
             const QJsonObject args = params.value("arguments").toObject();
-            appendAudit(QStringLiteral("TOOL %1").arg(toolName));
+            appendAudit(QStringLiteral("TOOL %1 (session=%2)").arg(toolName, args.value("sessionId").toString(QStringLiteral("<default>"))));
 
             auto wrapText = [](const QJsonValue& v) {
                 const QString text = v.isArray()
@@ -262,21 +338,30 @@ private:
                 return okResp(wrapText(handlers_.listSessions ? handlers_.listSessions() : QJsonArray{}));
             }
             if (toolName == QStringLiteral("read_recent_records")) {
+                QString targetSid, sidErr; int errCode = 0;
+                if (!resolveTargetSession(args, &targetSid, &errCode, &sidErr))
+                    return errResp(errCode, sidErr);
                 const int limit = std::clamp(args.value("limit").toInt(50), 1, 200);
-                return okResp(wrapText(handlers_.readRecentRecords ? handlers_.readRecentRecords(limit) : QJsonArray{}));
+                return okResp(wrapText(handlers_.readRecentRecords ? handlers_.readRecentRecords(targetSid, limit, redactSensitive_) : QJsonArray{}));
             }
             if (toolName == QStringLiteral("get_parsed_fields")) {
-                return okResp(wrapText(handlers_.getParsedFields ? handlers_.getParsedFields() : QJsonArray{}));
+                QString targetSid, sidErr; int errCode = 0;
+                if (!resolveTargetSession(args, &targetSid, &errCode, &sidErr))
+                    return errResp(errCode, sidErr);
+                return okResp(wrapText(handlers_.getParsedFields ? handlers_.getParsedFields(targetSid) : QJsonArray{}));
             }
             if (toolName == QStringLiteral("send_payload")) {
                 if (!allowWrite_) {
                     appendAudit(QStringLiteral("DENIED send_payload (read-only mode)"));
                     return errResp(-32001, QStringLiteral("写操作已禁用：本地 MCP 桥接当前处于只读保护模式。"));
                 }
+                QString targetSid, sidErr; int errCode = 0;
+                if (!resolveTargetSession(args, &targetSid, &errCode, &sidErr))
+                    return errResp(errCode, sidErr);
                 const QString payload = args.value("payload").toString();
                 const bool hex = args.value("hex").toBool(false);
                 if (!handlers_.sendPayload) return errResp(-32603, QStringLiteral("发送处理器未就绪"));
-                return okResp(wrapText(handlers_.sendPayload(payload, hex)));
+                return okResp(wrapText(handlers_.sendPayload(targetSid, payload, hex)));
             }
             return errResp(-32601, QStringLiteral("未知工具：%1").arg(toolName));
         }
@@ -287,6 +372,8 @@ private:
     QTcpServer* server_ = nullptr;
     QString token_;
     bool allowWrite_ = false;
+    bool redactSensitive_ = true;
+    QString pinnedSessionId_;
     Handlers handlers_;
     QStringList auditLog_;
     std::function<void(const QString&)> onAuditLog_;

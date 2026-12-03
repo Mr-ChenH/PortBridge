@@ -18,7 +18,8 @@ namespace portbridge {
 enum class FileTransferMode {
     RawChunked = 0,
     Xmodem128 = 1,
-    Xmodem1K = 2
+    Xmodem1K = 2,
+    Ymodem1K = 3
 };
 
 struct FileTransferOptions {
@@ -84,11 +85,17 @@ public:
         if (f.size() <= 0) return fail(QStringLiteral("文件内容为空"));
         if (f.size() > 64 * 1024 * 1024) return fail(QStringLiteral("文件大小超过 64 MiB 限制"));
 
-        const bool isXmodem = (opts.mode == FileTransferMode::Xmodem128 || opts.mode == FileTransferMode::Xmodem1K);
-        if (isXmodem) {
+        const bool isProtocol = (opts.mode == FileTransferMode::Xmodem128 ||
+                                 opts.mode == FileTransferMode::Xmodem1K ||
+                                 opts.mode == FileTransferMode::Ymodem1K);
+        if (isProtocol) {
             const auto cfg = controller->config();
             if (!cfg.framingMode.empty() && cfg.framingMode != "none")
-                return fail(QStringLiteral("XMODEM 协议需即时读取单字节控制码，请先将接收分帧设为「无分帧」"));
+                return fail(QStringLiteral("XMODEM / YMODEM 协议需即时读取单字节控制码，请先将接收分帧设为「无分帧」"));
+            if (cfg.kind == TransportKind::TcpServer && (opts.broadcast || opts.targetClientId == 0))
+                return fail(QStringLiteral("XMODEM / YMODEM 仅支持定向单对端传输，请先选择单个客户端并关闭广播"));
+            if (cfg.kind == TransportKind::Udp && (!opts.udpTarget.has_value() || opts.udpTarget->address.empty() || opts.udpTarget->port == 0))
+                return fail(QStringLiteral("XMODEM / YMODEM 需指定明确的 UDP 目标地址与端口"));
         }
 
         QString leaseErr;
@@ -96,7 +103,7 @@ public:
         if (!token.valid()) return fail(leaseErr);
 
         std::uint64_t obsId = 0;
-        if (isXmodem) {
+        if (isProtocol) {
             QString obsErr;
             obsId = controller->observeRaw(std::max<std::size_t>(1024, opts.observerBudgetBytes), &obsErr);
             if (!obsId) {
@@ -106,6 +113,7 @@ public:
         }
 
         data_ = f.readAll();
+        fileName_ = QFileInfo(opts.filePath).fileName();
         controller_ = controller;
         opts_ = opts;
         lease_ = token;
@@ -114,19 +122,21 @@ public:
         offset_ = 0;
         blockNum_ = 1;
         blockRetries_ = 0;
+        ymodemFirstEotNakSeen_ = false;
         useCrc_ = true;
-        xState_ = isXmodem ? XState::WaitStart : XState::None;
+        xState_ = isProtocol ? XState::WaitStart : XState::None;
         stepClock_.restart();
 
         progress_ = {};
         progress_.active = true;
         progress_.totalBytes = std::uint64_t(data_.size());
         progress_.unsubmittedBytes = progress_.totalBytes;
-        progress_.statusText = isXmodem
-            ? QStringLiteral("XMODEM 等待对端发起握手（'C' / NAK）…")
-            : QStringLiteral("准备分包发送：%1（%2 B）").arg(QFileInfo(opts.filePath).fileName()).arg(data_.size());
+        const QString protoLabel = (opts.mode == FileTransferMode::Ymodem1K) ? QStringLiteral("YMODEM-1K") : QStringLiteral("XMODEM");
+        progress_.statusText = isProtocol
+            ? QStringLiteral("%1 等待对端发起握手（'C'%2）…").arg(protoLabel, opts.mode == FileTransferMode::Ymodem1K ? QString() : QStringLiteral(" / NAK"))
+            : QStringLiteral("准备分包发送：%1（%2 B）").arg(fileName_).arg(data_.size());
         emitProgress();
-        timer_->start(isXmodem ? 10 : 0);
+        timer_->start(isProtocol ? 10 : 0);
         return true;
     }
 
@@ -144,7 +154,16 @@ public:
     }
 
 private:
-    enum class XState { None, WaitStart, WaitAck, WaitEotAck };
+    enum class XState {
+        None,
+        WaitStart,
+        WaitHeaderAck,   // YMODEM block 0 header ACK
+        WaitDataStart,   // YMODEM wait 'C' after header ACK
+        WaitAck,
+        WaitEotAck,
+        WaitFinalStart,  // YMODEM wait 'C' after EOT ACK
+        WaitFinalAck     // YMODEM empty batch terminator block 0 ACK
+    };
 
     static constexpr unsigned char kSoh = 0x01;
     static constexpr unsigned char kStx = 0x02;
@@ -177,10 +196,14 @@ private:
     }
 
     QByteArray buildXmodemPacket(std::size_t fileOffset, std::uint8_t seq) const {
-        const std::size_t blockSize = (opts_.mode == FileTransferMode::Xmodem1K) ? 1024 : 128;
+        const std::size_t avail = std::size_t(data_.size()) - fileOffset;
+        std::size_t blockSize = 128;
+        if (opts_.mode == FileTransferMode::Xmodem1K) blockSize = 1024;
+        else if (opts_.mode == FileTransferMode::Ymodem1K) blockSize = (avail > 128) ? 1024 : 128;
+
         QByteArray payload(int(blockSize), char(0x1A));
-        const std::size_t avail = std::min<std::size_t>(blockSize, std::size_t(data_.size()) - fileOffset);
-        if (avail > 0) std::memcpy(payload.data(), data_.constData() + fileOffset, avail);
+        const std::size_t copyLen = std::min<std::size_t>(blockSize, avail);
+        if (copyLen > 0) std::memcpy(payload.data(), data_.constData() + fileOffset, copyLen);
 
         QByteArray pkt;
         pkt.reserve(int(3 + blockSize + (useCrc_ ? 2 : 1)));
@@ -200,21 +223,79 @@ private:
         return pkt;
     }
 
-    bool sendCurrentXmodemBlock() {
-        const QByteArray pkt = buildXmodemPacket(offset_, blockNum_);
+    QByteArray buildYmodemBlock0(bool emptyEndBatch) const {
+        QByteArray payload(128, '\0');
+        if (!emptyEndBatch) {
+            const QByteArray nameBytes = fileName_.toUtf8();
+            const QByteArray sizeBytes = QByteArray::number(data_.size());
+            QByteArray meta;
+            meta.append(nameBytes.left(100));
+            meta.append('\0');
+            meta.append(sizeBytes);
+            meta.append('\0');
+            const int copyLen = std::min<int>(meta.size(), 128);
+            std::memcpy(payload.data(), meta.constData(), std::size_t(copyLen));
+        }
+        QByteArray pkt;
+        pkt.reserve(133);
+        pkt.append(char(kSoh));
+        pkt.append(char(0x00));
+        pkt.append(char(0xFF));
+        pkt.append(payload);
+        const std::uint16_t crc = crc16Xmodem(payload);
+        pkt.append(char((crc >> 8) & 0xFF));
+        pkt.append(char(crc & 0xFF));
+        return pkt;
+    }
+
+    bool sendYmodemHeader(bool emptyEndBatch) {
+        const QByteArray pkt = buildYmodemBlock0(emptyEndBatch);
         if (!controller_->sendWithLease(lease_, pkt, opts_.targetClientId, opts_.broadcast, opts_.udpTarget)) {
-            finish(false, false, QStringLiteral("XMODEM 发送块 #%1 失败：%2").arg(blockNum_).arg(controller_->lastError()));
+            finish(false, false, QStringLiteral("YMODEM 发送帧头块 #0 失败：%1").arg(controller_->lastError()));
             return false;
         }
-        const std::size_t blockSize = (opts_.mode == FileTransferMode::Xmodem1K) ? 1024 : 128;
-        const std::size_t endPos = std::min<std::size_t>(std::size_t(data_.size()), offset_ + blockSize);
-        progress_.queuedBytes = std::max<std::uint64_t>(progress_.queuedBytes, endPos);
-        progress_.unsubmittedBytes = progress_.totalBytes - progress_.queuedBytes;
-        progress_.statusText = QStringLiteral("XMODEM 块 #%1 · 对端已确认 %2 / %3 B（重试 %4）")
-            .arg(blockNum_).arg(progress_.confirmedBytes).arg(progress_.totalBytes).arg(progress_.retries);
+        progress_.statusText = emptyEndBatch
+            ? QStringLiteral("YMODEM 发送批次结束空帧 #0，等待最终 ACK…")
+            : QStringLiteral("YMODEM 发送文件头（%1 · %2 B），等待 ACK…").arg(fileName_).arg(data_.size());
         emitProgress();
         stepClock_.restart();
         return true;
+    }
+
+    bool sendCurrentXmodemBlock() {
+        const QByteArray pkt = buildXmodemPacket(offset_, blockNum_);
+        if (!controller_->sendWithLease(lease_, pkt, opts_.targetClientId, opts_.broadcast, opts_.udpTarget)) {
+            finish(false, false, QStringLiteral("发送块 #%1 失败：%2").arg(blockNum_).arg(controller_->lastError()));
+            return false;
+        }
+        const std::size_t avail = std::size_t(data_.size()) - offset_;
+        std::size_t blockSize = 128;
+        if (opts_.mode == FileTransferMode::Xmodem1K) blockSize = 1024;
+        else if (opts_.mode == FileTransferMode::Ymodem1K) blockSize = (avail > 128) ? 1024 : 128;
+        currentBlockPayloadBytes_ = std::min<std::size_t>(blockSize, avail);
+        const std::size_t endPos = std::min<std::size_t>(std::size_t(data_.size()), offset_ + currentBlockPayloadBytes_);
+        progress_.queuedBytes = std::max<std::uint64_t>(progress_.queuedBytes, endPos);
+        progress_.unsubmittedBytes = progress_.totalBytes - progress_.queuedBytes;
+        const QString protoLabel = (opts_.mode == FileTransferMode::Ymodem1K) ? QStringLiteral("YMODEM") : QStringLiteral("XMODEM");
+        progress_.statusText = QStringLiteral("%1 块 #%2 · 对端已确认 %3 / %4 B（重试 %5）")
+            .arg(protoLabel).arg(blockNum_).arg(progress_.confirmedBytes).arg(progress_.totalBytes).arg(progress_.retries);
+        emitProgress();
+        stepClock_.restart();
+        return true;
+    }
+
+    bool recordMatchesTargetPeer(const DataRecord& rec) const {
+        if (!controller_) return false;
+        const auto kind = controller_->config().kind;
+        if (kind == TransportKind::TcpServer) {
+            return opts_.targetClientId != 0 && rec.connectionId == opts_.targetClientId;
+        }
+        if (kind == TransportKind::Udp) {
+            return opts_.udpTarget.has_value() &&
+                   rec.peer.address == opts_.udpTarget->address &&
+                   rec.peer.port == opts_.udpTarget->port;
+        }
+        return true; // Serial / TcpClient have a single point-to-point peer
     }
 
     void onTick() {
@@ -258,41 +339,72 @@ private:
     }
 
     void stepXmodem() {
+        const bool isYmodem = (opts_.mode == FileTransferMode::Ymodem1K);
+        const QString protoLabel = isYmodem ? QStringLiteral("YMODEM") : QStringLiteral("XMODEM");
         const auto obs = controller_->takeRawObservation(observerId_);
         // P0-1 contract: local observer overflow MUST abort protocol transaction immediately!
         if (!obs.error.isEmpty()) {
-            finish(false, false, QStringLiteral("本地接收观察队列溢出，XMODEM 事务强制中止：%1").arg(obs.error));
+            finish(false, false, QStringLiteral("本地接收观察队列溢出，%1 事务强制中止：%2").arg(protoLabel, obs.error));
             return;
         }
         QByteArray rxBytes;
         for (const auto& rec : obs.records) {
-            if (rec.direction == Direction::Receive && rec.payload) {
+            if (rec.direction == Direction::Receive && rec.payload && recordMatchesTargetPeer(rec)) {
                 rxBytes.append(reinterpret_cast<const char*>(rec.payload->data()), qsizetype(rec.payload->size()));
             }
         }
         for (unsigned char b : rxBytes) {
             if (b == kCan) {
-                finish(false, false, QStringLiteral("对端发送 CAN 取消了 XMODEM 传输"));
+                finish(false, false, QStringLiteral("对端发送 CAN 取消了 %1 传输").arg(protoLabel));
                 return;
             }
             if (xState_ == XState::WaitStart) {
-                if (b == kCrcStart || b == kNak) {
+                if (isYmodem) {
+                    if (b == kCrcStart) {
+                        useCrc_ = true;
+                        xState_ = XState::WaitHeaderAck;
+                        blockRetries_ = 0;
+                        if (!sendYmodemHeader(false)) return;
+                        continue;
+                    }
+                } else if (b == kCrcStart || b == kNak) {
                     useCrc_ = (b == kCrcStart);
                     xState_ = XState::WaitAck;
                     blockRetries_ = 0;
                     if (!sendCurrentXmodemBlock()) return;
-                    timer_->start(10);
-                    return;
+                    continue;
+                }
+            } else if (xState_ == XState::WaitHeaderAck) {
+                if (b == kAck) {
+                    xState_ = XState::WaitDataStart;
+                    blockRetries_ = 0;
+                    stepClock_.restart();
+                    continue;
+                } else if (b == kNak) {
+                    if (++blockRetries_ > opts_.maxRetries) {
+                        finish(false, false, QStringLiteral("YMODEM 文件头 #0 连续 NAK 超过最大重试次数 (%1)").arg(opts_.maxRetries));
+                        return;
+                    }
+                    ++progress_.retries;
+                    if (!sendYmodemHeader(false)) return;
+                    continue;
+                }
+            } else if (xState_ == XState::WaitDataStart) {
+                if (b == kCrcStart) {
+                    xState_ = XState::WaitAck;
+                    blockRetries_ = 0;
+                    if (!sendCurrentXmodemBlock()) return;
+                    continue;
                 }
             } else if (xState_ == XState::WaitAck) {
                 if (b == kAck) {
-                    const std::size_t blockSize = (opts_.mode == FileTransferMode::Xmodem1K) ? 1024 : 128;
-                    offset_ = std::min<std::size_t>(std::size_t(data_.size()), offset_ + blockSize);
+                    offset_ = std::min<std::size_t>(std::size_t(data_.size()), offset_ + currentBlockPayloadBytes_);
                     progress_.confirmedBytes = offset_;
                     blockNum_ = std::uint8_t(blockNum_ + 1);
                     blockRetries_ = 0;
                     if (offset_ >= std::size_t(data_.size())) {
                         xState_ = XState::WaitEotAck;
+                        ymodemFirstEotNakSeen_ = false;
                         const QByteArray eot(1, char(kEot));
                         if (!controller_->sendWithLease(lease_, eot, opts_.targetClientId, opts_.broadcast, opts_.udpTarget)) {
                             finish(false, false, QStringLiteral("发送 EOT 失败：%1").arg(controller_->lastError()));
@@ -302,34 +414,66 @@ private:
                     } else {
                         if (!sendCurrentXmodemBlock()) return;
                     }
-                    timer_->start(10);
-                    return;
+                    continue;
                 } else if (b == kNak) {
                     if (++blockRetries_ > opts_.maxRetries) {
-                        finish(false, false, QStringLiteral("XMODEM 块 #%1 连续 NAK 超过最大重试次数 (%2)").arg(blockNum_).arg(opts_.maxRetries));
+                        finish(false, false, QStringLiteral("%1 块 #%2 连续 NAK 超过最大重试次数 (%3)").arg(protoLabel).arg(blockNum_).arg(opts_.maxRetries));
                         return;
                     }
                     ++progress_.retries;
                     if (!sendCurrentXmodemBlock()) return;
-                    timer_->start(10);
-                    return;
+                    continue;
                 }
             } else if (xState_ == XState::WaitEotAck) {
                 if (b == kAck) {
+                    if (isYmodem) {
+                        xState_ = XState::WaitFinalStart;
+                        blockRetries_ = 0;
+                        stepClock_.restart();
+                        continue;
+                    }
                     finish(true, false, QStringLiteral("✓ XMODEM 传输完成：对端已确认 %1 / %1 B（总重试 %2 次）")
                         .arg(progress_.confirmedBytes).arg(progress_.retries));
                     return;
                 } else if (b == kNak) {
+                    // Standard YMODEM receivers respond NAK to first EOT and ACK to second EOT
+                    if (isYmodem && !ymodemFirstEotNakSeen_) {
+                        ymodemFirstEotNakSeen_ = true;
+                        const QByteArray eot(1, char(kEot));
+                        controller_->sendWithLease(lease_, eot, opts_.targetClientId, opts_.broadcast, opts_.udpTarget);
+                        stepClock_.restart();
+                        continue;
+                    }
                     if (++blockRetries_ > opts_.maxRetries) {
-                        finish(false, false, QStringLiteral("XMODEM EOT 未获确认，超过最大重试次数"));
+                        finish(false, false, QStringLiteral("%1 EOT 未获确认，超过最大重试次数").arg(protoLabel));
                         return;
                     }
                     ++progress_.retries;
                     const QByteArray eot(1, char(kEot));
                     controller_->sendWithLease(lease_, eot, opts_.targetClientId, opts_.broadcast, opts_.udpTarget);
                     stepClock_.restart();
-                    timer_->start(10);
+                    continue;
+                }
+            } else if (xState_ == XState::WaitFinalStart) {
+                if (b == kCrcStart) {
+                    xState_ = XState::WaitFinalAck;
+                    blockRetries_ = 0;
+                    if (!sendYmodemHeader(true)) return;
+                    continue;
+                }
+            } else if (xState_ == XState::WaitFinalAck) {
+                if (b == kAck) {
+                    finish(true, false, QStringLiteral("✓ YMODEM-1K 传输完成：%1 · 对端已确认 %2 / %2 B（总重试 %3 次）")
+                        .arg(fileName_).arg(progress_.confirmedBytes).arg(progress_.retries));
                     return;
+                } else if (b == kNak) {
+                    if (++blockRetries_ > opts_.maxRetries) {
+                        finish(false, false, QStringLiteral("YMODEM 结束帧 #0 未获确认，超过最大重试次数"));
+                        return;
+                    }
+                    ++progress_.retries;
+                    if (!sendYmodemHeader(true)) return;
+                    continue;
                 }
             }
         }
@@ -337,16 +481,20 @@ private:
         // Handle peer timeout with finite protocol retries (distinct from local observer overflow!)
         if (stepClock_.elapsed() >= std::max(100, opts_.timeoutMs)) {
             if (++blockRetries_ > opts_.maxRetries) {
-                finish(false, false, QStringLiteral("XMODEM 等待对端响应超时（超过最大重试 %1 次）").arg(opts_.maxRetries));
+                finish(false, false, QStringLiteral("%1 等待对端响应超时（超过最大重试 %2 次）").arg(protoLabel).arg(opts_.maxRetries));
                 return;
             }
             ++progress_.retries;
-            if (xState_ == XState::WaitAck) {
+            if (xState_ == XState::WaitHeaderAck) {
+                if (!sendYmodemHeader(false)) return;
+            } else if (xState_ == XState::WaitAck) {
                 if (!sendCurrentXmodemBlock()) return;
             } else if (xState_ == XState::WaitEotAck) {
                 const QByteArray eot(1, char(kEot));
                 controller_->sendWithLease(lease_, eot, opts_.targetClientId, opts_.broadcast, opts_.udpTarget);
                 stepClock_.restart();
+            } else if (xState_ == XState::WaitFinalAck) {
+                if (!sendYmodemHeader(true)) return;
             } else {
                 stepClock_.restart();
             }
@@ -360,10 +508,13 @@ private:
     SendLeaseToken lease_;
     std::uint64_t observerId_ = 0;
     QByteArray data_;
+    QString fileName_;
     bool active_ = false;
     std::size_t offset_ = 0;
+    std::size_t currentBlockPayloadBytes_ = 128;
     std::uint8_t blockNum_ = 1;
     int blockRetries_ = 0;
+    bool ymodemFirstEotNakSeen_ = false;
     bool useCrc_ = true;
     XState xState_ = XState::None;
     QElapsedTimer stepClock_;

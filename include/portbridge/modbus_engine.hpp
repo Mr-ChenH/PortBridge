@@ -101,6 +101,8 @@ struct ModbusParsedResponse {
     std::uint8_t slaveId = 0;
     std::uint8_t funcCode = 0;
     std::uint8_t exceptionCode = 0;
+    std::uint16_t writeEchoAddr = 0;
+    std::uint16_t writeEchoValue = 0;
     QVector<std::uint16_t> registers;
     QVector<bool> coils;
     QString errorText;
@@ -195,6 +197,8 @@ inline bool parseModbusResponse(ModbusTransportMode mode, const QByteArray& raw,
     }
     if (fc == 0x05 || fc == 0x06) {
         if (pdu.size() < 5) return fail(QStringLiteral("写入回显长度不足"));
+        out->writeEchoAddr = std::uint16_t((static_cast<unsigned char>(pdu[1]) << 8) | static_cast<unsigned char>(pdu[2]));
+        out->writeEchoValue = std::uint16_t((static_cast<unsigned char>(pdu[3]) << 8) | static_cast<unsigned char>(pdu[4]));
         out->ok = true;
         return true;
     }

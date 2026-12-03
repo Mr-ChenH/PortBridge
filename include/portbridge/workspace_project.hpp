@@ -156,6 +156,7 @@ bool createWorkspaceProjectFromLiveState(const QString& name, const QString& des
                                          const LiveWorkspaceStateInput& liveState,
                                          WorkspaceProjectInfo* createdOut = nullptr, QString* error = nullptr);
 WorkspaceProjectStats inspectWorkspaceProjectStats(const QString& projectId);
+bool validateWorkspaceProjectAssets(const QString& projectId, QString* error = nullptr);
 bool updateWorkspaceProjectMeta(const WorkspaceProjectInfo& info, QString* error = nullptr);
 bool cloneWorkspaceProject(const QString& sourceProjectId, const QString& newName,
                            WorkspaceProjectInfo* clonedOut = nullptr, QString* error = nullptr);

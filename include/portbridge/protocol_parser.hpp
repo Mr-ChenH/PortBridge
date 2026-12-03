@@ -184,6 +184,7 @@ struct ParsedSample {
     QString ruleName;
     QString fieldName;
     QString unit;
+    QString sessionId;
     double value = 0.0;
     std::uint64_t timestampUs = 0;
     std::uint64_t connectionId = 0;

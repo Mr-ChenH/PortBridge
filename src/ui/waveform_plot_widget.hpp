@@ -308,6 +308,12 @@ public:
         canvas_->update();
     }
 
+    void updateReplayBanner(const QString& description) {
+        if (!replayMode_) return;
+        replayText_ = description;
+        refreshBanner();
+    }
+
     int channelCount() const { return channels_.size(); }
     bool hasChannel(const QString& channelKey) const { return channelIndex_.contains(channelKey); }
     const Channel* channelByKey(const QString& channelKey) const {

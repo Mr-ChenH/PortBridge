@@ -8,6 +8,7 @@
 #include <QDialog>
 #include <QDialogButtonBox>
 #include <QDoubleSpinBox>
+#include <QElapsedTimer>
 #include <QFormLayout>
 #include <QHBoxLayout>
 #include <QHeaderView>
@@ -224,6 +225,9 @@ public:
     ~ModbusWorkbenchPage() override { stopAll(); }
 
     void setOnSaveCommand(std::function<void(const Command&)> cb) { onSaveCommand_ = std::move(cb); }
+    void setReplyTimeoutMs(int ms) { replyTimeoutMs_ = std::clamp(ms, 100, 30000); }
+    int timeoutCount() const { return timeoutCount_; }
+    int writeMismatchCount() const { return writeMismatchCount_; }
     bool connected() const { return session_->connected(); }
     void stopAll() {
         pollTimer_->stop();
@@ -309,6 +313,7 @@ private:
         expectedStart_ = start;
         expectedQty_ = qty;
         awaitingReply_ = true;
+        replyClock_.restart();
         session_->send(req);
         frameLogLabel_->setText(QStringLiteral("TX → %1").arg(QString::fromLatin1(req.toHex(' ').toUpper())));
     }
@@ -323,13 +328,22 @@ private:
             observerId_ = session_->observeRaw(256 * 1024);
             return;
         }
-        if (obs.records.empty()) return;
         for (const auto& rec : obs.records) {
             if (rec.direction == Direction::Receive && rec.payload && !rec.payload->empty()) {
                 rxAccum_.append(reinterpret_cast<const char*>(rec.payload->data()), qsizetype(rec.payload->size()));
             }
         }
-        if (!awaitingReply_ || rxAccum_.isEmpty()) return;
+        if (!awaitingReply_) return;
+        if (rxAccum_.isEmpty()) {
+            if (replyClock_.isValid() && replyClock_.elapsed() >= replyTimeoutMs_) {
+                awaitingReply_ = false;
+                rxAccum_.clear();
+                ++timeoutCount_;
+                frameLogLabel_->setText(QStringLiteral("⚠ 请求超时（从站 %1 无响应，累计超时 %2 次；周期轮询将继续）")
+                    .arg(expectedSlave_).arg(timeoutCount_));
+            }
+            return;
+        }
 
         ModbusParsedResponse resp;
         if (!parseModbusResponse(mode(), rxAccum_, expectedTxId_, expectedSlave_, expectedFunc_, expectedQty_, &resp)) {
@@ -337,6 +351,12 @@ private:
                 awaitingReply_ = false;
                 frameLogLabel_->setText(QStringLiteral("RX ← %1 | %2")
                     .arg(QString::fromLatin1(rxAccum_.toHex(' ').toUpper()), resp.errorText));
+                rxAccum_.clear();
+            } else if (replyClock_.isValid() && replyClock_.elapsed() >= replyTimeoutMs_) {
+                awaitingReply_ = false;
+                ++timeoutCount_;
+                frameLogLabel_->setText(QStringLiteral("⚠ 响应不完整超时（%1，累计超时 %2 次）")
+                    .arg(resp.errorText).arg(timeoutCount_));
                 rxAccum_.clear();
             }
             return;
@@ -346,8 +366,21 @@ private:
         rxAccum_.clear();
 
         if (expectedFunc_ == 0x05 || expectedFunc_ == 0x06) {
-            frameLogLabel_->setText(QStringLiteral("✓ 写入确认 RX ← %1").arg(hexStr));
-            sendReadRequest(); // Refresh readback after confirmed write
+            if (resp.writeEchoAddr != expectedWriteAddr_ || resp.writeEchoValue != expectedWriteValue_) {
+                ++writeMismatchCount_;
+                frameLogLabel_->setText(QStringLiteral("✗ 写入回显不匹配（期望地址 %1=0x%2，收到地址 %3=0x%4）· RX ← %5")
+                    .arg(expectedWriteAddr_)
+                    .arg(QString::number(expectedWriteValue_, 16).rightJustified(4, QChar('0')).toUpper())
+                    .arg(resp.writeEchoAddr)
+                    .arg(QString::number(resp.writeEchoValue, 16).rightJustified(4, QChar('0')).toUpper())
+                    .arg(hexStr));
+                return;
+            }
+            frameLogLabel_->setText(QStringLiteral("✓ 写入已确认（地址 %1 = 0x%2）· RX ← %3")
+                .arg(resp.writeEchoAddr)
+                .arg(QString::number(resp.writeEchoValue, 16).rightJustified(4, QChar('0')).toUpper())
+                .arg(hexStr));
+            sendReadRequest(); // Refresh readback after verified write echo
             return;
         }
 
@@ -435,7 +468,10 @@ private:
         expectedSlave_ = slave;
         expectedFunc_ = lastIsCoils_ ? 0x05 : 0x06;
         expectedQty_ = 1;
+        expectedWriteAddr_ = addr;
+        expectedWriteValue_ = lastIsCoils_ ? (valSpin->value() != 0 ? 0xFF00 : 0x0000) : std::uint16_t(valSpin->value());
         awaitingReply_ = true;
+        replyClock_.restart();
         session_->send(req);
         frameLogLabel_->setText(QStringLiteral("WRITE TX → %1").arg(QString::fromLatin1(req.toHex(' ').toUpper())));
     }
@@ -453,8 +489,13 @@ private:
     QTableWidget* table_ = nullptr;
     QByteArray rxAccum_;
     std::uint16_t nextTxId_ = 0, expectedTxId_ = 0, expectedStart_ = 0, expectedQty_ = 0, lastStartAddr_ = 0;
+    std::uint16_t expectedWriteAddr_ = 0, expectedWriteValue_ = 0;
     std::uint8_t expectedSlave_ = 1, expectedFunc_ = 0x03;
     bool awaitingReply_ = false, lastIsCoils_ = false;
+    QElapsedTimer replyClock_;
+    int replyTimeoutMs_ = 1200;
+    int timeoutCount_ = 0;
+    int writeMismatchCount_ = 0;
     QVector<std::uint16_t> lastRegisters_;
     QVector<bool> lastCoils_;
     std::function<void(const Command&)> onSaveCommand_;

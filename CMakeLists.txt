@@ -135,5 +135,15 @@ if(BUILD_TESTING)
       set_tests_properties(${name} PROPERTIES TIMEOUT 120 ENVIRONMENT "QT_QPA_PLATFORM=offscreen")
     endif()
   endforeach()
+  if(EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/tests/test_soak_acceptance.cpp")
+    add_executable(test_soak_acceptance tests/test_soak_acceptance.cpp)
+    target_link_libraries(test_soak_acceptance PRIVATE portbridge_ui Qt6::Test Qt6::Network)
+    add_test(NAME soak_acceptance COMMAND ${CMAKE_COMMAND}
+      "-DTEST_EXECUTABLE=$<TARGET_FILE:test_soak_acceptance>"
+      "-DTEST_LOG=${CMAKE_BINARY_DIR}/test-reports/soak_acceptance.txt"
+      "-DTEST_TIMEOUT=150"
+      -P "${CMAKE_CURRENT_SOURCE_DIR}/cmake/RunQtTest.cmake")
+    set_tests_properties(soak_acceptance PROPERTIES TIMEOUT 160 ENVIRONMENT "QT_QPA_PLATFORM=offscreen")
+  endif()
 endif()
 install(TARGETS PortBridge RUNTIME DESTINATION .)

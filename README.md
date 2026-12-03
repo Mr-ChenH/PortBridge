@@ -6,7 +6,7 @@
 
 **面向嵌入式、物联网与全栈联调的工程化跨协议桌面调试与自动化平台**
 
-串口（UART） · TCP · UDP · 端口透明桥接 · HTTP/HTTPS · WebSocket · OpenAPI · 可视化工作流 2.0
+串口（UART） · TCP · UDP · 端口透明桥接 · Modbus · MQTT · 波形绘图与协议解析 · HTTP/HTTPS · WebSocket · 可视化工作流 2.0 · 本地 MCP 桥接
 
 ![C++17](https://img.shields.io/badge/C%2B%2B-17-00599C?logo=cplusplus&logoColor=white)
 ![Qt 6.8](https://img.shields.io/badge/Qt-6.8%20Widgets-41CD52?logo=qt&logoColor=white)
@@ -32,11 +32,14 @@
 
 | 模块 | 核心能力 |
 | :--- | :--- |
-| **🗂️ 全局联调工程** | 三模式新建工程向导（自定义通道组装 / 6 大行业场景预设 / 沉淀当前工作台现场）；各工程独立隔离连接方案、多会话标签、编码/校验、快捷指令、自动应答、公共变量与工作流；支持 `.pbproj.json` 单文件导入导出。 |
-| **🔌 多通道串口与网络调试** | 支持串口（含 DTR/RTS 电平与 CTS/DSR 监测）、TCP Client/Server、UDP（单播/广播/组播）；单窗口最多 **8 路并发会话标签页**；超时合包与分隔符断帧；UTF-8 / GBK / ASCII / Latin-1 编码；Modbus CRC16 / CCITT / CRC32 / XOR / Sum8 自动校验；快捷指令抽屉与延时自动应答。 |
+| **🗂️ 全局联调工程** | 三模式新建工程向导（自定义通道组装 / 6 大行业场景预设 / 沉淀当前工作台现场）；各工程独立隔离连接方案、多会话标签、编码/校验、分组快捷指令、自动应答、协议解析规则、公共变量与工作流；支持 `.pbproj.json` 单文件导入导出与保存失败安全回退。 |
+| **🔌 多通道串口与网络调试** | 支持串口（友好设备名展示、Windows 热插拔自动刷新、DTR/RTS 与 CTS/DSR 监测）、TCP Client/Server、UDP（单播/广播/组播）；单窗口最多 **8 路并发会话标签页**；支持 ANSI SGR 彩色日志、关键词高亮与可选交互终端直输；多条勾选顺序连发 / 多行批处理脚本；独占发送租约的原始分包与 **XMODEM-128/1K (CRC16)** 文件传输。 |
+| **📈 实时协议解析、波形绘图与回放** | 独立于 UI 显示抽样的有界分析管线；支持二进制 HEX / 正则 / JSON 多规则实时解码看板与 VOFA+ `FireWater` / `JustFloat` 多通道波形实时绘图（纯 Qt 60fps 级绘制、CSV 导出、显式缺口提示）；支持对历史 `.pbc` 原始采集文件进行顺序离线回放。 |
+| **🏭 Modbus & MQTT 专项工作台** | 独立会话 **Modbus RTU/TCP** 寄存器工作台（`01/02/03/04` 读表含 HEX/u16/i16/f32 ABCD & CDAB/倍率、双击显式确认写入 `05/06`、一键存入快捷指令）；独立会话 **MQTT 3.1.1 (QoS 0/1)** 客户端（凭据仅存内存，绝不写入 `.pbproj.json`）。 |
 | **🌉 端口透明桥接** | 支持 串口 ↔ 网口 / 串口 ↔ 串口 / 网口 ↔ 网口 的双向或单向透明转发；支持独立通道方案与附着活动会话双模式，实时监控桥接流量与统计。 |
 | **🌐 HTTP / WS & OpenAPI** | 原生 C++ HTTP/HTTPS（libcurl + OpenSSL）与 WebSocket（Boost.Beast）联调；支持项目/环境/变量层级、Swagger 2.0 / OpenAPI 3.0 & 3.1 导入与三方合并、OAuth2/PKCE/OIDC、响应提取与顺序联调。 |
 | **🧩 可视化工作流 2.0** | 基于 QtNodes 的节点式自动化引擎（20+ 协议与逻辑节点）；工程多流程目录树与套件一键连跑；支持 **F9 断点 / F10 单步 / 变量热修改 / 单节点试跑**；内置 12 款工业实战模板与 HTML/Markdown 联调报告导出。 |
+| **🤖 本地受控 MCP 桥接** | 内置默认关闭的 `127.0.0.1` 本地 JSON-RPC / MCP HTTP 桥接（强制随机 Bearer Token 鉴权、默认只读模式暴露 `list_sessions` / `read_recent_records` / `get_parsed_fields`，写操作 `send_payload` 需显式授权并记录审计日志）。 |
 | **📊 导出与高速采集** | 显示样本导出默认贴合当前显示编码，支持 `.txt`（带时间戳文本）、`.log`（纯解码流）、`.csv`（UTF-8 BOM 文本+HEX 双列，Excel 直开不乱码）和 `.json`；另有 `.pbc` 原始二进制高速采集模式应对大流量场景。 |
 
 ---

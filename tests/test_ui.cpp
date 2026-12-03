@@ -1,5 +1,16 @@
 #include "ui/main_window.hpp"
 #include "ui/port_bridge_page.hpp"
+#include "ui/waveform_plot_widget.hpp"
+#include "ui/ansi_sgr_parser.hpp"
+#include "ui/modbus_workbench_page.hpp"
+#include "ui/mqtt_workbench_page.hpp"
+#include "portbridge/analysis_pipeline.hpp"
+#include "portbridge/file_transfer_engine.hpp"
+#include "portbridge/modbus_engine.hpp"
+#include "portbridge/mqtt_engine.hpp"
+#include "portbridge/local_mcp_bridge.hpp"
+#include <QTcpServer>
+#include <QTcpSocket>
 #include "ui/record_model.hpp"
 #include "ui/byte_text_preview.hpp"
 #include "ui/background_job.hpp"
@@ -1018,6 +1029,1083 @@ private slots:
         // Restore default project for clean teardown
         const int idxDefault = selector->findData(QStringLiteral("default"));
         if (idxDefault >= 0) selector->setCurrentIndex(idxDefault);
+    }
+
+    void batchSendAndMultiCommandProtocolParser() {
+        // 1) Pure helper verification: quick vars & multi-line batch script
+        const auto vars = parseQuickVars(QStringLiteral("addr=01, reg=00 02"));
+        QCOMPARE(substituteCommandVars(QStringLiteral("{{addr}} 03 {{reg}} 00 02"), vars), QStringLiteral("01 03 00 02 00 02"));
+        const auto scriptSteps = parseBatchScript(QStringLiteral("# comment\n01 03 00 00 00 02\n@delay 150\n@text AT+CSQ\n"), true, 50);
+        QCOMPARE(scriptSteps.size(), 3);
+        QVERIFY(!scriptSteps[0].isDelay && scriptSteps[0].hex && scriptSteps[0].payload == QStringLiteral("01 03 00 00 00 02"));
+        QVERIFY(scriptSteps[1].isDelay && scriptSteps[1].delayMs == 150);
+        QVERIFY(!scriptSteps[2].isDelay && !scriptSteps[2].hex && scriptSteps[2].payload == QStringLiteral("AT+CSQ"));
+
+        // 2) Live UI test: load presets, receive binary + regex + JSON frames, verify live board & breakdown
+        QVector<Command> batchCmds;
+        {
+            Command c1; c1.name = QStringLiteral("查询1"); c1.group = QStringLiteral("传感器"); c1.input = QStringLiteral("{{addr}} 03 00 00"); c1.hex = true; c1.batchChecked = true; c1.batchDelayMs = 20;
+            Command c2; c2.name = QStringLiteral("查询2"); c2.group = QStringLiteral("传感器"); c2.input = QStringLiteral("{{addr}} 03 00 02"); c2.hex = true; c2.batchChecked = true; c2.batchDelayMs = 20;
+            Command c3; c3.name = QStringLiteral("复位"); c3.group = QStringLiteral("控制"); c3.input = QStringLiteral("AA 55 FF"); c3.hex = true; c3.batchChecked = false; c3.batchDelayMs = 20;
+            batchCmds << c1 << c2 << c3;
+            QString saveErr;
+            QVERIFY2(saveCommands(batchCmds, &saveErr), qPrintable(saveErr));
+        }
+
+        QUdpSocket sink;
+        QVERIFY(sink.bind(QHostAddress::LocalHost, 0));
+        QList<QByteArray> receivedByDevice;
+        QObject::connect(&sink, &QUdpSocket::readyRead, [&] {
+            while (sink.hasPendingDatagrams()) {
+                QByteArray datagram(int(sink.pendingDatagramSize()), Qt::Uninitialized);
+                sink.readDatagram(datagram.data(), datagram.size());
+                receivedByDevice.push_back(datagram);
+            }
+        });
+
+        SessionController controller;
+        MainWindow w(&controller);
+        w.show();
+        loopbackConfig(w, 3);
+        get<QSpinBox>(w, "remotePort")->setValue(sink.localPort());
+        get<QPushButton>(w, "connectButton")->click();
+        QTRY_VERIFY(controller.connected());
+
+        // Verify collapsible group headers in Quick Send drawer & group filtering in Commands page
+        get<QTabWidget>(w, "inspectorTabs")->setCurrentIndex(2);
+        QVERIFY(w.findChild<QPushButton*>("quickGroupToggle0") != nullptr);
+        QCOMPARE(get<QListWidget>(w, "quickDrawerList")->count(), 5); // 2 group headers + 3 commands
+        get<QPushButton>(w, "quickGroupToggle0")->click();
+        QCOMPARE(get<QListWidget>(w, "quickDrawerList")->count(), 3); // first group (2 cmds) collapsed
+        get<QPushButton>(w, "quickGroupToggle0")->click();
+        QCOMPARE(get<QListWidget>(w, "quickDrawerList")->count(), 5); // expanded again
+
+        // Verify Commands page group filter & badge
+        auto* cmdGroupFilter = get<QComboBox>(w, "commandGroupFilter");
+        const int sensorGroupIdx = cmdGroupFilter->findData(QStringLiteral("传感器"));
+        QVERIFY(sensorGroupIdx > 0);
+        cmdGroupFilter->setCurrentIndex(sensorGroupIdx);
+        QCOMPARE(get<QListWidget>(w, "commandList")->count(), 2);
+        cmdGroupFilter->setCurrentIndex(0);
+        QCOMPARE(get<QListWidget>(w, "commandList")->count(), 3);
+
+        // Set quick variable & run checked batch sequence
+        get<QLineEdit>(w, "quickVarsInput")->setText(QStringLiteral("addr=AA"));
+        QTRY_VERIFY(get<QPushButton>(w, "quickBatchRunButton")->isEnabled());
+        get<QPushButton>(w, "quickBatchRunButton")->click();
+        QTRY_COMPARE(receivedByDevice.size(), 2);
+        QCOMPARE(receivedByDevice[0], QByteArray::fromHex("AA030000"));
+        QCOMPARE(receivedByDevice[1], QByteArray::fromHex("AA030002"));
+
+        // Verify one-click group run ("▶ 连发" on group 1 = 控制)
+        QTRY_VERIFY(get<QPushButton>(w, "quickGroupRun1") != nullptr);
+        get<QPushButton>(w, "quickGroupRun1")->click();
+        QTRY_COMPARE(receivedByDevice.size(), 3);
+        QCOMPARE(receivedByDevice[2], QByteArray::fromHex("AA55FF"));
+
+        // Switch to Protocol Parser tab & load built-in presets
+        get<QTabWidget>(w, "inspectorTabs")->setCurrentIndex(4);
+        get<QPushButton>(w, "parserLoadPresetsButton")->click();
+        QCOMPARE(get<QListWidget>(w, "parserRuleList")->count(), 4);
+
+        // Send 3 different device response frames (binary AA 55, AT regex, JSON)
+        const auto localPort = controller.localEndpoint().port;
+        QCOMPARE(sink.writeDatagram(QByteArray::fromHex("AA55010108025800"), QHostAddress::LocalHost, localPort), qint64(8));
+        QCOMPARE(sink.writeDatagram("+TEMP:23.5,HUM:61", 17, QHostAddress::LocalHost, localPort), qint64(17));
+        const QByteArray jsonFrame = R"({"cmd":"sensor","temp":28.2,"volt":12.18,"status":"OK"})";
+        QCOMPARE(sink.writeDatagram(jsonFrame, QHostAddress::LocalHost, localPort), qint64(jsonFrame.size()));
+
+        auto* liveTable = get<QTableWidget>(w, "parserLiveTable");
+        QTRY_VERIFY(liveTable->rowCount() >= 8);
+        QVERIFY(get<QLabel>(w, "parserMatchStatus")->text().contains(QStringLiteral("已匹配 3 帧")));
+
+        // Verify binary decoded temperature (0x0108 = 264 * 0.1 = 26.4 ℃) appears in live table
+        bool foundTemp264 = false;
+        bool foundVolt1218 = false;
+        for (int r = 0; r < liveTable->rowCount(); ++r) {
+            const QString val = liveTable->item(r, 2) ? liveTable->item(r, 2)->text() : QString();
+            if (val.contains(QStringLiteral("26.4"))) foundTemp264 = true;
+            if (val.contains(QStringLiteral("12.18"))) foundVolt1218 = true;
+        }
+        QVERIFY(foundTemp264);
+        QVERIFY(foundVolt1218);
+
+        // Selecting a received row shows its decoded breakdown
+        auto* table = get<QTableView>(w, "recordTable");
+        const int binRow = receiveRow(table, 8);
+        QVERIFY(binRow >= 0);
+        table->setCurrentIndex(table->model()->index(binRow, 0));
+        QTRY_VERIFY(get<QLabel>(w, "parserSelectedBreakdown")->text().contains(QStringLiteral("26.4 ℃")));
+
+        // Persistence roundtrip check
+        const auto reloadedRules = loadProtocolParserRules();
+        QCOMPARE(reloadedRules.size(), 4);
+    }
+
+    void projectAssetIntegrityAndSafeSwitchPreservesBridge() {
+        // 1) Legacy project without parser-rules.json imports cleanly
+        const QString legacyBundlePath = data->path() + "/legacy-no-parser.pbproj.json";
+        {
+            QJsonObject legacy{
+                {"bundleFormat", "portbridge-project-v1"},
+                {"project", QJsonObject{{"id", "proj-legacy"}, {"name", "旧版工程"}, {"description", "无解析规则"}}},
+                {"profilesDoc", QJsonObject{{"schemaVersion", 1}, {"profiles", QJsonArray{}}}},
+                {"workbench", WorkbenchStateSnapshot{}.toJson()},
+                {"workflows", QJsonArray{}}
+            };
+            QFile f(legacyBundlePath);
+            QVERIFY(f.open(QIODevice::WriteOnly));
+            f.write(QJsonDocument(legacy).toJson());
+        }
+        WorkspaceProjectInfo legacyImported;
+        QString err;
+        QVERIFY2(importWorkspaceProjectBundle(legacyBundlePath, &legacyImported, &err), qPrintable(err));
+        QVERIFY(!QFile::exists(QDir(workspaceProjectDirectory(legacyImported.id)).filePath("parser-rules.json")));
+
+        // 2) Add parser rules -> Live State Create -> Clone -> Export -> Import roundtrip
+        LiveWorkspaceStateInput live;
+        ConnectionConfig udpCfg;
+        udpCfg.kind = TransportKind::Udp;
+        udpCfg.name = "UDP 传感器";
+        udpCfg.localAddress = "127.0.0.1";
+        udpCfg.localPort = 0;
+        udpCfg.remoteAddress = "127.0.0.1";
+        udpCfg.remotePort = 9001;
+        live.profiles.push_back(udpCfg);
+        live.parserRules = builtinProtocolParserPresets();
+        WorkspaceProjectInfo liveProj;
+        QVERIFY2(createWorkspaceProjectFromLiveState(QStringLiteral("现场含解析工程"), QStringLiteral("带规则"), live, &liveProj, &err), qPrintable(err));
+        QCOMPARE(inspectWorkspaceProjectStats(liveProj.id).parserRuleCount, 4);
+
+        WorkspaceProjectInfo clonedProj;
+        QVERIFY2(cloneWorkspaceProject(liveProj.id, QStringLiteral("克隆工程"), &clonedProj, &err), qPrintable(err));
+        QCOMPARE(inspectWorkspaceProjectStats(clonedProj.id).parserRuleCount, 4);
+
+        const QString bundlePath = data->path() + "/roundtrip.pbproj.json";
+        QVERIFY2(exportWorkspaceProjectBundle(clonedProj.id, bundlePath, &err), qPrintable(err));
+        WorkspaceProjectInfo reimportedProj;
+        QVERIFY2(importWorkspaceProjectBundle(bundlePath, &reimportedProj, &err), qPrintable(err));
+        QCOMPARE(inspectWorkspaceProjectStats(reimportedProj.id).parserRuleCount, 4);
+
+        // 3) Corrupted existing parser-rules.json must fail naming exact asset and register no half-created project
+        const int countBeforeCorrupt = listWorkspaceProjects().size();
+        {
+            QFile corrupt(QDir(workspaceProjectDirectory(clonedProj.id)).filePath("parser-rules.json"));
+            QVERIFY(corrupt.open(QIODevice::WriteOnly | QIODevice::Truncate));
+            corrupt.write("{invalid json");
+        }
+        WorkspaceProjectInfo badClone;
+        QVERIFY(!cloneWorkspaceProject(clonedProj.id, QStringLiteral("损坏克隆"), &badClone, &err));
+        QVERIFY2(err.contains(QStringLiteral("parser-rules.json")), qPrintable(err));
+        QCOMPARE(listWorkspaceProjects().size(), countBeforeCorrupt);
+
+        QVERIFY(!exportWorkspaceProjectBundle(clonedProj.id, data->path() + "/bad-export.pbproj.json", &err));
+        QVERIFY2(err.contains(QStringLiteral("parser-rules.json")), qPrintable(err));
+
+        // Corrupted bundle asset type must fail naming parser-rules.json and register no half-created project
+        const QString badBundlePath = data->path() + "/corrupt-bundle.pbproj.json";
+        {
+            QJsonObject bad{
+                {"bundleFormat", "portbridge-project-v1"},
+                {"project", QJsonObject{{"id", "proj-bad"}, {"name", "损坏包"}}},
+                {"parserRulesDoc", QStringLiteral("not-an-object")}
+            };
+            QFile f(badBundlePath);
+            QVERIFY(f.open(QIODevice::WriteOnly));
+            f.write(QJsonDocument(bad).toJson());
+        }
+        WorkspaceProjectInfo badImport;
+        QVERIFY(!importWorkspaceProjectBundle(badBundlePath, &badImport, &err));
+        QVERIFY2(err.contains(QStringLiteral("parser-rules.json")), qPrintable(err));
+        QCOMPARE(listWorkspaceProjects().size(), countBeforeCorrupt);
+
+        // 4) Switch project save-failure preserves active project ID, running Port Bridge forwarding, and retryable edits
+        QUdpSocket peer0, peer1;
+        QVERIFY(peer0.bind(QHostAddress::LocalHost, 0));
+        QVERIFY(peer1.bind(QHostAddress::LocalHost, 0));
+        {
+            ConnectionConfig udpB = udpCfg;
+            udpB.name = "UDP 终端B";
+            udpB.remotePort = peer1.localPort();
+            live.profiles[0].remotePort = peer0.localPort();
+            live.profiles.push_back(udpB);
+            QVERIFY2(createWorkspaceProjectFromLiveState(QStringLiteral("桥接现场工程"), QStringLiteral("双路桥接"), live, &liveProj, &err), qPrintable(err));
+        }
+        QVERIFY(setActiveWorkspaceProject(liveProj.id, &err));
+        SessionController controller;
+        MainWindow w(&controller);
+        w.show();
+        QCOMPARE(activeWorkspaceProjectId(), liveProj.id);
+
+        // Connect Tab 0 (profile 0 -> peer0) and Tab 1 (profile 1 -> peer1)
+        get<QPushButton>(w, "connectButton")->click();
+        QTRY_VERIFY(controller.connected());
+        const auto tab0Port = controller.localEndpoint().port;
+        get<QToolButton>(w, "addSessionTabButton")->click();
+        QCOMPARE(get<QTabBar>(w, "rawSessionTabBar")->count(), 2);
+        get<QListWidget>(w, "profileList")->setCurrentRow(1);
+        get<QPushButton>(w, "connectButton")->click();
+        QTRY_VERIFY(get<QPushButton>(w, "connectButton")->text().contains(QStringLiteral("解除")));
+
+        // Start attached Port Bridge (Tab 0 <-> Tab 1)
+        get<QPushButton>(w, "bridgeWorkspaceMode")->click();
+        auto* bridge = get<PortBridgePage>(w, "portBridgePage");
+        get<QComboBox>(w, "bridgeSourceMode")->setCurrentIndex(1);
+        QCOMPARE(get<QComboBox>(w, "bridgeSideACombo")->count(), 2);
+        get<QComboBox>(w, "bridgeSideACombo")->setCurrentIndex(0);
+        get<QComboBox>(w, "bridgeSideBCombo")->setCurrentIndex(1);
+        get<QPushButton>(w, "bridgeToggleButton")->click();
+        QVERIFY(bridge->active());
+
+        // Make an unsaved edit in sendInput and block parser-rules.json by turning it into a directory
+        get<QPushButton>(w, "rawWorkspaceMode")->click();
+        get<QPlainTextEdit>(w, "sendInput")->setPlainText("RETRYABLE_EDIT_PAYLOAD");
+        const QString parserPath = QDir(workspaceProjectDirectory(liveProj.id)).filePath("parser-rules.json");
+        QVERIFY(QFile::remove(parserPath));
+        QVERIFY(QDir().mkpath(parserPath));
+
+        auto* selector = get<QComboBox>(w, "projectSelector");
+        const int targetIdx = selector->findData(reimportedProj.id);
+        QVERIFY(targetIdx >= 0);
+
+        // Confirm active-session switch prompt; switch MUST abort on save failure
+        QTimer::singleShot(30, &w, [] {
+            if (auto* dlg = qobject_cast<QMessageBox*>(QApplication::activeModalWidget())) {
+                for (auto* btn : dlg->buttons()) {
+                    if (btn->text().contains(QStringLiteral("保存并切换"))) { btn->click(); break; }
+                }
+            }
+        });
+        selector->setCurrentIndex(targetIdx);
+
+        QTRY_VERIFY(get<QLabel>(w, "runtimeBanner")->text().contains(QStringLiteral("parser-rules.json")));
+        QCOMPARE(activeWorkspaceProjectId(), liveProj.id);
+        QCOMPARE(selector->currentData().toString(), liveProj.id);
+        QVERIFY(bridge->active()); // Bridge is STILL running!
+        QCOMPARE(get<QPlainTextEdit>(w, "sendInput")->toPlainText(), QStringLiteral("RETRYABLE_EDIT_PAYLOAD"));
+
+        // Verify live bridge STILL forwards packets after failed switch!
+        QCOMPARE(peer0.writeDatagram("STILL_BRIDGED", 13, QHostAddress::LocalHost, tab0Port), qint64(13));
+        QTRY_VERIFY(peer1.hasPendingDatagrams());
+        QByteArray forwarded(int(peer1.pendingDatagramSize()), '\0');
+        peer1.readDatagram(forwarded.data(), forwarded.size());
+        QCOMPARE(forwarded, QByteArray("STILL_BRIDGED"));
+
+        // Unblock parser-rules.json and verify retryable switch succeeds cleanly
+        QVERIFY(QDir().rmdir(parserPath));
+        QTimer::singleShot(30, &w, [] {
+            if (auto* dlg = qobject_cast<QMessageBox*>(QApplication::activeModalWidget())) {
+                for (auto* btn : dlg->buttons()) {
+                    if (btn->text().contains(QStringLiteral("保存并切换"))) { btn->click(); break; }
+                }
+            }
+        });
+        selector->setCurrentIndex(targetIdx);
+        QTRY_COMPARE(activeWorkspaceProjectId(), reimportedProj.id);
+
+        // Restore default project for clean teardown
+        const int idxDefault = selector->findData(QStringLiteral("default"));
+        if (idxDefault >= 0) selector->setCurrentIndex(idxDefault);
+    }
+
+    void analysisPipelineWaveformAndCaptureReplayAcceptance() {
+        // 1) Stable ID backfill, rename, field reorder & JSON roundtrip
+        ProtocolParserRule legacyRule;
+        legacyRule.name = QStringLiteral("旧温度规则");
+        legacyRule.mode = QStringLiteral("binary");
+        legacyRule.matchPattern = QStringLiteral("AA 55");
+        legacyRule.fields = {
+            {QStringLiteral("温度"), QStringLiteral("i16"), 3, 2, QStringLiteral("BE"), {}, 0.1, 0.0, QStringLiteral("℃")},
+            {QStringLiteral("湿度"), QStringLiteral("u16"), 5, 2, QStringLiteral("BE"), {}, 0.1, 0.0, QStringLiteral("%RH")},
+        };
+        legacyRule.ensureStableIds();
+        const QString origRuleId = legacyRule.id;
+        const QString origTempId = legacyRule.fields[0].id;
+        const QString origHumId = legacyRule.fields[1].id;
+        QVERIFY(!origRuleId.isEmpty() && !origTempId.isEmpty() && !origHumId.isEmpty());
+
+        // Rename rule & reorder fields -> stable IDs & channelKey MUST remain identical!
+        ProtocolParserRule edited = ProtocolParserRule::fromJson(legacyRule.toJson());
+        edited.name = QStringLiteral("改名后的温度规则");
+        std::swap(edited.fields[0], edited.fields[1]);
+        const ProtocolParserRule roundtripped = ProtocolParserRule::fromJson(edited.toJson());
+        QCOMPARE(roundtripped.id, origRuleId);
+        QCOMPARE(roundtripped.fields[0].id, origHumId);
+        QCOMPARE(roundtripped.fields[1].id, origTempId);
+
+        // 2) VOFA+ FireWater & JustFloat decoders (cross-chunk split tail + bad-frame resync)
+        FireWaterDecoder fw;
+        QVERIFY(fw.feed("pid:12.5,", 1000, 1, 1).isEmpty());
+        const auto fwSamples = fw.feed("34.25\r\n", 2000, 1, 2);
+        QCOMPARE(fwSamples.size(), 2);
+        QCOMPARE(fwSamples[0].value, 12.5);
+        QCOMPARE(fwSamples[1].value, 34.25);
+
+        JustFloatDecoder jf;
+        auto packFloat = [](float f) {
+            QByteArray b(4, '\0');
+            std::memcpy(b.data(), &f, 4);
+            return b;
+        };
+        // Inject 3 garbage bytes + tail (non-multiple of 4 => resync drop) followed by a valid split-tail frame
+        QByteArray badAndGood;
+        badAndGood.append("\x01\x02\x03", 3);
+        badAndGood.append("\x00\x00\x80\x7f", 4);
+        badAndGood.append(packFloat(1.5f));
+        badAndGood.append(packFloat(-2.25f));
+        badAndGood.append("\x00\x00", 2); // split tail across chunks
+        QVERIFY(jf.feed(badAndGood, 1000, 1, 1).isEmpty());
+        QCOMPARE(jf.resyncDrops(), std::uint64_t(1));
+        const auto jfSamples = jf.feed(QByteArray("\x80\x7f", 2), 2000, 1, 2);
+        QCOMPARE(jfSamples.size(), 2);
+        QVERIFY(std::abs(jfSamples[0].value - 1.5) < 1e-5);
+        QVERIFY(std::abs(jfSamples[1].value - (-2.25)) < 1e-5);
+
+        // 3) Live UI + Paused Table Display + RX->TX->RX negative test + Live vs .pbc Replay exact match
+        QUdpSocket peer;
+        QVERIFY(peer.bind(QHostAddress::LocalHost, 0));
+        SessionController controller;
+        MainWindow w(&controller);
+        w.show();
+        loopbackConfig(w, 3);
+        get<QSpinBox>(w, "remotePort")->setValue(peer.localPort());
+        get<QLineEdit>(w, "recordDirectory")->setText(data->path() + "/replay-captures");
+        get<QPushButton>(w, "connectButton")->click();
+        QTRY_VERIFY(controller.connected());
+        const auto port = controller.localEndpoint().port;
+
+        // Load presets & start lossless .pbc recording
+        get<QTabWidget>(w, "inspectorTabs")->setCurrentIndex(4);
+        get<QPushButton>(w, "parserLoadPresetsButton")->click();
+        QTRY_VERIFY(get<QPushButton>(w, "recordButton")->isEnabled());
+        get<QPushButton>(w, "recordButton")->click();
+        QTRY_VERIFY(controller.recording());
+
+        // Attach a parallel pure AnalysisPipeline to capture exact live samples for comparison
+        AnalysisPipeline liveVerifyPipe;
+        liveVerifyPipe.setRules(loadProtocolParserRules());
+        liveVerifyPipe.attach(&controller);
+
+        // Pause the display table FIRST, then interleave RX -> TX -> RX
+        get<QCheckBox>(w, "pauseDisplay")->setChecked(true);
+        auto* table = get<QTableView>(w, "recordTable");
+        const int frozenRows = table->model()->rowCount();
+
+        const QByteArray frame1 = QByteArray::fromHex("AA55010104025800"); // temp=26.0, hum=60.0
+        const QByteArray frame2 = QByteArray::fromHex("AA55010118026200"); // temp=28.0, hum=61.0
+        QCOMPARE(peer.writeDatagram(frame1, QHostAddress::LocalHost, port), qint64(8));
+        QTRY_VERIFY(controller.statistics().rxBytes >= 8);
+        // Interleave TX between two RX frames -> non-adjacent RX sequence MUST NOT produce any false gap!
+        QVERIFY(controller.send(QByteArray("PING"), 0, false, Endpoint{"127.0.0.1", peer.localPort()}));
+        QTRY_VERIFY(controller.statistics().txBytes >= 4);
+        QCOMPARE(peer.writeDatagram(frame2, QHostAddress::LocalHost, port), qint64(8));
+        QTRY_VERIFY(controller.statistics().rxBytes >= 16);
+
+        // Table display stayed frozen, while live WaveformPlotWidget & Parser received BOTH frames!
+        QCOMPARE(table->model()->rowCount(), frozenRows);
+        auto* plot = dynamic_cast<ui::WaveformPlotWidget*>(w.findChild<QWidget*>("waveformPlotPage"));
+        QVERIFY(plot);
+        QTRY_VERIFY(plot->hasChannel(QStringLiteral("preset-aa55-bin/temp")));
+        QTRY_COMPARE(plot->channelByKey(QStringLiteral("preset-aa55-bin/temp"))->points.size(), std::size_t(2));
+        QCOMPARE(plot->gapCount(), std::uint64_t(0)); // RX->TX->RX caused ZERO false gaps!
+
+        const auto liveBatch = liveVerifyPipe.poll();
+        QVERIFY(!liveBatch.gapOccurred);
+        QCOMPARE(liveBatch.samples.size(), 8); // 2 frames * 4 numeric fields in preset-aa55-bin
+        liveVerifyPipe.detach();
+
+        // Stop recording and verify .pbc sequential replay matches live samples 100%
+        get<QPushButton>(w, "recordButton")->click();
+        QTRY_VERIFY(!controller.recording());
+        QTRY_VERIFY(!controller.captures().empty() && controller.captures().back().complete);
+        const QString capPath = QString::fromUtf8(controller.captures().back().path);
+
+        AnalysisPipeline replayPipe;
+        replayPipe.setRules(loadProtocolParserRules());
+        AnalysisBatch replayBatch;
+        CaptureReadSummary capSummary;
+        QString replayErr;
+        QVERIFY2(replayPipe.replayCaptureFile(capPath, &replayBatch, &capSummary, &replayErr), qPrintable(replayErr));
+        QVERIFY(capSummary.complete);
+        QCOMPARE(replayBatch.samples.size(), liveBatch.samples.size());
+        for (int i = 0; i < liveBatch.samples.size(); ++i) {
+            QCOMPARE(replayBatch.samples[i].channelKey, liveBatch.samples[i].channelKey);
+            QCOMPARE(replayBatch.samples[i].value, liveBatch.samples[i].value);
+            QCOMPARE(replayBatch.samples[i].timestampUs, liveBatch.samples[i].timestampUs);
+            QCOMPARE(replayBatch.samples[i].sequence, liveBatch.samples[i].sequence);
+        }
+
+        // 4) Case ②: Induced live observer overflow -> explicit gap + recovery + offline .pbc fills missing data!
+        QTRY_VERIFY(get<QPushButton>(w, "recordButton")->isEnabled());
+        get<QPushButton>(w, "recordButton")->click();
+        QTRY_VERIFY(controller.recording());
+        AnalysisPipeline tinyPipe(6 * 1024); // small 6 KiB observer queue (~2 records) to trigger controlled overflow on burst
+        tinyPipe.setRules(loadProtocolParserRules());
+        tinyPipe.attach(&controller);
+        QVERIFY(tinyPipe.isSubscribed());
+
+        // Burst 30 frames before polling tinyPipe so observer overflows while .pbc recording succeeds losslessly
+        const auto recBeforeBurst = controller.statistics().recordedRecords;
+        for (int k = 0; k < 30; ++k) {
+            QCOMPARE(peer.writeDatagram(frame1, QHostAddress::LocalHost, port), qint64(8));
+        }
+        QTRY_VERIFY(controller.statistics().recordedRecords >= recBeforeBurst + 30);
+        const auto overflowBatch = tinyPipe.poll();
+        QVERIFY(overflowBatch.gapOccurred);
+        QVERIFY(!overflowBatch.gapReason.isEmpty());
+        QVERIFY(tinyPipe.isSubscribed()); // Recovered by re-subscribing on the active session!
+
+        // Send 1 more frame after recovery -> tinyPipe receives it cleanly!
+        const auto recBeforePost = controller.statistics().recordedRecords;
+        QCOMPARE(peer.writeDatagram(frame2, QHostAddress::LocalHost, port), qint64(8));
+        QTRY_VERIFY(controller.statistics().recordedRecords >= recBeforePost + 1);
+        const auto postRecoveryBatch = tinyPipe.poll();
+        QVERIFY(!postRecoveryBatch.samples.isEmpty());
+        tinyPipe.detach();
+
+        get<QPushButton>(w, "recordButton")->click();
+        QTRY_VERIFY(!controller.recording());
+        QTRY_VERIFY(controller.captures().size() >= 2 && controller.captures().back().complete);
+        const QString capPath2 = QString::fromUtf8(controller.captures().back().path);
+        AnalysisBatch fullReplayBatch;
+        QVERIFY2(replayPipe.replayCaptureFile(capPath2, &fullReplayBatch, &capSummary, &replayErr), qPrintable(replayErr));
+        QCOMPARE(fullReplayBatch.decodedFrames.size(), 31); // Offline .pbc recovered ALL 31 frames!
+
+        // 5) 4-slot full test: fill remaining observer slots and verify explicit "分析未启动" status
+        QVector<std::uint64_t> extraObs;
+        for (int s = 0; s < 4; ++s) {
+            QString obsErr;
+            const auto id = controller.observeRaw(65536, &obsErr);
+            if (id) extraObs.push_back(id);
+        }
+        AnalysisPipeline blockedPipe;
+        blockedPipe.attach(&controller);
+        QVERIFY(blockedPipe.isSlotFull());
+        QVERIFY(blockedPipe.statusMessage().contains(QStringLiteral("分析未启动")));
+        blockedPipe.detach();
+        for (auto id : extraObs) controller.removeRawObserver(id);
+
+        // 6) Quantified waveform performance benchmark: 8 channels x 200 Hz x 30 s window
+        ui::WaveformPlotWidget benchPlot;
+        benchPlot.resize(900, 380);
+        benchPlot.setWindowSeconds(30);
+        QVector<ParsedSample> benchSamples;
+        benchSamples.reserve(8 * 6000);
+        const std::uint64_t t0 = 1'000'000'000ull;
+        for (int tick = 0; tick < 6000; ++tick) { // 200 Hz * 30 s = 6000 ticks/ch
+            const std::uint64_t ts = t0 + std::uint64_t(tick) * 5000ull;
+            for (int ch = 0; ch < 8; ++ch) {
+                ParsedSample s;
+                s.channelKey = QStringLiteral("bench/ch%1").arg(ch);
+                s.ruleName = QStringLiteral("Bench");
+                s.fieldName = QStringLiteral("CH%1").arg(ch);
+                s.value = std::sin(double(tick) * 0.05 + double(ch)) * 50.0 + double(ch) * 10.0;
+                s.timestampUs = ts;
+                benchSamples.push_back(s);
+            }
+        }
+        benchPlot.appendSamples(benchSamples);
+        QCOMPARE(benchPlot.channelCount(), 8);
+        QVERIFY2(benchPlot.estimatedMemoryBytes() <= 16ull * 1024 * 1024,
+                 qPrintable(QStringLiteral("Memory %1 B exceeds 16 MiB").arg(benchPlot.estimatedMemoryBytes())));
+        benchPlot.renderToImageForBenchmark(30);
+        const double p95 = benchPlot.paintP95Ms();
+        qInfo() << "Waveform benchmark (8ch x 200Hz x 30s): memory=" << benchPlot.estimatedMemoryBytes() << "B paintP95=" << p95 << "ms";
+        QVERIFY2(p95 <= 12.0, qPrintable(QStringLiteral("Paint P95 %1 ms exceeds 12 ms").arg(p95)));
+    }
+
+    void batch3AnsiInteractiveTerminalAndFriendlySerialPorts() {
+        // 1) Streaming ANSI SGR parser across split chunks + 256-color + UTF-8 Chinese + keyword highlight
+        ui::AnsiSgrParser ansi;
+        const auto s1 = ansi.feed(QStringLiteral("前导\x1b[3"), true);
+        QCOMPARE(s1.size(), 1);
+        QCOMPARE(s1[0].text, QStringLiteral("前导"));
+        QVERIFY(!s1[0].hasFg);
+        const auto s2 = ansi.feed(QStringLiteral("1m告警中文\x1b[0m \x1b[38;5;46mOK\x1b[0m"), true);
+        QCOMPARE(s2.size(), 3);
+        QCOMPARE(s2[0].text, QStringLiteral("告警中文"));
+        QVERIFY(s2[0].hasFg);
+        QCOMPARE(s2[1].text, QStringLiteral(" "));
+        QVERIFY(!s2[1].hasFg);
+        QCOMPARE(s2[2].text, QStringLiteral("OK"));
+        QVERIFY(s2[2].hasFg);
+        QCOMPARE(s2[2].fg, QColor(0, 255, 0));
+        QVERIFY(ui::AnsiSgrParser::keywordHighlightColor(QStringLiteral("[ERROR] timeout"), true).isValid());
+        QVERIFY(ui::AnsiSgrParser::keywordHighlightColor(QStringLiteral("[WARN] low volt"), false).isValid());
+        QVERIFY(!ui::AnsiSgrParser::keywordHighlightColor(QStringLiteral("[INFO] normal"), true).isValid());
+
+        // 2) Interactive terminal mode + friendly serial port name roundtrip
+        QTcpServer srv;
+        QVERIFY(srv.listen(QHostAddress::LocalHost, 0));
+        QByteArray receivedOnServer;
+        QObject::connect(&srv, &QTcpServer::newConnection, &srv, [&] {
+            auto* sock = srv.nextPendingConnection();
+            QObject::connect(sock, &QTcpSocket::readyRead, sock, [sock, &receivedOnServer] {
+                receivedOnServer.append(sock->readAll());
+            });
+        });
+
+        SessionController controller;
+        MainWindow w(&controller);
+        w.show();
+        QVERIFY(QTest::qWaitForWindowExposed(&w));
+
+        auto* interactive = get<QCheckBox>(w, "interactiveShellMode");
+        auto* streamView = get<QPlainTextEdit>(w, "normalStreamView");
+        QVERIFY(!interactive->isChecked()); // Default OFF
+
+        // Connect profile 2 (TCP Client) to local server
+        auto* profileList = get<QListWidget>(w, "profileList");
+        int tcpClientIdx = -1;
+        for (int i = 0; i < profileList->count(); ++i) {
+            if (profileList->item(i)->text().contains(QStringLiteral("TCP 客户端"))) { tcpClientIdx = i; break; }
+        }
+        QVERIFY(tcpClientIdx >= 0);
+        profileList->setCurrentRow(tcpClientIdx);
+        get<QLineEdit>(w, "remoteAddress")->setText(QStringLiteral("127.0.0.1"));
+        get<QSpinBox>(w, "remotePort")->setValue(srv.serverPort());
+        get<QPushButton>(w, "connectButton")->click();
+        QTRY_VERIFY(controller.connected());
+
+        // Enable interactive shell, type 'A', Enter, Ctrl+C (no selection)
+        interactive->setChecked(true);
+        QTest::keyPress(streamView, Qt::Key_A, Qt::NoModifier, 0);
+        QTest::keyPress(streamView, Qt::Key_Return, Qt::NoModifier, 0);
+        QTest::keyPress(streamView, Qt::Key_C, Qt::ControlModifier, 0);
+        QTRY_VERIFY(receivedOnServer.contains("a") || receivedOnServer.contains("A"));
+        QTRY_VERIFY(receivedOnServer.contains('\r'));
+        QTRY_VERIFY(receivedOnServer.contains('\x03'));
+
+        // With text selected in streamView, Ctrl+C copies instead of sending 0x03
+        const int beforeCopyCount = receivedOnServer.count('\x03');
+        streamView->setPlainText(QStringLiteral("COPY_ME_TEXT"));
+        streamView->selectAll();
+        QTest::keyPress(streamView, Qt::Key_C, Qt::ControlModifier, 0);
+        QTest::qWait(80);
+        QCOMPARE(receivedOnServer.count('\x03'), beforeCopyCount);
+
+        get<QPushButton>(w, "connectButton")->click();
+        QTRY_VERIFY(!controller.connected());
+
+        // 3) Friendly serial port name saves real port name ("COM5") in ConnectionConfig
+        int serialIdx = -1;
+        for (int i = 0; i < profileList->count(); ++i) {
+            if (profileList->item(i)->text().contains(QStringLiteral("串口"))) { serialIdx = i; break; }
+        }
+        QVERIFY(serialIdx >= 0);
+        profileList->setCurrentRow(serialIdx);
+        auto* spCombo = get<QComboBox>(w, "serialPort");
+        spCombo->clear();
+        spCombo->addItem(QStringLiteral("COM5 · USB-SERIAL CH340"), QStringLiteral("COM5"));
+        spCombo->setCurrentIndex(0);
+        get<QPushButton>(w, "saveProfiles")->click();
+        QString loadErr;
+        const auto savedProfiles = loadProfiles(&loadErr);
+        QVERIFY2(loadErr.isEmpty(), qPrintable(loadErr));
+        QCOMPARE(QString::fromStdString(savedProfiles[serialIdx].serialPort), QStringLiteral("COM5"));
+    }
+
+    void batch3SendLeaseAndFileTransferXmodemAcceptance() {
+        QTcpServer srv;
+        QVERIFY(srv.listen(QHostAddress::LocalHost, 0));
+        QTcpSocket* peerSock = nullptr;
+        QByteArray serverRx;
+        QObject::connect(&srv, &QTcpServer::newConnection, &srv, [&] {
+            peerSock = srv.nextPendingConnection();
+            QObject::connect(peerSock, &QTcpSocket::readyRead, peerSock, [&] {
+                if (peerSock) serverRx.append(peerSock->readAll());
+            });
+        });
+
+        SessionController controller;
+        ConnectionConfig cfg;
+        cfg.kind = TransportKind::TcpClient;
+        cfg.name = "LeaseXmodemTest";
+        cfg.localAddress = "0.0.0.0";
+        cfg.localPort = 0;
+        cfg.remoteAddress = "127.0.0.1";
+        cfg.remotePort = srv.serverPort();
+        cfg.framingMode = "none";
+
+        // Configure an auto-reply rule to verify lease suspends it while held
+        AutoReplyRule ar;
+        ar.enabled = true;
+        ar.name = QStringLiteral("PingReply");
+        ar.matchMode = QStringLiteral("text_contains");
+        ar.pattern = QStringLiteral("PING");
+        ar.response.hex = false;
+        ar.response.input = QStringLiteral("PONG");
+        controller.setAutoReplyRules({ar});
+        controller.setAutoReplyEnabled(true);
+
+        controller.start(cfg);
+        QTRY_VERIFY(controller.connected() && peerSock != nullptr);
+
+        // 1) P0-4 SendLease exclusivity, auto-reply suspension, and auto-invalidation on stop
+        QString leaseErr;
+        const auto lease = controller.acquireExclusiveSendLease(SendOwnerKind::FileTransfer, 0, &leaseErr);
+        QVERIFY2(lease.valid(), qPrintable(leaseErr));
+        QVERIFY(controller.hasExclusiveSendLease());
+        QCOMPARE(controller.activeSendLeaseOwner(), SendOwnerKind::FileTransfer);
+
+        // Second lease & concurrent normal send / periodic send must be rejected
+        QString secondErr;
+        QVERIFY(!controller.acquireExclusiveSendLease(SendOwnerKind::Workflow, 0, &secondErr).valid());
+        QVERIFY(!secondErr.isEmpty());
+        QVERIFY(!controller.send(QByteArray("BLOCKED")));
+        QVERIFY(!controller.startPeriodic(QByteArray("BLOCKED"), 100, 3));
+
+        // Auto-reply must be suspended while lease is active
+        const auto arBefore = controller.autoReplyCount();
+        peerSock->write("PING");
+        peerSock->flush();
+        QTest::qWait(80);
+        QCOMPARE(controller.autoReplyCount(), arBefore);
+
+        // Lease holder CAN send via sendWithLease
+        QVERIFY(controller.sendWithLease(lease, QByteArray("LEASE_OK")));
+        QTRY_VERIFY(serverRx.contains("LEASE_OK"));
+
+        // Releasing lease restores normal send & auto-reply
+        controller.releaseExclusiveSendLease(lease);
+        QVERIFY(!controller.hasExclusiveSendLease());
+        peerSock->write("PING");
+        peerSock->flush();
+        QTRY_VERIFY(controller.autoReplyCount() == arBefore + 1);
+        QTRY_VERIFY(serverRx.contains("PONG"));
+
+        // 2) RawChunked file transfer + mid-transfer cancel dual byte reporting
+        QTemporaryDir tmpDir;
+        QVERIFY(tmpDir.isValid());
+        const QString rawFilePath = tmpDir.filePath(QStringLiteral("payload.bin"));
+        QByteArray rawData(1024, '\0');
+        for (int i = 0; i < rawData.size(); ++i) rawData[i] = char(i & 0xFF);
+        {
+            QFile f(rawFilePath);
+            QVERIFY(f.open(QIODevice::WriteOnly));
+            QCOMPARE(f.write(rawData), qint64(rawData.size()));
+        }
+
+        serverRx.clear();
+        FileTransferEngine ft;
+        FileTransferProgress lastProg;
+        ft.setOnProgress([&](const FileTransferProgress& p) { lastProg = p; });
+        FileTransferOptions rawOpts;
+        rawOpts.filePath = rawFilePath;
+        rawOpts.mode = FileTransferMode::RawChunked;
+        rawOpts.chunkBytes = 128;
+        rawOpts.intervalMs = 40;
+        QString ftErr;
+        QVERIFY2(ft.start(&controller, rawOpts, &ftErr), qPrintable(ftErr));
+        QTRY_VERIFY(lastProg.queuedBytes >= 128);
+        ft.cancel();
+        QVERIFY(!ft.active());
+        QVERIFY(lastProg.canceled);
+        QCOMPARE(lastProg.queuedBytes + lastProg.unsubmittedBytes, std::uint64_t(1024));
+        QVERIFY(lastProg.unsubmittedBytes > 0);
+        QVERIFY(!controller.hasExclusiveSendLease());
+
+        // Drain the chunk already handed to the transport before cancel, then run a full transfer
+        QTRY_VERIFY(serverRx.size() >= int(lastProg.queuedBytes));
+        QTest::qWait(40);
+        serverRx.clear();
+        rawOpts.intervalMs = 5;
+        QVERIFY2(ft.start(&controller, rawOpts, &ftErr), qPrintable(ftErr));
+        QTRY_VERIFY_WITH_TIMEOUT(!ft.active(), 5000);
+        QVERIFY2(lastProg.succeeded, qPrintable(lastProg.errorText));
+        QTRY_COMPARE(serverRx, rawData);
+
+        // 3) XMODEM-128 CRC16 loopback with 1 injected NAK retry + framing rejection + local overflow abort
+        const QString xmFilePath = tmpDir.filePath(QStringLiteral("fw.bin"));
+        QByteArray xmData(200, '\0'); // 2 XMODEM-128 blocks
+        for (int i = 0; i < xmData.size(); ++i) xmData[i] = char((i * 7 + 3) & 0xFF);
+        {
+            QFile f(xmFilePath);
+            QVERIFY(f.open(QIODevice::WriteOnly));
+            QCOMPARE(f.write(xmData), qint64(xmData.size()));
+        }
+
+        // Mock XMODEM-CRC receiver attached to peerSock
+        serverRx.clear();
+        QByteArray assembledXmodem;
+        bool injectedNak = false;
+        QMetaObject::Connection xmConn = QObject::connect(peerSock, &QTcpSocket::readyRead, peerSock, [&] {
+            while (!serverRx.isEmpty()) {
+                const unsigned char hdr = static_cast<unsigned char>(serverRx[0]);
+                if (hdr == 0x04) { // EOT
+                    serverRx.remove(0, 1);
+                    peerSock->write("\x06", 1);
+                    peerSock->flush();
+                    continue;
+                }
+                if (hdr == 0x01 && serverRx.size() >= 133) {
+                    const QByteArray pkt = serverRx.left(133);
+                    serverRx.remove(0, 133);
+                    const QByteArray payload = pkt.mid(3, 128);
+                    const std::uint16_t rxCrc = (std::uint16_t(static_cast<unsigned char>(pkt[131])) << 8) |
+                                                std::uint16_t(static_cast<unsigned char>(pkt[132]));
+                    if (rxCrc != crc16Xmodem(payload)) {
+                        peerSock->write("\x15", 1);
+                        peerSock->flush();
+                        continue;
+                    }
+                    if (!injectedNak) {
+                        injectedNak = true;
+                        peerSock->write("\x15", 1); // Force 1 NAK retry on block 1!
+                        peerSock->flush();
+                        continue;
+                    }
+                    assembledXmodem.append(payload);
+                    peerSock->write("\x06", 1);
+                    peerSock->flush();
+                    continue;
+                }
+                break;
+            }
+        });
+
+        FileTransferOptions xmOpts;
+        xmOpts.filePath = xmFilePath;
+        xmOpts.mode = FileTransferMode::Xmodem128;
+        xmOpts.timeoutMs = 1500;
+        xmOpts.maxRetries = 4;
+        QVERIFY2(ft.start(&controller, xmOpts, &ftErr), qPrintable(ftErr));
+        peerSock->write("C", 1); // Initiate XMODEM-CRC
+        peerSock->flush();
+        QTRY_VERIFY_WITH_TIMEOUT(!ft.active(), 5000);
+        QObject::disconnect(xmConn);
+        QVERIFY2(lastProg.succeeded, qPrintable(lastProg.errorText));
+        QCOMPARE(lastProg.confirmedBytes, std::uint64_t(xmData.size()));
+        QCOMPARE(lastProg.retries, 1);
+        QCOMPARE(assembledXmodem.left(xmData.size()), xmData);
+
+        // Local observer overflow MUST immediately abort XMODEM without retrying
+        FileTransferOptions ovfOpts = xmOpts;
+        ovfOpts.observerBudgetBytes = 4096; // ~2 records budget
+        QVERIFY2(ft.start(&controller, ovfOpts, &ftErr), qPrintable(ftErr));
+        // Flood peer -> client so tiny observer overflows immediately
+        for (int k = 0; k < 25; ++k) {
+            peerSock->write(QByteArray(512, 'Z'));
+            peerSock->flush();
+            QTest::qWait(2);
+        }
+        QTRY_VERIFY_WITH_TIMEOUT(!ft.active(), 3000);
+        QVERIFY(!lastProg.succeeded);
+        QVERIFY(!lastProg.canceled);
+        QVERIFY(lastProg.errorText.contains(QStringLiteral("溢出")));
+        QCOMPARE(lastProg.retries, 0);
+
+        // Framing-mode rejection: reconnect with framingMode = "timeout" -> XMODEM must reject start
+        controller.stop();
+        QTRY_VERIFY(!controller.connected());
+        cfg.framingMode = "timeout";
+        cfg.framingTimeoutMs = 20;
+        controller.start(cfg);
+        QTRY_VERIFY(controller.connected());
+        QString frameRejectErr;
+        QVERIFY(!ft.start(&controller, xmOpts, &frameRejectErr));
+        QVERIFY(frameRejectErr.contains(QStringLiteral("无分帧")));
+        controller.stop();
+    }
+
+    void batch3ModbusWorkbenchExplicitWriteAndQuickCommand() {
+        // Mock Modbus TCP slave with 4 holding registers:
+        // [0]=0x4228, [1]=0x0000 -> IEEE754 float32 ABCD = 42.0
+        // [2]=0xFFFE (-2 as i16), [3]=0x000A (10)
+        QVector<std::uint16_t> slaveRegs{0x4228, 0x0000, 0xFFFE, 0x000A};
+        int writeCount = 0;
+
+        QTcpServer mockSlave;
+        QVERIFY(mockSlave.listen(QHostAddress::LocalHost, 0));
+        QObject::connect(&mockSlave, &QTcpServer::newConnection, &mockSlave, [&] {
+            auto* sock = mockSlave.nextPendingConnection();
+            QObject::connect(sock, &QTcpSocket::readyRead, sock, [sock, &slaveRegs, &writeCount] {
+                const QByteArray req = sock->readAll();
+                if (req.size() < 12) return;
+                const std::uint8_t func = static_cast<std::uint8_t>(req[7]);
+                const std::uint16_t addr = (std::uint16_t(static_cast<unsigned char>(req[8])) << 8) |
+                                           std::uint16_t(static_cast<unsigned char>(req[9]));
+                const std::uint16_t valOrQty = (std::uint16_t(static_cast<unsigned char>(req[10])) << 8) |
+                                               std::uint16_t(static_cast<unsigned char>(req[11]));
+                if (func == 0x03) {
+                    QByteArray pdu;
+                    pdu.append(char(0x03));
+                    pdu.append(char(valOrQty * 2));
+                    for (int i = 0; i < valOrQty; ++i) {
+                        const std::uint16_t v = (addr + i < slaveRegs.size()) ? slaveRegs[addr + i] : 0;
+                        pdu.append(char((v >> 8) & 0xFF));
+                        pdu.append(char(v & 0xFF));
+                    }
+                    QByteArray resp;
+                    resp.append(req[0]); resp.append(req[1]); // txId
+                    resp.append('\0'); resp.append('\0');     // protoId
+                    const std::uint16_t len = std::uint16_t(1 + pdu.size());
+                    resp.append(char((len >> 8) & 0xFF));
+                    resp.append(char(len & 0xFF));
+                    resp.append(req[6]); // unitId
+                    resp.append(pdu);
+                    sock->write(resp);
+                    sock->flush();
+                } else if (func == 0x06) {
+                    ++writeCount;
+                    if (addr < slaveRegs.size()) slaveRegs[addr] = valOrQty;
+                    sock->write(req); // Echo write single register response
+                    sock->flush();
+                }
+            });
+        });
+
+        SessionController controller;
+        MainWindow w(&controller);
+        w.show();
+        QVERIFY(QTest::qWaitForWindowExposed(&w));
+
+        get<QPushButton>(w, "modbusWorkspaceMode")->click();
+        get<QLineEdit>(w, "modbusHostEdit")->setText(QStringLiteral("127.0.0.1"));
+        get<QSpinBox>(w, "modbusPortSpin")->setValue(mockSlave.serverPort());
+        get<QSpinBox>(w, "modbusStartAddr")->setValue(0);
+        get<QSpinBox>(w, "modbusQuantity")->setValue(4);
+        get<QPushButton>(w, "modbusConnectButton")->click();
+        QTRY_VERIFY(get<QPushButton>(w, "modbusReadOnceButton")->isEnabled());
+
+        // 1) Read Holding Registers (03) -> verify HEX, u16, i16, f32(ABCD)
+        get<QPushButton>(w, "modbusReadOnceButton")->click();
+        auto* tbl = get<QTableWidget>(w, "modbusRegisterTable");
+        QTRY_COMPARE(tbl->rowCount(), 4);
+        QCOMPARE(tbl->item(0, 1)->text(), QStringLiteral("0x4228"));
+        QCOMPARE(tbl->item(0, 4)->text().toDouble(), 42.0);
+        QCOMPARE(tbl->item(2, 3)->text(), QStringLiteral("-2"));
+
+        // 2) Double-click row 0 -> cancel explicit write confirmation -> ZERO writes sent!
+        QTimer::singleShot(40, &w, [] {
+            if (auto* dlg = qobject_cast<QDialog*>(QApplication::activeModalWidget())) {
+                QCOMPARE(dlg->objectName(), QStringLiteral("modbusWriteConfirmDialog"));
+                dlg->reject();
+            }
+        });
+        QMetaObject::invokeMethod(tbl, "cellDoubleClicked", Q_ARG(int, 0), Q_ARG(int, 1));
+        QTest::qWait(120);
+        QCOMPARE(writeCount, 0);
+        QCOMPARE(slaveRegs[0], std::uint16_t(0x4228));
+
+        // 3) Double-click row 0 -> confirm write with 1234 -> 0x06 sent & mock slave updated!
+        QTimer::singleShot(40, &w, [] {
+            if (auto* dlg = qobject_cast<QDialog*>(QApplication::activeModalWidget())) {
+                QCOMPARE(dlg->objectName(), QStringLiteral("modbusWriteConfirmDialog"));
+                if (auto* sp = dlg->findChild<QSpinBox*>(QStringLiteral("modbusWriteValueSpin")))
+                    sp->setValue(1234);
+                dlg->accept();
+            }
+        });
+        QMetaObject::invokeMethod(tbl, "cellDoubleClicked", Q_ARG(int, 0), Q_ARG(int, 1));
+        QTRY_COMPARE(writeCount, 1);
+        QCOMPARE(slaveRegs[0], std::uint16_t(1234));
+
+        // 4) Save to Quick Commands
+        const int cmdCountBefore = loadCommands().size();
+        get<QPushButton>(w, "modbusSaveCommandButton")->click();
+        const auto cmdsAfter = loadCommands();
+        QCOMPARE(cmdsAfter.size(), cmdCountBefore + 1);
+        QCOMPARE(cmdsAfter.last().group, QStringLiteral("Modbus"));
+
+        get<QPushButton>(w, "modbusConnectButton")->click();
+    }
+
+    void batch4MqttWorkbenchAndCredentialIsolation() {
+        QTcpServer mockBroker;
+        QVERIFY(mockBroker.listen(QHostAddress::LocalHost, 0));
+        bool sawConnectWithCreds = false;
+        bool sawSubscribe = false;
+        bool sawPublishQos1 = false;
+
+        QObject::connect(&mockBroker, &QTcpServer::newConnection, &mockBroker, [&] {
+            auto* sock = mockBroker.nextPendingConnection();
+            auto buf = std::make_shared<QByteArray>();
+            QObject::connect(sock, &QTcpSocket::readyRead, sock, [sock, buf, &sawConnectWithCreds, &sawSubscribe, &sawPublishQos1] {
+                buf->append(sock->readAll());
+                while (buf->size() >= 2) {
+                    const unsigned char b0 = static_cast<unsigned char>((*buf)[0]);
+                    const std::uint8_t type = (b0 >> 4) & 0x0F;
+                    std::uint32_t rem = 0, mult = 1;
+                    int pos = 1;
+                    bool complete = false;
+                    while (pos < buf->size()) {
+                        const unsigned char enc = static_cast<unsigned char>((*buf)[pos++]);
+                        rem += std::uint32_t(enc & 0x7F) * mult;
+                        if ((enc & 0x80) == 0) { complete = true; break; }
+                        mult *= 128;
+                    }
+                    if (!complete || buf->size() < pos + int(rem)) break;
+                    const QByteArray pkt = buf->left(pos + int(rem));
+                    buf->remove(0, pos + int(rem));
+                    const QByteArray body = pkt.mid(pos);
+                    if (type == 1) { // CONNECT
+                        sawConnectWithCreds = body.contains("mqtt_user") && body.contains("SUPER_SECRET_MQTT_PW");
+                        sock->write(QByteArray("\x20\x02\x00\x00", 4)); // CONNACK OK
+                        sock->flush();
+                    } else if (type == 8) { // SUBSCRIBE
+                        sawSubscribe = true;
+                        QByteArray suback;
+                        suback.append(char(0x90)); suback.append(char(0x03));
+                        suback.append(body[0]); suback.append(body[1]); suback.append(char(0x01));
+                        sock->write(suback);
+                        // Also push an inbound PUBLISH from broker
+                        sock->write(buildMqttPublish(QStringLiteral("sensors/hum"), QByteArray("55%"), 0, false, 0));
+                        sock->flush();
+                    } else if (type == 3) { // PUBLISH
+                        const int qos = (b0 >> 1) & 0x03;
+                        const int tlen = (int(static_cast<unsigned char>(body[0])) << 8) | int(static_cast<unsigned char>(body[1]));
+                        if (qos == 1 && body.size() >= 2 + tlen + 2) {
+                            sawPublishQos1 = true;
+                            const std::uint16_t pid = (std::uint16_t(static_cast<unsigned char>(body[2 + tlen])) << 8) |
+                                                      std::uint16_t(static_cast<unsigned char>(body[3 + tlen]));
+                            sock->write(buildMqttPubAck(pid));
+                            sock->flush();
+                        }
+                    }
+                }
+            });
+        });
+
+        SessionController controller;
+        MainWindow w(&controller);
+        w.show();
+        QVERIFY(QTest::qWaitForWindowExposed(&w));
+
+        get<QPushButton>(w, "mqttWorkspaceMode")->click();
+        get<QLineEdit>(w, "mqttHostEdit")->setText(QStringLiteral("127.0.0.1"));
+        get<QSpinBox>(w, "mqttPortSpin")->setValue(mockBroker.serverPort());
+        get<QLineEdit>(w, "mqttUsernameEdit")->setText(QStringLiteral("mqtt_user"));
+        get<QLineEdit>(w, "mqttPasswordEdit")->setText(QStringLiteral("SUPER_SECRET_MQTT_PW"));
+        get<QPushButton>(w, "mqttConnectButton")->click();
+        QTRY_VERIFY(get<QPushButton>(w, "mqttSubscribeButton")->isEnabled());
+        QVERIFY(sawConnectWithCreds);
+
+        // Subscribe and receive inbound PUBLISH
+        get<QPushButton>(w, "mqttSubscribeButton")->click();
+        auto* tbl = get<QTableWidget>(w, "mqttMessageTable");
+        QTRY_VERIFY(sawSubscribe && tbl->rowCount() >= 1);
+        QCOMPARE(tbl->item(0, 1)->text(), QStringLiteral("RX"));
+        QCOMPARE(tbl->item(0, 2)->text(), QStringLiteral("sensors/hum"));
+        QCOMPARE(tbl->item(0, 4)->text(), QStringLiteral("55%"));
+
+        // Publish QoS 1 message and verify PUBACK
+        get<QComboBox>(w, "mqttPubQosCombo")->setCurrentIndex(1);
+        get<QPushButton>(w, "mqttPublishButton")->click();
+        QTRY_VERIFY(sawPublishQos1);
+        auto* mqttPage = static_cast<ui::MqttWorkbenchPage*>(w.findChild<QWidget*>(QStringLiteral("mqttWorkbenchPage")));
+        QVERIFY(mqttPage != nullptr);
+        QTRY_VERIFY(mqttPage->pubAckCount() >= 1);
+
+        // Credential isolation: exported .pbproj.json MUST NEVER contain MQTT credentials
+        QTemporaryDir expDir;
+        QVERIFY(expDir.isValid());
+        const QString bundlePath = expDir.filePath(QStringLiteral("mqtt_check.pbproj.json"));
+        QString expErr;
+        QVERIFY2(exportWorkspaceProjectBundle(activeWorkspaceProjectId(), bundlePath, &expErr), qPrintable(expErr));
+        QFile bf(bundlePath);
+        QVERIFY(bf.open(QIODevice::ReadOnly));
+        const QByteArray bundleRaw = bf.readAll();
+        QVERIFY(!bundleRaw.contains("SUPER_SECRET_MQTT_PW"));
+        QVERIFY(!bundleRaw.contains("mqtt_user"));
+
+        get<QPushButton>(w, "mqttConnectButton")->click();
+    }
+
+    void batch4LocalMcpBridgeReadOnlyAuthAndWriteGuard() {
+        LocalMcpBridge bridge;
+        int sendCalls = 0;
+        LocalMcpBridge::Handlers h;
+        h.listSessions = [] {
+            return QJsonArray{QJsonObject{{"tabIndex", 1}, {"name", "Loopback"}, {"connected", true}}};
+        };
+        h.readRecentRecords = [](int limit) {
+            return QJsonArray{QJsonObject{{"sequence", "1"}, {"limitEcho", limit}, {"hex", "AA 55"}}};
+        };
+        h.getParsedFields = [] {
+            return QJsonArray{QJsonObject{{"rule", "Sensor"}, {"field", "Temp"}, {"value", "24.5 C"}}};
+        };
+        h.sendPayload = [&](const QString& payload, bool hex) {
+            ++sendCalls;
+            return QJsonObject{{"ok", true}, {"payload", payload}, {"hex", hex}};
+        };
+        bridge.setHandlers(std::move(h));
+        QVERIFY(!bridge.isListening());     // Default OFF
+        QVERIFY(!bridge.allowWriteTools()); // Default Read-Only
+
+        QString err;
+        QVERIFY2(bridge.start(0, &err), qPrintable(err));
+        const auto port = bridge.serverPort();
+        const QString token = bridge.bearerToken();
+        QVERIFY(port > 0 && token.size() >= 32);
+
+        auto httpReq = [&](const QByteArray& rawReq) -> QByteArray {
+            QTcpSocket sock;
+            sock.connectToHost(QHostAddress::LocalHost, port);
+            if (!sock.waitForConnected(2000)) return {};
+            sock.write(rawReq);
+            sock.flush();
+            QByteArray resp;
+            QElapsedTimer t; t.start();
+            while (t.elapsed() < 2000) {
+                QCoreApplication::processEvents();
+                if (sock.waitForReadyRead(50)) resp.append(sock.readAll());
+                if (sock.state() == QAbstractSocket::UnconnectedState) break;
+            }
+            resp.append(sock.readAll());
+            return resp;
+        };
+
+        auto postRpc = [&](const QJsonObject& rpc, const QString& auth) -> QPair<int, QJsonObject> {
+            const QByteArray body = QJsonDocument(rpc).toJson(QJsonDocument::Compact);
+            QByteArray req = "POST /mcp HTTP/1.1\r\nHost: 127.0.0.1\r\nContent-Type: application/json\r\n";
+            if (!auth.isEmpty()) req += "Authorization: " + auth.toUtf8() + "\r\n";
+            req += "Content-Length: " + QByteArray::number(body.size()) + "\r\n\r\n" + body;
+            const QByteArray raw = httpReq(req);
+            const int sep = raw.indexOf("\r\n\r\n");
+            if (sep < 0) return {0, {}};
+            const int code = raw.left(sep).split(' ').value(1).toInt();
+            return {code, QJsonDocument::fromJson(raw.mid(sep + 4)).object()};
+        };
+
+        // 1) Missing or wrong Bearer token -> 401 Unauthorized
+        const auto unauth = postRpc(QJsonObject{{"jsonrpc", "2.0"}, {"id", 1}, {"method", "tools/list"}}, {});
+        QCOMPARE(unauth.first, 401);
+        const auto badAuth = postRpc(QJsonObject{{"jsonrpc", "2.0"}, {"id", 2}, {"method", "tools/list"}}, QStringLiteral("Bearer wrong"));
+        QCOMPARE(badAuth.first, 401);
+
+        // 2) Valid Bearer token -> tools/list hides send_payload in read-only mode
+        const auto listRes = postRpc(QJsonObject{{"jsonrpc", "2.0"}, {"id", 3}, {"method", "tools/list"}}, QStringLiteral("Bearer ") + token);
+        QCOMPARE(listRes.first, 200);
+        const auto tools = listRes.second.value("result").toObject().value("tools").toArray();
+        QCOMPARE(tools.size(), 3);
+
+        // 3) Read-only tool calls succeed
+        const auto sessRes = postRpc(QJsonObject{{"jsonrpc", "2.0"}, {"id", 4}, {"method", "tools/call"},
+            {"params", QJsonObject{{"name", "list_sessions"}, {"arguments", QJsonObject{}}}}}, QStringLiteral("Bearer ") + token);
+        QCOMPARE(sessRes.first, 200);
+        QCOMPARE(sessRes.second.value("result").toObject().value("structuredContent").toArray().size(), 1);
+
+        const auto fieldsRes = postRpc(QJsonObject{{"jsonrpc", "2.0"}, {"id", 5}, {"method", "tools/call"},
+            {"params", QJsonObject{{"name", "get_parsed_fields"}, {"arguments", QJsonObject{}}}}}, QStringLiteral("Bearer ") + token);
+        QCOMPARE(fieldsRes.first, 200);
+        QCOMPARE(fieldsRes.second.value("result").toObject().value("structuredContent").toArray()[0].toObject().value("field").toString(), QStringLiteral("Temp"));
+
+        // 4) send_payload MUST be rejected with -32001 when read-only
+        const auto deniedRes = postRpc(QJsonObject{{"jsonrpc", "2.0"}, {"id", 6}, {"method", "tools/call"},
+            {"params", QJsonObject{{"name", "send_payload"}, {"arguments", QJsonObject{{"payload", "AA 55"}, {"hex", true}}}}}}, QStringLiteral("Bearer ") + token);
+        QCOMPARE(deniedRes.first, 200);
+        QCOMPARE(deniedRes.second.value("error").toObject().value("code").toInt(), -32001);
+        QCOMPARE(sendCalls, 0);
+
+        // 5) Explicit opt-in enables send_payload
+        bridge.setAllowWriteTools(true);
+        const auto allowedRes = postRpc(QJsonObject{{"jsonrpc", "2.0"}, {"id", 7}, {"method", "tools/call"},
+            {"params", QJsonObject{{"name", "send_payload"}, {"arguments", QJsonObject{{"payload", "AA 55"}, {"hex", true}}}}}}, QStringLiteral("Bearer ") + token);
+        QCOMPARE(allowedRes.first, 200);
+        QCOMPARE(sendCalls, 1);
+        QVERIFY(allowedRes.second.value("result").toObject().value("structuredContent").toObject().value("ok").toBool());
+        bridge.stop();
     }
 };
 int main(int argc,char** argv) {

@@ -1,5 +1,6 @@
 #pragma once
 #include "portbridge/types.hpp"
+#include "portbridge/protocol_parser.hpp"
 #include <QObject>
 #include <QString>
 #include <QByteArray>
@@ -9,7 +10,20 @@
 #include <functional>
 
 namespace portbridge {
-struct Command { QString name; QString input; bool hex = true; QString encoding = QStringLiteral("UTF-8"); QString eol = QStringLiteral("none"); bool periodic = false; int intervalMs = 1000; int count = 10; QString checksum = QStringLiteral("none"); };
+struct Command {
+    QString name;
+    QString input;
+    bool hex = true;
+    QString encoding = QStringLiteral("UTF-8");
+    QString eol = QStringLiteral("none");
+    bool periodic = false;
+    int intervalMs = 1000;
+    int count = 10;
+    QString checksum = QStringLiteral("none");
+    bool batchChecked = false;
+    int batchDelayMs = 200;
+    QString group;
+};
 struct AutoReplyRule {
     QString name;
     bool enabled = true;
@@ -27,6 +41,8 @@ QVector<Command> loadCommands(QString* error = nullptr);
 bool saveCommands(const QVector<Command>& commands, QString* error = nullptr);
 QVector<AutoReplyRule> loadAutoReplyRules(QString* error = nullptr);
 bool saveAutoReplyRules(const QVector<AutoReplyRule>& rules, QString* error = nullptr);
+QVector<ProtocolParserRule> loadProtocolParserRules(QString* error = nullptr);
+bool saveProtocolParserRules(const QVector<ProtocolParserRule>& rules, QString* error = nullptr);
 bool importProfiles(const QString& path, QVector<ConnectionConfig>* profiles, QString* error = nullptr);
 bool exportProfiles(const QString& path, const QVector<ConnectionConfig>& profiles, QString* error = nullptr);
 bool importCommands(const QString& path, QVector<Command>* commands, QString* error = nullptr);
@@ -34,6 +50,18 @@ bool exportCommands(const QString& path, const QVector<Command>& commands, QStri
 // Runs on the calling thread; progress returns false to cancel before commit.
 // GUI callers must execute offline exports in their background export worker.
 using CaptureExportProgress = std::function<bool(std::uint64_t processedBytes, std::uint64_t totalBytes)>;
+struct CaptureReadSummary {
+    std::uint64_t startedUs = 0;
+    std::uint64_t records = 0;
+    std::uint64_t bytes = 0;
+    bool complete = false;
+};
+bool streamCaptureFile(const QString& capturePath,
+                       const std::function<bool(const DataRecord&, std::uint64_t filePos, std::uint64_t fileSize)>& onRecord,
+                       CaptureReadSummary* summaryOut = nullptr,
+                       QString* error = nullptr,
+                       const std::function<bool(std::uint64_t startedUs)>& onHeader = {},
+                       const std::function<bool(std::uint64_t processedBytes, std::uint64_t totalBytes)>& onProgress = {});
 bool exportCapture(const QString& capturePath, const QString& outputPath, QString* error = nullptr,
                    const CaptureExportProgress& progress = {});
 
@@ -46,6 +74,26 @@ struct RawObservation {
     std::vector<TransportEvent> events;
     QString error;
 };
+
+enum class SendOwnerKind {
+    None = 0,
+    Manual,
+    Periodic,
+    Batch,
+    Bridge,
+    Workflow,
+    FileTransfer,
+    Modbus
+};
+
+struct SendLeaseToken {
+    std::uint64_t id = 0;
+    std::uint64_t sessionEpoch = 0;
+    std::uint64_t targetClientId = 0;
+    SendOwnerKind kind = SendOwnerKind::None;
+    bool valid() const { return id != 0; }
+};
+
 class SessionController : public QObject {
     Q_OBJECT
 public:
@@ -57,6 +105,11 @@ public:
     void stop();
     // Explicit UDP targets belong to the request; the configured default is unchanged.
     bool send(const QByteArray& payload, std::uint64_t clientId = 0, bool broadcast = false, std::optional<Endpoint> udpTarget = std::nullopt);
+    SendLeaseToken acquireExclusiveSendLease(SendOwnerKind kind, std::uint64_t targetClientId = 0, QString* error = nullptr);
+    void releaseExclusiveSendLease(const SendLeaseToken& token);
+    bool hasExclusiveSendLease() const;
+    SendOwnerKind activeSendLeaseOwner() const;
+    bool sendWithLease(const SendLeaseToken& token, const QByteArray& payload, std::uint64_t clientId = 0, bool broadcast = false, std::optional<Endpoint> udpTarget = std::nullopt);
     bool startPeriodic(const QByteArray& payload, int intervalMs, int count = 0, std::uint64_t clientId = 0, bool broadcast = false, std::optional<Endpoint> udpTarget = std::nullopt);
     bool setUdpTarget(const QString& address, int port, QString* error = nullptr);
     bool udpTargetReady() const;

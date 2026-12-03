@@ -317,20 +317,31 @@ bool importCommands(const QString& path, QVector<Command>* commands, QString* er
     for (const auto& value : array) {
         const auto o = value.toObject();
         auto required = o;
-        for (const auto& field : {"periodic", "intervalMs", "count", "checksum"}) required.remove(field);
+        for (const auto& field : {"periodic", "intervalMs", "count", "checksum", "batchChecked", "batchDelayMs", "group"}) required.remove(field);
         if (!value.isObject() || !keys(required, {"name", "input", "hex", "encoding", "eol"}) || !o["hex"].isBool() ||
             (o.contains("periodic") && !o["periodic"].isBool()) ||
             (o.contains("intervalMs") && !integer(o["intervalMs"], 1, 86400000)) ||
             (o.contains("count") && !integer(o["count"], 0, 1000000)) ||
-            (o.contains("checksum") && !o["checksum"].isString())) { fail(error, "Invalid command fields"); return false; }
+            (o.contains("checksum") && !o["checksum"].isString()) ||
+            (o.contains("batchChecked") && !o["batchChecked"].isBool()) ||
+            (o.contains("batchDelayMs") && !integer(o["batchDelayMs"], 0, 600000)) ||
+            (o.contains("group") && !o["group"].isString())) { fail(error, "Invalid command fields"); return false; }
         for (const auto& field : {"name", "input", "encoding", "eol"}) if (!o[field].isString()) { fail(error, "Invalid command field type"); return false; }
         Command c{o["name"].toString(), o["input"].toString(), o["hex"].toBool(), o["encoding"].toString(), o["eol"].toString()};
         if (o.contains("periodic")) c.periodic = o["periodic"].toBool();
         if (o.contains("intervalMs")) c.intervalMs = o["intervalMs"].toInt();
         if (o.contains("count")) c.count = o["count"].toInt();
         if (o.contains("checksum")) c.checksum = o["checksum"].toString();
+        if (o.contains("batchChecked")) c.batchChecked = o["batchChecked"].toBool();
+        if (o.contains("batchDelayMs")) c.batchDelayMs = o["batchDelayMs"].toInt();
+        if (o.contains("group")) c.group = o["group"].toString();
         QString message;
-        const auto raw = encodePayload(c.input, c.hex, c.encoding, c.eol, &message);
+        QString validationInput = c.input;
+        if (c.hex && validationInput.contains(QStringLiteral("{{"))) {
+            static const QRegularExpression placeholderRe(QStringLiteral("\\{\\{[^{}]+\\}\\}"));
+            validationInput.replace(placeholderRe, QStringLiteral("00"));
+        }
+        const auto raw = encodePayload(validationInput, c.hex, c.encoding, c.eol, &message);
         if (message.isEmpty()) appendChecksum(raw, c.checksum, &message);
         if (c.name.trimmed().isEmpty() || c.name.size() > 4096 || c.input.size() > 1048576 || !message.isEmpty()) { fail(error, "Invalid command: " + message); return false; }
         candidate.push_back(c);
@@ -342,11 +353,19 @@ bool exportCommands(const QString& path, const QVector<Command>& commands, QStri
     if (commands.size() > 10000) { fail(error, "Too many commands"); return false; }
     for (const auto& c : commands) {
         QString message;
-        const auto raw = encodePayload(c.input, c.hex, c.encoding, c.eol, &message);
+        QString validationInput = c.input;
+        if (c.hex && validationInput.contains(QStringLiteral("{{"))) {
+            static const QRegularExpression placeholderRe(QStringLiteral("\\{\\{[^{}]+\\}\\}"));
+            validationInput.replace(placeholderRe, QStringLiteral("00"));
+        }
+        const auto raw = encodePayload(validationInput, c.hex, c.encoding, c.eol, &message);
         if (message.isEmpty()) appendChecksum(raw, c.checksum, &message);
         if (c.name.trimmed().isEmpty() || c.name.size() > 4096 || c.input.size() > 1048576 || !message.isEmpty() || c.intervalMs < 1 || c.intervalMs > 86400000 || c.count < 0 || c.count > 1000000) { fail(error, "Invalid command: " + message); return false; }
         QJsonObject item{{"name", c.name}, {"input", c.input}, {"hex", c.hex}, {"encoding", c.encoding}, {"eol", c.eol}, {"periodic", c.periodic}, {"intervalMs", c.intervalMs}, {"count", c.count}};
         if (!c.checksum.isEmpty() && c.checksum != "none") item["checksum"] = c.checksum;
+        if (c.batchChecked) item["batchChecked"] = true;
+        if (c.batchDelayMs != 200) item["batchDelayMs"] = std::clamp(c.batchDelayMs, 0, 600000);
+        if (!c.group.trimmed().isEmpty()) item["group"] = c.group.trimmed();
         array.append(item);
     }
     return writeRoot(path, "commands", array, error);
@@ -393,5 +412,25 @@ bool saveAutoReplyRules(const QVector<AutoReplyRule>& rules, QString* error) {
         array.append(QJsonObject{{"name", r.name}, {"enabled", r.enabled}, {"matchMode", r.matchMode}, {"pattern", r.pattern}, {"delayMs", std::clamp(r.delayMs, 0, 10000)}, {"response", resp}});
     }
     return writeRoot(detail::storageDirectory() + "/autoreply.json", "rules", array, error);
+}
+QVector<ProtocolParserRule> loadProtocolParserRules(QString* error) {
+    const auto path = detail::storageDirectory() + "/parser-rules.json";
+    fail(error, {});
+    QVector<ProtocolParserRule> rules;
+    if (!QFile::exists(path)) return rules;
+    QJsonArray array;
+    if (!readRoot(path, "parserRules", array, error)) return {};
+    for (const auto& value : array) {
+        if (!value.isObject()) continue;
+        auto r = ProtocolParserRule::fromJson(value.toObject());
+        if (!r.name.trimmed().isEmpty()) rules.push_back(std::move(r));
+    }
+    return rules;
+}
+bool saveProtocolParserRules(const QVector<ProtocolParserRule>& rules, QString* error) {
+    if (rules.size() > 1000) { fail(error, "Too many parser rules"); return false; }
+    QJsonArray array;
+    for (const auto& r : rules) array.append(r.toJson());
+    return writeRoot(detail::storageDirectory() + "/parser-rules.json", "parserRules", array, error);
 }
 }

@@ -926,6 +926,17 @@ bool createCustomWorkspaceProject(const CustomProjectSpec& spec, WorkspaceProjec
     return true;
 }
 
+const QVector<WorkspaceProjectAssetSpec>& workspaceProjectAssets() {
+    static const QVector<WorkspaceProjectAssetSpec> assets = {
+        {QStringLiteral("profiles.json"), QStringLiteral("profilesDoc"), true, true},
+        {QStringLiteral("commands.json"), QStringLiteral("commandsDoc"), true, true},
+        {QStringLiteral("autoreply.json"), QStringLiteral("autoreplyDoc"), true, true},
+        {QStringLiteral("parser-rules.json"), QStringLiteral("parserRulesDoc"), true, true},
+        {QStringLiteral("workbench.json"), QStringLiteral("workbench"), true, true},
+    };
+    return assets;
+}
+
 bool createWorkspaceProjectFromLiveState(const QString& name, const QString& description,
                                          const LiveWorkspaceStateInput& liveState,
                                          WorkspaceProjectInfo* createdOut, QString* error) {
@@ -950,7 +961,11 @@ bool createWorkspaceProjectFromLiveState(const QString& name, const QString& des
 
     const QString projDir = workspaceProjectDirectory(meta.id);
     const QString wfDir = QDir(projDir).filePath(QStringLiteral("workflows"));
-    QDir().mkpath(wfDir);
+    auto cleanupOnFail = [&]() { QDir(projDir).removeRecursively(); };
+    if (!QDir().mkpath(wfDir)) {
+        if (error) *error = QStringLiteral("无法创建工程目录：%1").arg(projDir);
+        return false;
+    }
 
     static const QRegularExpression unsafeChars(QStringLiteral("[\\\\/:*?\"<>|]+"));
     for (int i = 0; i < liveState.workflows.size(); ++i) {
@@ -959,7 +974,11 @@ bool createWorkspaceProjectFromLiveState(const QString& name, const QString& des
         base.replace(unsafeChars, QStringLiteral("_"));
         if (base.isEmpty()) base = QStringLiteral("workflow");
         const QString fn = QStringLiteral("%1_%2.pbflow.json").arg(i + 1, 2, 10, QLatin1Char('0')).arg(base);
-        saveWorkflowDocToFile(wfDir, fn, wf);
+        if (!saveWorkflowDocToFile(wfDir, fn, wf)) {
+            cleanupOnFail();
+            if (error) *error = QStringLiteral("写入工作流资产失败：%1").arg(fn);
+            return false;
+        }
         if (meta.activeWorkflowFile.isEmpty())
             meta.activeWorkflowFile = fn;
     }
@@ -976,22 +995,36 @@ bool createWorkspaceProjectFromLiveState(const QString& name, const QString& des
         ScopedProjectSwitch guard(meta.id);
         QString saveErr;
         if (!saveProfiles(liveState.profiles, &saveErr)) {
-            if (error) *error = saveErr;
+            cleanupOnFail();
+            if (error) *error = QStringLiteral("保存资产 profiles.json 失败：%1").arg(saveErr);
             return false;
         }
         if (!liveState.commands.isEmpty() && !saveCommands(liveState.commands, &saveErr)) {
-            if (error) *error = saveErr;
+            cleanupOnFail();
+            if (error) *error = QStringLiteral("保存资产 commands.json 失败：%1").arg(saveErr);
             return false;
         }
         if (!liveState.autoReplyRules.isEmpty() && !saveAutoReplyRules(liveState.autoReplyRules, &saveErr)) {
-            if (error) *error = saveErr;
+            cleanupOnFail();
+            if (error) *error = QStringLiteral("保存资产 autoreply.json 失败：%1").arg(saveErr);
+            return false;
+        }
+        if (!liveState.parserRules.isEmpty() && !saveProtocolParserRules(liveState.parserRules, &saveErr)) {
+            cleanupOnFail();
+            if (error) *error = QStringLiteral("保存资产 parser-rules.json 失败：%1").arg(saveErr);
             return false;
         }
     }
-    if (!saveProjectWorkbenchState(wb, meta.id, error))
+    QString wbErr;
+    if (!saveProjectWorkbenchState(wb, meta.id, &wbErr)) {
+        cleanupOnFail();
+        if (error) *error = QStringLiteral("保存资产 workbench.json 失败：%1").arg(wbErr);
         return false;
-    if (!updateWorkspaceProjectMeta(meta, error))
+    }
+    if (!updateWorkspaceProjectMeta(meta, error)) {
+        cleanupOnFail();
         return false;
+    }
 
     if (createdOut) *createdOut = meta;
     return true;
@@ -1030,6 +1063,7 @@ WorkspaceProjectStats inspectWorkspaceProjectStats(const QString& projectId) {
     {
         ScopedProjectSwitch guard(id);
         st.autoReplyCount = loadAutoReplyRules(&ignore).size();
+        st.parserRuleCount = loadProtocolParserRules(&ignore).size();
     }
 
     const auto wb = loadProjectWorkbenchState(id);
@@ -1064,22 +1098,63 @@ bool cloneWorkspaceProject(const QString& sourceProjectId, const QString& newNam
 
     const QString srcDir = workspaceProjectDirectory(srcId);
     const QString dstDir = workspaceProjectDirectory(dstMeta.id);
-    QDir().mkpath(dstDir);
-    for (const auto& fname : {QStringLiteral("profiles.json"), QStringLiteral("commands.json"),
-                              QStringLiteral("autoreply.json"), QStringLiteral("workbench.json")}) {
-        const QString sFile = QDir(srcDir).filePath(fname);
-        if (QFile::exists(sFile))
-            QFile::copy(sFile, QDir(dstDir).filePath(fname));
+    auto cleanupOnFail = [&]() { QDir(dstDir).removeRecursively(); };
+    if (!QDir().mkpath(dstDir)) {
+        if (error) *error = QStringLiteral("无法创建目标工程目录：%1").arg(dstDir);
+        return false;
+    }
+
+    for (const auto& asset : workspaceProjectAssets()) {
+        const QString sFile = QDir(srcDir).filePath(asset.fileName);
+        if (!QFile::exists(sFile)) {
+            if (!asset.optional) {
+                cleanupOnFail();
+                if (error) *error = QStringLiteral("克隆失败：缺少必需资产 %1。").arg(asset.fileName);
+                return false;
+            }
+            continue;
+        }
+        QFile sf(sFile);
+        if (!sf.open(QIODevice::ReadOnly)) {
+            cleanupOnFail();
+            if (error) *error = QStringLiteral("克隆失败：无法读取资产 %1（%2）。").arg(asset.fileName, sf.errorString());
+            return false;
+        }
+        QJsonParseError pe;
+        const auto doc = QJsonDocument::fromJson(sf.readAll(), &pe);
+        sf.close();
+        if (pe.error != QJsonParseError::NoError || !doc.isObject()) {
+            cleanupOnFail();
+            if (error) *error = QStringLiteral("克隆失败：源资产 %1 JSON 损坏（%2）。").arg(asset.fileName, pe.errorString());
+            return false;
+        }
+        const QString dFile = QDir(dstDir).filePath(asset.fileName);
+        if (!QFile::copy(sFile, dFile)) {
+            cleanupOnFail();
+            if (error) *error = QStringLiteral("克隆失败：复制资产 %1 到目标目录失败。").arg(asset.fileName);
+            return false;
+        }
     }
     const QDir srcWfDir(QDir(srcDir).filePath(QStringLiteral("workflows")));
     if (srcWfDir.exists()) {
         const QString dstWfPath = QDir(dstDir).filePath(QStringLiteral("workflows"));
-        QDir().mkpath(dstWfPath);
-        for (const auto& fi : srcWfDir.entryInfoList({QStringLiteral("*.pbflow.json")}, QDir::Files))
-            QFile::copy(fi.absoluteFilePath(), QDir(dstWfPath).filePath(fi.fileName()));
+        if (!QDir().mkpath(dstWfPath)) {
+            cleanupOnFail();
+            if (error) *error = QStringLiteral("克隆失败：无法创建工作流目录。");
+            return false;
+        }
+        for (const auto& fi : srcWfDir.entryInfoList({QStringLiteral("*.pbflow.json")}, QDir::Files)) {
+            if (!QFile::copy(fi.absoluteFilePath(), QDir(dstWfPath).filePath(fi.fileName()))) {
+                cleanupOnFail();
+                if (error) *error = QStringLiteral("克隆失败：复制工作流资产 %1 失败。").arg(fi.fileName());
+                return false;
+            }
+        }
     }
-    if (!updateWorkspaceProjectMeta(dstMeta, error))
+    if (!updateWorkspaceProjectMeta(dstMeta, error)) {
+        cleanupOnFail();
         return false;
+    }
     if (clonedOut) *clonedOut = dstMeta;
     return true;
 }
@@ -1145,31 +1220,57 @@ bool exportWorkspaceProjectBundle(const QString& projectId, const QString& fileP
 
     QJsonObject bundle{
         {QStringLiteral("bundleFormat"), QStringLiteral("portbridge-project-v1")},
-        {QStringLiteral("project"), projectMetaToJson(meta)},
-        {QStringLiteral("workbench"), loadProjectWorkbenchState(id).toJson()}
+        {QStringLiteral("project"), projectMetaToJson(meta)}
     };
     const QString projDir = workspaceProjectDirectory(id);
-    auto readJsonFile = [&](const QString& fname) -> QJsonObject {
-        QFile f(QDir(projDir).filePath(fname));
-        if (!f.open(QIODevice::ReadOnly)) return {};
-        return QJsonDocument::fromJson(f.readAll()).object();
-    };
-    bundle[QStringLiteral("profilesDoc")] = readJsonFile(QStringLiteral("profiles.json"));
-    bundle[QStringLiteral("commandsDoc")] = readJsonFile(QStringLiteral("commands.json"));
-    bundle[QStringLiteral("autoreplyDoc")] = readJsonFile(QStringLiteral("autoreply.json"));
+    for (const auto& asset : workspaceProjectAssets()) {
+        if (!asset.portable) continue;
+        const QString fullPath = QDir(projDir).filePath(asset.fileName);
+        if (!QFile::exists(fullPath)) {
+            if (!asset.optional) {
+                if (error) *error = QStringLiteral("导出失败：缺少必需资产 %1。").arg(asset.fileName);
+                return false;
+            }
+            if (asset.bundleKey == QStringLiteral("workbench"))
+                bundle[asset.bundleKey] = WorkbenchStateSnapshot{}.toJson();
+            continue;
+        }
+        QFile f(fullPath);
+        if (!f.open(QIODevice::ReadOnly)) {
+            if (error) *error = QStringLiteral("导出失败：无法读取资产 %1（%2）。").arg(asset.fileName, f.errorString());
+            return false;
+        }
+        if (f.size() > 16 * 1024 * 1024) {
+            if (error) *error = QStringLiteral("导出失败：资产 %1 超过 16 MiB 限制。").arg(asset.fileName);
+            return false;
+        }
+        QJsonParseError pe;
+        const auto doc = QJsonDocument::fromJson(f.readAll(), &pe);
+        if (pe.error != QJsonParseError::NoError || !doc.isObject()) {
+            if (error) *error = QStringLiteral("导出失败：资产 %1 JSON 损坏（%2）。").arg(asset.fileName, pe.errorString());
+            return false;
+        }
+        bundle[asset.bundleKey] = doc.object();
+    }
 
     QJsonArray wfArray;
     QDir wfDir(QDir(projDir).filePath(QStringLiteral("workflows")));
     for (const auto& fi : wfDir.entryInfoList({QStringLiteral("*.pbflow.json")}, QDir::Files, QDir::Name)) {
         QFile f(fi.absoluteFilePath());
-        if (!f.open(QIODevice::ReadOnly)) continue;
-        const auto doc = QJsonDocument::fromJson(f.readAll());
-        if (doc.isObject()) {
-            wfArray.append(QJsonObject{
-                {QStringLiteral("fileName"), fi.fileName()},
-                {QStringLiteral("workflow"), doc.object()}
-            });
+        if (!f.open(QIODevice::ReadOnly)) {
+            if (error) *error = QStringLiteral("导出失败：无法读取工作流资产 %1（%2）。").arg(fi.fileName(), f.errorString());
+            return false;
         }
+        QJsonParseError pe;
+        const auto doc = QJsonDocument::fromJson(f.readAll(), &pe);
+        if (pe.error != QJsonParseError::NoError || !doc.isObject()) {
+            if (error) *error = QStringLiteral("导出失败：工作流资产 %1 JSON 损坏（%2）。").arg(fi.fileName(), pe.errorString());
+            return false;
+        }
+        wfArray.append(QJsonObject{
+            {QStringLiteral("fileName"), fi.fileName()},
+            {QStringLiteral("workflow"), doc.object()}
+        });
     }
     bundle[QStringLiteral("workflows")] = wfArray;
 
@@ -1195,7 +1296,7 @@ bool importWorkspaceProjectBundle(const QString& filePath, WorkspaceProjectInfo*
     QJsonParseError pe;
     const auto doc = QJsonDocument::fromJson(f.readAll(), &pe);
     if (pe.error != QJsonParseError::NoError || !doc.isObject()) {
-        if (error) *error = QStringLiteral("工程包 JSON 格式无效。");
+        if (error) *error = QStringLiteral("工程包 JSON 格式无效：%1").arg(pe.errorString());
         return false;
     }
     const auto root = doc.object();
@@ -1211,36 +1312,75 @@ bool importWorkspaceProjectBundle(const QString& filePath, WorkspaceProjectInfo*
     meta.updatedMs = QDateTime::currentMSecsSinceEpoch();
 
     const QString projDir = workspaceProjectDirectory(meta.id);
-    QDir().mkpath(projDir);
-    auto writeOptionalDoc = [&](const QString& key, const QString& fname) {
-        const auto sub = root.value(key).toObject();
-        if (!sub.isEmpty()) writeJsonAtomically(QDir(projDir).filePath(fname), sub, nullptr);
-    };
-    writeOptionalDoc(QStringLiteral("profilesDoc"), QStringLiteral("profiles.json"));
-    writeOptionalDoc(QStringLiteral("commandsDoc"), QStringLiteral("commands.json"));
-    writeOptionalDoc(QStringLiteral("autoreplyDoc"), QStringLiteral("autoreply.json"));
-    if (root.value(QStringLiteral("workbench")).isObject())
-        writeJsonAtomically(QDir(projDir).filePath(QStringLiteral("workbench.json")), root[QStringLiteral("workbench")].toObject(), nullptr);
+    auto cleanupOnFail = [&]() { QDir(projDir).removeRecursively(); };
+    if (!QDir().mkpath(projDir)) {
+        if (error) *error = QStringLiteral("导入失败：无法创建工程目录 %1。").arg(projDir);
+        return false;
+    }
+
+    for (const auto& asset : workspaceProjectAssets()) {
+        if (!asset.portable) continue;
+        if (!root.contains(asset.bundleKey) || root.value(asset.bundleKey).isNull() || root.value(asset.bundleKey).isUndefined()) {
+            if (!asset.optional) {
+                cleanupOnFail();
+                if (error) *error = QStringLiteral("导入失败：工程包缺少必需资产 %1。").arg(asset.fileName);
+                return false;
+            }
+            continue;
+        }
+        const auto val = root.value(asset.bundleKey);
+        if (!val.isObject()) {
+            cleanupOnFail();
+            if (error) *error = QStringLiteral("导入失败：资产 %1 结构损坏（应为 JSON 对象）。").arg(asset.fileName);
+            return false;
+        }
+        const auto sub = val.toObject();
+        if (sub.isEmpty()) continue;
+        QString writeErr;
+        if (!writeJsonAtomically(QDir(projDir).filePath(asset.fileName), sub, &writeErr)) {
+            cleanupOnFail();
+            if (error) *error = QStringLiteral("导入失败：写入资产 %1 失败（%2）。").arg(asset.fileName, writeErr);
+            return false;
+        }
+    }
 
     const QString wfDir = QDir(projDir).filePath(QStringLiteral("workflows"));
-    QDir().mkpath(wfDir);
+    if (!QDir().mkpath(wfDir)) {
+        cleanupOnFail();
+        if (error) *error = QStringLiteral("导入失败：无法创建工作流目录。");
+        return false;
+    }
     static const QRegularExpression safeFile(QStringLiteral("^[A-Za-z0-9_\\-.\\x{4e00}-\\x{9fa5} ]+\\.pbflow\\.json$"));
     int wfIdx = 0;
     for (const auto& item : root.value(QStringLiteral("workflows")).toArray()) {
-        if (!item.isObject()) continue;
+        if (!item.isObject()) {
+            cleanupOnFail();
+            if (error) *error = QStringLiteral("导入失败：工程包中存在格式损坏的工作流条目。");
+            return false;
+        }
         const auto entry = item.toObject();
         WorkflowDocument validated;
         QString wfErr;
-        if (!WorkflowDocument::fromJson(entry.value(QStringLiteral("workflow")).toObject(), &validated, &wfErr))
-            continue;
+        if (!WorkflowDocument::fromJson(entry.value(QStringLiteral("workflow")).toObject(), &validated, &wfErr)) {
+            cleanupOnFail();
+            if (error) *error = QStringLiteral("导入失败：工作流资产 %1 损坏（%2）。").arg(entry.value(QStringLiteral("fileName")).toString(), wfErr);
+            return false;
+        }
         QString fn = entry.value(QStringLiteral("fileName")).toString();
         if (!safeFile.match(fn).hasMatch())
             fn = QStringLiteral("flow_%1.pbflow.json").arg(++wfIdx, 2, 10, QLatin1Char('0'));
-        writeJsonAtomically(QDir(wfDir).filePath(fn), validated.toJson(), nullptr);
+        QString writeErr;
+        if (!writeJsonAtomically(QDir(wfDir).filePath(fn), validated.toJson(), &writeErr)) {
+            cleanupOnFail();
+            if (error) *error = QStringLiteral("导入失败：写入工作流资产 %1 失败（%2）。").arg(fn, writeErr);
+            return false;
+        }
     }
 
-    if (!updateWorkspaceProjectMeta(meta, error))
+    if (!updateWorkspaceProjectMeta(meta, error)) {
+        cleanupOnFail();
         return false;
+    }
     if (importedOut) *importedOut = meta;
     return true;
 }

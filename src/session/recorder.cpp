@@ -18,6 +18,7 @@
 #include <thread>
 #include <map>
 #include <algorithm>
+#include <cstring>
 
 namespace portbridge {
 namespace {
@@ -371,6 +372,89 @@ void Recorder::State::run(std::uint64_t failureEpoch) {
 }
 }
 
+bool streamCaptureFile(const QString& capturePath,
+                       const std::function<bool(const DataRecord&, std::uint64_t filePos, std::uint64_t fileSize)>& onRecord,
+                       CaptureReadSummary* summaryOut,
+                       QString* error,
+                       const std::function<bool(std::uint64_t startedUs)>& onHeader,
+                       const std::function<bool(std::uint64_t processedBytes, std::uint64_t totalBytes)>& onProgress) {
+    if (error) error->clear();
+    if (summaryOut) *summaryOut = {};
+    auto fail = [&](const QString& message) { if (error) *error = message; return false; };
+    QFile input(capturePath);
+    if (!input.open(QIODevice::ReadOnly)) return fail(input.errorString());
+    const auto total = std::uint64_t(input.size());
+    auto notify = [&](std::uint64_t processed) {
+        if (!onProgress) return true;
+        try { if (onProgress(processed, total)) return true; return fail("Capture export canceled"); }
+        catch (...) { return fail("Capture export progress callback failed"); }
+    };
+    if (!notify(0)) return false;
+    const auto h = input.read(24);
+    if (h.size() != 24 || h.left(8) != "PBCAP001" || get(h, 8, 4) != 1 || get(h, 12, 4) != 24)
+        return fail("Invalid or unsupported capture header");
+    const std::uint64_t startedUs = get(h, 16, 8);
+    if (onHeader && !onHeader(startedUs)) return false;
+
+    std::uint64_t records = 0, bytes = 0;
+    bool done = false;
+    bool complete = false;
+    while (!input.atEnd()) {
+        const auto pos = std::uint64_t(input.pos());
+        if (!notify(pos)) return false;
+        const auto tag = input.read(8);
+        if (tag.size() != 8) return fail("Truncated capture tag");
+        const auto length = get(tag, 4, 4);
+        if (tag.left(4) == "DONE") {
+            if (length != 24) return fail("Invalid capture footer size");
+            const auto body = input.read(24);
+            if (body.size() != 24 || get(body, 0, 8) != records || get(body, 8, 8) != bytes || get(body, 16, 1) > 1 || get(body, 17, 7) || !input.atEnd())
+                return fail("Invalid or truncated capture footer");
+            complete = get(body, 16, 1) == 1;
+            done = true;
+            break;
+        }
+        if (tag.left(4) != "DATA" || length < 44 || length > 44 + MaxPeer + MaxPayload)
+            return fail("Invalid capture record length or tag");
+        const auto fixed = input.read(44);
+        if (fixed.size() != 44) return fail("Truncated capture metadata");
+        const auto peerLength = get(fixed, 28, 4), payloadLength = get(fixed, 36, 8);
+        if (peerLength > MaxPeer || payloadLength > MaxPayload || length != 44 + peerLength + payloadLength || get(fixed, 24, 1) > 3 || get(fixed, 25, 1) > 2 || get(fixed, 26, 2) || get(fixed, 34, 2))
+            return fail("Invalid capture metadata");
+        const auto peer = input.read(qint64(peerLength));
+        const auto payload = input.read(qint64(payloadLength));
+        if (std::uint64_t(peer.size()) != peerLength || std::uint64_t(payload.size()) != payloadLength)
+            return fail("Truncated capture payload");
+        const auto peerText = QString::fromUtf8(peer);
+        if (peerText.toUtf8() != peer) return fail("Invalid UTF-8 peer address");
+
+        DataRecord rec;
+        rec.sequence = get(fixed, 0, 8);
+        rec.timestampUs = get(fixed, 8, 8);
+        rec.connectionId = get(fixed, 16, 8);
+        rec.transport = static_cast<TransportKind>(get(fixed, 24, 1));
+        rec.direction = static_cast<Direction>(get(fixed, 25, 1));
+        rec.peer.address.assign(peer.constData(), std::size_t(peer.size()));
+        rec.peer.port = static_cast<std::uint16_t>(get(fixed, 32, 2));
+        auto shared = std::make_shared<Bytes>(std::size_t(payloadLength));
+        if (payloadLength) std::memcpy(shared->data(), payload.constData(), std::size_t(payloadLength));
+        rec.payload = std::move(shared);
+
+        if (onRecord && !onRecord(rec, std::uint64_t(input.pos()), total)) return false;
+        ++records;
+        bytes += payloadLength;
+    }
+    if (!done) return fail("Capture has no finalization footer");
+    if (!notify(total)) return false;
+    if (summaryOut) {
+        summaryOut->startedUs = startedUs;
+        summaryOut->records = records;
+        summaryOut->bytes = bytes;
+        summaryOut->complete = complete;
+    }
+    return true;
+}
+
 bool exportCapture(const QString& capturePath, const QString& outputPath, QString* error, const CaptureExportProgress& progress) {
     if (error) error->clear();
     auto fail = [&](const QString& message) { if (error) *error = message; return false; };
@@ -381,56 +465,67 @@ bool exportCapture(const QString& capturePath, const QString& outputPath, QStrin
     const auto pathSensitivity = Qt::CaseSensitive;
 #endif
     if (inputInfo.absoluteFilePath().compare(outputInfo.absoluteFilePath(), pathSensitivity) == 0 ||
-        (!inputInfo.canonicalFilePath().isEmpty() && !outputInfo.canonicalFilePath().isEmpty() && inputInfo.canonicalFilePath().compare(outputInfo.canonicalFilePath(), pathSensitivity) == 0)) return fail("Capture and output must be different files");
-    QFile input(capturePath); if (!input.open(QIODevice::ReadOnly)) return fail(input.errorString());
-    const auto total = std::uint64_t(input.size());
-    auto notify = [&](std::uint64_t processed) {
-        if (!progress) return true;
-        try { if (progress(processed, total)) return true; return fail("Capture export canceled"); }
-        catch (...) { return fail("Capture export progress callback failed"); }
-    };
-    if (!notify(0)) return false;
-    const auto h = input.read(24);
-    if (h.size() != 24 || h.left(8) != "PBCAP001" || get(h, 8, 4) != 1 || get(h, 12, 4) != 24) return fail("Invalid or unsupported capture header");
-    QSaveFile output(outputPath); if (!output.open(QIODevice::WriteOnly)) return fail(output.errorString());
+        (!inputInfo.canonicalFilePath().isEmpty() && !outputInfo.canonicalFilePath().isEmpty() && inputInfo.canonicalFilePath().compare(outputInfo.canonicalFilePath(), pathSensitivity) == 0))
+        return fail("Capture and output must be different files");
+
+    QSaveFile output(outputPath);
     const bool json = QFileInfo(outputPath).suffix().compare("json", Qt::CaseInsensitive) == 0;
     auto write = [&](const QByteArray& b) { return output.write(b) == b.size(); };
-    if (!write(json ? QByteArray("{\"schemaVersion\":1,\"startedUs\":\"") + QByteArray::number(get(h, 16, 8)) + "\",\"records\":[\n" : QByteArray("PortBridge capture v1 startedUs=") + QByteArray::number(get(h, 16, 8)) + "\n")) return fail(output.errorString());
-    std::uint64_t records = 0, bytes = 0; bool done = false;
-    while (!input.atEnd()) {
-        if (!notify(std::uint64_t(input.pos()))) return false;
-        const auto tag = input.read(8); if (tag.size() != 8) return fail("Truncated capture tag");
-        const auto length = get(tag, 4, 4);
-        if (tag.left(4) == "DONE") {
-            if (length != 24) return fail("Invalid capture footer size");
-            const auto body = input.read(24);
-            if (body.size() != 24 || get(body, 0, 8) != records || get(body, 8, 8) != bytes || get(body, 16, 1) > 1 || get(body, 17, 7) || !input.atEnd()) return fail("Invalid or truncated capture footer");
-            const bool complete = get(body, 16, 1) == 1;
-            if (!write(json ? QByteArray("\n],\"complete\":") + (complete ? "true" : "false") + "}\n" : QByteArray("complete=") + (complete ? "true\n" : "false\n"))) return fail(output.errorString());
-            done = true; break;
-        }
-        if (tag.left(4) != "DATA" || length < 44 || length > 44 + MaxPeer + MaxPayload) return fail("Invalid capture record length or tag");
-        const auto fixed = input.read(44); if (fixed.size() != 44) return fail("Truncated capture metadata");
-        const auto peerLength = get(fixed, 28, 4), payloadLength = get(fixed, 36, 8);
-        if (peerLength > MaxPeer || payloadLength > MaxPayload || length != 44 + peerLength + payloadLength || get(fixed, 24, 1) > 3 || get(fixed, 25, 1) > 2 || get(fixed, 26, 2) || get(fixed, 34, 2)) return fail("Invalid capture metadata");
-        const auto peer = input.read(qint64(peerLength)); const auto payload = input.read(qint64(payloadLength));
-        if (std::uint64_t(peer.size()) != peerLength || std::uint64_t(payload.size()) != payloadLength) return fail("Truncated capture payload");
-        const auto peerText = QString::fromUtf8(peer); if (peerText.toUtf8() != peer) return fail("Invalid UTF-8 peer address");
-        const QString transport = QStringList{"serial", "tcpClient", "tcpServer", "udp"}[int(get(fixed, 24, 1))];
-        const QString direction = QStringList{"RX", "TX", "SYSTEM"}[int(get(fixed, 25, 1))];
-        QByteArray line;
-        if (json) {
-            const QJsonObject o{{"sequence", QString::number(get(fixed, 0, 8))}, {"timestampUs", QString::number(get(fixed, 8, 8))}, {"connectionId", QString::number(get(fixed, 16, 8))}, {"transport", transport}, {"direction", direction}, {"peer", peerText}, {"port", int(get(fixed, 32, 2))}, {"payloadLength", double(payloadLength)}, {"payloadBase64", QString::fromLatin1(payload.toBase64())}};
-            if (records) line.append(",\n");
-            line.append(QJsonDocument(o).toJson(QJsonDocument::Compact));
-        } else {
-            line = QString("sequence=%1 timestampUs=%2 connectionId=%3 transport=%4 direction=%5 peer=%6:%7 length=%8 hex=").arg(get(fixed, 0, 8)).arg(get(fixed, 8, 8)).arg(get(fixed, 16, 8)).arg(transport, direction, peerText).arg(get(fixed, 32, 2)).arg(payloadLength).toUtf8() + payload.toHex(' ') + '\n';
-        }
-        if (!write(line)) return fail(output.errorString());
-        ++records; bytes += payloadLength;
-    }
-    if (!done) return fail("Capture has no finalization footer");
-    if (!notify(total)) return false;
+    bool opened = false;
+    std::uint64_t writtenRecords = 0;
+
+    CaptureReadSummary summary;
+    const bool ok = streamCaptureFile(
+        capturePath,
+        [&](const DataRecord& rec, std::uint64_t, std::uint64_t) -> bool {
+            const QString transport = QStringList{"serial", "tcpClient", "tcpServer", "udp"}[int(rec.transport)];
+            const QString direction = QStringList{"RX", "TX", "SYSTEM"}[int(rec.direction)];
+            const QString peerText = QString::fromUtf8(rec.peer.address.data(), qsizetype(rec.peer.address.size()));
+            const QByteArray payload = (rec.payload && !rec.payload->empty())
+                ? QByteArray(reinterpret_cast<const char*>(rec.payload->data()), qsizetype(rec.payload->size()))
+                : QByteArray();
+            QByteArray line;
+            if (json) {
+                const QJsonObject o{
+                    {"sequence", QString::number(rec.sequence)},
+                    {"timestampUs", QString::number(rec.timestampUs)},
+                    {"connectionId", QString::number(rec.connectionId)},
+                    {"transport", transport},
+                    {"direction", direction},
+                    {"peer", peerText},
+                    {"port", int(rec.peer.port)},
+                    {"payloadLength", double(payload.size())},
+                    {"payloadBase64", QString::fromLatin1(payload.toBase64())}
+                };
+                if (writtenRecords) line.append(",\n");
+                line.append(QJsonDocument(o).toJson(QJsonDocument::Compact));
+            } else {
+                line = QString("sequence=%1 timestampUs=%2 connectionId=%3 transport=%4 direction=%5 peer=%6:%7 length=%8 hex=")
+                           .arg(rec.sequence).arg(rec.timestampUs).arg(rec.connectionId)
+                           .arg(transport, direction, peerText).arg(rec.peer.port).arg(payload.size()).toUtf8()
+                     + payload.toHex(' ') + '\n';
+            }
+            if (!write(line)) return fail(output.errorString());
+            ++writtenRecords;
+            return true;
+        },
+        &summary,
+        error,
+        [&](std::uint64_t startedUs) -> bool {
+            if (!output.open(QIODevice::WriteOnly)) return fail(output.errorString());
+            opened = true;
+            const QByteArray hdr = json
+                ? QByteArray("{\"schemaVersion\":1,\"startedUs\":\"") + QByteArray::number(startedUs) + "\",\"records\":[\n"
+                : QByteArray("PortBridge capture v1 startedUs=") + QByteArray::number(startedUs) + "\n";
+            if (!write(hdr)) return fail(output.errorString());
+            return true;
+        },
+        progress);
+    if (!ok) return false;
+    if (!opened) return fail("Capture has no header");
+    if (!write(json ? QByteArray("\n],\"complete\":") + (summary.complete ? "true" : "false") + "}\n"
+                    : QByteArray("complete=") + (summary.complete ? "true\n" : "false\n")))
+        return fail(output.errorString());
     if (!output.commit()) return fail(output.errorString());
     return true;
 }

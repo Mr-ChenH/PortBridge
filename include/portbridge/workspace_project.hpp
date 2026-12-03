@@ -103,16 +103,27 @@ struct LiveWorkspaceStateInput {
     QVector<ConnectionConfig> profiles;
     QVector<Command> commands;
     QVector<AutoReplyRule> autoReplyRules;
+    QVector<ProtocolParserRule> parserRules;
     WorkbenchStateSnapshot workbench;
     QVector<WorkflowDocument> workflows;
     QJsonObject projectVariables;
 };
+
+struct WorkspaceProjectAssetSpec {
+    QString fileName;
+    QString bundleKey;
+    bool portable = true;
+    bool optional = true;
+};
+
+const QVector<WorkspaceProjectAssetSpec>& workspaceProjectAssets();
 
 struct WorkspaceProjectStats {
     int profileCount = 0;
     int tabCount = 1;
     int commandCount = 0;
     int autoReplyCount = 0;
+    int parserRuleCount = 0;
     int workflowCount = 0;
     QString primarySummary;
 };

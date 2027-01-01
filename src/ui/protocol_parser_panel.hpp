@@ -31,6 +31,7 @@ public:
         std::function<void(int row)> onEditRule;
         std::function<void(int row)> onDeleteRule;
         std::function<void(int row, bool enabled)> onRuleEnabledToggled;
+        std::function<void()> onClearLive;
     };
 
     explicit ProtocolParserPanel(QWidget* parent = nullptr) : QWidget(parent) {
@@ -123,7 +124,10 @@ public:
         QObject::connect(ppAdd, &QPushButton::clicked, this, [this] {
             if (callbacks_.onAddRule) callbacks_.onAddRule();
         });
-        QObject::connect(ppClear, &QPushButton::clicked, this, [this] { clearLiveBoard(); });
+        QObject::connect(ppClear, &QPushButton::clicked, this, [this] {
+            clearLiveBoard();
+            if (callbacks_.onClearLive) callbacks_.onClearLive();
+        });
     }
 
     void setCallbacks(Callbacks cb) { callbacks_ = std::move(cb); }

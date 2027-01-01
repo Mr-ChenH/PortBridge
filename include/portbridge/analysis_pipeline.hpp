@@ -54,8 +54,8 @@ public:
 
     void setObserverQueueBytes(std::size_t bytes) {
         queueBytes_ = bytes < 1024 ? 1024 : bytes;
-        if (controller_ && observerId_) {
-            controller_->removeRawObserver(observerId_);
+        if (source_ && observerId_) {
+            source_->removeRawObserver(observerId_);
             observerId_ = 0;
             trySubscribe();
         }
@@ -91,23 +91,24 @@ public:
     bool isSlotFull() const { return slotFull_; }
     QString statusMessage() const { return statusMessage_; }
 
-    void attach(SessionController* controller) {
-        if (controller_ == controller) {
-            if (controller_ && !observerId_ && controller_->connected()) trySubscribe();
+    // Attaches to any read-only IRawStreamSource (ISP: zero coupling to send/stop/UI APIs).
+    void attach(IRawStreamSource* source) {
+        if (source_ == source) {
+            if (source_ && !observerId_ && source_->connected()) trySubscribe();
             return;
         }
         detach();
-        controller_ = controller;
+        source_ = source;
         resetStreamDecoders();
-        if (controller_ && controller_->connected()) trySubscribe();
+        if (source_ && source_->connected()) trySubscribe();
     }
 
     void detach() {
-        if (controller_ && observerId_) {
-            controller_->removeRawObserver(observerId_);
+        if (source_ && observerId_) {
+            source_->removeRawObserver(observerId_);
         }
         observerId_ = 0;
-        controller_ = nullptr;
+        source_ = nullptr;
         slotFull_ = false;
         statusMessage_.clear();
         attachedEpoch_ = 0;
@@ -152,22 +153,22 @@ public:
     // Polls the bounded observeRaw subscription on the caller (UI) thread.
     AnalysisBatch poll() {
         AnalysisBatch batch;
-        if (!controller_) return batch;
+        if (!source_) return batch;
 
-        const bool live = controller_->connected();
-        const auto currentEpoch = controller_->sessionEpoch();
+        const bool live = source_->connected();
+        const auto currentEpoch = source_->sessionEpoch();
 
         if (!live) {
             if (observerId_) {
                 // Drain any final queued records before releasing the observer.
-                const auto obs = controller_->takeRawObservation(observerId_);
+                const auto obs = source_->takeRawObservation(observerId_);
                 for (const auto& r : obs.records) processRecord(r, &batch);
                 if (!obs.error.isEmpty()) {
                     batch.gapOccurred = true;
                     batch.gapReason = obs.error;
                     resetStreamDecoders();
                 }
-                controller_->removeRawObserver(observerId_);
+                source_->removeRawObserver(observerId_);
                 observerId_ = 0;
             }
             slotFull_ = false;
@@ -178,7 +179,7 @@ public:
 
         // If session epoch changed (reconnect/restart), reset decoders & resubscribe.
         if (observerId_ && attachedEpoch_ && attachedEpoch_ != currentEpoch) {
-            controller_->removeRawObserver(observerId_);
+            source_->removeRawObserver(observerId_);
             observerId_ = 0;
             resetStreamDecoders();
             batch.gapOccurred = true;
@@ -195,7 +196,7 @@ public:
         }
         if (!observerId_) return batch;
 
-        const auto obs = controller_->takeRawObservation(observerId_);
+        const auto obs = source_->takeRawObservation(observerId_);
         for (const auto& r : obs.records) processRecord(r, &batch);
 
         if (!obs.error.isEmpty()) {
@@ -203,9 +204,9 @@ public:
             batch.gapOccurred = true;
             batch.gapReason = obs.error;
             resetStreamDecoders();
-            controller_->removeRawObserver(observerId_);
+            source_->removeRawObserver(observerId_);
             observerId_ = 0;
-            if (controller_->connected()) {
+            if (source_->connected()) {
                 trySubscribe();
                 if (slotFull_) {
                     batch.slotFull = true;
@@ -277,14 +278,14 @@ public:
 
 private:
     void trySubscribe() {
-        if (!controller_ || !controller_->connected()) return;
+        if (!source_ || !source_->connected()) return;
         QString err;
-        observerId_ = controller_->observeRaw(queueBytes_, &err);
+        observerId_ = source_->observeRaw(queueBytes_, &err);
         if (observerId_) {
-            attachedEpoch_ = controller_->sessionEpoch();
+            attachedEpoch_ = source_->sessionEpoch();
             if (sessionId_.isEmpty() || sessionId_.startsWith(QStringLiteral("session:"))) {
                 sessionId_ = QStringLiteral("session:%1#%2")
-                    .arg(QString::fromStdString(controller_->config().name))
+                    .arg(QString::fromStdString(source_->config().name))
                     .arg(attachedEpoch_);
             }
             slotFull_ = false;
@@ -295,7 +296,7 @@ private:
         }
     }
 
-    SessionController* controller_ = nullptr;
+    IRawStreamSource* source_ = nullptr;
     std::uint64_t observerId_ = 0;
     std::uint64_t attachedEpoch_ = 0;
     QString sessionId_;

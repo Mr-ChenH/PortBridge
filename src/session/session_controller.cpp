@@ -632,49 +632,66 @@ SendLeaseToken SessionController::acquireExclusiveSendLease(SendOwnerKind kind, 
         if (error) *error = QStringLiteral("周期发送运行中，请先停止再申请独占发送租约");
         return {};
     }
-    std::lock_guard<std::mutex> lock(d->mutex);
-    if (!d->isConnected) {
-        if (error) *error = QStringLiteral("会话未连接，无法授予发送租约");
-        return {};
-    }
-    if (d->activeLease.valid()) {
-        if (error) *error = QStringLiteral("当前已有独占发送租约正在运行，请先结束原任务");
-        return {};
-    }
-    if (!d->pendingAutoReplies.empty()) {
-        if (error) *error = QStringLiteral("仍有待发自动应答未排空，请稍后重试");
-        return {};
-    }
-    const std::uint64_t pendingBytes = d->configuration.kind == TransportKind::Serial
-        ? (d->serial ? d->serial->pendingSendBytes() : 0)
-        : (d->network ? d->network->pendingSendBytes() : 0);
-    if (pendingBytes > 0) {
-        if (error) *error = QStringLiteral("底层发送队列尚有 %1 B 未排空，请等待发送完成后再开始独占传输").arg(pendingBytes);
-        return {};
-    }
-    if (d->configuration.kind == TransportKind::TcpServer && targetClientId != 0) {
-        bool found = false;
-        for (const auto& entry : d->tcpIds) if (entry.second == targetClientId) { found = true; break; }
-        if (!found) {
-            if (error) *error = QStringLiteral("目标 TCP 客户端不存在或已断开");
+    SendLeaseToken token;
+    {
+        std::lock_guard<std::mutex> lock(d->mutex);
+        if (!d->isConnected) {
+            if (error) *error = QStringLiteral("会话未连接，无法授予发送租约");
             return {};
         }
+        if (d->activeLease.valid()) {
+            if (error) *error = QStringLiteral("当前已有独占发送租约正在运行，请先结束原任务");
+            return {};
+        }
+        if (!d->pendingAutoReplies.empty()) {
+            if (error) *error = QStringLiteral("仍有待发自动应答未排空，请稍后重试");
+            return {};
+        }
+        const std::uint64_t pendingBytes = d->configuration.kind == TransportKind::Serial
+            ? (d->serial ? d->serial->pendingSendBytes() : 0)
+            : (d->network ? d->network->pendingSendBytes() : 0);
+        if (pendingBytes > 0) {
+            if (error) *error = QStringLiteral("底层发送队列尚有 %1 B 未排空，请等待发送完成后再开始独占传输").arg(pendingBytes);
+            return {};
+        }
+        if (d->configuration.kind == TransportKind::TcpServer && targetClientId != 0) {
+            bool found = false;
+            for (const auto& entry : d->tcpIds) if (entry.second == targetClientId) { found = true; break; }
+            if (!found) {
+                if (error) *error = QStringLiteral("目标 TCP 客户端不存在或已断开");
+                return {};
+            }
+        }
+        d->leaseSavedAutoReply = d->autoReplyOn;
+        d->leaseSuspendedAutoReply = true;
+        d->autoReplyOn = false;
+        d->activeLease = SendLeaseToken{d->nextLeaseId++, d->generation, targetClientId, kind};
+        token = d->activeLease;
     }
-    d->leaseSavedAutoReply = d->autoReplyOn;
-    d->leaseSuspendedAutoReply = true;
-    d->autoReplyOn = false;
-    d->activeLease = SendLeaseToken{d->nextLeaseId++, d->generation, targetClientId, kind};
-    return d->activeLease;
+    emit stateChanged();
+    return token;
 }
 void SessionController::releaseExclusiveSendLease(const SendLeaseToken& token) {
     if (!token.valid()) return;
-    std::lock_guard<std::mutex> lock(d->mutex);
-    if (!d->activeLease.valid() || d->activeLease.id != token.id) return;
-    if (d->leaseSuspendedAutoReply) {
-        d->autoReplyOn = d->leaseSavedAutoReply;
-        d->leaseSuspendedAutoReply = false;
+    bool released = false;
+    {
+        std::lock_guard<std::mutex> lock(d->mutex);
+        if (!d->activeLease.valid() || d->activeLease.id != token.id) return;
+        if (d->leaseSuspendedAutoReply) {
+            d->autoReplyOn = d->leaseSavedAutoReply;
+            d->leaseSuspendedAutoReply = false;
+        }
+        d->activeLease = {};
+        released = true;
     }
-    d->activeLease = {};
+    if (released) emit stateChanged();
+}
+bool SessionController::isSendLeaseValid(const SendLeaseToken& token) const {
+    if (!token.valid()) return false;
+    std::lock_guard<std::mutex> lock(d->mutex);
+    return d->isConnected && d->activeLease.valid() &&
+           d->activeLease.id == token.id &&
+           d->activeLease.sessionEpoch == d->generation;
 }
 bool SessionController::hasExclusiveSendLease() const {
     std::lock_guard<std::mutex> lock(d->mutex);

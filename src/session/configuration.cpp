@@ -304,12 +304,19 @@ bool exportProfiles(const QString& path, const QVector<ConnectionConfig>& profil
     for (const auto& c : profiles) { const auto message = detail::validateConfig(c); if (!message.isEmpty()) { fail(error, message); return false; } array.append(profileJson(c)); }
     return writeRoot(path, "profiles", array, error);
 }
-QVector<ConnectionConfig> loadProfiles(QString* error) {
-    const auto path = detail::storageDirectory() + "/profiles.json";
+QVector<ConnectionConfig> loadProfilesFromDir(const QString& directory, QString* error) {
+    const QString base = directory.isEmpty() ? detail::storageDirectory() : directory;
+    const auto path = QDir(base).filePath(QStringLiteral("profiles.json"));
     fail(error, {}); if (!QFile::exists(path)) return defaults();
     QVector<ConnectionConfig> profiles; if (!importProfiles(path, &profiles, error)) return defaults(); return profiles;
 }
-bool saveProfiles(const QVector<ConnectionConfig>& profiles, QString* error) { return exportProfiles(detail::storageDirectory() + "/profiles.json", profiles, error); }
+bool saveProfilesToDir(const QString& directory, const QVector<ConnectionConfig>& profiles, QString* error) {
+    const QString base = directory.isEmpty() ? detail::storageDirectory() : directory;
+    QDir().mkpath(base);
+    return exportProfiles(QDir(base).filePath(QStringLiteral("profiles.json")), profiles, error);
+}
+QVector<ConnectionConfig> loadProfiles(QString* error) { return loadProfilesFromDir(detail::storageDirectory(), error); }
+bool saveProfiles(const QVector<ConnectionConfig>& profiles, QString* error) { return saveProfilesToDir(detail::storageDirectory(), profiles, error); }
 bool importCommands(const QString& path, QVector<Command>* commands, QString* error) {
     fail(error, {}); if (!commands) { fail(error, "Missing commands destination"); return false; }
     QJsonArray array; if (!readRoot(path, "commands", array, error)) return false;
@@ -370,13 +377,22 @@ bool exportCommands(const QString& path, const QVector<Command>& commands, QStri
     }
     return writeRoot(path, "commands", array, error);
 }
-QVector<Command> loadCommands(QString* error) {
-    const auto path = detail::storageDirectory() + "/commands.json";
+QVector<Command> loadCommandsFromDir(const QString& directory, QString* error) {
+    const QString base = directory.isEmpty() ? detail::storageDirectory() : directory;
+    const auto path = QDir(base).filePath(QStringLiteral("commands.json"));
     fail(error, {}); QVector<Command> commands; if (QFile::exists(path)) importCommands(path, &commands, error); return commands;
 }
-bool saveCommands(const QVector<Command>& commands, QString* error) { return exportCommands(detail::storageDirectory() + "/commands.json", commands, error); }
-QVector<AutoReplyRule> loadAutoReplyRules(QString* error) {
-    const auto path = detail::storageDirectory() + "/autoreply.json";
+bool saveCommandsToDir(const QString& directory, const QVector<Command>& commands, QString* error) {
+    const QString base = directory.isEmpty() ? detail::storageDirectory() : directory;
+    QDir().mkpath(base);
+    return exportCommands(QDir(base).filePath(QStringLiteral("commands.json")), commands, error);
+}
+QVector<Command> loadCommands(QString* error) { return loadCommandsFromDir(detail::storageDirectory(), error); }
+bool saveCommands(const QVector<Command>& commands, QString* error) { return saveCommandsToDir(detail::storageDirectory(), commands, error); }
+
+QVector<AutoReplyRule> loadAutoReplyRulesFromDir(const QString& directory, QString* error) {
+    const QString base = directory.isEmpty() ? detail::storageDirectory() : directory;
+    const auto path = QDir(base).filePath(QStringLiteral("autoreply.json"));
     fail(error, {});
     QVector<AutoReplyRule> rules;
     if (!QFile::exists(path)) return rules;
@@ -403,18 +419,24 @@ QVector<AutoReplyRule> loadAutoReplyRules(QString* error) {
     }
     return rules;
 }
-bool saveAutoReplyRules(const QVector<AutoReplyRule>& rules, QString* error) {
+bool saveAutoReplyRulesToDir(const QString& directory, const QVector<AutoReplyRule>& rules, QString* error) {
     if (rules.size() > 1000) { fail(error, "Too many auto-reply rules"); return false; }
+    const QString base = directory.isEmpty() ? detail::storageDirectory() : directory;
+    QDir().mkpath(base);
     QJsonArray array;
     for (const auto& r : rules) {
         QJsonObject resp{{"input", r.response.input}, {"hex", r.response.hex}, {"encoding", r.response.encoding}, {"eol", r.response.eol}};
         if (!r.response.checksum.isEmpty() && r.response.checksum != "none") resp["checksum"] = r.response.checksum;
         array.append(QJsonObject{{"name", r.name}, {"enabled", r.enabled}, {"matchMode", r.matchMode}, {"pattern", r.pattern}, {"delayMs", std::clamp(r.delayMs, 0, 10000)}, {"response", resp}});
     }
-    return writeRoot(detail::storageDirectory() + "/autoreply.json", "rules", array, error);
+    return writeRoot(QDir(base).filePath(QStringLiteral("autoreply.json")), "rules", array, error);
 }
-QVector<ProtocolParserRule> loadProtocolParserRules(QString* error) {
-    const auto path = detail::storageDirectory() + "/parser-rules.json";
+QVector<AutoReplyRule> loadAutoReplyRules(QString* error) { return loadAutoReplyRulesFromDir(detail::storageDirectory(), error); }
+bool saveAutoReplyRules(const QVector<AutoReplyRule>& rules, QString* error) { return saveAutoReplyRulesToDir(detail::storageDirectory(), rules, error); }
+
+QVector<ProtocolParserRule> loadProtocolParserRulesFromDir(const QString& directory, QString* error) {
+    const QString base = directory.isEmpty() ? detail::storageDirectory() : directory;
+    const auto path = QDir(base).filePath(QStringLiteral("parser-rules.json"));
     fail(error, {});
     QVector<ProtocolParserRule> rules;
     if (!QFile::exists(path)) return rules;
@@ -427,10 +449,14 @@ QVector<ProtocolParserRule> loadProtocolParserRules(QString* error) {
     }
     return rules;
 }
-bool saveProtocolParserRules(const QVector<ProtocolParserRule>& rules, QString* error) {
+bool saveProtocolParserRulesToDir(const QString& directory, const QVector<ProtocolParserRule>& rules, QString* error) {
     if (rules.size() > 1000) { fail(error, "Too many parser rules"); return false; }
+    const QString base = directory.isEmpty() ? detail::storageDirectory() : directory;
+    QDir().mkpath(base);
     QJsonArray array;
     for (const auto& r : rules) array.append(r.toJson());
-    return writeRoot(detail::storageDirectory() + "/parser-rules.json", "parserRules", array, error);
+    return writeRoot(QDir(base).filePath(QStringLiteral("parser-rules.json")), "parserRules", array, error);
 }
+QVector<ProtocolParserRule> loadProtocolParserRules(QString* error) { return loadProtocolParserRulesFromDir(detail::storageDirectory(), error); }
+bool saveProtocolParserRules(const QVector<ProtocolParserRule>& rules, QString* error) { return saveProtocolParserRulesToDir(detail::storageDirectory(), rules, error); }
 }

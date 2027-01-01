@@ -92,27 +92,128 @@ bool writeRegistryEntries(const QVector<WorkspaceProjectInfo>& entries, QString*
     }, error);
 }
 
-class ScopedProjectSwitch {
-    QString prevId_;
-public:
-    explicit ScopedProjectSwitch(const QString& tempProjectId) {
-        QSettings settings;
-        prevId_ = settings.value(QStringLiteral("project/activeId"), QStringLiteral("default")).toString();
-        settings.setValue(QStringLiteral("project/activeId"), tempProjectId);
-    }
-    ~ScopedProjectSwitch() {
-        QSettings settings;
-        if (prevId_.isEmpty() || prevId_ == QStringLiteral("default"))
-            settings.remove(QStringLiteral("project/activeId"));
-        else
-            settings.setValue(QStringLiteral("project/activeId"), prevId_);
-    }
-};
-
 bool saveWorkflowDocToFile(const QString& dirPath, const QString& fileName, const WorkflowDocument& doc) {
     QDir().mkpath(dirPath);
     const QString fullPath = QDir(dirPath).filePath(fileName);
     return writeJsonAtomically(fullPath, doc.toJson(), nullptr);
+}
+
+// Open-Closed Asset Descriptor Registry (OCP + DIP):
+// Extending Workspace Project with a new portable JSON asset requires registering
+// ONE entry here — Live Create, Validation, Stats, Clone, Export, and Import all iterate this table.
+struct AssetDescriptor {
+    WorkspaceProjectAssetSpec spec;
+    std::function<bool(const QString& projDir, const QJsonObject& parsedRoot, QString* error)> validateTyped;
+    std::function<bool(const QString& projDir, const LiveWorkspaceStateInput& live,
+                       const WorkbenchStateSnapshot& wb, QString* error)> saveLiveToDir;
+    std::function<void(const QString& projDir, WorkspaceProjectStats* stats)> populateStats;
+};
+
+const QVector<AssetDescriptor>& assetDescriptors() {
+    static const QVector<AssetDescriptor> table = {
+        {
+            {QStringLiteral("profiles.json"), QStringLiteral("profilesDoc"), true, true},
+            [](const QString& projDir, const QJsonObject&, QString* error) {
+                QString err;
+                loadProfilesFromDir(projDir, &err);
+                if (!err.isEmpty()) { if (error) *error = err; return false; }
+                return true;
+            },
+            [](const QString& projDir, const LiveWorkspaceStateInput& live, const WorkbenchStateSnapshot&, QString* error) {
+                return saveProfilesToDir(projDir, live.profiles, error);
+            },
+            [](const QString& projDir, WorkspaceProjectStats* st) {
+                const QString profFile = QDir(projDir).filePath(QStringLiteral("profiles.json"));
+                QVector<ConnectionConfig> profs;
+                QString ignore;
+                if (QFile::exists(profFile) && importProfiles(profFile, &profs, &ignore)) {
+                    st->profileCount = profs.size();
+                    QStringList endpoints;
+                    for (int i = 0; i < std::min<int>(profs.size(), 2); ++i) {
+                        const auto& p = profs[i];
+                        if (p.kind == TransportKind::Serial)
+                            endpoints << QStringLiteral("%1 (%2)").arg(detail::text(p.serialPort)).arg(p.baudRate);
+                        else if (p.kind == TransportKind::TcpClient)
+                            endpoints << QStringLiteral("TCP %1:%2").arg(detail::text(p.remoteAddress)).arg(p.remotePort);
+                        else if (p.kind == TransportKind::TcpServer)
+                            endpoints << QStringLiteral("Server :%1").arg(p.localPort);
+                        else
+                            endpoints << QStringLiteral("UDP :%1").arg(p.localPort);
+                    }
+                    st->primarySummary = endpoints.join(QStringLiteral(" · "));
+                }
+            }
+        },
+        {
+            {QStringLiteral("commands.json"), QStringLiteral("commandsDoc"), true, true},
+            [](const QString& projDir, const QJsonObject&, QString* error) {
+                QString err;
+                loadCommandsFromDir(projDir, &err);
+                if (!err.isEmpty()) { if (error) *error = err; return false; }
+                return true;
+            },
+            [](const QString& projDir, const LiveWorkspaceStateInput& live, const WorkbenchStateSnapshot&, QString* error) {
+                return live.commands.isEmpty() || saveCommandsToDir(projDir, live.commands, error);
+            },
+            [](const QString& projDir, WorkspaceProjectStats* st) {
+                QString ignore;
+                st->commandCount = loadCommandsFromDir(projDir, &ignore).size();
+            }
+        },
+        {
+            {QStringLiteral("autoreply.json"), QStringLiteral("autoreplyDoc"), true, true},
+            [](const QString& projDir, const QJsonObject&, QString* error) {
+                QString err;
+                loadAutoReplyRulesFromDir(projDir, &err);
+                if (!err.isEmpty()) { if (error) *error = err; return false; }
+                return true;
+            },
+            [](const QString& projDir, const LiveWorkspaceStateInput& live, const WorkbenchStateSnapshot&, QString* error) {
+                return live.autoReplyRules.isEmpty() || saveAutoReplyRulesToDir(projDir, live.autoReplyRules, error);
+            },
+            [](const QString& projDir, WorkspaceProjectStats* st) {
+                QString ignore;
+                st->autoReplyCount = loadAutoReplyRulesFromDir(projDir, &ignore).size();
+            }
+        },
+        {
+            {QStringLiteral("parser-rules.json"), QStringLiteral("parserRulesDoc"), true, true},
+            [](const QString& projDir, const QJsonObject&, QString* error) {
+                QString err;
+                loadProtocolParserRulesFromDir(projDir, &err);
+                if (!err.isEmpty()) { if (error) *error = err; return false; }
+                return true;
+            },
+            [](const QString& projDir, const LiveWorkspaceStateInput& live, const WorkbenchStateSnapshot&, QString* error) {
+                return live.parserRules.isEmpty() || saveProtocolParserRulesToDir(projDir, live.parserRules, error);
+            },
+            [](const QString& projDir, WorkspaceProjectStats* st) {
+                QString ignore;
+                st->parserRuleCount = loadProtocolParserRulesFromDir(projDir, &ignore).size();
+            }
+        },
+        {
+            {QStringLiteral("workbench.json"), QStringLiteral("workbench"), true, true},
+            [](const QString&, const QJsonObject& parsedRoot, QString* error) {
+                if (!WorkbenchStateSnapshot::fromJson(parsedRoot).valid) {
+                    if (error) *error = QStringLiteral("workbench.json 结构无效");
+                    return false;
+                }
+                return true;
+            },
+            [](const QString& projDir, const LiveWorkspaceStateInput&, const WorkbenchStateSnapshot& wb, QString* error) {
+                return writeJsonAtomically(QDir(projDir).filePath(QStringLiteral("workbench.json")), wb.toJson(), error);
+            },
+            [](const QString& projDir, WorkspaceProjectStats* st) {
+                QFile f(QDir(projDir).filePath(QStringLiteral("workbench.json")));
+                if (f.open(QIODevice::ReadOnly) && f.size() <= 8 * 1024 * 1024) {
+                    const auto wb = WorkbenchStateSnapshot::fromJson(QJsonDocument::fromJson(f.readAll()).object());
+                    if (wb.valid && !wb.tabs.isEmpty()) st->tabCount = wb.tabs.size();
+                }
+            }
+        }
+    };
+    return table;
 }
 } // namespace
 
@@ -737,17 +838,16 @@ bool createWorkspaceProject(const QString& name, const QString& description,
     }
 
     {
-        ScopedProjectSwitch guard(meta.id);
         QString saveErr;
-        if (!saveProfiles(profiles, &saveErr)) {
+        if (!saveProfilesToDir(projDir, profiles, &saveErr)) {
             if (error) *error = saveErr;
             return false;
         }
-        if (!commands.isEmpty() && !saveCommands(commands, &saveErr)) {
+        if (!commands.isEmpty() && !saveCommandsToDir(projDir, commands, &saveErr)) {
             if (error) *error = saveErr;
             return false;
         }
-        if (!rules.isEmpty() && !saveAutoReplyRules(rules, &saveErr)) {
+        if (!rules.isEmpty() && !saveAutoReplyRulesToDir(projDir, rules, &saveErr)) {
             if (error) *error = saveErr;
             return false;
         }
@@ -910,9 +1010,8 @@ bool createCustomWorkspaceProject(const CustomProjectSpec& spec, WorkspaceProjec
     wb.activeWorkflowFile = meta.activeWorkflowFile;
 
     {
-        ScopedProjectSwitch guard(meta.id);
         QString saveErr;
-        if (!saveProfiles(profiles, &saveErr)) {
+        if (!saveProfilesToDir(projDir, profiles, &saveErr)) {
             if (error) *error = saveErr;
             return false;
         }
@@ -927,14 +1026,12 @@ bool createCustomWorkspaceProject(const CustomProjectSpec& spec, WorkspaceProjec
 }
 
 const QVector<WorkspaceProjectAssetSpec>& workspaceProjectAssets() {
-    static const QVector<WorkspaceProjectAssetSpec> assets = {
-        {QStringLiteral("profiles.json"), QStringLiteral("profilesDoc"), true, true},
-        {QStringLiteral("commands.json"), QStringLiteral("commandsDoc"), true, true},
-        {QStringLiteral("autoreply.json"), QStringLiteral("autoreplyDoc"), true, true},
-        {QStringLiteral("parser-rules.json"), QStringLiteral("parserRulesDoc"), true, true},
-        {QStringLiteral("workbench.json"), QStringLiteral("workbench"), true, true},
-    };
-    return assets;
+    static const QVector<WorkspaceProjectAssetSpec> specs = [] {
+        QVector<WorkspaceProjectAssetSpec> out;
+        for (const auto& d : assetDescriptors()) out.push_back(d.spec);
+        return out;
+    }();
+    return specs;
 }
 
 bool createWorkspaceProjectFromLiveState(const QString& name, const QString& description,
@@ -991,35 +1088,13 @@ bool createWorkspaceProjectFromLiveState(const QString& name, const QString& des
     if (!meta.activeWorkflowFile.isEmpty())
         wb.activeWorkflowFile = meta.activeWorkflowFile;
 
-    {
-        ScopedProjectSwitch guard(meta.id);
+    for (const auto& desc : assetDescriptors()) {
         QString saveErr;
-        if (!saveProfiles(liveState.profiles, &saveErr)) {
+        if (!desc.saveLiveToDir(projDir, liveState, wb, &saveErr)) {
             cleanupOnFail();
-            if (error) *error = QStringLiteral("保存资产 profiles.json 失败：%1").arg(saveErr);
+            if (error) *error = QStringLiteral("保存资产 %1 失败：%2").arg(desc.spec.fileName, saveErr);
             return false;
         }
-        if (!liveState.commands.isEmpty() && !saveCommands(liveState.commands, &saveErr)) {
-            cleanupOnFail();
-            if (error) *error = QStringLiteral("保存资产 commands.json 失败：%1").arg(saveErr);
-            return false;
-        }
-        if (!liveState.autoReplyRules.isEmpty() && !saveAutoReplyRules(liveState.autoReplyRules, &saveErr)) {
-            cleanupOnFail();
-            if (error) *error = QStringLiteral("保存资产 autoreply.json 失败：%1").arg(saveErr);
-            return false;
-        }
-        if (!liveState.parserRules.isEmpty() && !saveProtocolParserRules(liveState.parserRules, &saveErr)) {
-            cleanupOnFail();
-            if (error) *error = QStringLiteral("保存资产 parser-rules.json 失败：%1").arg(saveErr);
-            return false;
-        }
-    }
-    QString wbErr;
-    if (!saveProjectWorkbenchState(wb, meta.id, &wbErr)) {
-        cleanupOnFail();
-        if (error) *error = QStringLiteral("保存资产 workbench.json 失败：%1").arg(wbErr);
-        return false;
     }
     if (!updateWorkspaceProjectMeta(meta, error)) {
         cleanupOnFail();
@@ -1035,40 +1110,9 @@ WorkspaceProjectStats inspectWorkspaceProjectStats(const QString& projectId) {
     const QString id = projectId.isEmpty() ? activeWorkspaceProjectId() : projectId;
     const QString projDir = workspaceProjectDirectory(id);
 
-    QVector<ConnectionConfig> profs;
-    QString ignore;
-    const QString profFile = QDir(projDir).filePath(QStringLiteral("profiles.json"));
-    if (QFile::exists(profFile) && importProfiles(profFile, &profs, &ignore)) {
-        st.profileCount = profs.size();
-        QStringList endpoints;
-        for (int i = 0; i < std::min<int>(profs.size(), 2); ++i) {
-            const auto& p = profs[i];
-            if (p.kind == TransportKind::Serial)
-                endpoints << QStringLiteral("%1 (%2)").arg(detail::text(p.serialPort)).arg(p.baudRate);
-            else if (p.kind == TransportKind::TcpClient)
-                endpoints << QStringLiteral("TCP %1:%2").arg(detail::text(p.remoteAddress)).arg(p.remotePort);
-            else if (p.kind == TransportKind::TcpServer)
-                endpoints << QStringLiteral("Server :%1").arg(p.localPort);
-            else
-                endpoints << QStringLiteral("UDP :%1").arg(p.localPort);
-        }
-        st.primarySummary = endpoints.join(QStringLiteral(" · "));
+    for (const auto& desc : assetDescriptors()) {
+        if (desc.populateStats) desc.populateStats(projDir, &st);
     }
-
-    QVector<Command> cmds;
-    const QString cmdFile = QDir(projDir).filePath(QStringLiteral("commands.json"));
-    if (QFile::exists(cmdFile) && importCommands(cmdFile, &cmds, &ignore))
-        st.commandCount = cmds.size();
-
-    {
-        ScopedProjectSwitch guard(id);
-        st.autoReplyCount = loadAutoReplyRules(&ignore).size();
-        st.parserRuleCount = loadProtocolParserRules(&ignore).size();
-    }
-
-    const auto wb = loadProjectWorkbenchState(id);
-    if (wb.valid && !wb.tabs.isEmpty())
-        st.tabCount = wb.tabs.size();
 
     QDir wfDir(QDir(projDir).filePath(QStringLiteral("workflows")));
     if (wfDir.exists())
@@ -1201,7 +1245,8 @@ bool validateWorkspaceProjectAssets(const QString& projectId, QString* error) {
     }
 
     const QString projDir = workspaceProjectDirectory(id);
-    for (const auto& asset : workspaceProjectAssets()) {
+    for (const auto& desc : assetDescriptors()) {
+        const auto& asset = desc.spec;
         const QString fullPath = QDir(projDir).filePath(asset.fileName);
         if (!QFile::exists(fullPath)) {
             if (!asset.optional) {
@@ -1221,47 +1266,17 @@ bool validateWorkspaceProjectAssets(const QString& projectId, QString* error) {
         }
         QJsonParseError pe;
         const auto doc = QJsonDocument::fromJson(f.readAll(), &pe);
+        f.close();
         if (pe.error != QJsonParseError::NoError || !doc.isObject()) {
             if (error) *error = QStringLiteral("目标工程资产 %1 JSON 已损坏（%2），已阻止切换以防覆盖原文件。").arg(asset.fileName, pe.errorString());
             return false;
         }
-        if (asset.fileName == QStringLiteral("workbench.json")) {
-            if (!WorkbenchStateSnapshot::fromJson(doc.object()).valid) {
-                if (error) *error = QStringLiteral("目标工程资产 workbench.json 结构无效，已阻止切换以防覆盖原文件。");
+        if (desc.validateTyped) {
+            QString typedErr;
+            if (!desc.validateTyped(projDir, doc.object(), &typedErr)) {
+                if (error) *error = QStringLiteral("目标工程资产 %1 校验失败（%2），已阻止切换以防覆盖原文件。").arg(asset.fileName, typedErr);
                 return false;
             }
-        }
-    }
-
-    // Also run typed loaders under scoped project switch to catch schema-level corruption
-    ScopedProjectSwitch scoped(id);
-    QString loadErr;
-    if (QFile::exists(QDir(projDir).filePath(QStringLiteral("profiles.json")))) {
-        loadProfiles(&loadErr);
-        if (!loadErr.isEmpty()) {
-            if (error) *error = QStringLiteral("目标工程资产 profiles.json 校验失败（%1），已阻止切换以防覆盖原文件。").arg(loadErr);
-            return false;
-        }
-    }
-    if (QFile::exists(QDir(projDir).filePath(QStringLiteral("commands.json")))) {
-        loadCommands(&loadErr);
-        if (!loadErr.isEmpty()) {
-            if (error) *error = QStringLiteral("目标工程资产 commands.json 校验失败（%1），已阻止切换以防覆盖原文件。").arg(loadErr);
-            return false;
-        }
-    }
-    if (QFile::exists(QDir(projDir).filePath(QStringLiteral("autoreply.json")))) {
-        loadAutoReplyRules(&loadErr);
-        if (!loadErr.isEmpty()) {
-            if (error) *error = QStringLiteral("目标工程资产 autoreply.json 校验失败（%1），已阻止切换以防覆盖原文件。").arg(loadErr);
-            return false;
-        }
-    }
-    if (QFile::exists(QDir(projDir).filePath(QStringLiteral("parser-rules.json")))) {
-        loadProtocolParserRules(&loadErr);
-        if (!loadErr.isEmpty()) {
-            if (error) *error = QStringLiteral("目标工程资产 parser-rules.json 校验失败（%1），已阻止切换以防覆盖原文件。").arg(loadErr);
-            return false;
         }
     }
     return true;

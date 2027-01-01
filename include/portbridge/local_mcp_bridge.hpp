@@ -30,6 +30,9 @@ inline McpRedactedText redactSensitiveTextForMcp(const QString& input) {
     static const QRegularExpression kAuthHeaderRe(
         QStringLiteral("((?:Authorization|Proxy-Authorization)\\s*:\\s*(?:Bearer|Basic|Token|Digest)\\s+)[^\\r\\n]+"),
         QRegularExpression::CaseInsensitiveOption);
+    static const QRegularExpression kBearerInlineRe(
+        QStringLiteral("(\\bBearer\\s+)[A-Za-z0-9\\-._~+/]+=*"),
+        QRegularExpression::CaseInsensitiveOption);
     static const QRegularExpression kCookieHeaderRe(
         QStringLiteral("((?:Cookie|Set-Cookie)\\s*:\\s*)[^\\r\\n]+"),
         QRegularExpression::CaseInsensitiveOption);
@@ -37,7 +40,7 @@ inline McpRedactedText redactSensitiveTextForMcp(const QString& input) {
         QStringLiteral("(\"(?:password|passwd|pwd|secret|token|access_token|refresh_token|api_key|apikey|private_key)\"\\s*:\\s*\")[^\"]*(\")"),
         QRegularExpression::CaseInsensitiveOption);
     static const QRegularExpression kKvSecretRe(
-        QStringLiteral("(\\b(?:password|passwd|pwd|secret|token|access_token|api_key|apikey|auth)\\s*=\\s*)[^\\s&;,\\r\\n]+"),
+        QStringLiteral("(\\b(?:password|passwd|pwd|secret|token|access_token|api_key|apikey|auth)\\s*[:=]\\s*)[^\\s&;,\"'\\r\\n]+"),
         QRegularExpression::CaseInsensitiveOption);
 
     auto apply = [&](const QRegularExpression& re, const QString& repl) {
@@ -47,6 +50,7 @@ inline McpRedactedText redactSensitiveTextForMcp(const QString& input) {
         }
     };
     apply(kAuthHeaderRe, QStringLiteral("\\1[REDACTED]"));
+    apply(kBearerInlineRe, QStringLiteral("\\1[REDACTED]"));
     apply(kCookieHeaderRe, QStringLiteral("\\1[REDACTED]"));
     apply(kJsonSecretRe, QStringLiteral("\\1[REDACTED]\\2"));
     apply(kKvSecretRe, QStringLiteral("\\1[REDACTED]"));
@@ -58,12 +62,13 @@ inline McpRedactedText redactSensitiveTextForMcp(const QString& input) {
 // - Default OFF; user must explicitly enable.
 // - Strictly binds to 127.0.0.1 (QHostAddress::LocalHost).
 // - Every request MUST include `Authorization: Bearer <token>`.
-// - Queries bind to an explicit `sessionId` (or pinned session), NEVER silently drifting with UI tab clicks.
-// - Sensitive credentials in UTF-8 & HEX records are redacted by default (`redactSensitive = true`).
+// - Queries bind to an explicit project-scoped `sessionId` (or pinned session), NEVER drifting across tabs or workspace projects.
+// - Sensitive credentials in UTF-8, HEX, AND parsed field values are redacted uniformly by default (`redactSensitive = true`).
 // - Write tool (`send_payload`) is disabled by default (`allowWrite = false`) and requires explicit opt-in.
 class LocalMcpBridge : public QObject {
 public:
     struct Handlers {
+        std::function<QString()> currentProjectId;
         std::function<QJsonArray()> listSessions;
         std::function<bool(const QString& sessionId)> sessionExists;
         std::function<QJsonArray(const QString& sessionId, int limit, bool redactSensitive)> readRecentRecords;
@@ -88,8 +93,33 @@ public:
     bool allowWriteTools() const { return allowWrite_; }
     void setRedactSensitive(bool redact) { redactSensitive_ = redact; }
     bool redactSensitive() const { return redactSensitive_; }
-    void setPinnedSessionId(const QString& sid) { pinnedSessionId_ = sid.trimmed(); }
+    void setPinnedSessionId(const QString& sid) {
+        const QString clean = sid.trimmed();
+        if (clean.isEmpty()) {
+            pinnedSessionId_.clear();
+            return;
+        }
+        const QString curProj = handlers_.currentProjectId ? handlers_.currentProjectId().trimmed() : QString();
+        if (!curProj.isEmpty() && !clean.contains(QLatin1Char(':'))) {
+            pinnedSessionId_ = curProj + QLatin1Char(':') + clean;
+        } else {
+            pinnedSessionId_ = clean;
+        }
+    }
     QString pinnedSessionId() const { return pinnedSessionId_; }
+
+    // Called when the user switches workspace projects so any unprefixed or old-project
+    // session bindings remain fenced to their original project and never leak across projects.
+    void notifyProjectSwitched(const QString& previousProjectId, const QString& newProjectId) {
+        if (!pinnedSessionId_.isEmpty() && !pinnedSessionId_.contains(QLatin1Char(':')) && !previousProjectId.isEmpty()) {
+            pinnedSessionId_ = previousProjectId + QLatin1Char(':') + pinnedSessionId_;
+        }
+        if (isListening()) {
+            appendAudit(QStringLiteral("PROJECT_SWITCH %1 -> %2 (pinned=%3)")
+                .arg(previousProjectId, newProjectId, pinnedSessionId_.isEmpty() ? QStringLiteral("<none>") : pinnedSessionId_));
+        }
+    }
+
     void setOnAuditLog(std::function<void(const QString&)> cb) { onAuditLog_ = std::move(cb); }
 
     QString bearerToken() const { return token_; }
@@ -140,6 +170,45 @@ private:
         auditLog_.push_back(entry);
         while (auditLog_.size() > 80) auditLog_.removeFirst();
         if (onAuditLog_) onAuditLog_(entry);
+    }
+
+    static QJsonArray enforceRecordRedaction(const QJsonArray& records) {
+        QJsonArray out;
+        for (const auto& item : records) {
+            if (!item.isObject()) { out.append(item); continue; }
+            QJsonObject o = item.toObject();
+            if (!o.value("redacted").toBool()) {
+                const auto rd = redactSensitiveTextForMcp(o.value("utf8").toString());
+                if (rd.redacted) {
+                    o["utf8"] = rd.utf8;
+                    o["hex"] = QStringLiteral("[REDACTED_SENSITIVE_HEX]");
+                    o["redacted"] = true;
+                }
+            }
+            out.append(o);
+        }
+        return out;
+    }
+
+    static QJsonArray enforceParsedFieldsRedaction(const QJsonArray& fields) {
+        QJsonArray out;
+        for (const auto& item : fields) {
+            if (!item.isObject()) { out.append(item); continue; }
+            QJsonObject o = item.toObject();
+            bool anyRedacted = o.value("redacted").toBool();
+            for (const auto& key : {QStringLiteral("value"), QStringLiteral("rawText")}) {
+                if (o.contains(key) && o.value(key).isString()) {
+                    const auto rd = redactSensitiveTextForMcp(o.value(key).toString());
+                    if (rd.redacted) {
+                        o[key] = rd.utf8;
+                        anyRedacted = true;
+                    }
+                }
+            }
+            o["redacted"] = anyRedacted;
+            out.append(o);
+        }
+        return out;
     }
 
     static void writeHttpResponse(QTcpSocket* sock, int statusCode, const char* statusText, const QByteArray& jsonBody) {
@@ -232,17 +301,43 @@ private:
     }
 
     bool resolveTargetSession(const QJsonObject& args, QString* resolvedOut, int* errCodeOut, QString* errMsgOut) const {
+        const QString curProj = handlers_.currentProjectId ? handlers_.currentProjectId().trimmed() : QString();
+        auto normalizeForCompare = [&](const QString& s) {
+            if (s.isEmpty() || curProj.isEmpty() || s.contains(QLatin1Char(':'))) return s;
+            return curProj + QLatin1Char(':') + s;
+        };
+
         const QString requested = args.value("sessionId").toString().trimmed();
+        QString candidate;
         if (!pinnedSessionId_.isEmpty()) {
-            if (!requested.isEmpty() && requested != pinnedSessionId_) {
+            const QString normPin = normalizeForCompare(pinnedSessionId_);
+            if (!requested.isEmpty()) {
+                const QString normReq = normalizeForCompare(requested);
+                if (normReq != normPin && requested != pinnedSessionId_) {
+                    *errCodeOut = -32002;
+                    *errMsgOut = QStringLiteral("MCP 桥接已锁定至会话 %1，拒绝跨会话访问 %2。").arg(pinnedSessionId_, requested);
+                    return false;
+                }
+            }
+            candidate = pinnedSessionId_;
+        } else {
+            candidate = requested.isEmpty()
+                ? (curProj.isEmpty() ? QStringLiteral("tab-1") : (curProj + QStringLiteral(":tab-1")))
+                : requested;
+        }
+
+        // Enforce strict workspace project isolation when project IDs are active
+        const int colon = candidate.indexOf(QLatin1Char(':'));
+        if (colon > 0 && !curProj.isEmpty()) {
+            const QString reqProj = candidate.left(colon);
+            if (reqProj != curProj) {
                 *errCodeOut = -32002;
-                *errMsgOut = QStringLiteral("MCP 桥接已锁定至会话 %1，拒绝跨会话访问 %2。").arg(pinnedSessionId_, requested);
+                *errMsgOut = QStringLiteral("会话 %1 所属工程已隔离（当前活动工程为 %2），拒绝跨工程访问。").arg(candidate, curProj);
                 return false;
             }
-            *resolvedOut = pinnedSessionId_;
-        } else {
-            *resolvedOut = requested.isEmpty() ? QStringLiteral("tab-1") : requested;
         }
+
+        *resolvedOut = candidate;
         if (handlers_.sessionExists && !handlers_.sessionExists(*resolvedOut)) {
             *errCodeOut = -32602;
             *errMsgOut = QStringLiteral("目标会话 sessionId=%1 不存在，请先调用 list_sessions 查询有效会话。").arg(*resolvedOut);
@@ -277,27 +372,27 @@ private:
             QJsonArray tools;
             tools.append(QJsonObject{
                 {"name", "list_sessions"},
-                {"description", "List PortBridge communication sessions with stable sessionId, endpoints, and RX/TX counters (read-only)."},
+                {"description", "List PortBridge communication sessions with project-scoped sessionId, endpoints, and RX/TX counters (read-only)."},
                 {"inputSchema", QJsonObject{{"type", "object"}, {"properties", QJsonObject{}}}}
             });
             tools.append(QJsonObject{
                 {"name", "read_recent_records"},
-                {"description", "Read recent records from a specific sessionId (default tab-1; sensitive tokens redacted by default; read-only)."},
+                {"description", "Read recent records from a specific sessionId (sensitive tokens redacted by default; read-only)."},
                 {"inputSchema", QJsonObject{
                     {"type", "object"},
                     {"properties", QJsonObject{
-                        {"sessionId", QJsonObject{{"type", "string"}, {"description", "Target sessionId from list_sessions, e.g. tab-1"}}},
+                        {"sessionId", QJsonObject{{"type", "string"}, {"description", "Target sessionId from list_sessions"}}},
                         {"limit", QJsonObject{{"type", "integer"}, {"default", 50}}}
                     }}
                 }}
             });
             tools.append(QJsonObject{
                 {"name", "get_parsed_fields"},
-                {"description", "Read latest protocol-decoded field values for a specific sessionId (read-only)."},
+                {"description", "Read latest protocol-decoded field values for a specific sessionId (sensitive values redacted by default; read-only)."},
                 {"inputSchema", QJsonObject{
                     {"type", "object"},
                     {"properties", QJsonObject{
-                        {"sessionId", QJsonObject{{"type", "string"}, {"description", "Optional target sessionId"}}}
+                        {"sessionId", QJsonObject{{"type", "string"}, {"description", "Target sessionId from list_sessions"}}}
                     }}
                 }}
             });
@@ -342,13 +437,17 @@ private:
                 if (!resolveTargetSession(args, &targetSid, &errCode, &sidErr))
                     return errResp(errCode, sidErr);
                 const int limit = std::clamp(args.value("limit").toInt(50), 1, 200);
-                return okResp(wrapText(handlers_.readRecentRecords ? handlers_.readRecentRecords(targetSid, limit, redactSensitive_) : QJsonArray{}));
+                QJsonArray records = handlers_.readRecentRecords ? handlers_.readRecentRecords(targetSid, limit, redactSensitive_) : QJsonArray{};
+                if (redactSensitive_) records = enforceRecordRedaction(records);
+                return okResp(wrapText(records));
             }
             if (toolName == QStringLiteral("get_parsed_fields")) {
                 QString targetSid, sidErr; int errCode = 0;
                 if (!resolveTargetSession(args, &targetSid, &errCode, &sidErr))
                     return errResp(errCode, sidErr);
-                return okResp(wrapText(handlers_.getParsedFields ? handlers_.getParsedFields(targetSid) : QJsonArray{}));
+                QJsonArray fields = handlers_.getParsedFields ? handlers_.getParsedFields(targetSid) : QJsonArray{};
+                if (redactSensitive_) fields = enforceParsedFieldsRedaction(fields);
+                return okResp(wrapText(fields));
             }
             if (toolName == QStringLiteral("send_payload")) {
                 if (!allowWrite_) {

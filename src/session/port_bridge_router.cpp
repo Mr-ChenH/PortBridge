@@ -31,6 +31,8 @@ struct PortBridgeRouter::Impl {
     QPointer<SessionController> b;
     std::uint64_t obsA = 0;
     std::uint64_t obsB = 0;
+    SendLeaseToken leaseA;
+    SendLeaseToken leaseB;
     std::optional<Endpoint> lastUdpPeerA;
     std::optional<Endpoint> lastUdpPeerB;
     bool running = false;
@@ -59,8 +61,27 @@ struct PortBridgeRouter::Impl {
     void detachObservers() {
         if (a && obsA) a->removeRawObserver(obsA);
         if (b && obsB) b->removeRawObserver(obsB);
+        if (a && leaseA.valid()) a->releaseExclusiveSendLease(leaseA);
+        if (b && leaseB.valid()) b->releaseExclusiveSendLease(leaseB);
         obsA = 0;
         obsB = 0;
+        leaseA = {};
+        leaseB = {};
+    }
+
+    bool sendBridgedPayload(SessionController* dst, const QByteArray& bytes,
+                            std::uint64_t clientId = 0, bool broadcast = false,
+                            const std::optional<Endpoint>& udpTarget = std::nullopt) {
+        if (!dst) return false;
+        if (!attached) return dst->send(bytes, clientId, broadcast, udpTarget);
+        SendLeaseToken* leaseSlot = (dst == a.data()) ? &leaseA : (dst == b.data() ? &leaseB : nullptr);
+        if (!leaseSlot) return false;
+        if (!leaseSlot->valid() || !dst->isSendLeaseValid(*leaseSlot)) {
+            QString leaseErr;
+            *leaseSlot = dst->acquireExclusiveSendLease(SendOwnerKind::Bridge, 0, &leaseErr);
+            if (!leaseSlot->valid()) return false;
+        }
+        return dst->sendWithLease(*leaseSlot, bytes, clientId, broadcast, udpTarget);
     }
 
     bool forwardOne(SessionController* dst, const DataRecord& rec, const std::optional<Endpoint>& learnedUdpPeer) {
@@ -69,16 +90,16 @@ struct PortBridgeRouter::Impl {
         const auto cfg = dst->config();
         if (cfg.kind == TransportKind::TcpServer) {
             if (dst->clients().empty()) return false;
-            return dst->send(bytes, 0, true);
+            return sendBridgedPayload(dst, bytes, 0, true);
         }
         if (cfg.kind == TransportKind::Udp) {
             if (cfg.remotePort > 0 && !cfg.remoteAddress.empty())
-                return dst->send(bytes, 0, false, Endpoint{cfg.remoteAddress, cfg.remotePort});
+                return sendBridgedPayload(dst, bytes, 0, false, Endpoint{cfg.remoteAddress, cfg.remotePort});
             if (learnedUdpPeer && learnedUdpPeer->port > 0 && !learnedUdpPeer->address.empty())
-                return dst->send(bytes, 0, false, *learnedUdpPeer);
+                return sendBridgedPayload(dst, bytes, 0, false, *learnedUdpPeer);
             return false;
         }
-        return dst->send(bytes);
+        return sendBridgedPayload(dst, bytes);
     }
 
     void appendLog(bool aToB, bool delivered, const QString& route, const SharedBytes& payload) {
@@ -229,12 +250,33 @@ bool PortBridgeRouter::startAttached(SessionController* sideA, SessionController
         if (error) *error = d->error;
         return false;
     }
+    QString leaseErrA, leaseErrB;
+    SendLeaseToken tokA, tokB;
+    if (sideA->connected()) {
+        tokA = sideA->acquireExclusiveSendLease(SendOwnerKind::Bridge, 0, &leaseErrA);
+        if (!tokA.valid()) {
+            d->error = leaseErrA.isEmpty() ? QStringLiteral("端点 A 发送通道已被独占") : leaseErrA;
+            if (error) *error = d->error;
+            return false;
+        }
+    }
+    if (sideB->connected()) {
+        tokB = sideB->acquireExclusiveSendLease(SendOwnerKind::Bridge, 0, &leaseErrB);
+        if (!tokB.valid()) {
+            if (tokA.valid()) sideA->releaseExclusiveSendLease(tokA);
+            d->error = leaseErrB.isEmpty() ? QStringLiteral("端点 B 发送通道已被独占") : leaseErrB;
+            if (error) *error = d->error;
+            return false;
+        }
+    }
     QString obsErrA, obsErrB;
     const auto idA = sideA->observeRaw(8 * 1024 * 1024, &obsErrA);
     const auto idB = sideB->observeRaw(8 * 1024 * 1024, &obsErrB);
     if (!idA || !idB) {
         if (idA) sideA->removeRawObserver(idA);
         if (idB) sideB->removeRawObserver(idB);
+        if (tokA.valid()) sideA->releaseExclusiveSendLease(tokA);
+        if (tokB.valid()) sideB->releaseExclusiveSendLease(tokB);
         d->error = !obsErrA.isEmpty() ? obsErrA : obsErrB;
         if (error) *error = d->error;
         return false;
@@ -243,6 +285,8 @@ bool PortBridgeRouter::startAttached(SessionController* sideA, SessionController
     d->b = sideB;
     d->obsA = idA;
     d->obsB = idB;
+    d->leaseA = tokA;
+    d->leaseB = tokB;
     d->attached = true;
     d->dir = direction;
     d->error.clear();

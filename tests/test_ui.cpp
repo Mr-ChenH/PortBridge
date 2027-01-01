@@ -5,12 +5,15 @@
 #include "ui/modbus_workbench_page.hpp"
 #include "ui/mqtt_workbench_page.hpp"
 #include "portbridge/analysis_pipeline.hpp"
+#include "portbridge/batch_command_runner.hpp"
 #include "portbridge/file_transfer_engine.hpp"
+#include "portbridge/session_interfaces.hpp"
 #include "portbridge/modbus_engine.hpp"
 #include "portbridge/mqtt_engine.hpp"
 #include "portbridge/local_mcp_bridge.hpp"
 #include <QTcpServer>
 #include <QTcpSocket>
+#include <QUrl>
 #include "ui/record_model.hpp"
 #include "ui/byte_text_preview.hpp"
 #include "ui/background_job.hpp"
@@ -2437,6 +2440,347 @@ private slots:
             QTRY_COMPARE(page.writeMismatchCount(), 1);
             QVERIFY(page.findChild<QLabel*>(QStringLiteral("modbusFrameLog"))->text().contains(QStringLiteral("不匹配")));
             page.stopAll();
+        }
+    }
+
+    void refactoringEightPrinciplesEndToEndLogicClosure() {
+        // 1) L-5 + DIP + OCP: Directory-explicit config I/O never mutates activeWorkspaceProjectId(),
+        //    and the unified declarative asset registry exposes all 5 portable project assets.
+        {
+            const QString beforeProj = activeWorkspaceProjectId();
+            QCOMPARE(workspaceProjectAssets().size(), 5);
+
+            QTemporaryDir isolatedDir;
+            QVERIFY(isolatedDir.isValid());
+            ConnectionConfig extCfg;
+            extCfg.kind = TransportKind::Udp;
+            extCfg.name = "IsolatedDirUdp";
+            extCfg.localAddress = "127.0.0.1";
+            extCfg.localPort = 19999;
+            extCfg.remoteAddress = "127.0.0.1";
+            extCfg.remotePort = 29999;
+
+            Command extCmd;
+            extCmd.name = QStringLiteral("IsoPing");
+            extCmd.hex = false;
+            extCmd.input = QStringLiteral("PING");
+
+            AutoReplyRule extAr;
+            extAr.name = QStringLiteral("IsoPong");
+            extAr.matchMode = QStringLiteral("text_contains");
+            extAr.pattern = QStringLiteral("PING");
+            extAr.response.hex = false;
+            extAr.response.input = QStringLiteral("PONG");
+
+            ProtocolParserRule extPr;
+            extPr.id = QStringLiteral("rule-iso");
+            extPr.name = QStringLiteral("IsoJson");
+            extPr.mode = QStringLiteral("json");
+            ProtocolParserField pf;
+            pf.id = QStringLiteral("f-val");
+            pf.name = QStringLiteral("Val");
+            pf.type = QStringLiteral("path");
+            pf.path = QStringLiteral("v");
+            extPr.fields.push_back(pf);
+
+            QString ioErr;
+            QVERIFY2(saveProfilesToDir(isolatedDir.path(), {extCfg}, &ioErr), qPrintable(ioErr));
+            QVERIFY2(saveCommandsToDir(isolatedDir.path(), {extCmd}, &ioErr), qPrintable(ioErr));
+            QVERIFY2(saveAutoReplyRulesToDir(isolatedDir.path(), {extAr}, &ioErr), qPrintable(ioErr));
+            QVERIFY2(saveProtocolParserRulesToDir(isolatedDir.path(), {extPr}, &ioErr), qPrintable(ioErr));
+            QCOMPARE(activeWorkspaceProjectId(), beforeProj);
+
+            const auto loadedP = loadProfilesFromDir(isolatedDir.path(), &ioErr);
+            QVERIFY2(ioErr.isEmpty() && loadedP.size() == 1, qPrintable(ioErr));
+            QCOMPARE(QString::fromStdString(loadedP[0].name), QStringLiteral("IsolatedDirUdp"));
+            QCOMPARE(loadCommandsFromDir(isolatedDir.path(), &ioErr).size(), 1);
+            QCOMPARE(loadAutoReplyRulesFromDir(isolatedDir.path(), &ioErr).size(), 1);
+            QCOMPARE(loadProtocolParserRulesFromDir(isolatedDir.path(), &ioErr).size(), 1);
+            QCOMPARE(activeWorkspaceProjectId(), beforeProj);
+        }
+
+        // 2) L-2 + LSP + ISP + EWP: TcpServer target-client disconnect immediately revokes SendLeaseToken
+        //    so FileTransferEngine aborts within <= 300 ms (instead of waiting timeoutMs * maxRetries = 40 s),
+        //    and MainWindow locks serverClientTarget / serverBroadcast / disconnectClient while leased.
+        {
+            SessionController srvCtrl;
+            MainWindow w(&srvCtrl);
+            w.show();
+            QVERIFY(QTest::qWaitForWindowExposed(&w));
+
+            // Select TCP Server profile
+            auto* profileList = get<QListWidget>(w, "profileList");
+            int tcpSrvIdx = -1;
+            for (int i = 0; i < profileList->count(); ++i) {
+                if (profileList->item(i)->text().contains(QStringLiteral("TCP 服务端"))) { tcpSrvIdx = i; break; }
+            }
+            QVERIFY(tcpSrvIdx >= 0);
+            profileList->setCurrentRow(tcpSrvIdx);
+            get<QSpinBox>(w, "localPort")->setValue(0);
+            get<QComboBox>(w, "framingMode")->setCurrentIndex(0); // "none"
+            get<QPushButton>(w, "connectButton")->click();
+            QTRY_VERIFY(srvCtrl.connected());
+            const auto srvPort = srvCtrl.localEndpoint().port;
+
+            QTcpSocket clientA;
+            clientA.connectToHost(QHostAddress::LocalHost, srvPort);
+            QVERIFY(clientA.waitForConnected(2000));
+            QTRY_COMPARE(srvCtrl.clients().size(), std::size_t(1));
+            const auto idA = srvCtrl.clients().front().id;
+
+            auto* targetCombo = get<QComboBox>(w, "serverClientTarget");
+            auto* bcastCheck = get<QCheckBox>(w, "serverBroadcast");
+            auto* discBtn = get<QPushButton>(w, "disconnectClient");
+            QTRY_VERIFY(targetCombo->count() >= 2);
+            bcastCheck->setChecked(false);
+            targetCombo->setCurrentIndex(1);
+            QVERIFY(targetCombo->isEnabled());
+            QVERIFY(bcastCheck->isEnabled());
+            QVERIFY(discBtn->isEnabled());
+
+            // Verify narrow ISP interfaces compile & work directly without SessionController*
+            IRawStreamSource* roStream = &srvCtrl;
+            ILeasedSender* leasedSender = &srvCtrl;
+
+            QTemporaryDir td;
+            QVERIFY(td.isValid());
+            const QString fwPath = td.filePath(QStringLiteral("fast_fail.bin"));
+            {
+                QFile f(fwPath);
+                QVERIFY(f.open(QIODevice::WriteOnly));
+                f.write(QByteArray(256, '\x5A'));
+            }
+
+            FileTransferEngine ft;
+            FileTransferProgress lastProg;
+            ft.setOnProgress([&](const FileTransferProgress& p) { lastProg = p; });
+            FileTransferOptions opts;
+            opts.filePath = fwPath;
+            opts.mode = FileTransferMode::Xmodem128;
+            opts.targetClientId = idA;
+            opts.broadcast = false;
+            opts.timeoutMs = 8000; // Deliberately long 8 s x 5 = 40 s budget!
+            opts.maxRetries = 5;
+            QString startErr;
+            QVERIFY2(ft.startWithInterfaces(roStream, leasedSender, opts, &startErr), qPrintable(startErr));
+            QVERIFY(ft.active());
+            QVERIFY(srvCtrl.hasExclusiveSendLease());
+
+            // MainWindow target controls MUST be locked while lease is held!
+            QTRY_VERIFY(!targetCombo->isEnabled());
+            QVERIFY(!bcastCheck->isEnabled());
+            QVERIFY(!discBtn->isEnabled());
+
+            // Disconnect target clientA while TcpServer itself stays listening (connected() == true)
+            QElapsedTimer fastFailClock;
+            fastFailClock.start();
+            clientA.disconnectFromHost();
+            QTRY_VERIFY_WITH_TIMEOUT(!ft.active(), 1000);
+            const qint64 elapsedMs = fastFailClock.elapsed();
+            QVERIFY2(elapsedMs < 800, qPrintable(QStringLiteral("Expected immediate lease fast-fail, took %1 ms").arg(elapsedMs)));
+            QVERIFY(srvCtrl.connected()); // TcpServer is still listening!
+            QVERIFY(!lastProg.succeeded);
+            QVERIFY(lastProg.errorText.contains(QStringLiteral("租约")) || lastProg.errorText.contains(QStringLiteral("目标对端")));
+            QTRY_VERIFY(bcastCheck->isEnabled()); // Target controls unlocked after lease release!
+
+            get<QPushButton>(w, "connectButton")->click();
+            QTRY_VERIFY(!srvCtrl.connected());
+        }
+
+        // 3) L-1 + L-3 + L-4 + CRP + SRP:
+        //    - Background tab preserves ANSI SGR 256-color spans AND decodes protocol fields continuously
+        //    - MCP get_parsed_fields reads background tab-2 without UI tab switch AND redacts Bearer tokens
+        //    - Dirty invalid connection form blocks switchToProject() without losing user input (L-3)
+        //    - Valid project switch fences old <projA>:tab-2 MCP queries with -32002 (L-4)
+        {
+            ProtocolParserRule jsonRule;
+            jsonRule.id = QStringLiteral("rule-bg-telemetry");
+            jsonRule.name = QStringLiteral("BgJson");
+            jsonRule.mode = QStringLiteral("json");
+            ProtocolParserField fTemp;
+            fTemp.id = QStringLiteral("temp");
+            fTemp.name = QStringLiteral("Temp");
+            fTemp.type = QStringLiteral("path");
+            fTemp.path = QStringLiteral("temp");
+            fTemp.unit = QStringLiteral("C");
+            ProtocolParserField fAuth;
+            fAuth.id = QStringLiteral("auth");
+            fAuth.name = QStringLiteral("AuthToken");
+            fAuth.type = QStringLiteral("path");
+            fAuth.path = QStringLiteral("auth");
+            jsonRule.fields = {fTemp, fAuth};
+            QString ruleErr;
+            QVERIFY2(saveProtocolParserRules({jsonRule}, &ruleErr), qPrintable(ruleErr));
+
+            WorkspaceProjectInfo projB;
+            QString projErr;
+            QVERIFY2(createWorkspaceProject(QStringLiteral("TargetProjectB"), {}, QStringLiteral("blank"), {}, &projB, &projErr), qPrintable(projErr));
+            const QString projAId = activeWorkspaceProjectId();
+
+            SessionController ctrl0;
+            MainWindow w(&ctrl0);
+            w.show();
+            QVERIFY(QTest::qWaitForWindowExposed(&w));
+
+            // Bind Tab 1 (index 0) on UDP 127.0.0.1:0
+            loopbackConfig(w, 3);
+            get<QSpinBox>(w, "remotePort")->setValue(19001);
+            get<QPushButton>(w, "connectButton")->click();
+            QTRY_VERIFY(ctrl0.connected());
+
+            // Open Tab 2 (index 1) and bind on UDP 127.0.0.1:0
+            get<QToolButton>(w, "addSessionTabButton")->click();
+            auto* tabBar = get<QTabBar>(w, "rawSessionTabBar");
+            QCOMPARE(tabBar->count(), 2);
+            QCOMPARE(tabBar->currentIndex(), 1);
+            loopbackConfig(w, 3);
+            get<QSpinBox>(w, "remotePort")->setValue(19002);
+            get<QPushButton>(w, "connectButton")->click();
+            QTRY_VERIFY(get<QPushButton>(w, "connectButton")->text().contains(QStringLiteral("解除")));
+            const QString epText = get<QLabel>(w, "actualEndpoint")->text();
+            const std::uint16_t tab2Port = std::uint16_t(epText.section(':', -1).toUShort());
+            QVERIFY(tab2Port > 0);
+
+            // Switch UI back to Tab 1 (index 0) so Tab 2 is strictly running in the background!
+            tabBar->setCurrentIndex(0);
+            QCOMPARE(tabBar->currentIndex(), 0);
+
+            // Enable Local MCP Bridge via extracted showLocalMcpBridgeDialog
+            std::uint16_t mcpPort = 0;
+            QString mcpToken;
+            auto* mcpAct = w.findChild<QAction*>(QStringLiteral("localMcpBridgeAction"));
+            QVERIFY(mcpAct != nullptr);
+            QTimer::singleShot(40, &w, [&] {
+                auto* dlg = qobject_cast<QDialog*>(QApplication::activeModalWidget());
+                QVERIFY(dlg != nullptr);
+                QCOMPARE(dlg->objectName(), QStringLiteral("localMcpBridgeDialog"));
+                dlg->findChild<QSpinBox*>(QStringLiteral("mcpPortSpin"))->setValue(0);
+                dlg->findChild<QCheckBox*>(QStringLiteral("mcpEnableCheck"))->setChecked(true);
+                const QString url = dlg->findChild<QLineEdit*>(QStringLiteral("mcpEndpointUrl"))->text();
+                mcpPort = std::uint16_t(QUrl(url).port());
+                mcpToken = dlg->findChild<QLineEdit*>(QStringLiteral("mcpBearerToken"))->text();
+                dlg->accept();
+            });
+            mcpAct->trigger();
+            QVERIFY(mcpPort > 0 && !mcpToken.isEmpty());
+
+            auto postMcpRpc = [&](const QJsonObject& rpc) -> QJsonObject {
+                const QByteArray body = QJsonDocument(rpc).toJson(QJsonDocument::Compact);
+                QByteArray req = "POST /mcp HTTP/1.1\r\nHost: 127.0.0.1\r\nContent-Type: application/json\r\n";
+                req += "Authorization: Bearer " + mcpToken.toUtf8() + "\r\n";
+                req += "Content-Length: " + QByteArray::number(body.size()) + "\r\n\r\n" + body;
+                QTcpSocket sock;
+                sock.connectToHost(QHostAddress::LocalHost, mcpPort);
+                if (!sock.waitForConnected(2000)) return {};
+                sock.write(req);
+                sock.flush();
+                QByteArray resp;
+                QElapsedTimer t; t.start();
+                while (t.elapsed() < 2000) {
+                    QCoreApplication::processEvents();
+                    if (sock.waitForReadyRead(50)) resp.append(sock.readAll());
+                    if (sock.state() == QAbstractSocket::UnconnectedState) break;
+                }
+                resp.append(sock.readAll());
+                const int sep = resp.indexOf("\r\n\r\n");
+                return sep >= 0 ? QJsonDocument::fromJson(resp.mid(sep + 4)).object() : QJsonObject{};
+            };
+
+            // Send ANSI 256-color text + JSON telemetry with secret Bearer token to BACKGROUND Tab 2!
+            QUdpSocket sender;
+            const QByteArray ansiMsg("\x1b[38;5;46mBG_ANSI_256_OK\x1b[0m\n");
+            const QByteArray jsonMsg(R"({"temp":37.5,"auth":"Bearer SUPER_SECRET_BG_TOKEN_888"})");
+            QCOMPARE(sender.writeDatagram(ansiMsg, QHostAddress::LocalHost, tab2Port), qint64(ansiMsg.size()));
+            QCOMPARE(sender.writeDatagram(jsonMsg, QHostAddress::LocalHost, tab2Port), qint64(jsonMsg.size()));
+
+            const QString tab2ScopedId = QStringLiteral("%1:tab-2").arg(projAId);
+            const QString tab1ScopedId = QStringLiteral("%1:tab-1").arg(projAId);
+
+            // Without ever switching UI to Tab 2, wait for background analysis pump & query MCP get_parsed_fields!
+            QJsonArray tab2Fields;
+            QTRY_VERIFY_WITH_TIMEOUT(([&] {
+                const auto r = postMcpRpc(QJsonObject{
+                    {"jsonrpc", "2.0"}, {"id", 101}, {"method", "tools/call"},
+                    {"params", QJsonObject{{"name", "get_parsed_fields"}, {"arguments", QJsonObject{{"sessionId", tab2ScopedId}}}}}
+                });
+                tab2Fields = r.value("result").toObject().value("structuredContent").toArray();
+                return tab2Fields.size() == 2;
+            }()), 3000);
+
+            bool sawTemp = false, sawRedactedAuth = false;
+            for (const auto& item : tab2Fields) {
+                const auto obj = item.toObject();
+                if (obj.value("field").toString() == QStringLiteral("Temp")) {
+                    QCOMPARE(obj.value("value").toString(), QStringLiteral("37.5 C"));
+                    sawTemp = true;
+                } else if (obj.value("field").toString() == QStringLiteral("AuthToken")) {
+                    QVERIFY(obj.value("redacted").toBool());
+                    QVERIFY(!obj.value("value").toString().contains(QStringLiteral("SUPER_SECRET_BG_TOKEN_888")));
+                    QVERIFY(!obj.value("rawText").toString().contains(QStringLiteral("SUPER_SECRET_BG_TOKEN_888")));
+                    sawRedactedAuth = true;
+                }
+            }
+            QVERIFY(sawTemp && sawRedactedAuth);
+
+            // Tab 1 parsed fields MUST be empty (strict per-tab isolation)
+            const auto tab1Res = postMcpRpc(QJsonObject{
+                {"jsonrpc", "2.0"}, {"id", 102}, {"method", "tools/call"},
+                {"params", QJsonObject{{"name", "get_parsed_fields"}, {"arguments", QJsonObject{{"sessionId", tab1ScopedId}}}}}
+            });
+            QVERIFY(tab1Res.value("result").toObject().value("structuredContent").toArray().isEmpty());
+
+            // Switch UI to Tab 2 -> verify ANSI 256-color green (0,255,0) was rendered while in background!
+            tabBar->setCurrentIndex(1);
+            get<QPushButton>(w, "dataViewTab1")->click(); // Text stream view
+            auto* streamView = get<QPlainTextEdit>(w, "normalStreamView");
+            QTRY_VERIFY(streamView->toPlainText().contains(QStringLiteral("BG_ANSI_256_OK")));
+            QVERIFY(!streamView->toPlainText().contains(QChar(0x1b)));
+            bool foundAnsiGreenFragment = false;
+            for (auto blk = streamView->document()->begin(); blk.isValid(); blk = blk.next()) {
+                for (auto it = blk.begin(); !it.atEnd(); ++it) {
+                    const auto frag = it.fragment();
+                    if (frag.isValid() && frag.text().contains(QStringLiteral("BG_ANSI_256_OK"))) {
+                        if (frag.charFormat().foreground().color() == QColor(0, 255, 0))
+                            foundAnsiGreenFragment = true;
+                    }
+                }
+            }
+            QVERIFY2(foundAnsiGreenFragment, "Background tab must preserve ANSI SGR 256-color formatting");
+
+            // Also verify parserLiveTable immediately restored Tab 2's decoded fields upon switching!
+            auto* parserLiveTbl = get<QTableWidget>(w, "parserLiveTable");
+            QCOMPARE(parserLiveTbl->rowCount(), 2);
+
+            // L-3: Disconnect Tab 1 & Tab 2 so form is editable, enter an INVALID UDP multicast IP,
+            //      and attempt to switch projects -> switch MUST abort and preserve user's draft input!
+            get<QPushButton>(w, "connectButton")->click();
+            tabBar->setCurrentIndex(0);
+            get<QPushButton>(w, "connectButton")->click();
+            QTRY_VERIFY(!ctrl0.connected());
+
+            auto* mcastEdit = get<QLineEdit>(w, "multicastGroupEdit");
+            mcastEdit->setText(QStringLiteral("10.20.30.40")); // Invalid non-multicast IPv4!
+            auto* selector = get<QComboBox>(w, "projectSelector");
+            const int projBIdx = selector->findData(projB.id);
+            QVERIFY(projBIdx >= 0);
+            selector->setCurrentIndex(projBIdx);
+            QTest::qWait(60);
+
+            QCOMPARE(activeWorkspaceProjectId(), projAId); // Switch strictly blocked!
+            QCOMPARE(mcastEdit->text(), QStringLiteral("10.20.30.40")); // User's draft preserved!
+            QVERIFY(get<QLabel>(w, "runtimeBanner")->text().contains(QStringLiteral("切换工程中止")));
+
+            // Fix the invalid input and switch cleanly to TargetProjectB
+            mcastEdit->clear();
+            selector->setCurrentIndex(projBIdx);
+            QTRY_COMPARE(activeWorkspaceProjectId(), projB.id);
+
+            // L-4: Querying old project's sessionId (<projA>:tab-2) after switching to projB MUST fail with -32002!
+            const auto crossProjRes = postMcpRpc(QJsonObject{
+                {"jsonrpc", "2.0"}, {"id", 103}, {"method", "tools/call"},
+                {"params", QJsonObject{{"name", "read_recent_records"}, {"arguments", QJsonObject{{"sessionId", tab2ScopedId}}}}}
+            });
+            QCOMPARE(crossProjRes.value("error").toObject().value("code").toInt(), -32002);
         }
     }
 };
